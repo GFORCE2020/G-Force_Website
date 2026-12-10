@@ -312,7 +312,6 @@ html:not(.ready) #gload{animation:gfade .2s both,gauto .3s 4s forwards}
 <span>★ 1st Inspire Award · West India Regional 2025–26<i>✦</i>★ 1st Inspire Award · India Championship 2025–26<i>✦</i>Finalist Alliance Captain · FIRST Championship Houston 2025–26<i>✦</i>2nd Reach Award · Worlds 2025–26<i>✦</i>★ 1st Think Award · Kazakhstan 2024–25<i>✦</i>★ Winning Alliance · India Championship 2023–24<i>✦</i></span>
 </div></div>
 
-<section id="explore" class="rv" style="padding-top:50px"><h2 class="d">Explore <em>G-Force</em></h2><p class="note">Every part of the site is one tap away. Pick a page.</p><div class="xg"><a class="xc st" style="--i:0" href="#about"><small>01</small><b>Know G-Force</b><span>About us · Awards · Calendar · Team · Mentors</span><i aria-hidden="true">→</i></a><a class="xc st" style="--i:1" href="#feed"><small>02</small><b>Feed</b><span>Our latest posts</span><i aria-hidden="true">→</i></a><a class="xc st" style="--i:2" href="#orbitron"><small>03</small><b>Meet the Bots</b><span>Orbitron · Cheetah</span><i aria-hidden="true">→</i></a><a class="xc st" style="--i:3" href="#scorer"><small>04</small><b>Scorer</b><span>BIOBUZZ match calculator</span><i aria-hidden="true">→</i></a><a class="xc st" style="--i:4" href="#sim"><small>05</small><b>Game</b><span>FTC simulator</span><i aria-hidden="true">→</i></a><a class="xc st" style="--i:5" href="#videos"><small>06</small><b>Videos</b><span>Matches, livestreams, reels</span><i aria-hidden="true">→</i></a><a class="xc st" style="--i:6" href="#blog"><small>07</small><b>Blog</b><span>FTC news &amp; rule changes</span><i aria-hidden="true">→</i></a><a class="xc st" style="--i:7" href="#first"><small>08</small><b>About FIRST</b><span>FIRST · FTC · CANOPY · This year’s game</span><i aria-hidden="true">→</i></a><a class="xc st" style="--i:8" href="#out"><small>09</small><b>Community</b><span>Outreach · Sponsors · People we met · Research</span><i aria-hidden="true">→</i></a><a class="xc st" style="--i:8" href="#contact"><small>10</small><b>Contact</b><span>Email, Instagram, message form</span><i aria-hidden="true">→</i></a></div></section>
 <section id="about" class="rv" style="padding-top:50px">
 <style>.lgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.lg{background:#141413;border-radius:24px;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;position:relative;overflow:hidden;transition:.25s}.lg:hover{transform:translateY(-4px);box-shadow:0 0 0 2px #d4ff1a}.lg img{max-width:100%;max-height:130px;object-fit:contain}.lg small{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.7}.lg.p small{position:absolute;left:14px;right:14px;bottom:12px}#about .lg{animation:lgin .7s both}#about .lg:nth-child(2){animation-delay:.12s}#about .lg:nth-child(3){animation-delay:.24s}@keyframes lgin{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}.ab{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:8px}.ab .lead{font-size:clamp(20px,2.4vw,27px);line-height:1.35;margin:0;background:#141413;border-radius:24px;padding:28px}.ab .lead b{color:#d4ff1a;font-weight:700}@media(max-width:800px){.ab{grid-template-columns:1fr}}</style>
 <h2 class="d">About <em>us</em></h2>
@@ -1161,19 +1160,20 @@ const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,H=document.docume
 const done=()=>H.classList.add("ready");if(document.readyState==="complete")setTimeout(done,150);else addEventListener("load",()=>setTimeout(done,150));setTimeout(done,3500);
 const $=id=>document.getElementById(id);
 const PAGES=[
- {k:"home",t:"Home",ids:["h","explore","numbers","bot"]},
- {k:"know",t:"Know G-Force",ids:["about","won","cal","us","mentors"],nav:"#about"},
+ {k:"home",t:"Home",ids:["h","about"]},
+ {k:"know",t:"Know G-Force",ids:["numbers","won","cal","us","mentors","bot"],nav:"#won"},
  {k:"feed",t:"Feed",ids:["feed"],nav:"#feed"},
  {k:"videos",t:"Videos",ids:["videos"],nav:"#videos"},
  {k:"first",t:"About FIRST",ids:["first","ftc","canopy","game"],nav:"#first"},
  {k:"community",t:"Community",ids:["out","sp","met","research"],nav:"#out"}];
-const LBL={feed:"Feed",videos:"Videos",about:"About us",won:"Awards",cal:"Calendar",us:"Team",mentors:"Mentors",first:"What is FIRST",ftc:"What is FTC",canopy:"What is CANOPY",game:"This year’s game",out:"Outreach",sp:"Sponsors",met:"People we met",research:"Research papers"};
+const LBL={numbers:"The numbers",bot:"Meet the bots",feed:"Feed",videos:"Videos",about:"About us",won:"Awards",cal:"Calendar",us:"Team",mentors:"Mentors",first:"What is FIRST",ftc:"What is FTC",canopy:"What is CANOPY",game:"This year’s game",out:"Outreach",sp:"Sponsors",met:"People we met",research:"Research papers"};
 /* the unnamed "numbers" section and the marquee belong to Home */
 const num=[...document.querySelectorAll("body>section.rv:not([id])")][0];if(num)num.id="numbers";
 const mq=document.querySelector("body>.mq");
 /* This year's game reads after CANOPY, as in the menu */
 if($("game")&&$("canopy"))$("canopy").after($("game"));
 if($("met")&&$("research"))$("research").before($("met"));
+if($("bot")&&$("mentors"))$("mentors").after($("bot"));
 const G={};PAGES.forEach(p=>{p.els=p.ids.map($).filter(Boolean);p.els.forEach(e=>{e.dataset.grp=p.k;G[e.id]=p.k})});
 if(mq){mq.dataset.grp="home";PAGES[0].els.splice(1,0,mq)}
 B.classList.add("gm");
@@ -1188,7 +1188,7 @@ function pin(el,wait){unpin();const t0=Date.now();pinT=setInterval(()=>{const t=
 function navH(){const h=nav.getBoundingClientRect().height;H.style.setProperty("--navh",h+"px");H.style.setProperty("--subh",sub.hidden?"0px":sub.getBoundingClientRect().height+"px")}
 function setNavOn(k){nav.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));const p=pg(k);if(!p||!p.nav)return;const a=nav.querySelector('a[href="'+p.nav+'"]');if(a)(a.closest(".dd")||a).classList.add("on")}
 function build(p){
- if(p.k==="home"){sub.hidden=true;nx.hidden=true}
+ if(p.k==="home"){sub.hidden=true;const ne=PAGES[1];nx.innerHTML='<a class="nx" href="#'+ne.ids[0]+'"><small>Next →</small><b>'+ne.t+'</b></a>';nx.hidden=false}
  else{sub.hidden=false;sub.innerHTML='<a class="gh" href="#home" aria-label="Home">⌂</a><span class="gt">'+p.t+'</span>'+p.els.map(e=>'<a class="gb" href="#'+e.id+'">'+(LBL[e.id]||e.id)+'</a>').join("");
   if(!RM){sub.style.animation="none";sub.offsetWidth;sub.style.animation=""}
   const i=PAGES.indexOf(p),pv=PAGES[i-1],ne=PAGES[i+1];
