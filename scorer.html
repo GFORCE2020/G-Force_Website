@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>BIOBUZZ Scorer</title><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><meta name="theme-color" content="#0a0d0b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BIOBUZZ Scorer"><link rel="apple-touch-icon" href="assets/img/cf57d021c5c3.png"><link rel="icon" href="assets/img/cf57d021c5c3.png">
+<title>BIOBUZZ Scorer</title><meta name="theme-color" content="#0a0d0b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BIOBUZZ Scorer"><link rel="apple-touch-icon" href="assets/img/cf57d021c5c3.png"><link rel="icon" href="assets/img/cf57d021c5c3.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
@@ -76,8 +76,6 @@ html[data-device="desktop"] .app { zoom: 1.12; }
 #tv .sc.blue { background: var(--blue); color: var(--on-alliance); }
 #tv .sc span { display: block; font-weight: 800; letter-spacing: .14em; font-size: min(2.2vw, 4vh); }
 #tv .sc b { font: 800 min(10vw, 17vh)/1 var(--font-display); }
-.hclock { display: none !important; }
-.board { grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; }
 .ck-main { padding-bottom: 36px; min-height: 120px; }
 .ck-tools { position: absolute; left: 16px; bottom: 11px; display: flex; gap: 16px; }
 .ck-tools button { border: 0; background: transparent; color: inherit; font-size: 12.5px; font-weight: 700; text-decoration: underline; padding: 4px 2px; min-height: 28px; }
@@ -341,6 +339,75 @@ nav.tabs button[aria-current="page"] svg{animation:nbump .45s cubic-bezier(.2,1.
 .keys kbd{font:700 11px var(--font-body);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--surface)}
 @media (max-width:380px){.side .pts{font-size:40px}nav.tabs button{font-size:10.5px}}
 @media (prefers-reduced-motion:reduce){#view.enter>*,#view.enter .mtb i,.side.up .pts,.side.down .pts,.side .dl,nav.tabs button svg{animation:none!important}.lead i,.sw i{transition:none}}
+/* ---------- timer, big screen and device link ---------- */
+.hclock{transition:background .2s,border-color .2s}.hclock.live{border-color:var(--accent)}.hclock.late .tm{color:var(--yellow)}
+.board{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.cmodes button{min-height:40px;font-size:13px}
+.livebtn{transition:border-color .2s,background .2s}.livebtn.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.sbig{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:12px 0 4px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 14%,var(--surface-2));border:1px solid var(--accent)}
+.sbig[hidden]{display:none}.sbig span{color:var(--muted);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:12px}.sbig b{font:400 40px/1 var(--font-display);letter-spacing:.2em;color:var(--accent)}
+#tv{background:radial-gradient(900px 520px at 50% 0,rgba(212,255,26,.08),transparent 70%),#07090a;color:#f4f7f2;padding:2.4vh 2.6vw;gap:2.2vh;justify-content:stretch;align-items:stretch;text-align:left;font-family:var(--font-body)}
+.tvtop{display:flex;align-items:center;justify-content:space-between;gap:1.5vw;flex-wrap:wrap}
+.tvbrand{display:flex;align-items:center;gap:1vw;font-weight:700;font-size:min(1.7vw,3vh);letter-spacing:.08em}
+.tvbrand img{height:min(4.6vw,7vh);width:auto}.tvbrand em{font-style:normal;color:#d4ff1a;margin-left:.6vw}
+#tv .tv-tools{position:static;display:flex;gap:.6vw;flex-wrap:wrap}
+#tv .tv-tools button{border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:.7vh 1.1vw;text-decoration:none;opacity:.85;font-size:min(1.3vw,2.3vh);background:rgba(255,255,255,.05);color:#fff}
+#tv .tv-tools button:hover{opacity:1;border-color:#d4ff1a}
+.tvmain{flex:1;min-height:0;display:grid;grid-template-columns:1fr minmax(30vw,auto) 1fr;gap:1.6vw}
+.tvs{border-radius:2.4vh;padding:2.6vh 2vw;display:flex;flex-direction:column;justify-content:center;gap:.8vh;overflow:hidden;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.14)}
+.tvs.red{background:linear-gradient(150deg,#ff4d4d,#a5141f)}.tvs.blue{background:linear-gradient(210deg,#4d8dff,#1440b0);text-align:right;align-items:flex-end}
+.tvs .al{font-weight:800;letter-spacing:.22em;font-size:min(1.8vw,3.1vh)}
+.tvs .tn{font:400 min(2.5vw,4.3vh) var(--font-display);letter-spacing:.05em;opacity:.92}
+.tvs>b{font:400 min(13vw,25vh)/.95 var(--font-display);font-variant-numeric:tabular-nums;text-shadow:0 .6vh 3vh rgba(0,0,0,.3)}
+.tvs .bd{display:grid;grid-template-columns:auto auto;gap:.4vh 1.4vw;font-size:min(1.5vw,2.6vh);margin-top:.6vh}
+.tvs .bd span{opacity:.82}.tvs .bd b{font:400 min(1.9vw,3.3vh)/1 var(--font-display);text-align:right}
+.tvs .bd{align-self:flex-start;min-width:40%}.tvs.blue .bd{align-self:flex-end}
+.tvs .rpx{font-weight:700;letter-spacing:.14em;font-size:min(1.4vw,2.4vh);opacity:.88}
+.tvc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:2.4vh;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);padding:2vh 2vw}
+#tv .tv-ph{font-weight:800;font-size:min(2.2vw,3.8vh);letter-spacing:.16em;color:#d4ff1a}
+#tv .tv-tm{font:400 min(15vw,30vh)/1 var(--font-display);margin:1vh 0;font-variant-numeric:tabular-nums}
+#tv.late .tv-tm{color:#ffc233;animation:tvpulse 1s infinite}@keyframes tvpulse{50%{opacity:.55}}
+#tv[data-phase="WAIT"] .tv-ph,#tv[data-phase="BREAK"] .tv-ph{color:#ffc233}#tv.end .tv-tm{color:#ff5a5a}
+#tv .tv-hint{position:static;font-size:min(1.5vw,2.5vh);opacity:.7}
+.tvfoot{display:flex;align-items:center;gap:2vw}
+.tvbar{position:relative;flex:1;height:1.4vh;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+#tv .tv-bar{position:absolute;left:0;top:0;bottom:0;height:auto;width:0;background:#d4ff1a;transition:width .1s linear}#tv.late .tv-bar{background:#ffc233}
+.tvbar s{position:absolute;top:0;bottom:0;width:2px;background:#07090a;display:none}.tvbar.segs s{display:block}
+.tvjoin{flex:none;display:flex;align-items:baseline;gap:1vw;padding:1vh 1.4vw;border-radius:1.6vh;background:rgba(212,255,26,.1);border:1px solid rgba(212,255,26,.45);font-size:min(1.3vw,2.3vh);cursor:default}
+.tvjoin b{font:400 min(3.4vw,5.4vh)/1 var(--font-display);letter-spacing:.18em;color:#d4ff1a}.tvjoin span{opacity:.78}.tvjoin[hidden]{display:none}
+@media (orientation:portrait){
+ #tv{padding:2vh 4vw}.tvmain{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}.tvc{grid-column:1/-1}
+ .tvs>b{font-size:min(19vw,15vh)}#tv .tv-tm{font-size:min(28vw,17vh)}#tv .tv-ph{font-size:4vw}#tv .tv-hint{font-size:3.4vw}
+ .tvbrand{font-size:3.2vw}.tvbrand img{height:8vw}#tv .tv-tools button{font-size:3vw;padding:.6vh 2.4vw}
+ .tvs .al{font-size:2.8vw}.tvs .tn{font-size:4vw}.tvs .bd,.tvs .bd b,.tvs .rpx{font-size:3.2vw}
+ .tvfoot{flex-direction:column;align-items:stretch}.tvjoin{flex-wrap:wrap;font-size:3.2vw}.tvjoin b{font-size:7vw}}
+@media (prefers-reduced-motion:reduce){#tv.late .tv-tm{animation:none}}
+.tvmodes{display:flex;gap:.6vw;margin-top:2.2vh;flex-wrap:wrap;justify-content:center;align-items:center}.tvmodes[hidden]{display:none}
+.tvmodes button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:#fff;border-radius:99px;padding:.9vh 1.3vw;font-weight:700;font-size:min(1.4vw,2.4vh);transition:background .2s,transform .15s}
+.tvmodes button:hover{border-color:#d4ff1a}.tvmodes button:active{transform:scale(.95)}.tvmodes button.on{background:#d4ff1a;color:#0b0f00;border-color:#d4ff1a}
+.tvbk{display:flex;align-items:center;gap:.6vw}.tvbk b{font-size:min(1.5vw,2.5vh)}.tvbk button{min-width:4.6vh}
+.tvph{font-size:min(1.25vw,2.2vh);display:flex;align-items:center;gap:.6vw;opacity:.92;font-weight:600}.tvph:empty{display:none}
+.tvph i{width:1.1vh;height:1.1vh;border-radius:50%;background:rgba(255,255,255,.45);flex:none}.tvph i.ok{background:#d4ff1a;box-shadow:0 0 1.2vh #d4ff1a}
+.tvlink{flex:none;border:0;border-radius:1.6vh;padding:1.4vh 1.8vw;background:#d4ff1a;color:#0b0f00;font-weight:800;font-size:min(1.4vw,2.4vh);box-shadow:0 1vh 3vh -1vh rgba(212,255,26,.5)}.tvlink[hidden]{display:none}
+.tvs{position:relative}
+.tvd{position:absolute;top:2.4vh;font:400 min(5vw,9vh)/1 var(--font-display);font-style:normal;color:#fff;text-shadow:0 .5vh 2vh rgba(0,0,0,.35);animation:tvd 1.2s ease-out forwards;pointer-events:none}
+.tvs.red .tvd{right:2vw}.tvs.blue .tvd{left:2vw}
+@keyframes tvd{0%{opacity:0;transform:translateY(3vh) scale(.8)}20%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-5vh)}}
+.tvban{position:absolute;left:0;right:0;top:38%;padding:3vh 0;text-align:center;font:400 min(8vw,15vh)/1 var(--font-display);letter-spacing:.04em;color:#d4ff1a;background:linear-gradient(90deg,transparent,rgba(7,9,10,.9) 18%,rgba(7,9,10,.9) 82%,transparent);pointer-events:none;opacity:0;z-index:3}
+.tvban.show{animation:tvban 2.3s cubic-bezier(.2,.8,.2,1)}
+@keyframes tvban{0%{opacity:0;transform:scale(1.35)}14%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.97)}}
+.tvres{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(7,9,10,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:4;cursor:pointer}.tvres[hidden]{display:none}
+.tvrc{text-align:center;display:grid;gap:2.2vh;justify-items:center;animation:resin .7s cubic-bezier(.2,1.3,.4,1)}@keyframes resin{from{opacity:0;transform:scale(.88)}}
+.tvrc .k{letter-spacing:.2em;font-weight:700;opacity:.7;font-size:min(1.6vw,2.6vh);text-transform:uppercase}
+.tvrc .w{font:400 min(9vw,15vh)/1 var(--font-display);color:#d4ff1a;letter-spacing:.03em}.tvres.red .w{color:#ff6b6b}.tvres.blue .w{color:#6aa6ff}
+.tvrc .rsc{display:flex;gap:2vw}.tvrc .rsc span{font:400 min(12vw,20vh)/1 var(--font-display);padding:1.4vh 3vw;border-radius:2vh;min-width:20vw;color:#fff}
+.tvrc .rsc .r{background:linear-gradient(150deg,#ff4d4d,#a5141f)}.tvrc .rsc .b{background:linear-gradient(210deg,#4d8dff,#1440b0)}
+.tvres.red .rsc .b,.tvres.blue .rsc .r{opacity:.55}
+.tvrc .br{display:grid;grid-template-columns:1fr auto 1fr;gap:.8vh 3vw;font-size:min(1.6vw,2.7vh);align-items:center}
+.tvrc .br b{font:400 min(2.6vw,4.4vh)/1 var(--font-display)}.tvrc .br span{opacity:.7;letter-spacing:.12em;text-transform:uppercase}
+.tvrc small{opacity:.6;font-size:min(1.3vw,2.2vh)}
+@media (orientation:portrait){.tvmodes button,.tvlink,.tvph{font-size:3.2vw}.tvban{font-size:11vw}.tvrc .w{font-size:13vw}.tvrc .rsc span{font-size:16vw}.tvrc .br,.tvrc .k{font-size:3.4vw}.tvrc .br b{font-size:5vw}}
+@media (prefers-reduced-motion:reduce){.tvban.show,.tvrc,.tvd{animation:none}.tvban.show{opacity:1}}
 </style>
 
 <div class="app">
@@ -502,7 +569,7 @@ function evaluate(m, thr) {
   var sync = { on: false, code: '', role: '', last: {}, msg: '' };
   var syncPush = function () {};
   var syncDialog = function () {};
-  function syncLabel() { return sync.on ? 'Live \u00b7 ' + sync.code + ' \u00b7 ' + sync.role.toUpperCase() : ('Live sync (2 scorers)'); }
+  function syncLabel() { return sync.on ? (sync.host ? 'Hosting' : sync.n ? 'Linked' : 'Connecting') + ' \u00b7 code ' + sync.code + ' \u00b7 ' + (sync.role === 'tv' ? 'display' : sync.role.toUpperCase() + ' scorer') + ' \u00b7 ' + (sync.n || 0) + ' connected' : 'Link devices \u00b7 laptop + phones'; }
   /* ---------- timer sounds (cut from the FTC match timer video) ---------- */
   var CLIPS = {};
   var snd = { ctx: null, buf: {}, src: [] };
@@ -520,99 +587,197 @@ function evaluate(m, thr) {
     } catch (e) {}
   }
   function sndPlay(k) {
-    if (!sndOn() || !snd.ctx || !snd.buf[k]) return;
+    if (!sndOn() || !snd.ctx) return;
+    if (!snd.buf[k]) { synth(k); return; }
     try {
       var x = snd.ctx.createBufferSource(); x.buffer = snd.buf[k]; x.connect(snd.ctx.destination); x.start(0);
       snd.src.push(x); x.onended = function () { snd.src = snd.src.filter(function (y) { return y !== x; }); };
     } catch (e) {}
   }
   function sndStop() { snd.src.forEach(function (x) { try { x.stop(); } catch (e) {} }); snd.src = []; }
-  /* seconds into the match when each sound starts: auto end 0:30, transition tune, endgame (20s left), match end */
-  var CUES = [{ at: 29.85, k: 'autoend' }, { at: 32.5, k: 'trans' }, { at: 138.25, k: 'endgame' }, { at: 158, k: 'matchend' }];
-  function cues(e) {
-    CUES.forEach(function (c, i) {
-      if (!clock.done[i] && e >= c.at) { clock.done[i] = 1; if (e < c.at + 3) sndPlay(c.k); }
-    });
-  }
-
-  /* ---------- clock (AUTO 0:30, transition 0:08, TELEOP 2:00) ---------- */
-  var clock = { run: false, t0: 0, base: 0, timer: null, cd: null, cdi: null, cdAt: 0, done: {} };
+  /* ---------- match timer: full match, Auto only, TeleOp only, break ---------- */
+  var MODES = { full: { from: 0, to: 158, t: 'Full match' }, auto: { from: 0, to: 30, t: 'Auto' }, tele: { from: 38, to: 158, t: 'TeleOp' }, brk: { t: 'Break' } };
   var A_END = 30, T_END = 38, M_END = 158;
+  var CUES = [{ at: 0, k: 'start' }, { at: 29.9, k: 'autoend' }, { at: 38, k: 'start' }, { at: 138, k: 'endgame' }];
+  var SYN = { cdown: [[520, .14]], start: [[880, .55]], autoend: [[440, 1]], endgame: [[660, .16, .1], [660, .16, .1], [660, .16]], matchend: [[330, 1.3]], brkwarn: [[660, .2, .15], [660, .2]] };
+  function synth(k) {
+    var seq = SYN[k], c = snd.ctx; if (!seq || !c) return;
+    try {
+      var t = c.currentTime + .02;
+      seq.forEach(function (s) {
+        var o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = s[0];
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .015); g.gain.setValueAtTime(.16, t + s[1] - .04); g.gain.exponentialRampToValueAtTime(.0001, t + s[1]);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + s[1] + .03); t += s[1] + (s[2] || 0);
+      });
+    } catch (e) {}
+  }
+  function cmode() { return MODES[app.ui.cmode] ? app.ui.cmode : 'full'; }
+  function brkLen() { return Math.max(1, Math.min(15, +app.ui.brk || 3)) * 60; }
+  function cues(e) {
+    if (cmode() === 'brk') { var L = brkLen(); if (!clock.done.w && L > 40 && e >= L - 30) { clock.done.w = 1; if (e < L - 27) sndPlay('brkwarn'); } return; }
+    var M = MODES[cmode()];
+    CUES.forEach(function (c, i) { if (c.at < M.from || c.at >= M.to) return; if (!clock.done[i] && e >= c.at) { clock.done[i] = 1; if (e < c.at + 3) sndPlay(c.k); } });
+  }
+  var clock = { run: false, t0: 0, base: 0, timer: null, cd: null, cdi: null, cdAt: 0, done: {} };
   function elapsedMs() { return clock.base + (clock.run ? performance.now() - clock.t0 : 0); }
   function mmss(s) { s = Math.max(0, Math.ceil(s - 1e-6)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   function clk() {
-    var e = elapsedMs() / 1000, o;
-    if (e >= M_END) o = { code: 'END', label: 'MATCH OVER', rem: 0, frac: 1, hint: 'Tap to reset clock', late: false };
-    else if (e >= T_END) {
-      var rem = M_END - e, open = rem <= 60;
-      o = { code: 'TELEOP', label: open ? 'TELEOP \u00b7 FLOWERS OPEN' : 'TELEOP', rem: rem, frac: (e - T_END) / 120, late: rem <= 20, open: open };
-    } else if (e >= A_END) o = { code: 'WAIT', label: 'TRANSITION', rem: T_END - e, frac: (e - A_END) / 8, late: false };
-    else o = { code: e === 0 && !clock.run ? 'READY' : 'AUTO', label: 'AUTONOMOUS', rem: A_END - e, frac: e / A_END, late: false };
-    o.e = e;
-    if (clock.cd) { var ct = (performance.now() - clock.cdAt) / 1000; o.code = 'READY'; o.label = 'GET READY'; o.hint = 'Starting\u2026 tap to cancel'; o.cdn = ct < 1 ? 3 : ct < 2.05 ? 2 : 1; }
-    if (e >= M_END) {} else if (clock.run) o.hint = o.code === 'WAIT' ? 'Hands off \u00b7 tap to pause' : 'Tap to pause';
-    else o.hint = e === 0 ? 'Tap to start clock' : 'Paused \u00b7 tap to resume';
+    var md = cmode(), el = elapsedMs() / 1000, o;
+    if (md === 'brk') {
+      var L = brkLen(), rb = L - el;
+      o = rb <= 0 ? { code: 'END', label: 'BREAK OVER', rem: 0, frac: 1, late: false } : { code: el === 0 && !clock.run ? 'READY' : 'BREAK', label: 'BREAK', rem: rb, frac: el / L, late: rb <= 30 };
+      o.me = el;
+    } else {
+      var M = MODES[md], e = M.from + el;
+      if (e >= M.to) o = { code: 'END', label: md === 'full' ? 'MATCH OVER' : md === 'auto' ? 'AUTO OVER' : 'TELEOP OVER', rem: 0, frac: 1, late: false };
+      else if (e >= T_END) { var rem = M_END - e, open = rem <= 60; o = { code: 'TELEOP', label: open ? 'TELEOP \u00b7 FLOWERS OPEN' : 'TELEOP', rem: rem, frac: (e - T_END) / 120, late: rem <= 20, open: open }; }
+      else if (e >= A_END) o = { code: 'WAIT', label: 'TRANSITION', rem: T_END - e, frac: (e - A_END) / 8, late: false };
+      else o = { code: el === 0 && !clock.run ? 'READY' : 'AUTO', label: 'AUTONOMOUS', rem: A_END - e, frac: e / A_END, late: false };
+      o.me = e;
+    }
+    o.e = el; o.md = md;
+    if (clock.cd) { var ct = (performance.now() - clock.cdAt) / 1000; o.code = 'READY'; o.label = 'GET READY'; o.hint = 'Starting\u2026 tap to cancel'; o.cdn = ct < 1 ? 3 : ct < 2 ? 2 : 1; }
+    else if (o.code === 'END') o.hint = 'Tap to reset';
+    else if (clock.run) o.hint = o.code === 'WAIT' ? 'Hands off \u00b7 tap to pause' : 'Tap to pause';
+    else o.hint = el === 0 ? 'Tap to start ' + (md === 'brk' ? 'the break' : MODES[md].t.toLowerCase() + ' timer') : 'Paused \u00b7 tap to resume';
     return o;
   }
   function paintClock() {
     var c = clk();
-    var live = clock.run;
     var h = $('#hClock');
-    if (h) { h.classList.toggle('live', live); h.querySelector('.ph').textContent = c.code; h.querySelector('.tm').textContent = mmss(c.rem); }
+    if (h) { h.classList.toggle('live', clock.run); h.classList.toggle('late', !!c.late); h.querySelector('.ph').textContent = c.cdn ? 'READY' : c.code; h.querySelector('.tm').textContent = c.cdn ? c.cdn : mmss(c.rem); }
     document.querySelectorAll('.clock-card').forEach(function (el) {
       el.classList.toggle('late', !!c.late);
       el.querySelector('.ck-title').textContent = c.label;
       el.querySelector('.ck-hint').textContent = c.hint;
-      el.querySelector('.ck-time').textContent = mmss(c.rem);
+      el.querySelector('.ck-time').textContent = c.cdn ? c.cdn : mmss(c.rem);
       el.querySelector('.ck-bar').style.width = (c.frac * 100).toFixed(1) + '%';
-      el.querySelector('.ck-reset').hidden = c.e === 0;
+      el.querySelector('.ck-reset').hidden = c.e === 0 && !clock.cd;
     });
     tvPaint();
   }
   function tick() {
-    var e = elapsedMs() / 1000;
-    cues(e);
-    if (e >= M_END) { clock.base = M_END * 1000; clock.run = false; clearInterval(clock.timer); clock.timer = null; renderStatusOnly(); }
+    var c = clk(); cues(c.me);
+    if (c.code === 'END' && clock.run) { clock.base = elapsedMs(); clock.run = false; clearInterval(clock.timer); clock.timer = null; sndPlay('matchend'); renderStatusOnly(); }
     paintClock();
   }
   function cdStop() { clearTimeout(clock.cd); clearInterval(clock.cdi); clock.cd = null; clock.cdi = null; }
-  function startRun() {
+  function startRun(remote) {
     cdStop();
-    clock.t0 = performance.now(); clock.run = true; clock.timer = setInterval(tick, 100);
+    clock.t0 = performance.now(); clock.run = true; clearInterval(clock.timer); clock.timer = setInterval(tick, 100);
+    if (!remote) clkSend();
     renderStatusOnly(); paintClock();
+  }
+  function cdStart(own) {
+    cdStop(); clock.done = {}; clock.cdAt = performance.now(); clock.cdn0 = 0; sndPlay('cdown');
+    clock.cd = setTimeout(function () { startRun(!own); }, 3000);
+    clock.cdi = setInterval(function () { var n = Math.floor((performance.now() - clock.cdAt) / 1000); if (n !== clock.cdn0 && n < 3) { clock.cdn0 = n; sndPlay('cdown'); } paintClock(); }, 100);
   }
   function clockToggle() {
     sndInit();
-    if (clock.cd) { cdStop(); sndStop(); renderStatusOnly(); paintClock(); return; }
-    var e = elapsedMs() / 1000;
-    if (e >= M_END) return clockReset();
-    if (clock.run) { clock.base = elapsedMs(); clock.run = false; clearInterval(clock.timer); clock.timer = null; sndStop(); }
-    else if (e === 0 && sndOn() && snd.buf.cdown) {
-      clock.done = {}; clock.cdAt = performance.now(); sndPlay('cdown');
-      clock.cd = setTimeout(startRun, 3350); clock.cdi = setInterval(paintClock, 100);
-    } else { if (e === 0) clock.done = {}; startRun(); return; }
+    if (clock.cd) { cdStop(); sndStop(); clkSend(); renderStatusOnly(); paintClock(); return; }
+    var c = clk();
+    if (c.code === 'END') return clockReset();
+    if (clock.run) { clock.base = elapsedMs(); clock.run = false; clearInterval(clock.timer); clock.timer = null; sndStop(); clkSend(); }
+    else if (c.e === 0 && cmode() !== 'brk') { cdStart(true); clkSend(true); }
+    else { if (c.e === 0) clock.done = {}; startRun(); return; }
     renderStatusOnly(); paintClock();
   }
-  function clockReset() {
-    cdStop(); sndStop(); clock.done = {};
+  function clockReset(remote) {
+    tmp.resHide = false; cdStop(); sndStop(); clock.done = {};
     clock.run = false; clock.base = 0; clearInterval(clock.timer); clock.timer = null;
+    if (!remote) clkSend();
     renderStatusOnly(); paintClock();
   }
-  /* ---------- TV timer screen ---------- */
-  document.body.insertAdjacentHTML('beforeend', '<div id="tv" data-act="clock"><div class="tv-brand">G-FORCE 19013 \u00b7 BIOBUZZ Timer <span id="tvMeta"></span></div>' +
-    '<div class="tv-tools"><button data-act="sync" id="tvSync"></button><button data-act="snd" id="tvSnd"></button><button data-act="clockreset">Reset</button><button data-act="tvoff">Exit</button></div>' +
-    '<div class="tv-ph"></div><div class="tv-tm"></div><div class="tv-sc"><div class="sc red"><span>RED</span><b id="tvR">0</b></div><div class="sc blue"><span>BLUE</span><b id="tvB">0</b></div></div><div class="tv-hint"></div><div class="tv-bar"></div></div>');
+  function clkState(cd) { return { md: cmode(), brk: app.ui.brk || 3, run: clock.run, el: Math.round(elapsedMs()), cd: cd ? 1 : 0 }; }
+  function clkSend(cd) { if (sync && sync.on && typeof linkSend === 'function') linkSend({ t: 'clk', c: clkState(cd) }); }
+  function clkApply(c) {
+    if (!c || typeof c !== 'object') return;
+    var md = MODES[c.md] ? c.md : 'full', changed = md !== cmode() || (c.brk || 3) !== (app.ui.brk || 3);
+    app.ui.cmode = md; app.ui.brk = Math.max(1, Math.min(15, +c.brk || 3));
+    if (c.cd) { if (!clock.cd) { clock.run = false; clock.base = 0; clearInterval(clock.timer); clock.timer = null; cdStart(false); } }
+    else {
+      if (clock.cd) cdStop();
+      var el = Math.max(0, +c.el || 0), run = !!c.run;
+      if (run !== clock.run || !run || Math.abs(elapsedMs() - el) > 250) {
+        if (run && !clock.run && el < 1500) clock.done = {};
+        if (!run && el === 0) clock.done = {};
+        clock.base = el; clock.t0 = performance.now(); clock.run = run;
+        clearInterval(clock.timer); clock.timer = run ? setInterval(tick, 100) : null;
+        if (!run) sndStop();
+      }
+    }
+    if (changed) render(false); else { renderStatusOnly(); paintClock(); }
+  }
+  /* ---------- big screen: FTC-style timer and scores ---------- */
+  document.body.insertAdjacentHTML('beforeend', '<div id="tv" data-act="clock">' +
+    '<div class="tvtop"><div class="tvbrand"><img src="' + IMG.gforce + '" alt=""><span>G-FORCE 19013 \u00b7 BIOBUZZ</span><em id="tvMeta"></em></div>' +
+    '<div class="tv-tools"><button data-act="sync" id="tvSync"></button><button data-act="snd" id="tvSnd"></button><button data-act="clockreset">Reset</button><button data-act="tvoff">Exit</button></div></div>' +
+    '<div class="tvmain">' +
+    '<div class="tvs red"><span class="al">RED ALLIANCE</span><span class="tn" id="tvRt"></span><b id="tvR">0</b><div class="bd" id="tvRb"></div><span class="rpx" id="tvRr"></span><span class="tvph" id="tvRph"></span></div>' +
+    '<div class="tvc"><div class="tv-ph"></div><div class="tv-tm"></div><div class="tv-hint"></div><div class="tvmodes" id="tvModes" hidden></div></div>' +
+    '<div class="tvs blue"><span class="al">BLUE ALLIANCE</span><span class="tn" id="tvBt"></span><b id="tvB">0</b><div class="bd" id="tvBb"></div><span class="rpx" id="tvBr"></span><span class="tvph" id="tvBph"></span></div></div>' +
+    '<div class="tvfoot"><div class="tvbar"><i class="tv-bar"></i><s style="left:19%"></s><s style="left:24.05%"></s></div><button class="tvlink" id="tvLink" data-act="tvhost">Link 2 scorer phones</button><div class="tvjoin" id="tvJoin" data-act="noop" hidden></div></div>' +
+    '<div class="tvban" id="tvBan" aria-live="polite"></div><div class="tvres" id="tvRes" data-act="resclose" hidden></div></div>');
+  function tvBanner(msg) { var b = $('#tvBan'); if (!b) return; b.textContent = msg; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
   function tvPaint() {
     var el = document.getElementById('tv'); if (!el || !tmp.tv) return;
-    var c = clk();
-    el.classList.toggle('late', !!c.late);
+    var c = clk(), md = c.md;
+    el.classList.toggle('late', !!c.late); el.classList.toggle('end', c.code === 'END'); el.setAttribute('data-phase', c.cdn ? 'READY' : c.code);
     el.querySelector('.tv-ph').textContent = c.label;
     el.querySelector('.tv-tm').textContent = c.cdn ? c.cdn : mmss(c.rem);
-    el.querySelector('.tv-hint').textContent = c.code === 'READY' && !clock.cd ? 'Press OK, Enter or Space to start' : c.code === 'END' ? 'Press OK to reset' : c.hint.replace(/tap to/i, 'press OK to');
-    el.querySelector('.tv-bar').style.width = (c.frac * 100).toFixed(1) + '%';
-    var ev = evaluate(app.m, app.thr); $('#tvR').textContent = ev.red.total; $('#tvB').textContent = ev.blue.total;
-    $('#tvMeta').textContent = '\u00b7 ' + (app.m.type === 'qual' ? 'Q' : 'P') + app.m.matchNo; $('#tvSync').textContent = sync.on ? 'Match ' + sync.code : 'Connect match';
+    el.querySelector('.tv-hint').textContent = c.cdn ? 'Starting\u2026' : c.code === 'END' ? 'Press Space to reset' : c.hint.replace(/^tap to/i, 'Press Space to').replace(/tap to/i, 'Space to');
+    el.querySelector('.tv-bar').style.width = ((md === 'full' ? Math.min(1, c.me / M_END) : c.frac) * 100).toFixed(2) + '%';
+    el.querySelector('.tvbar').classList.toggle('segs', md === 'full');
+    var ev = evaluate(app.m, app.thr);
+    ['red', 'blue'].forEach(function (s) {
+      var r = ev[s], X = s === 'red' ? 'R' : 'B';
+      $('#tv' + X).textContent = r.total;
+      $('#tv' + X + 't').textContent = app.m.teams[s].filter(Boolean).join(' \u00b7 ') || '\u2014';
+      $('#tv' + X + 'b').innerHTML = '<span>Auto</span><b>' + r.auto + '</b><span>TeleOp</span><b>' + r.tele + '</b><span>Penalty</span><b>' + r.fouls + '</b>';
+      $('#tv' + X + 'r').textContent = app.m.type === 'qual' ? 'RP ' + r.rp : (r.dq ? 'DISQUALIFIED' : '');
+      var pv = tmp.tvPrev ? tmp.tvPrev[s] : undefined;
+      if (pv !== undefined && r.total > pv) { var pn = el.querySelector('.tvs.' + s); pn.insertAdjacentHTML('beforeend', '<em class="tvd">+' + (r.total - pv) + '</em>'); var em = pn.lastChild; setTimeout(function () { if (em.parentNode) em.parentNode.removeChild(em); }, 1300); }
+      var phEl = $('#tv' + X + 'ph'), roles = sync.on && sync.host ? conns.filter(function (x) { return x.open; }).map(function (x) { return x.role; }) : null;
+      phEl.innerHTML = !roles ? '' : roles.indexOf(s) >= 0 ? '<i class="ok"></i>Scorer phone linked' : '<i></i>Waiting for ' + s + ' scorer phone';
+    });
+    tmp.tvPrev = { red: ev.red.total, blue: ev.blue.total };
+    /* pick what to run, shown before the timer starts */
+    var mp = $('#tvModes'), showModes = !clock.run && !clock.cd && c.e === 0, mk = md + (app.ui.brk || 3);
+    mp.hidden = !showModes;
+    if (showModes && mp.getAttribute('data-k') !== mk) {
+      mp.setAttribute('data-k', mk);
+      mp.innerHTML = ['full', 'auto', 'tele', 'brk'].map(function (k) { return '<button data-act="cmode" data-v="' + k + '" class="' + (md === k ? 'on' : '') + '">' + MODES[k].t + '</button>'; }).join('') +
+        (md === 'brk' ? '<span class="tvbk"><button data-act="brk" data-d="-1" aria-label="Shorter break">\u2212</button><b>' + brkLen() / 60 + ' min</b><button data-act="brk" data-d="1" aria-label="Longer break">+</button></span>' : '');
+    }
+    /* FTC-style call-outs when the phase changes */
+    var stage = c.code + (c.open ? 'o' : '') + (c.late ? 'l' : '');
+    if (tmp.tvStage !== undefined && stage !== tmp.tvStage && clock.run) {
+      var was = tmp.tvStage;
+      tvBanner(c.code === 'AUTO' ? 'AUTONOMOUS' : c.code === 'WAIT' ? 'PICK UP CONTROLLERS' : c.code === 'BREAK' ? 'BREAK STARTED' :
+        c.code === 'TELEOP' ? (c.late && was.indexOf('l') < 0 ? '20 SECONDS LEFT' : c.open && was.indexOf('o') < 0 && was.indexOf('TELEOP') === 0 ? 'FLOWERS OPEN' : was.indexOf('TELEOP') !== 0 ? 'TELEOP \u00b7 DRIVE!' : '') :
+        c.code === 'END' && md === 'brk' ? 'BREAK OVER' : '');
+    }
+    tmp.tvStage = stage;
+    $('#tvLink').hidden = sync.on;
+    /* results screen when the match ends */
+    var rs = $('#tvRes'), showRes = c.code === 'END' && md !== 'brk' && !tmp.resHide;
+    rs.hidden = !showRes;
+    if (showRes) {
+      var w = ev.winner, rows = [['Auto', 'auto'], ['TeleOp', 'tele'], ['Penalty', 'fouls']].concat(app.m.type === 'qual' ? [['RP', 'rp']] : []);
+      rs.className = 'tvres ' + (w === 'red' || w === 'blue' ? w : '');
+      rs.innerHTML = '<div class="tvrc"><span class="k">' + (md === 'full' ? 'Match' : MODES[md].t) + ' result \u00b7 ' + (app.m.type === 'qual' ? 'Qualification ' : 'Playoff ') + app.m.matchNo + '</span>' +
+        '<b class="w">' + (w === 'tie' ? 'TIE' : w === 'review' ? 'REFEREE REVIEW' : cap(w).toUpperCase() + ' WINS') + '</b>' +
+        '<div class="rsc"><span class="r">' + ev.red.total + '</span><span class="b">' + ev.blue.total + '</span></div>' +
+        '<div class="br">' + rows.map(function (x) { return '<b>' + ev.red[x[1]] + '</b><span>' + x[0] + '</span><b>' + ev.blue[x[1]] + '</b>'; }).join('') + '</div>' +
+        '<small>Scores can still change until the scorers finish. Click anywhere to close.</small></div>';
+    }
+    $('#tvMeta').textContent = (app.m.type === 'qual' ? 'Qualification ' : 'Playoff ') + app.m.matchNo;
+    $('#tvSync').textContent = sync.on ? (sync.host ? 'Hosting' : 'Linked') + ' \u00b7 ' + sync.n + ' device' + (sync.n === 1 ? '' : 's') : 'Link phones';
     $('#tvSnd').textContent = 'Sound ' + (sndOn() ? 'on' : 'off');
+    var j = $('#tvJoin'), show = sync.on && sync.host;
+    j.hidden = !show;
+    if (show && j.getAttribute('data-c') !== sync.code) { j.setAttribute('data-c', sync.code); j.innerHTML = '<span>Join code</span><b>' + esc(sync.code) + '</b><span>On a phone: open the scorer \u2192 Link devices \u2192 type this code</span>'; }
   }
   function tvEnter() {
     tmp.tv = true; document.body.classList.add('tvmode'); sndInit(); tvPaint();
@@ -631,6 +796,7 @@ function evaluate(m, thr) {
     if (c.code === 'READY') return 'No match started';
     if (c.code === 'END') return 'Match over';
     if (c.code === 'WAIT') return 'Transition \u00b7 hands off';
+    if (c.code === 'BREAK') return 'Break' + (clock.run ? '' : ' \u00b7 paused');
     return (c.code === 'AUTO' ? 'Autonomous' : (c.open ? 'TeleOp \u00b7 flowers open' : 'TeleOp')) + (clock.run ? '' : ' \u00b7 paused');
   }
   function renderStatusOnly() { var s = $('#statusLine'); if (s) s.textContent = statusText(); }
@@ -682,13 +848,16 @@ function evaluate(m, thr) {
     }).join('') + '</div></div>';
   }
   function clockCard() {
-    return '<button class="livebtn" data-act="sync"' + fk('livebtn') + '>' + syncLabel() + '</button>';
+    var md = cmode();
+    return clockCardOld() + '<div class="seg small cmodes" role="group" aria-label="Timer">' + ['full', 'auto', 'tele', 'brk'].map(function (k) { return '<button aria-pressed="' + (md === k) + '" data-act="cmode" data-v="' + k + '"' + fk('cmode', k) + '>' + MODES[k].t + '</button>'; }).join('') + '</div>' +
+      (md === 'brk' ? '<div class="group" style="padding-block:0"><div class="row"><div class="t"><b>Break length</b><small>minutes \u00b7 a beep 30 seconds before the end</small></div><div class="stepper"><button data-act="brk" data-d="-1" aria-label="Shorter break"' + fk('brk', -1) + '>' + ICON.minus + '</button><output>' + brkLen() / 60 + '</output><button data-act="brk" data-d="1" aria-label="Longer break"' + fk('brk', 1) + '>' + ICON.plus + '</button></div></div></div>' : '') +
+      '<button class="livebtn' + (sync.on && (sync.host || sync.n) ? ' on' : '') + '" data-act="sync"' + fk('livebtn') + '>' + syncLabel() + '</button>';
   }
   function clockCardOld() {
     var c = clk();
     return '<div class="clock-card' + (c.late ? ' late' : '') + '"><button class="ck-main" data-act="clock" aria-label="Start or pause match clock"' + fk('clock') + '>' +
       '<span><span class="ck-title">' + c.label + '</span><span class="ck-hint">' + c.hint + '</span></span><span class="ck-time">' + mmss(c.rem) + '</span></button>' +
-      '<div class="ck-tools"><button data-act="snd" aria-pressed="' + sndOn() + '"' + fk('snd') + '>Sound ' + (sndOn() ? 'on' : 'off') + '</button><button data-act="tv"' + fk('tvbtn') + '>TV timer</button></div>' +
+      '<div class="ck-tools"><button data-act="snd" aria-pressed="' + sndOn() + '"' + fk('snd') + '>Sound ' + (sndOn() ? 'on' : 'off') + '</button><button data-act="tv"' + fk('tvbtn') + '>Full screen timer</button></div>' +
       '<button class="ck-reset" data-act="clockreset"' + (c.e === 0 ? ' hidden' : '') + fk('ckreset') + '>Reset</button>' +
       '<div class="ck-bar" style="width:' + (c.frac * 100).toFixed(1) + '%"></div></div>';
   }
@@ -798,13 +967,13 @@ function evaluate(m, thr) {
       '<p><b>Made by Claude and G-FORCE 19013.</b></p></div>' +
       '<div class="group" style="padding:14px 16px"><h3 class="gt" style="margin-top:0">Credits</h3>' +
       '<p>Made by Claude and G-FORCE 19013.</p>' +
-      '<p>FIRST&reg;, FIRST&reg; Tech Challenge and related names are trademarks of FIRST. This is an unofficial scoring aid and is not affiliated with or endorsed by FIRST.</p>' + (LIVE ? '' : '<p><a href="live.html" style="color:var(--accent)">G-FORCE Live</a> adds the match timer, TV display and sign-in for approved teams.</p>') + '</div>' +
+      '<p>FIRST&reg;, FIRST&reg; Tech Challenge and related names are trademarks of FIRST. This is an unofficial scoring aid and is not affiliated with or endorsed by FIRST.</p>' + '</div>' +
       '<div class="group" style="padding:14px 16px">' +
       '<details><summary><b>Privacy Policy</b></summary>' +
       '<p><b>What we collect:</b> nothing about you. There are no accounts, no sign-up, no ads and no tracking or analytics.</p>' +
       '<p><b>Match data:</b> the scores, notes and settings you enter are saved only in your own browser on your device (local storage) so your work is still there when you reopen the app. We do not receive this data. Clearing your browser data or using Reset removes it.</p>' +
       '<p><b>Third parties:</b> the page loads its fonts from Google Fonts, so Google may receive your IP address and browser details as with any web font. Links to FIRST websites are governed by their own policies.</p>' +
-      '<p><b>Online sync:</b> if we add online sync for shared scoring in future, this policy will be updated to say what is stored and why.</p>' +
+      '<p><b>Linking devices:</b> only when you use Link devices, the page loads the PeerJS library from unpkg.com and uses the free public PeerJS service to introduce your devices to each other. Scores and the timer then go directly between the linked devices. G-FORCE does not receive or store them.</p>' +
       '<p><b>Contact:</b> questions about this policy can be sent to Team G-FORCE 19013.</p></details>' +
       '<details style="margin-top:10px"><summary><b>Terms of Use</b></summary>' +
       '<p>This tool is provided free, as is, with no warranty. Scores are a convenience for practice and scouting; the official scorekeeper and the FIRST Game Manual always decide official results. Please use it with Gracious Professionalism&reg;.</p></details>' +
@@ -1043,6 +1212,11 @@ function evaluate(m, thr) {
         else { tmp.confirmReset = true; clearTimeout(tmp.rh); tmp.rh = setTimeout(function () { tmp.confirmReset = false; if (app.ui.tab === 'total') render(); }, 3500); }
         render(); break;
       case 'sync': syncDialog(); break;
+      case 'noop': break;
+      case 'resclose': tmp.resHide = true; tvPaint(); break;
+      case 'tvhost': sndInit(); linkStart('tv', newCode(), true); break;
+      case 'cmode': if (clock.run || clock.cd) { toast('Pause and reset the timer first'); break; } var MO = ['full', 'auto', 'tele', 'brk']; app.ui.cmode = b.dataset.v || MO[(MO.indexOf(cmode()) + 1) % 4]; clockReset(); render(); break;
+      case 'brk': if (clock.run || clock.cd) { toast('Reset the timer first'); break; } app.ui.brk = Math.max(1, Math.min(15, (app.ui.brk || 3) + (+b.dataset.d))); clockReset(); render(); break;
       case 'about': app.ui.tab = 'total'; render(); var ab = document.getElementById('about'); if (ab) ab.scrollIntoView(); break;
       case 'theme':
         var eff = document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
@@ -1064,13 +1238,16 @@ function evaluate(m, thr) {
 
   if (app.ui.theme) document.documentElement.setAttribute('data-theme', app.ui.theme);
 
-  /* ---------- live sync (Firebase) ---------- */
+  /* ---------- link devices: PeerJS (a free public service) introduces the devices, then they talk directly ---------- */
   var LIVE = false;
-  var FB_CFG = { apiKey: "AIzaSyA3WhxFPEQa4IQoYEnpRYowA7MVdAYuJd4", authDomain: "insider-scoring-3c320.firebaseapp.com", projectId: "insider-scoring-3c320", storageBucket: "insider-scoring-3c320.firebasestorage.app", messagingSenderId: "822288628788", appId: "1:822288628788:web:4893339473bf9ab7151e61", measurementId: "G-6QKP6NPJ1T" };
-  var fdb = null, CFGK = KEY + '-cfg';
-  function fbStart() {
-    try { if (!window.firebase) return false; if (!firebase.apps.length) firebase.initializeApp(FB_CFG); fdb = firebase.firestore(); return true; } catch (e) { return false; }
+  var PFX = 'gforce19013-biobuzz-', PJS = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', CFGK = KEY + '-link';
+  var peer = null, conns = [], hostConn = null, retryT = null;
+  function loadPeer(cb) {
+    if (window.Peer) return cb(true);
+    var s = document.createElement('script'); s.src = PJS; s.onload = function () { cb(!!window.Peer); }; s.onerror = function () { cb(false); };
+    document.head.appendChild(s);
   }
+  function newCode() { var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 5; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
   function pack() {
     var m = app.m;
     return {
@@ -1080,22 +1257,20 @@ function evaluate(m, thr) {
       meta: JSON.stringify({ n: m.matchNo, ty: m.type })
     };
   }
+  function send(c, o) { try { if (c && c.open) c.send(o); } catch (e) {} }
+  function bcast(o, except) { conns.forEach(function (c) { if (c !== except) send(c, o); }); }
+  function linkSend(o) { if (!sync.on) return; if (sync.host) bcast(o); else send(hostConn, o); }
   syncPush = function () {
-    if (!sync.on || sync.role === 'tv' || !fdb) return;
+    if (!sync.on) return;
     clearTimeout(sync.pt);
     sync.pt = setTimeout(function () {
       var f = pack(), up = {}, n = 0;
       ['red', 'blue', 'fl', 'meta'].forEach(function (k) {
-        if ((k === 'red' || k === 'blue') && k !== sync.role) return;
-        if (f[k] !== sync.last[k]) { up[k] = f[k]; n++; }
+        if (!sync.host && (k === 'red' || k === 'blue') && k !== sync.role) return;
+        if (f[k] !== sync.last[k]) { up[k] = f[k]; sync.last[k] = f[k]; n++; }
       });
-      if (!n) return;
-      var sent = Object.assign({}, up);
-      up.ts = firebase.firestore.FieldValue.serverTimestamp(); up.by = sync.role;
-      fdb.collection('matches').doc(sync.code).set(up, { merge: true }).then(function () {
-        Object.keys(sent).forEach(function (k) { sync.last[k] = sent[k]; });
-      }).catch(function (e) { sync.msg = 'Sync error: ' + (e.code || e.message); sdlgPaint(); });
-    }, 350);
+      if (n) linkSend({ t: 'p', d: up });
+    }, 120);
   };
   function applyRemote(d, first) {
     var m = app.m, ch = false;
@@ -1110,101 +1285,111 @@ function evaluate(m, thr) {
     if (typeof d.meta === 'string' && d.meta !== sync.last.meta) { var mt = J('meta'); if (mt) { m.matchNo = mt.n || 1; m.type = mt.ty === 'playoff' ? 'playoff' : 'qual'; sync.last.meta = d.meta; ch = true; } }
     if (ch) render(false);
   }
-  function syncDisconnect(silent) {
-    if (sync.unsub) { try { sync.unsub(); } catch (e) {} sync.unsub = null; }
-    clearTimeout(sync.pt);
-    var was = sync.role;
-    sync.on = false; sync.role = ''; sync.last = {}; sync.msg = '';
-    if (!silent) { try { localStorage.removeItem(CFGK); } catch (e) {} if (was === 'tv') tvExit(); render(false); }
+  function countLink() { sync.n = sync.host ? conns.filter(function (c) { return c.open; }).length : (hostConn && hostConn.open ? 1 : 0); paintLink(); }
+  function paintLink() {
+    sdlgPaint(); tvPaint();
+    document.querySelectorAll('.livebtn').forEach(function (b) { b.textContent = syncLabel(); b.classList.toggle('on', sync.on && (sync.host || sync.n > 0)); });
   }
-  function syncConnect(role, code) {
-    syncDisconnect(true);
-    if (!fdb) { sync.msg = 'Cloud not available. Check your connection.'; return false; }
-    sync.on = true; sync.role = role; sync.code = code; sync.last = {}; sync.msg = 'Connecting\u2026';
-    try { localStorage.setItem(CFGK, JSON.stringify({ role: role, code: code })); } catch (e) {}
+  function onData(c, msg) {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.t === 'hi' && sync.host) { c.role = msg.role; send(c, { t: 'p', d: pack(), first: 1 }); send(c, { t: 'clk', c: clkState() }); countLink(); toast((msg.role === 'tv' ? 'A display' : (msg.role === 'red' ? 'Red' : 'Blue') + ' scorer') + ' joined'); return; }
+    if (msg.t === 'p' && msg.d) { applyRemote(msg.d, !!msg.first && !sync.host); if (sync.host) bcast({ t: 'p', d: msg.d }, c); }
+    else if (msg.t === 'clk') { clkApply(msg.c); if (sync.host) bcast(msg, c); }
+  }
+  function retry() { clearTimeout(retryT); retryT = setTimeout(function () { if (sync.on && !sync.host && peer && !peer.destroyed && !(hostConn && hostConn.open)) joinHost(); }, 3000); }
+  function joinHost() {
+    if (!sync.on || !peer || peer.destroyed) return;
+    var c = peer.connect(PFX + sync.code, { reliable: true }); hostConn = c;
+    c.on('open', function () { sync.msg = 'Linked to code ' + sync.code; send(c, { t: 'hi', role: sync.role }); countLink(); });
+    c.on('data', function (m) { onData(c, m); });
+    c.on('close', function () { if (hostConn === c) { hostConn = null; sync.msg = 'Lost the link. Reconnecting\u2026'; countLink(); retry(); } });
+    c.on('error', function () {});
+  }
+  function linkStart(role, code, host, tries) {
+    linkStop(true);
+    sync.on = true; sync.role = role; sync.code = code; sync.host = host; sync.last = {}; sync.n = 0; sync.msg = 'Connecting\u2026';
     if (role === 'red' || role === 'blue') app.ui.side = role;
-    var first = true;
-    sync.unsub = fdb.collection('matches').doc(code).onSnapshot(function (s) {
-      sync.msg = 'Live';
-      if (s.metadata.hasPendingWrites) { sdlgPaint(); return; }
-      if (!s.exists) { if (first) { first = false; syncPush(); } sdlgPaint(); return; }
-      applyRemote(s.data(), first); first = false; sdlgPaint(); if (tmp.tv) tvPaint();
-    }, function (e) { sync.msg = 'Sync error: ' + (e.code || e.message); sdlgPaint(); });
+    try { localStorage.setItem(CFGK, JSON.stringify({ role: role, code: code, host: host })); } catch (e) {}
+    loadPeer(function (ok) {
+      if (!sync.on || sync.code !== code) return;
+      if (!ok) { sync.msg = 'Could not load the link service. Check the internet connection.'; paintLink(); return; }
+      var p = peer = host ? new Peer(PFX + code) : new Peer();
+      p.on('open', function () {
+        if (host) { sync.msg = 'Hosting. Type code ' + code + ' on the other devices.'; sync.last = pack(); countLink(); }
+        else joinHost();
+      });
+      if (host) p.on('connection', function (c) {
+        conns.push(c);
+        c.on('data', function (m) { onData(c, m); });
+        c.on('close', function () { conns = conns.filter(function (x) { return x !== c; }); countLink(); });
+        c.on('error', function () {});
+      });
+      p.on('disconnected', function () { if (sync.on && peer === p && !p.destroyed) setTimeout(function () { try { if (!p.destroyed) p.reconnect(); } catch (e) {} }, 2000); });
+      p.on('error', function (e) {
+        if (peer !== p) return;
+        if (e.type === 'unavailable-id' && host) {
+          tries = (tries || 0) + 1;
+          if (tries < 4) { sync.msg = 'Getting code ' + code + ' back\u2026'; paintLink(); setTimeout(function () { if (sync.on && sync.code === code) linkStart(role, code, true, tries); }, 3000); }
+          else linkStart(role, newCode(), true);
+          return;
+        }
+        if (e.type === 'peer-unavailable') { sync.msg = 'No host found with code ' + code + '. Check the code and that the host device is open. Retrying\u2026'; paintLink(); retry(); return; }
+        sync.msg = 'Link problem (' + e.type + '). Retrying\u2026'; paintLink(); if (!host) retry();
+      });
+    });
     if (role === 'tv') tvEnter(); else if (tmp.tv) tvExit();
-    render(false);
-    return true;
+    render(false); paintLink();
   }
-  var sd = { role: 'red' };
+  function linkStop(silent) {
+    clearTimeout(retryT); clearTimeout(sync.pt);
+    conns.forEach(function (c) { try { c.close(); } catch (e) {} }); conns = []; hostConn = null;
+    if (peer) { var p = peer; peer = null; try { p.destroy(); } catch (e) {} }
+    var was = sync.role;
+    sync.on = false; sync.role = ''; sync.host = false; sync.last = {}; sync.msg = ''; sync.n = 0;
+    if (!silent) { try { localStorage.removeItem(CFGK); } catch (e) {} if (was === 'tv') tvExit(); render(false); paintLink(); }
+  }
+  setInterval(function () { if (sync.on && sync.host && clock.run) bcast({ t: 'clk', c: clkState() }); }, 4000);
+  var sd = { role: 'tv' };
   function sdlgPaint() {
     var el = document.getElementById('sdlg'); if (!el) return;
     el.querySelectorAll('[data-r]').forEach(function (b) { b.classList.toggle('on', b.dataset.r === sd.role); });
-    el.querySelector('#sMsg').textContent = sync.on ? ('Connected as ' + sync.role.toUpperCase() + ' on match ' + sync.code + ' \u00b7 ' + sync.msg) : (sync.msg || 'Not connected');
+    el.querySelector('#sMsg').textContent = sync.on ? sync.msg + ' \u00b7 ' + sync.n + ' connected' : (sync.msg || 'Not linked');
     el.querySelector('#sOff').hidden = !sync.on;
+    var big = el.querySelector('#sBig'); big.hidden = !(sync.on && sync.host); big.querySelector('b').textContent = sync.code;
   }
   syncDialog = function () {
     var el = document.getElementById('sdlg');
     if (!el) {
-      document.body.insertAdjacentHTML('beforeend', '<div class="ovl" id="sdlg" hidden><div class="ovc"><h3>Live match</h3>' +
-        '<p>One match code for everyone in the match. Red scorer and Blue scorer each score their own alliance and the totals merge live' + (LIVE ? ', and the TV display shows the timer and both scores.' : '.') + ' Use a code only your match uses, like G19013-Q4.</p>' +
-        '<div class="rr"><button data-r="red">Red scorer</button><button data-r="blue">Blue scorer</button>' + (LIVE ? '<button data-r="tv">TV display</button>' : '') + '</div>' +
-        '<input id="sCode" placeholder="MATCH CODE" maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false">' +
-        '<p id="sMsg"></p><div class="ra"><button class="pri" id="sGo">Connect</button><button id="sOff">Disconnect</button><button id="sClose">Close</button>' + (LIVE ? '<button id="sOut">Sign out</button>' : '') + '</div></div></div>');
+      document.body.insertAdjacentHTML('beforeend', '<div class="ovl" id="sdlg" hidden><div class="ovc"><h3>Link devices</h3>' +
+        '<p>Score one match on several devices. One device <b>hosts</b> and gets a code, the others <b>join</b> with that code. Scores and the timer stay in sync on every device.</p>' +
+        '<div class="lab">This device is</div><div class="rr"><button data-r="tv">Laptop / TV display</button><button data-r="red">Red scorer</button><button data-r="blue">Blue scorer</button></div>' +
+        '<div class="ra"><button class="pri" id="sHost">Host and make a code</button></div>' +
+        '<div class="sbig" id="sBig" hidden><span>Code</span><b></b></div>' +
+        '<p style="margin-top:14px">Or join a host with its code:</p>' +
+        '<div class="ra" style="flex-wrap:nowrap"><input id="sCode" placeholder="CODE" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" style="margin:0"><button class="pri" id="sGo" style="flex:none">Join</button></div>' +
+        '<p id="sMsg"></p><div class="ra"><button id="sOff">Unlink</button><button id="sClose">Close</button></div>' +
+        '<p class="note" style="font-size:12px;margin-bottom:0">A free public service (PeerJS) introduces the devices, then they talk directly. Works best on the same WiFi. If strict school or event WiFi blocks it, try a phone hotspot.</p></div></div>');
       el = document.getElementById('sdlg');
       el.querySelectorAll('[data-r]').forEach(function (b) { b.addEventListener('click', function () { sd.role = b.dataset.r; sdlgPaint(); }); });
+      el.querySelector('#sHost').addEventListener('click', function () { sndInit(); linkStart(sd.role, newCode(), true); if (sd.role === 'tv') el.hidden = true; sdlgPaint(); });
       el.querySelector('#sGo').addEventListener('click', function () {
-        var code = el.querySelector('#sCode').value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
-        if (!/^[A-Z0-9-]{4,20}$/.test(code)) { sync.msg = 'Code must be 4-20 letters, numbers or dashes'; sdlgPaint(); return; }
-        if (syncConnect(sd.role, code)) el.hidden = true; else sdlgPaint();
+        var code = el.querySelector('#sCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!/^[A-Z0-9]{4,8}$/.test(code)) { sync.msg = 'Type the code shown on the host device'; sdlgPaint(); return; }
+        sndInit(); linkStart(sd.role, code, false); sdlgPaint();
       });
-      el.querySelector('#sOff').addEventListener('click', function () { syncDisconnect(false); sdlgPaint(); });
+      el.querySelector('#sOff').addEventListener('click', function () { linkStop(false); sdlgPaint(); });
       el.querySelector('#sClose').addEventListener('click', function () { el.hidden = true; });
-      var so = el.querySelector('#sOut'); if (so) so.addEventListener('click', function () { syncDisconnect(false); el.hidden = true; firebase.auth().signOut(); });
     }
-    if (sync.on) { sd.role = sync.role; el.querySelector('#sCode').value = sync.code; }
-    else { try { var c = JSON.parse(localStorage.getItem(CFGK) || 'null'); if (c) { sd.role = c.role; el.querySelector('#sCode').value = c.code; } else if (LIVE && isTV()) sd.role = 'tv'; } catch (e) {} }
+    if (sync.on) { sd.role = sync.role; if (!sync.host) el.querySelector('#sCode').value = sync.code; }
+    else if (sd.role === 'tv' && document.documentElement.getAttribute('data-device') === 'phone') sd.role = 'red';
     el.hidden = false; sdlgPaint();
   };
-  function resumeSync(openIfNone) {
+  function linkResume() {
     var c = null; try { c = JSON.parse(localStorage.getItem(CFGK) || 'null'); } catch (e) {}
-    if (c && /^[A-Z0-9-]{4,20}$/.test(c.code || '') && (c.role === 'red' || c.role === 'blue' || (LIVE && c.role === 'tv'))) syncConnect(c.role, c.code);
-    else if (openIfNone) syncDialog();
-  }
-  /* ---------- sign-in gate (G-FORCE Live only) ---------- */
-  function gate(html) {
-    var g = document.getElementById('gate');
-    if (!g) { document.body.insertAdjacentHTML('beforeend', '<div class="ovl" id="gate"><div class="ovc"></div></div>'); g = document.getElementById('gate'); }
-    g.hidden = false; g.firstChild.innerHTML = '<h3>G-FORCE Live</h3>' + html; return g;
-  }
-  function liveAuthInit() {
-    if (!fbStart() || !firebase.auth) { gate('<p>Could not load Firebase. Check your connection and reload.</p>'); return; }
-    gate('<p>Loading\u2026</p>');
-    var auth = firebase.auth();
-    auth.getRedirectResult().catch(function () {});
-    auth.onAuthStateChanged(function (u) {
-      if (!u) {
-        var g = gate('<p>The match timer, TV display and live two-scorer sync are for G-FORCE 19013 and approved teams. Sign in with your Google account.</p><button class="pri" id="gIn" style="width:100%">Sign in with Google</button><p id="gMsg"></p>');
-        g.querySelector('#gIn').addEventListener('click', function () {
-          var p = new firebase.auth.GoogleAuthProvider();
-          auth.signInWithPopup(p).catch(function (e) {
-            if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) auth.signInWithRedirect(p);
-            else if (e && e.code !== 'auth/popup-closed-by-user') g.querySelector('#gMsg').textContent = 'Sign-in failed: ' + (e.code || e.message);
-          });
-        });
-        return;
-      }
-      var em = (u.email || '').toLowerCase();
-      fdb.collection('allowed').doc(em).get().then(function (s) {
-        if (s.exists) { document.getElementById('gate').hidden = true; resumeSync(true); }
-        else deny(em);
-      }).catch(function () { deny(em); });
-    });
-    function deny(em) {
-      var g = gate('<p><b>' + em.replace(/</g, '') + '</b> is not approved for G-FORCE Live yet. Ask G-FORCE 19013 to add this email, or sign in with a different account.</p><button class="pri" id="gOut" style="width:100%">Sign out</button>');
-      g.querySelector('#gOut').addEventListener('click', function () { auth.signOut(); });
-    }
+    if (c && /^[A-Z0-9]{4,8}$/.test(c.code || '') && /^(red|blue|tv)$/.test(c.role)) linkStart(c.role, c.code, !!c.host);
   }
   render(true);
-  if (fbStart()) resumeSync(false);
+  linkResume();
 })();
 </script>
 
