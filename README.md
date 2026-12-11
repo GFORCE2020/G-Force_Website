@@ -52,11 +52,20 @@ What's in it:
 
 ### The scorer
 
-`scorer.html` is the scorer on its own page, so it can be opened full screen. It needs `scorer.js`, `gf-link.js` and the `assets/scorer/` folder next to it, plus the logo at `assets/img/cf57d021c5c3.png`. If one of those files is missing, the scorer shows a box saying which one instead of a blank page.
+`scorer.html` is the scorer on its own page, so it can be opened full screen. It needs `scorer.js` and `gf-link.js` next to it, and the pictures in `assets/scorer/` and `assets/img/` in the main folder. It also works from a `scorrer` subfolder. The GF logo tab icon is built into `scorer.html`. If a file is missing, the scorer shows a box saying which one instead of a blank page.
 
 - **Scoring:** Auto, TeleOp, Fouls and the Field tabs, ranking-point meters, team stats, undo (`Ctrl+Z`), CSV download and sharing.
-- **Timer:** you can run a full match, just Auto, just TeleOp, or a break (1–15 minutes), with a 3-2-1 countdown and FTC-style sounds.
-  - **Full screen timer:** shows the time, both alliances' scores and the breakdown like a match display, then a results screen at the end.
+- **Timer:** buttons for **Full match**, **Auto** (0:30), **Drivers pick up** (0:08), **TeleOp** (2:00) and **Break** (1–15 minutes).
+  - Turn on more than one part and they run back-to-back: Auto + Drivers pick up (0:38), Drivers pick up + TeleOp (2:08), or all three (Full match, 2:38). A line under the buttons says what will run.
+  - Every timer starts with a spoken 3-2-1.
+  - **Sounds** are the real FTC match sounds: start, end of Auto, "drivers, pick up your controllers", the 3-2-1 before TeleOp, TeleOp start, 1:00 left, endgame and match end. They're built into `scorer.js`. If one can't play, a simple beep plays instead.
+  - The pick-up voice plays as soon as the 8 seconds start; after Auto, it waits for the end-of-Auto buzzer to finish.
+  - **Full screen timer:** shows the time, both alliances' scores and a breakdown like a match display. At the end it shows a detailed results screen.
+- **Saved matches:** **Save and next match** (on the Total tab) keeps the full scoring of the match.
+  - Under **Saved matches**, tap **View** to see every line: leave, park, hive tips, CELL, flowers, NECTAR bonus, garden, fouls and ranking points, with the team numbers.
+  - **Show full screen** shows it on the big screen. On a linked phone the button is **Show on the big screen** and sends it to the linked laptop.
+  - When devices are linked, a match saved on any of them is added to every device's saved list. The laptop's full screen timer and the phones open its details at once.
+  - Matches saved before this update only kept their totals, so they have no details to show.
 - **Linking devices:** one laptop and two scorer phones (Red and Blue) can score one match together.
   1. On the laptop, open **Full screen timer** and tap **Link 2 scorer phones**. It shows a 5-letter code.
   2. On each phone, go to **Link devices**, pick Red or Blue scorer, type the code and tap **Join**.
@@ -339,8 +348,8 @@ All paths below are inside the `simulator/` folder.
 index.html          the whole website in one file (styles, scripts, pictures and blog are inside it)
 assets/img/team/    team member photos (see "Team photos" below)
 assets/img/         the scorer's logo, plus older copies of website pictures
-scorer.html         BIOBUZZ scorer: page layout and styles
-scorer.js           BIOBUZZ scorer: scoring, timer, full screen timer, sounds
+scorer.html         BIOBUZZ scorer: page layout, styles and the GF tab icon
+scorer.js           BIOBUZZ scorer: scoring, timer, full screen timer, match sounds
 gf-link.js          linking the laptop and phones through the relay servers
 assets/scorer/      the scorer's pictures
 simulator/          the FTC simulator
@@ -377,7 +386,7 @@ README.md           you're reading it (website and simulator)
   - **Best look:** a PNG with the background removed (for example with remove.bg), so the person shows on their own without a box behind them.
   - **No re-upload needed:** you don't have to upload `index.html` again; each card picks up its photo by itself. Until a photo is there, the card shows a dotted outline.
 - **New blog article:** the articles are built into `index.html`. Write the new article (title, date, category and text) and have `index.html` rebuilt with it. Never change an old article's published date; mark it as updated when you correct one. When a new manual or Team Update comes out, add it to the version history and mark the old one "Previous".
-- **Scorer:** upload `scorer.html`, `scorer.js` and `gf-link.js` together, so they always match.
+- **Scorer:** upload `scorer.html`, `scorer.js` and `gf-link.js` together into the main folder, so they always match.
 - **New season in the simulator:** see [Adding a future season to the simulator](#adding-a-future-season-to-the-simulator).
 - **Scores and rules:** always check the latest official game manual. The scorer and simulator are only as right as the manual version they were built from.
 
