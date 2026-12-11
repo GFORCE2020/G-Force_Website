@@ -147,7 +147,7 @@
    Counts are approximate: two visits in the very same second can count as one.
    Dev mode is never stored: it lasts only while the panel opened by the secret entry is open.
 
-   GFViews.hit(site)          count this page open ('site' or 'scorer')
+   GFViews.hit(site)          count this page open ('site', 'scorer' or 'sim') and send a still-here signal while it stays open
    GFViews.check(n, e, m)     Promise<boolean>: is this the dev-mode entry (checked as a SHA-256 hash)
    GFViews.activate()         open the dev panel (until it is closed)
    GFViews.devButton()        removes any old DEV button (dev mode no longer stays on)
@@ -158,7 +158,7 @@
   if (!window.GFLink || !GFLink.Mq || !GFLink.relayList) return;
   var ROOT = 'gforce19013/stats/v1/v/', DEVK = 'gf-dev';
   var KEYHASH = 'cad51108b846eb07597ef9e9d60783408d7518eddbe6150f91fea109fb0227be';
-  var SITES = [['site', 'Website'], ['scorer', 'Scorer']];
+  var SITES = [['site', 'Website'], ['scorer', 'Scorer'], ['sim', 'Simulator']];
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   var devOn = false; ls(DEVK, null); /* dev mode is never remembered: only while the panel opened by the secret entry is open */
   function isDev() { return devOn; }
@@ -171,6 +171,7 @@
   /* ---------- count one view ---------- */
   function hit(site) {
     if (isDev() || !window.WebSocket || !/^[a-z]+$/.test(site)) return;
+    try { presence(site); } catch (e) {}
     try { if (sessionStorage.getItem('gf-v-' + site)) return; sessionStorage.setItem('gf-v-' + site, '1'); } catch (e) {}
     var first = !ls('gf-seen-' + site); if (first) ls('gf-seen-' + site, String(Date.now()));
     var base = ROOT + site + '/', keys = ['total', 'd/' + day(), 'dev/' + devType()].concat(first ? ['uniq'] : []);
@@ -195,15 +196,44 @@
     setTimeout(function () { conns.forEach(function (c) { try { c.close(); } catch (e) {} }); }, 15000);
   }
 
-  /* ---------- read every counter (dev panel) ---------- */
+  /* ---------- who's here now: a small "still here" signal while a page is open ---------- */
+  var LIVE = 'gforce19013/stats/v1/live/', me = null;
+  function presence(site) {
+    if (me || !window.WebSocket || !/^[a-z]+$/.test(site)) return;
+    var id = cid().slice(4), topic = LIVE + site + '/' + id, conns = [], tick = null;
+    function body() { return JSON.stringify({ t: Date.now(), d: devType(), a: document.visibilityState === 'hidden' ? 0 : 1 }); }
+    function beat() { conns.forEach(function (c) { if (c.up) c.pub(topic, body(), true); }); }
+    function gone() { clearInterval(tick); document.removeEventListener('visibilitychange', beat); conns.forEach(function (c) { try { if (c.up) c.pub(topic, '', true); c.close(); } catch (e) {} }); conns = []; me = null; }
+    GFLink.relayList.forEach(function (b) {
+      conns.push(GFLink.Mq({ name: b.name, url: b.url, user: b.user, pass: b.pass, id: cid(), sub: LIVE + site + '/~none',
+        will: { topic: topic, payload: '', retain: true }, onUp: function (c) { c.pub(topic, body(), true); } }));
+    });
+    tick = setInterval(beat, 20000);
+    document.addEventListener('visibilitychange', beat);
+    window.addEventListener('pagehide', gone);
+    me = { site: site, stop: gone };
+  }
+
+  /* ---------- read every counter + who's online (dev panel) ---------- */
   function watch(cb) {
-    var data = {}, conns = [], t = null;
-    function fire() { clearTimeout(t); t = setTimeout(function () { cb(data, conns.filter(function (c) { return c.up; }).length, conns.length); }, 150); }
+    var data = {}, live = {}, byRelay = {}, conns = [], t = null;
+    function fire() { clearTimeout(t); t = setTimeout(function () { cb(data, conns.filter(function (c) { return c.up; }).length, conns.length, live); }, 120); }
     GFLink.relayList.forEach(function (b) {
       conns.push(GFLink.Mq({
-        name: b.name, url: b.url, user: b.user, pass: b.pass, id: cid(), sub: ROOT + '#',
+        name: b.name, url: b.url, user: b.user, pass: b.pass, id: cid(), sub: 'gforce19013/stats/v1/#',
         onUp: fire, onDown: fire,
         onMsg: function (topic, p) {
+          if (topic.indexOf(LIVE) === 0) {
+            var r = topic.slice(LIVE.length).split('/'); if (r.length !== 2) return;
+            var o = null; try { o = p ? JSON.parse(p) : null; } catch (e) {}
+            var S = byRelay[r[0]] = byRelay[r[0]] || {}, R = S[r[1]] = S[r[1]] || {};
+            if (o && o.t) R[b.name] = o; else delete R[b.name];
+            /* a person counts as here while any relay still has them */
+            var best = null; Object.keys(R).forEach(function (n) { if (!best || R[n].t > best.t) best = R[n]; });
+            live[r[0]] = live[r[0]] || {}; if (best) live[r[0]][r[1]] = best; else { delete live[r[0]][r[1]]; delete S[r[1]]; }
+            fire(); return;
+          }
+          if (topic.indexOf(ROOT) !== 0) return;
           var rest = topic.slice(ROOT.length), i = rest.indexOf('/'); if (i < 0) return;
           var site = rest.slice(0, i), k = rest.slice(i + 1), n = num(p);
           data[site] = data[site] || {}; data[site][k] = Math.max(data[site][k] || 0, n); fire();
@@ -211,10 +241,35 @@
       }));
     });
     fire();
-    return function () { conns.forEach(function (c) { try { c.close(); } catch (e) {} }); };
+    var tk = setInterval(fire, 5000); /* so people who left without a goodbye drop off */
+    return function () { clearInterval(tk); conns.forEach(function (c) { try { c.close(); } catch (e) {} }); };
   }
 
   /* ---------- dev mode ---------- */
+  function sha256s(str) { /* small synchronous SHA-256, so the check is ready the instant the form is sent */
+    var b = window.TextEncoder ? Array.from(new TextEncoder().encode(str)) : unescape(encodeURIComponent(str)).split('').map(function (c) { return c.charCodeAt(0); });
+    var K = [], H = [], i, j, p = 2, n = 0;
+    function fr(x) { return ((x - Math.floor(x)) * 4294967296) | 0; }
+    while (n < 64) { for (j = 2; j * j <= p; j++) if (p % j === 0) break; if (j * j > p) { if (n < 8) H[n] = fr(Math.pow(p, 1 / 2)); K[n++] = fr(Math.pow(p, 1 / 3)); } p++; }
+    var l = b.length * 8; b.push(0x80); while (b.length % 64 !== 56) b.push(0);
+    for (i = 7; i >= 0; i--) b.push(i > 3 ? 0 : (l >>> (i * 8)) & 255);
+    function r(x, c) { return (x >>> c) | (x << (32 - c)); }
+    for (i = 0; i < b.length; i += 64) {
+      var w = [], a = H.slice(0);
+      for (j = 0; j < 64; j++) {
+        if (j < 16) w[j] = (b[i + j * 4] << 24) | (b[i + j * 4 + 1] << 16) | (b[i + j * 4 + 2] << 8) | b[i + j * 4 + 3];
+        else w[j] = (r(w[j - 2], 17) ^ r(w[j - 2], 19) ^ (w[j - 2] >>> 10)) + w[j - 7] + (r(w[j - 15], 7) ^ r(w[j - 15], 18) ^ (w[j - 15] >>> 3)) + w[j - 16] | 0;
+        var t1 = a[7] + (r(a[4], 6) ^ r(a[4], 11) ^ r(a[4], 25)) + ((a[4] & a[5]) ^ (~a[4] & a[6])) + K[j] + w[j] | 0;
+        var t2 = (r(a[0], 2) ^ r(a[0], 13) ^ r(a[0], 22)) + ((a[0] & a[1]) ^ (a[0] & a[2]) ^ (a[1] & a[2])) | 0;
+        a = [t1 + t2 | 0, a[0], a[1], a[2], a[3] + t1 | 0, a[4], a[5], a[6]];
+      }
+      for (j = 0; j < 8; j++) H[j] = H[j] + a[j] | 0;
+    }
+    return H.map(function (x) { return ('0000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+  }
+  function checkNow(n, e, m) {
+    try { return sha256s([n, e, m].map(function (x) { return String(x || '').trim().toLowerCase(); }).join('|')) === KEYHASH; } catch (x) { return false; }
+  }
   function check(n, e, m) {
     var s = [n, e, m].map(function (x) { return String(x || '').trim().toLowerCase(); }).join('|');
     if (!window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve(false);
@@ -222,56 +277,143 @@
       return Array.from(new Uint8Array(h)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join('') === KEYHASH;
     }, function () { return false; });
   }
-  var CSS = '#gfdevb{position:fixed;left:14px;bottom:14px;z-index:2147483000;font:800 12px/1 system-ui,sans-serif;letter-spacing:.14em;background:#d4ff1a;color:#0b0f00;border:0;border-radius:99px;padding:10px 14px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45)}' +
-    '#gfdev{position:fixed;inset:0;z-index:2147483001;background:rgba(5,6,6,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;color:#f4f4ee}' +
-    '#gfdev .gxp{background:#111110;border:1px solid #2c2c29;border-radius:22px;padding:22px;width:min(980px,100%);max-height:94vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}' +
-    '#gfdev h2{margin:0;font:400 34px/1 Anton,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase}#gfdev h2 b{color:#d4ff1a;font-weight:400}' +
-    '#gfdev .gxtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-bottom:6px}#gfdev .gxst{color:#9a9a92;font-size:13px}#gfdev .gxst i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d4ff1a;margin-right:6px}#gfdev .gxst i.gxoff{background:#ff6b6b}' +
-    '#gfdev .gxg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;margin-top:14px}' +
-    '#gfdev .gxc{background:#171716;border:1px solid #262624;border-radius:18px;padding:16px}#gfdev .gxc h3{margin:0 0 10px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#d4ff1a}' +
-    '#gfdev .gxn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#gfdev .gxn div{background:#0d0d0c;border-radius:12px;padding:10px}#gfdev .gxn b{display:block;font:400 30px/1.05 Anton,Impact,sans-serif}#gfdev .gxn span{font-size:11px;color:#9a9a92;text-transform:uppercase;letter-spacing:.08em}' +
-    '#gfdev .gxbars{display:flex;align-items:flex-end;gap:3px;height:110px;margin:14px 0 4px;border-bottom:1px solid #2c2c29}#gfdev .gxbars i{flex:1;background:#d4ff1a;border-radius:4px 4px 0 0;min-height:2px;opacity:.85;position:relative}#gfdev .gxbars i.gxz{background:#2c2c29}#gfdev .gxbars i:hover{opacity:1}' +
-    '#gfdev .gxax{display:flex;justify-content:space-between;font-size:11px;color:#7a7a72}#gfdev .gxdv{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}#gfdev .gxdv span{background:#0d0d0c;border-radius:99px;padding:5px 11px;font-size:12px;color:#c9c9c0}#gfdev .gxdv b{color:#f4f4ee}' +
-    '#gfdev .gxft{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}#gfdev button{font:700 14px system-ui,sans-serif;border-radius:12px;padding:11px 16px;cursor:pointer;border:1px solid #3a3a36;background:transparent;color:#f4f4ee}#gfdev button.gxpri{background:#d4ff1a;color:#0b0f00;border-color:#d4ff1a}#gfdev .gxnote{color:#7a7a72;font-size:12px;margin:12px 0 0}' +
-    '@media (max-width:560px){#gfdev .gxn{grid-template-columns:repeat(2,1fr)}#gfdev h2{font-size:26px}}';
+  var CSS = '#gfdevb{display:none}' +
+    '#gfdev{position:fixed;inset:0;z-index:2147483001;background:radial-gradient(1200px 600px at 15% -10%,rgba(212,255,26,.16),transparent 60%),radial-gradient(900px 500px at 110% 110%,rgba(80,170,255,.12),transparent 60%),rgba(4,5,5,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:14px;font:15px/1.4 "Space Grotesk",system-ui,-apple-system,Segoe UI,sans-serif;color:#f4f4ee;animation:gxin .35s ease}' +
+    '@keyframes gxin{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}' +
+    '#gfdev *{box-sizing:border-box}#gfdev .gxp{position:relative;background:linear-gradient(180deg,#121211,#0c0c0b);border:1px solid #2a2a27;border-radius:26px;padding:22px;width:min(1120px,100%);max-height:95vh;overflow:auto;box-shadow:0 40px 120px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.04)}' +
+    '#gfdev .gxp:before{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%)}' +
+    '#gfdev h2{margin:0;font:400 clamp(28px,4.4vw,44px)/1 Anton,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase}#gfdev h2 b{font-weight:400;background:linear-gradient(90deg,#d4ff1a,#7dffb0);-webkit-background-clip:text;background-clip:text;color:transparent}' +
+    '#gfdev .gxtop{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}' +
+    '#gfdev .gxst{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#bdbdb4;background:#161615;border:1px solid #2a2a27;border-radius:99px;padding:7px 12px}#gfdev .gxst i{width:8px;height:8px;border-radius:50%;background:#ff6b6b}#gfdev .gxst.on i{background:#d4ff1a;box-shadow:0 0 0 0 rgba(212,255,26,.7);animation:gxp 1.6s infinite}' +
+    '@keyframes gxp{0%{box-shadow:0 0 0 0 rgba(212,255,26,.6)}70%{box-shadow:0 0 0 10px rgba(212,255,26,0)}100%{box-shadow:0 0 0 0 rgba(212,255,26,0)}}' +
+    '#gfdev .gxhero{position:relative;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;margin-top:18px}' +
+    '#gfdev .gxbig{border-radius:20px;padding:18px 20px;background:#151514;border:1px solid #262624;overflow:hidden;position:relative}' +
+    '#gfdev .gxbig.live{background:linear-gradient(135deg,rgba(212,255,26,.18),rgba(212,255,26,.03) 60%),#141413;border-color:rgba(212,255,26,.45)}' +
+    '#gfdev .gxbig small{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a9a9a0}#gfdev .gxbig.live small{color:#d4ff1a}' +
+    '#gfdev .gxdot{width:10px;height:10px;border-radius:50%;background:#d4ff1a;animation:gxp 1.4s infinite}' +
+    '#gfdev .gxbig b{display:block;font:400 clamp(52px,8vw,84px)/1 Anton,Impact,sans-serif;margin-top:6px;font-variant-numeric:tabular-nums}' +
+    '#gfdev .gxbig .gxsub{font-size:13px;color:#a9a9a0;margin-top:4px}#gfdev .gxchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}#gfdev .gxchips span{font-size:12px;background:rgba(0,0,0,.35);border:1px solid #2c2c29;border-radius:99px;padding:4px 10px}#gfdev .gxchips span b{font:700 12px system-ui;display:inline;margin:0;color:#d4ff1a}' +
+    '#gfdev .gxmain{position:relative;display:grid;grid-template-columns:1fr 300px;gap:12px;margin-top:12px}' +
+    '#gfdev .gxg{display:grid;gap:12px}' +
+    '#gfdev .gxc{background:#151514;border:1px solid #262624;border-radius:20px;padding:16px;transition:border-color .3s}#gfdev .gxc.ping{border-color:#d4ff1a}' +
+    '#gfdev .gxch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}#gfdev .gxch h3{margin:0;font:400 22px/1 Anton,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase}' +
+    '#gfdev .gxon{font-size:12px;border-radius:99px;padding:5px 10px;background:#1e1e1c;color:#8c8c84;display:inline-flex;align-items:center;gap:6px}#gfdev .gxon i{width:7px;height:7px;border-radius:50%;background:#55554f}#gfdev .gxon.y{background:rgba(212,255,26,.13);color:#d4ff1a}#gfdev .gxon.y i{background:#d4ff1a;animation:gxp 1.4s infinite}' +
+    '#gfdev .gxn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#gfdev .gxn div{background:#0e0e0d;border:1px solid #1f1f1d;border-radius:14px;padding:10px 12px}#gfdev .gxn b{display:block;font:400 30px/1.05 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums;transition:color .4s}#gfdev .gxn b.up{color:#d4ff1a}#gfdev .gxn span{font-size:10.5px;color:#8f8f87;text-transform:uppercase;letter-spacing:.1em}' +
+    '#gfdev .gxchart{position:relative;margin:12px 0 2px;height:92px}#gfdev .gxchart svg{width:100%;height:100%;display:block;overflow:visible}#gfdev .gxax{display:flex;justify-content:space-between;font-size:11px;color:#6f6f68;margin-top:4px}' +
+    '#gfdev .gxdv{margin-top:12px}#gfdev .gxbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#1f1f1d}#gfdev .gxbar i{display:block;height:100%;transition:width .6s}#gfdev .gxleg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#a9a9a0;margin-top:7px}#gfdev .gxleg em{font-style:normal;display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}#gfdev .gxleg b{color:#f4f4ee}' +
+    '#gfdev .gxfeed{background:#151514;border:1px solid #262624;border-radius:20px;padding:16px;display:flex;flex-direction:column;min-height:240px}#gfdev .gxfeed h3{margin:0 0 10px;font:400 22px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em}' +
+    '#gfdev .gxfeed ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:520px}#gfdev .gxfeed li{display:flex;gap:10px;align-items:flex-start;font-size:13px;background:#0e0e0d;border:1px solid #1f1f1d;border-radius:12px;padding:8px 10px;animation:gxli .45s ease}#gfdev .gxfeed li span{flex:1}#gfdev .gxfeed li time{color:#6f6f68;font-size:11px;white-space:nowrap}' +
+    '#gfdev .gxfeed li.in{border-color:rgba(212,255,26,.35)}#gfdev .gxfeed li.v{border-color:rgba(125,200,255,.3)}#gfdev .gxfeed .gxempty{color:#6f6f68;font-size:13px}' +
+    '@keyframes gxli{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}' +
+    '#gfdev .gxextra{position:relative;margin-top:12px}#gfdev .gxft{position:relative;display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center;justify-content:space-between}' +
+    '#gfdev button.gxpri{font:700 14px system-ui,sans-serif;border-radius:99px;padding:12px 20px;cursor:pointer;border:0;background:#d4ff1a;color:#0b0f00}#gfdev .gxnote{color:#6f6f68;font-size:12px;margin:0;max-width:640px}' +
+    '@media (max-width:900px){#gfdev .gxmain{grid-template-columns:1fr}#gfdev .gxhero{grid-template-columns:1fr 1fr}#gfdev .gxbig.live{grid-column:1/-1}}' +
+    '@media (max-width:560px){#gfdev .gxp{padding:16px;border-radius:20px}#gfdev .gxn{grid-template-columns:repeat(2,1fr)}}' +
+    '@media (prefers-reduced-motion:reduce){#gfdev *{animation:none!important;transition:none!important}}';
   function style() { if (!document.getElementById('gfdevcss')) { var s = document.createElement('style'); s.id = 'gfdevcss'; s.textContent = CSS; document.head.appendChild(s); } }
   function devButton() { var b = document.getElementById('gfdevb'); if (b) b.remove(); }
-  var stop = null;
-  function siteCard(label, d) {
-    d = d || {}; var today = day(), days = [], i, mx = 1, wk = 0, mo = 0;
-    for (i = 29; i >= 0; i--) { var dt = day(new Date(Date.now() - i * 864e5)), v = d['d/' + dt] || 0; days.push([dt, v]); mx = Math.max(mx, v); if (i < 7) wk += v; mo += v; }
-    var dv = ['phone', 'tablet', 'desktop'].map(function (k) { return '<span>' + { phone: 'Phones', tablet: 'Tablets', desktop: 'Computers' }[k] + ' <b>' + (d['dev/' + k] || 0) + '</b></span>'; }).join('');
-    return '<div class="gxc"><h3>' + label + '</h3><div class="gxn">' +
-      '<div><b>' + (d.total || 0) + '</b><span>Total views</span></div><div><b>' + (d.uniq || 0) + '</b><span>Unique visitors</span></div>' +
-      '<div><b>' + (d['d/' + today] || 0) + '</b><span>Today</span></div><div><b>' + wk + '</b><span>Last 7 days</span></div></div>' +
-      '<div class="gxbars" aria-label="Views per day, last 30 days">' + days.map(function (x) { return '<i class="' + (x[1] ? '' : 'gxz') + '" style="height:' + Math.max(2, Math.round(x[1] / mx * 100)) + '%" title="' + x[0] + ': ' + x[1] + ' view' + (x[1] === 1 ? '' : 's') + '"></i>'; }).join('') + '</div>' +
-      '<div class="gxax"><span>' + days[0][0].slice(5) + '</span><span>30 days · ' + mo + ' views</span><span>Today</span></div><div class="gxdv">' + dv + '</div></div>';
+  var stop = null, FRESH = 60000;
+  var DEVN = { phone: 'phone', tablet: 'tablet', desktop: 'computer' }, DEVC = { phone: '#d4ff1a', tablet: '#7dffb0', desktop: '#6fb8ff' };
+  function ago(t) { var s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 5 ? 'just now' : s < 60 ? s + 's ago' : s < 3600 ? Math.floor(s / 60) + 'm ago' : Math.floor(s / 3600) + 'h ago'; }
+  /* animated numbers: each <b data-k> counts up to its new value */
+  function setNum(root, k, v) {
+    var el = root.querySelector('[data-k="' + k + '"]'); if (!el) return;
+    var from = +el.getAttribute('data-v') || 0; if (from === v && el.textContent !== '') return;
+    el.setAttribute('data-v', v);
+    if (v > from && el.textContent !== '–') { el.classList.add('up'); setTimeout(function () { el.classList.remove('up'); }, 1400); }
+    var t0 = performance.now(), dur = Math.min(900, 250 + Math.abs(v - from) * 40);
+    (function step(t) { var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(from + (v - from) * e).toLocaleString('en-IN'); if (p < 1) requestAnimationFrame(step); })(t0);
   }
-  function panel() {
-    style(); var el = document.getElementById('gfdev');
-    if (!el) {
-      el = document.createElement('div'); el.id = 'gfdev'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Dev mode');
-      el.innerHTML = '<div class="gxp"><div class="gxtop"><h2>G-FORCE <b>dev mode</b></h2><span class="gxst" id="gfdevst"><i class="gxoff"></i>Connecting to the relays…</span></div><div class="gxg" id="gfdevg"></div>' +
-        '<p class="gxnote">Counts are anonymous and approximate, kept on the free public relays (EMQX, HiveMQ, shiftr.io); each tab session counts once. Days are India time. Dev mode ends when you close this panel; enter the details in the contact form again to reopen it.</p>' +
-        '<div class="gxft"><button class="gxpri" data-x="close">Close and exit dev mode</button></div></div>';
-      document.body.appendChild(el);
-      el.addEventListener('click', function (e) {
-        var x = e.target.getAttribute && e.target.getAttribute('data-x');
-        if (e.target === el || x === 'close') close();
-        
+  function chart(days, gid) {
+    var mx = 1, W = 300, H = 92, n = days.length, pts = [];
+    days.forEach(function (x) { mx = Math.max(mx, x[1]); });
+    days.forEach(function (x, i) { pts.push([+(i / (n - 1) * W).toFixed(1), +(H - 6 - x[1] / mx * (H - 14)).toFixed(1)]); });
+    var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0] + ' ' + p[1]; }).join(' ');
+    var last = pts[n - 1];
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-label="Views per day, last 30 days"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4ff1a" stop-opacity=".45"/><stop offset="1" stop-color="#d4ff1a" stop-opacity="0"/></linearGradient></defs>' +
+      [.25, .5, .75].map(function (f) { return '<line x1="0" x2="' + W + '" y1="' + (H * f) + '" y2="' + (H * f) + '" stroke="#232321" stroke-width="1" vector-effect="non-scaling-stroke"/>'; }).join('') +
+      '<path d="' + line + ' L' + W + ' ' + H + ' L0 ' + H + ' Z" fill="url(#' + gid + ')"/><path d="' + line + '" fill="none" stroke="#d4ff1a" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+      days.map(function (x, i) { return '<rect x="' + (pts[i][0] - W / n / 2) + '" y="0" width="' + (W / n) + '" height="' + H + '" fill="transparent"><title>' + x[0] + ': ' + x[1] + ' view' + (x[1] === 1 ? '' : 's') + '</title></rect>'; }).join('') +
+      '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="3.5" fill="#d4ff1a" vector-effect="non-scaling-stroke"/></svg>';
+  }
+  function panel(opts) {
+    opts = opts || {}; style();
+    var old = document.getElementById('gfdev'); if (old) old.remove();
+    var el = document.createElement('div'); el.id = 'gfdev'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Dev mode');
+    var cards = SITES.map(function (s) {
+      return '<div class="gxc" data-site="' + s[0] + '"><div class="gxch"><h3>' + s[1] + '</h3><span class="gxon" data-on><i></i><span>0 online</span></span></div><div class="gxn">' +
+        '<div><b data-k="' + s[0] + ':total">–</b><span>Total views</span></div><div><b data-k="' + s[0] + ':uniq">–</b><span>Unique visitors</span></div>' +
+        '<div><b data-k="' + s[0] + ':today">–</b><span>Today</span></div><div><b data-k="' + s[0] + ':wk">–</b><span>Last 7 days</span></div></div>' +
+        '<div class="gxchart" data-chart></div><div class="gxax"><span data-ax0></span><span data-axm></span><span>Today</span></div>' +
+        '<div class="gxdv"><div class="gxbar" data-bar></div><div class="gxleg" data-leg></div></div></div>';
+    }).join('');
+    el.innerHTML = '<div class="gxp"><div class="gxtop"><h2>G-FORCE <b>dev mode</b></h2><span class="gxst" id="gfdevst"><i></i><span>Connecting…</span></span></div>' +
+      '<div class="gxhero"><div class="gxbig live"><small><span class="gxdot"></span>Online right now</small><b data-k="all:live">0</b><div class="gxsub" data-livesub>Waiting for the relays…</div><div class="gxchips" data-livechips></div></div>' +
+      '<div class="gxbig"><small>Views today · all</small><b data-k="all:today">–</b><div class="gxsub" data-todaysub>&nbsp;</div></div>' +
+      '<div class="gxbig"><small>All-time views</small><b data-k="all:total">–</b><div class="gxsub" data-totalsub>&nbsp;</div></div></div>' +
+      '<div class="gxmain"><div class="gxg">' + cards + '</div><div class="gxfeed"><h3>Live activity</h3><ol data-feed><li class="gxempty" style="border:0;background:none;padding:0">Things will appear here as people open, leave and view the pages.</li></ol></div></div>' +
+      '<div class="gxextra" data-extra>' + (opts.extra || '') + '</div>' +
+      '<div class="gxft"><p class="gxnote">Live from the free public relays (EMQX, HiveMQ, shiftr.io). Anonymous and approximate: each browser tab counts as one view; “online” means a page sent a still-here signal in the last minute (it sends one every 20 s). Days are India time. Dev mode ends when you close this panel.</p><button class="gxpri" data-x="close">Close and exit dev mode</button></div></div>';
+    document.body.appendChild(el);
+    var feed = el.querySelector('[data-feed]'), feedN = 0, settled = false, prevTot = {}, prevLive = {};
+    setTimeout(function () { settled = true; }, 4000);
+    function log(cls, txt) {
+      if (!settled) return;
+      if (!feedN) feed.innerHTML = '';
+      var li = document.createElement('li'); li.className = cls; li.setAttribute('data-t', Date.now());
+      li.innerHTML = '<span>' + txt + '</span><time>just now</time>'; feed.insertBefore(li, feed.firstChild); feedN++;
+      while (feed.children.length > 40) feed.removeChild(feed.lastChild);
+    }
+    var agoT = setInterval(function () { [].forEach.call(feed.querySelectorAll('li[data-t]'), function (li) { li.querySelector('time').textContent = ago(+li.getAttribute('data-t')); }); }, 5000);
+    function paint(data, up, total, live) {
+      if (!document.body.contains(el)) return;
+      live = live || {}; var now = Date.now(), today = day(), allLive = 0, looking = 0, allToday = 0, allTotal = 0, chips = [];
+      var st = el.querySelector('#gfdevst'); st.className = 'gxst' + (up ? ' on' : ''); st.lastChild.textContent = up ? 'Live · ' + up + '/' + total + ' relays' : 'Connecting…';
+      SITES.forEach(function (s, si) {
+        var k = s[0], d = data[k] || {}, c = el.querySelector('[data-site="' + k + '"]');
+        var L = live[k] || {}, on = 0, act = 0, cur = {};
+        Object.keys(L).forEach(function (id) { var o = L[id]; if (o && now - o.t < FRESH) { on++; if (o.a) act++; cur[id] = o; } });
+        Object.keys(cur).forEach(function (id) { if (!prevLive[k] || !prevLive[k][id]) log('in', '<b>Someone opened the ' + s[1] + '</b> on a ' + (DEVN[cur[id].d] || 'device')); });
+        if (prevLive[k]) Object.keys(prevLive[k]).forEach(function (id) { if (!cur[id]) log('', 'Someone left the ' + s[1]); });
+        prevLive[k] = cur;
+        if (prevTot[k] !== undefined && (d.total || 0) > prevTot[k]) { log('v', '+' + ((d.total || 0) - prevTot[k]) + ' view on the ' + s[1] + ' · now ' + (d.total || 0).toLocaleString('en-IN')); c.classList.add('ping'); setTimeout(function () { c.classList.remove('ping'); }, 1500); }
+        if (up) prevTot[k] = d.total || 0;
+        allLive += on; looking += act; if (on) chips.push('<span>' + s[1] + ' <b>' + on + '</b></span>');
+        var days = [], wk = 0, mo = 0;
+        for (var i = 29; i >= 0; i--) { var dt = day(new Date(now - i * 864e5)), v = d['d/' + dt] || 0; days.push([dt, v]); if (i < 7) wk += v; mo += v; }
+        allToday += d['d/' + today] || 0; allTotal += d.total || 0;
+        setNum(c, k + ':total', d.total || 0); setNum(c, k + ':uniq', d.uniq || 0); setNum(c, k + ':today', d['d/' + today] || 0); setNum(c, k + ':wk', wk);
+        var sig = days.map(function (x) { return x[1]; }).join(',');
+        var ch = c.querySelector('[data-chart]'); if (ch.getAttribute('data-sig') !== sig) { ch.setAttribute('data-sig', sig); ch.innerHTML = chart(days, 'gxg' + si); }
+        c.querySelector('[data-ax0]').textContent = days[0][0].slice(5); c.querySelector('[data-axm]').textContent = '30 days · ' + mo.toLocaleString('en-IN') + ' views';
+        var pill = c.querySelector('[data-on]'); pill.className = 'gxon' + (on ? ' y' : ''); pill.lastChild.textContent = on + ' online';
+        var dv = ['phone', 'tablet', 'desktop'], sum = 0; dv.forEach(function (x) { sum += d['dev/' + x] || 0; });
+        c.querySelector('[data-bar]').innerHTML = dv.map(function (x) { return '<i style="width:' + (sum ? (d['dev/' + x] || 0) / sum * 100 : 0) + '%;background:' + DEVC[x] + '"></i>'; }).join('');
+        c.querySelector('[data-leg]').innerHTML = dv.map(function (x) { return '<span><em style="background:' + DEVC[x] + '"></em>' + { phone: 'Phones', tablet: 'Tablets', desktop: 'Computers' }[x] + ' <b>' + (d['dev/' + x] || 0) + '</b></span>'; }).join('');
       });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('gfdev')) close(); });
+      setNum(el, 'all:live', allLive); setNum(el, 'all:today', allToday); setNum(el, 'all:total', allTotal);
+      el.querySelector('[data-livesub]').textContent = up ? (allLive ? looking + ' looking at the page · ' + (allLive - looking) + ' in another tab' : 'Nobody else is on right now') : 'Waiting for the relays…';
+      el.querySelector('[data-livechips]').innerHTML = chips.join('');
+      el.querySelector('[data-todaysub]').textContent = 'Website, scorer and simulator';
+      el.querySelector('[data-totalsub]').textContent = SITES.map(function (s) { return s[1] + ' ' + ((data[s[0]] || {}).total || 0).toLocaleString('en-IN'); }).join(' · ');
     }
-    function paint(data, up, total) {
-      var g = document.getElementById('gfdevg'), st = document.getElementById('gfdevst'); if (!g) return;
-      g.innerHTML = SITES.map(function (s) { return siteCard(s[1], data[s[0]]); }).join('');
-      st.innerHTML = '<i class="' + (up ? '' : 'gxoff') + '"></i>' + (up ? 'Live · ' + up + ' of ' + total + ' relays' : 'Connecting to the relays…');
-    }
-    paint({}, 0, 3);
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    function close() { devOn = false; clearInterval(agoT); if (stop) { stop(); stop = null; } document.removeEventListener('keydown', onKey); if (el.parentNode) el.remove(); if (opts.onClose) try { opts.onClose(); } catch (e) {} }
+    el.addEventListener('click', function (e) { var x = e.target.getAttribute && e.target.getAttribute('data-x'); if (e.target === el || x === 'close') close(); });
+    document.addEventListener('keydown', onKey);
+    if (opts.onMount) try { opts.onMount(el.querySelector('[data-extra]'), close); } catch (e) {}
     if (stop) stop(); stop = watch(paint);
-    function close() { devOn = false; if (stop) { stop(); stop = null; } var p = document.getElementById('gfdev'); if (p) p.remove(); }
+    return close;
   }
-  function activate() { devOn = true; panel(); }
+  function activate(opts) { devOn = true; if (me) me.stop(); return panel(opts); }
 
-  window.GFViews = { hit: hit, check: check, activate: activate, devButton: devButton, panel: panel, isDev: isDev, watch: watch };
+  /* any <form data-gfdev> with fields gn, ge, gc (name, email, code) opens dev mode, e.g. in the scorer */
+  document.addEventListener('submit', function (ev) {
+    var f = ev.target; if (!f || !f.getAttribute || f.getAttribute('data-gfdev') === null) return;
+    ev.preventDefault(); var el = f.elements, msg = f.querySelector('[data-gfmsg]');
+    var ok = el.gn && el.ge && el.gc && checkNow(el.gn.value, el.ge.value, el.gc.value);
+    if (ok) { f.reset(); if (msg) msg.textContent = ''; activate(); return; }
+    if (msg) { msg.textContent = 'Checking…'; setTimeout(function () { msg.textContent = 'Not recognised.'; }, 900); }
+  }, true);
+  window.GFViews = { hit: hit, check: check, checkNow: checkNow, activate: activate, devButton: devButton, panel: panel, isDev: isDev, watch: watch };
 })();
