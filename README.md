@@ -6,6 +6,8 @@ We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our web
 **Simulator:** https://gforce2020.github.io/G-Force_Website/simulator/
 **Instagram:** [@gforce_19013](https://www.instagram.com/gforce_19013/) · **YouTube:** [@ftcgforce19013](https://www.youtube.com/@ftcgforce19013) · **FTC Scout:** [Team 19013](https://ftcscout.org/teams/19013)
 
+**Contents:** [Who we are](#who-we-are) · [The website](#the-website) · [The scorer](#the-scorer) · [The simulator](#the-simulator) · [Simulator controls](#controls) · [Troubleshooting](#troubleshooting) · [Files](#files) · [Updating things](#updating-things)
+
 ---
 
 ## Who we are
@@ -31,68 +33,352 @@ Full results for every event are linked from the site's Awards and Calendar page
 
 ## The website
 
-No frameworks and no build step. `index.html` is the page, with its styles in `css/`, its script in `js/` and its pictures in `assets/img/`. GitHub Pages serves it as-is.
+No frameworks and no build step. `index.html` is the whole website in one file: its styles, scripts, pictures and blog articles are all inside it. GitHub Pages serves it as-is.
 
 What's in it:
 
-- **Know G-Force:** about us, the awards "trophy room", a season-by-season calendar with links to each event, the team (click a name to open that person's page) and our mentors.
+- **Know G-Force:** about us, the awards "trophy room", a season-by-season calendar with links to each event, the team and our mentors.
+  - **Team:** everyone is in one grid with the same size of card, and captains and leads are in green. Click a card to open that person's page.
 - **Meet the Bots:** Orbitron and Cheetah, our two DECODE robots. Spin the CAD, read the engineering breakdown, see the specs.
 - **Artifacts:**
   - **Scorer:** a BIOBUZZ match calculator for any team. It's an estimate, not an official score.
   - **Game:** an info page for the simulator, with a Play button.
-- **Blog:** FTC news and updates. Rule changes between manual versions (what changed, why it matters, what to do), a manual version history, team news, search and category filters.
-- **Videos:** every upload from our YouTube channel, the Houston livestreams, and filters by season and type, plus search.
+  - **Blog:** FTC news and updates. Rule changes between manual versions (what changed, why it matters, what to do), a manual version history, team news, search and category filters.
 - **About FIRST:** what FIRST, FTC and the CANOPY season are, and how this year's game scores.
-- **Community:** our outreach, sponsors, people we've met and our research papers.
+- **Community:**
+  - **Feed and Videos:** our posts, plus every upload from our YouTube channel and the Houston livestreams, with filters by season and type and a search box.
+  - **The rest:** our outreach, sponsors, people we've met and our research papers.
 - **Contact:** email, Instagram, our address and a message form that opens Gmail or your email app.
 
-`scorer.html` is the scorer on its own page, so it can be opened full screen.
+### The scorer
+
+`scorer.html` is the scorer on its own page, so it can be opened full screen. It needs `scorer.js`, `gf-link.js` and the `assets/scorer/` folder next to it, plus the logo at `assets/img/cf57d021c5c3.png`. If one of those files is missing, the scorer shows a box saying which one instead of a blank page.
+
+- **Scoring:** Auto, TeleOp, Fouls and the Field tabs, ranking-point meters, team stats, undo (`Ctrl+Z`), CSV download and sharing.
+- **Timer:** you can run a full match, just Auto, just TeleOp, or a break (1–15 minutes), with a 3-2-1 countdown and FTC-style sounds.
+  - **Full screen timer:** shows the time, both alliances' scores and the breakdown like a match display, then a results screen at the end.
+- **Linking devices:** one laptop and two scorer phones (Red and Blue) can score one match together.
+  1. On the laptop, open **Full screen timer** and tap **Link 2 scorer phones**. It shows a 5-letter code.
+  2. On each phone, go to **Link devices**, pick Red or Blue scorer, type the code and tap **Join**.
+
+  Scores, team numbers and the timer then stay in step on all three. The link needs internet, on WiFi or mobile data. It goes through three free public relay servers at once (EMQX, HiveMQ and shiftr.io), so if one is down or blocked the others carry on. Some school and event WiFi blocks all three; if it won't connect, switch the phones to mobile data. Anyone who knows the code can see that match.
 
 ---
 
 ## The simulator
 
-It's in [`simulator/`](simulator/). It's a 3D FTC practice tool that runs in the browser, written in plain HTML, CSS and JavaScript with Three.js. Nothing to install, and nothing gets uploaded anywhere.
+Practise FTC driving, autos and matches on a real-size 3D field, right in your browser. Nothing to install, no account, and nothing gets uploaded.
 
-You can:
+**▶ Play now:** https://gforce2020.github.io/G-Force_Website/simulator/
 
-- **Drive** a robot on the CENTERSTAGE, INTO THE DEEP, DECODE and BIOBUZZ fields, using a keyboard, touchscreen or game controller (Xbox, PlayStation or generic).
-- **Draw a path** on the field and watch the robot follow it, the same way you'd plan an auto.
-- **Play a match:** 30 s auto, 2:00 teleop, with each season's own scoring.
-- **Take on challenges:** sprints, scoring blitzes, auto runs and precision parking.
-- **Build your own field** with goals, zones, ramps, gates and conveyors, then play it.
-- **Set up your robot:** size, drivetrain, speed, intake, lift, arm and claw.
-- **Export** a PNG of your path or record a WebM video of the run.
+| | | | |
+|:---:|:---:|:---:|:---:|
+| [![BIOBUZZ](simulator/assets/previews/biobuzz.jpg)](https://gforce2020.github.io/G-Force_Website/simulator/seasons/biobuzz.html) | [![DECODE](simulator/assets/previews/decode.jpg)](https://gforce2020.github.io/G-Force_Website/simulator/seasons/decode.html) | [![INTO THE DEEP](simulator/assets/previews/into-the-deep.jpg)](https://gforce2020.github.io/G-Force_Website/simulator/seasons/into-the-deep.html) | [![CENTERSTAGE](simulator/assets/previews/centerstage.jpg)](https://gforce2020.github.io/G-Force_Website/simulator/seasons/centerstage.html) |
+| **[BIOBUZZ](https://gforce2020.github.io/G-Force_Website/simulator/seasons/biobuzz.html)** · 2026–27 | **[DECODE](https://gforce2020.github.io/G-Force_Website/simulator/seasons/decode.html)** · 2025–26 | **[INTO THE DEEP](https://gforce2020.github.io/G-Force_Website/simulator/seasons/into-the-deep.html)** · 2024–25 | **[CENTERSTAGE](https://gforce2020.github.io/G-Force_Website/simulator/seasons/centerstage.html)** · 2023–24 |
 
-Quick keys: `WASD` drive · `Q`/`E` rotate · `Shift` boost · `Space` stop · `F` intake · `G` score · `C` camera · `R` reset · `Esc` pause. Everything can be remapped in Settings.
+> It's an **unofficial practice tool**, not a *FIRST* product. Scores are practice estimates for one robot, with no opponents and no fouls.
 
-It's an unofficial practice tool, not a *FIRST* product. Fields follow the official game manuals, and anything we had to measure off a drawing or simplify is listed on each season's **Field info** panel. The full feature list, sources and how to add a new season are in [`simulator/README.md`](simulator/README.md).
+### Quick start
 
-Best in Chrome or Edge. It needs WebGL.
+1. Open the [simulator](https://gforce2020.github.io/G-Force_Website/simulator/) in **Chrome or Edge**.
+2. Pick a season, then **Drive robot** for free practice or **Play** for a full match.
+3. Drive with `W` `A` `S` `D`, turn with `Q` / `E`, intake with `F` and score with `G`. A controller or touch screen works too.
+
+---
+
+### Controls
+
+#### Keyboard
+
+| Key | Action | Key | Action |
+|---|---|---|---|
+| `W` `A` `S` `D` / arrows | Drive | `F` | Intake |
+| `Q` / `E` | Rotate | `G` | Score |
+| `Shift` | Boost | `H` | Alternate score |
+| `Space` | Stop | `X` | Interact (gates and so on) |
+| `R` | Reset robot | `M` | Use the selected mechanism |
+| `C` | Change camera | `N` | Next mechanism |
+| `Esc` | Pause | `U` / `J` | Lift up / down |
+| `B` | Emergency stop | `I` / `K` | Arm up / down |
+| | | `V` | Claw |
+| | | `T` | Attachment |
+
+Every key can be remapped in **Settings**. "Previous mechanism" has no key until you set one.
+
+#### Controller
+
+Xbox, DualShock, DualSense and generic USB or Bluetooth pads work through the browser's Gamepad API.
+
+| Control | Action | Control | Action |
+|---|---|---|---|
+| Left stick | Move | A | Interact / confirm |
+| Right stick | Rotate | B | Back |
+| RT | Accelerate | X | Use mechanism |
+| LT | Reverse / brake (analog) | Y | Camera |
+| RB | Boost | LB | Previous mechanism |
+| D-pad up/down | Move the selected mechanism (navigates menus) | Start | Pause |
+| View / Share | Emergency stop | | |
+
+- **Remapping:** you can remap every action (one button each) and every axis. Stick and trigger dead zones, sensitivity, inversion and stick calibration for drift are all adjustable.
+- **Test screen:** shows the controller's name and type, raw axes and buttons, the processed output and which mapped actions are being pressed.
+- **Safety:**
+  - The robot stops at once if the controller disconnects, and a running match pauses.
+  - After connecting, reconnecting or closing a menu, the controller is ignored until every stick, trigger and button is released, so nothing moves unexpectedly.
+  - While a dialog is open, the controller only navigates it and never drives.
+  - Emergency stop stays on until you press it again.
+- **Mixing inputs:** keyboard, touch and controller work at the same time. Their inputs are added and capped, so using two at once never goes past full speed.
+
+#### Touch
+
+Two on-screen sticks plus **Intake**, **Score**, **Alt** and **Stop** buttons. They appear automatically on touch screens, and you can turn them on or off in Settings.
+
+#### Cameras
+
+There are five: **top-down**, **third-person**, **follow**, **free** and **cinematic**. In free camera, drag to orbit, right-drag to pan and use the wheel to zoom.
+
+---
+
+### What you can do
+
+#### 🏁 Play a match
+A countdown, then **30 s AUTO**, an **8 s transition** and **2:00 TELEOP**, with each season's own scoring and end-game cues. The results screen shows a points breakdown and a practice ranking-point check.
+
+#### 🎯 Challenges (every season)
+- **Checkpoint sprint**
+- **60 s scoring blitz**
+- **30 s autonomous**
+- **Precision park:** uses a custom parking zone if the field has one.
+
+#### ✏️ Draw a path
+- **Editing**, in the top-down view:
+  - add, insert, drag and delete waypoints;
+  - straight or spline curves and a heading at each waypoint, with undo and redo;
+  - a collision pre-check marks blocked parts of the path in red.
+- **Saving:** paths are saved per season in this browser. You can rename, duplicate and delete them.
+- **Running:** **Play** drives the 3D robot along the path using a pure-pursuit follower. You get pause, resume, stop, restart, speed control, progress and collision warnings.
+- **In a match:** a saved path can also run the AUTO period.
+
+#### 🤖 Robot setup
+On every season page and in the main menu.
+- **Size and drive:** width, length and height (also used as the collision footprint), mecanum or tank, wheel diameter, top speed, turn speed, acceleration and weight.
+- **Mechanisms:** intake (with a capacity), outtake, arm, lift, claw and a deployable custom attachment. Each is drawn on the 3D robot and works from the keyboard, controller and touch.
+- **Saved robots:** keep several robots, shared by every season, and export or import them as JSON. The default robot is read-only, so duplicate it to edit.
+- **Season limits** are shown as warnings:
+  - the 18 × 18 × 18 in starting size;
+  - each season's possession limit from its manual. Official pieces keep that limit; the intake capacity applies to custom objects.
+
+#### 🏗️ Build your own field
+- **Field modes:**
+  - **Official:** read-only, exactly as built from the manual.
+  - **Custom:** an editable copy, the official field plus your objects. Customising the official field always makes a separate copy.
+  - **Blank:** tiles, walls and alliance areas only, with no season pieces or scoring.
+- **"+ ADD CUSTOM ELEMENT"** library:
+  - shapes: block, cube, rectangle, cylinder, cone, sphere;
+  - structures: ramp, platform, wall, barrier, pole, obstacle;
+  - scoring: goal, basket, scoring zone, custom scoring object, custom game element;
+  - zones: starting zone, parking zone, trigger zone, course checkpoint;
+  - moving parts: gate, spinner, conveyor;
+  - a blank custom object.
+
+  "Save to my objects" keeps your own objects for every field and season.
+- **Editing in the real 3D view** (top-down or 3D orbit):
+  - click to select, which shows an outline and a footprint highlight;
+  - drag to move on a 1, 3, 6 or 12 in grid, or freely with `Alt`;
+  - a rotation ring, resize handles that keep the opposite edge fixed, and a height handle;
+  - arrow keys nudge, `Q` / `E` rotate, `Del` deletes;
+  - `Ctrl+Z` / `Ctrl+Y` undo and redo, `Ctrl+D` duplicates;
+  - zoom with the buttons or the mouse wheel.
+- **Collision preview:** the selection turns red and lists what it overlaps: other objects, official structures, the robot or the walls.
+- **Property panel** for the selected object:
+  - name, type, width/depth/height, colour and material;
+  - position X/Y/Z, rotation and visibility;
+  - collision, body (static, movable or pushable) and mass;
+  - pick-up, scoring object, points and tag;
+  - goal, zone, trigger and mechanism settings.
+- **Goals:**
+  - can be turned on or off, and accept a chosen tag;
+  - score points per object, or a bonus when a required number is reached;
+  - can check the rim height against the robot's reach (lift and arm).
+- **Scenarios:**
+  - choose a type (free play, timed, target score or checkpoint course), a time limit, a target, the robot's start position and notes;
+  - **Play this scenario** runs it as a challenge with a local leaderboard entry.
+- **Saving fields:**
+  - fields are saved per season in this browser, and can be renamed, duplicated, deleted and exported or imported as JSON;
+  - imports are checked and every value is kept within limits;
+  - press **SAVE** (or `Ctrl+S`) to save. Unsaved changes are kept as a draft and offered back the next time the field opens.
+
+#### ⚙️ How custom objects behave
+- **Static objects** block the robot and the season's pieces. Raised objects (Y at or above the robot's height) can be driven under.
+- **Movable objects** slide when hit.
+- **Pushable objects** only move while pushed, and slow the robot by the weight ratio (robot weight ÷ robot + object weight).
+- **Picking up:** use the intake (up to its capacity) or the claw (one object).
+  - Releasing an object into a goal in front of the robot scores it; anywhere else it's put down.
+  - Loose scoring objects pushed into a floor goal count automatically.
+- **Zones:**
+  - scoring zones count the objects inside them;
+  - parking zones give points when at least half the robot is inside, at the end of each period and at the end of a scenario.
+- **Trigger zones** fire when the robot drives in. They can give points, open or close a gate, show or hide another object, mark course checkpoints in order, act as a finish line, or show a message.
+- **Moving parts:**
+  - gates open and close with Interact (within 16 in) or a trigger;
+  - spinners rotate and push the robot;
+  - conveyors carry the robot and loose objects;
+  - ramps and platforms raise the robot and its reach.
+
+#### 📸 Export and share
+- **PNG:** a high-resolution picture of the top-down view or the current 3D view, with team branding.
+- **WebM video:** records the run with branding and the season title. If the browser can't record, it says so.
+
+#### 🏆 Leaderboard and progress
+Saved in this browser's `localStorage` (prefix `gforce-sim:`). Nothing is uploaded.
+
+#### 🛠️ Settings
+Graphics quality, shadows, performance mode, sensitivity, top speed, default camera, sound, fullscreen, and keyboard and controller mapping. Sounds are made with WebAudio; they aren't the official FTC sounds. Drivetrain and robot size live in Robot setup.
+
+Everything on a season page is a tab or dialog of the same page: the field, builder, robot setup, controller test, path drawing, free drive, matches, challenges and scenarios. Switching between them keeps your work, and switching to another field saves the current one first.
+
+---
+
+### Links and URL options
+
+| Page | What it is |
+|---|---|
+| [`index.html`](https://gforce2020.github.io/G-Force_Website/simulator/) | Intro and main menu: Play, Season select, Drive robot, Draw a path, Challenges, Build a field, Robot setup, Leaderboard, Settings |
+| [`seasons/biobuzz.html`](https://gforce2020.github.io/G-Force_Website/simulator/seasons/biobuzz.html) | BIOBUZZ (2026–27) |
+| [`seasons/decode.html`](https://gforce2020.github.io/G-Force_Website/simulator/seasons/decode.html) | DECODE (2025–26) |
+| [`seasons/into-the-deep.html`](https://gforce2020.github.io/G-Force_Website/simulator/seasons/into-the-deep.html) | INTO THE DEEP (2024–25) |
+| [`seasons/centerstage.html`](https://gforce2020.github.io/G-Force_Website/simulator/seasons/centerstage.html) | CENTERSTAGE (2023–24) |
+
+Add these to a season page's address to jump straight into something:
+
+| Option | Values |
+|---|---|
+| `?mode=` | `drive`, `path`, `match`, `challenge`, `build` |
+| `&alliance=` | `red`, `blue` |
+| `&challenge=` | `sprint`, `blitz`, `auto`, `park` |
+| `&field=` | `official` (default), a saved field's id, `new-official` (a new editable copy) or `new-blank` (a new blank field) |
+
+For example, [`decode.html?mode=match&alliance=blue`](https://gforce2020.github.io/G-Force_Website/simulator/seasons/decode.html?mode=match&alliance=blue) opens a DECODE match on the blue alliance.
+
+---
+
+### Sources
+
+Field layouts and scoring come from the official manuals. Each season page links to its manual under **Field info**, which also lists every approximation.
+
+| Season | Manual |
+|---|---|
+| BIOBUZZ | [2026–2027 BIOBUZZ Competition Manual](https://ftc-resources.firstinspires.org/ftc/game/cm-html) |
+| DECODE | [2025–2026 DECODE Competition Manual](https://ftc-resources.firstinspires.org/ftc/archive/2026/game/cm-html) |
+| INTO THE DEEP | [2024–2025 INTO THE DEEP Competition Manual](https://ftc-resources.firstinspires.org/ftc/archive/2025/game/cm-html) |
+| CENTERSTAGE | [2023–2024 Game Manual Part 2 – Traditional Events, Rev 1.2](https://firstinspires.blob.core.windows.net/ftc/2023-24/game-manual-part-2-traditional.pdf) |
+
+---
+
+### What's approximated or not simulated
+
+**General**
+- **Measurements:** positions the manuals only give as drawings were measured off those drawings, so expect a few inches of difference from a real field.
+- **Default robot:** a generic 17.5 in square practice robot, not a model of any real G-Force robot.
+- **Physics:**
+  - it's 2D, on the floor plane, with no climbing physics or real ball flight;
+  - robot height limits under official structures aren't enforced;
+  - launches, scoring and climbs are animations triggered by position and facing rules.
+- **Custom objects** use the same 2D floor physics:
+  - they slide, get pushed and block, but don't tip over, roll, bounce or stack physically;
+  - they keep their rotation when pushed;
+  - heights are used for goal reach checks, ramps and platforms, and driving under raised objects;
+  - they don't push the season's own game pieces.
+- **Custom (copy) fields:** official structures can't be moved or deleted one by one; your objects are added on top. Use a Blank field for a fully custom layout.
+- **Controllers:** tested with simulated Gamepad API devices (Xbox, DualSense, DualShock and generic IDs) in Chromium, not real hardware. Real pads can report different axis or button numbers; use the test screen and remapping to fix that.
+- **Scoring** covers one robot. Fouls, opponents and the alliance partner aren't simulated.
+- **Start positions** are practice positions chosen for the simulator.
+- **Precision park:** where the park zone is narrower than the robot (the BIOBUZZ loading zone and the INTO THE DEEP observation zone), the challenge needs at least half the robot inside.
+
+**Per season** (also shown in-app under Field info)
+
+| Season | Approximations |
+|---|---|
+| **BIOBUZZ** | The number of elements that tips a HIVE (6) is a simulator assumption, because the manual describes a physical tip. The manual defines no launch zone, so launches count within 80 in of your HIVE while facing it. HIVE geometry is simplified. |
+| **DECODE** | GOAL, RAMP, GATE, BASE and SPIKE MARK positions were measured from the reference drawing. The GOAL is a corner prism. Any launch from a LAUNCH ZONE while facing your GOAL counts as entering it. |
+| **INTO THE DEEP** | Basket mounting, the observation zone outline and the outriggers were placed from drawings. Submersible samples are scattered randomly. ASCENT is an animation. Clipping a specimen is done by a "human player" in the observation zone. |
+| **CENTERSTAGE** | Measured from the Appendix B/C drawings ("for reference only"). Backdrop slots are simple rows of 6 and 7. The drone always flies 100 in straight ahead. Mosaics and the Team Prop aren't detected. |
+
+---
+
+### Troubleshooting
+
+| Problem | Try this |
+|---|---|
+| Black screen or the field won't load | The simulator needs **WebGL** and loads Three.js from the internet, so check your connection. Use Chrome or Edge, and make sure hardware acceleration is on in the browser settings. |
+| It runs slowly | In **Settings**, lower the graphics quality, turn shadows off or turn on performance mode. |
+| Controller isn't detected | Browsers only see a controller after you press one of its buttons, so press any button with the page open. Then check the controller test screen. |
+| Buttons or sticks do the wrong thing | Open the controller test screen to see what the pad reports, and remap it in Settings. |
+| The robot won't move | Check that emergency stop isn't on: press `B`, or View/Share on a controller. |
+| Video recording doesn't work | WebM recording needs MediaRecorder and `canvas.captureStream`. Some browsers, like some Safari versions, don't have them; the app shows a message instead. PNG export still works. |
+| My paths, fields or robots disappeared | They're saved in this browser only. Another browser, another device, private mode or clearing site data won't have them. Export fields and robots as JSON to back them up or move them to another device. |
+
+**Browser support:** Chrome and Edge are the targets. It was developed and tested in a Chromium-based browser, and WebGL is required.
+
+### Simulator: for developers
+
+Plain HTML, CSS and JavaScript (ES modules), with no build step and no backend. GitHub Pages serves it as-is. The 3D is [Three.js](https://threejs.org/) 0.170, loaded from the jsDelivr CDN, and each season page loads only its own field and rules file.
+
+#### Adding a future season to the simulator
+
+All paths below are inside the `simulator/` folder.
+
+1. Create `js/seasons/<id>.js`, following the existing season files. It needs metadata, `build(kit)`, `fieldInfo`, and `createRules(ctx)` returning setup/preload/intake/score/periodEnd/hud.
+2. Copy one of the `seasons/*.html` pages and change the import and titles.
+3. Add the season to the `SEASONS` list in `js/menu.js`, and add a 360×360 top-down preview image at `assets/previews/<id>.jpg`.
 
 ---
 
 ## Files
 
 ```
-index.html          the website (page structure and text)
-css/site.css        all the website styles
-js/site.js          all the website scripts
-assets/img/         website pictures (team photos, CAD renders, logos)
-scorer.html         BIOBUZZ scorer, full-screen version
-blog/posts.js       blog articles and manual version history (the data, kept apart from the page)
+index.html          the whole website in one file (styles, scripts, pictures and blog are inside it)
+assets/img/team/    team member photos (see "Team photos" below)
+assets/img/         the scorer's logo, plus older copies of website pictures
+scorer.html         BIOBUZZ scorer: page layout and styles
+scorer.js           BIOBUZZ scorer: scoring, timer, full screen timer, sounds
+gf-link.js          linking the laptop and phones through the relay servers
+assets/scorer/      the scorer's pictures
 simulator/          the FTC simulator
-  index.html        menu
-  seasons/          one page per season
-  js/  css/  assets/
-README.md           you're reading it
+  index.html                 main menu
+  seasons/*.html             one page per season
+  css/sim.css                all styles (the main site's dark theme with lime accents)
+  assets/gforce-logo.png     the team logo (copied from the main site's image)
+  assets/previews/*.jpg      top-down renders of each field, for the menu
+  js/app.js                  season page app (modes, HUD, match, challenges, exports)
+  js/menu.js                 main menu
+  js/scene.js, camera.js     renderer, field-building kit, cameras
+  js/physics.js, robot.js    2D collisions, configurable robot model, drive and mechanisms
+  js/robot-config.js         robot configurations, season warnings, Robot setup dialog
+  js/keyboard.js, gamepad.js, touch.js   input
+  js/path-planner.js, path-simulator.js   path editor and follower
+  js/scoring.js, challenges.js           pieces, match clock, challenges
+  js/screenshot.js, recording.js         PNG and WebM export
+  js/sound.js, storage.js, ui.js         sound, localStorage, dialogs/settings
+  js/seasons/*.js            one file per season (field + rules)
+  js/custom/model.js         custom object model, library and validation (no 3D code)
+  js/custom/objects.js       custom object meshes and footprints
+  js/custom/layer.js         custom objects in the simulation (physics, pick-up, goals, zones, triggers, mechanisms)
+  js/custom/builder.js       the 3D field editor and its panel
+  js/custom/fields.js        saved fields, scenarios, drafts, templates, JSON import/export
+css/  js/  blog/    older split-up copies of the website; index.html no longer uses them
+README.md           you're reading it (website and simulator)
 ```
 
 ## Updating things
 
-- **Website:** edit `index.html`, `css/site.css` or `js/site.js` and push. Keep the folder names as they are. The site updates in a minute or two.
-- **New blog article:** add it to the top of `POSTS` in `blog/posts.js` (the comment at the top of the file shows the format). Never change an old article's published date; set `modified` when you correct one. New manual or Team Update? Add it to `DOCS` and mark the old one "Previous".
-- **New season in the simulator:** see "Adding a future season" in `simulator/README.md`.
+- **Uploading:** on GitHub use **Add file → Upload files** and drag in the files themselves. Don't open a big file and paste its code into GitHub's editor: a long file can get cut off partway, and then the page stops working. After you commit, wait a minute and press `Ctrl + F5`.
+- **Website:** everything is inside `index.html`, so changing the site means replacing that one file. Editing `css/`, `js/` or `blog/posts.js` does nothing anymore.
+- **Team photos:** upload one photo per member to `assets/img/team/`, named after them in lowercase with a dash for a space. For example `neev.png`, `arnav-n.png`, `arhaan-s.png`. `.jpg` also works.
+  - **Best look:** a PNG with the background removed (for example with remove.bg), so the person shows on their own without a box behind them.
+  - **No re-upload needed:** you don't have to upload `index.html` again; each card picks up its photo by itself. Until a photo is there, the card shows a dotted outline.
+- **New blog article:** the articles are built into `index.html`. Write the new article (title, date, category and text) and have `index.html` rebuilt with it. Never change an old article's published date; mark it as updated when you correct one. When a new manual or Team Update comes out, add it to the version history and mark the old one "Previous".
+- **Scorer:** upload `scorer.html`, `scorer.js` and `gf-link.js` together, so they always match.
+- **New season in the simulator:** see [Adding a future season to the simulator](#adding-a-future-season-to-the-simulator).
 - **Scores and rules:** always check the latest official game manual. The scorer and simulator are only as right as the manual version they were built from.
 
 ---
