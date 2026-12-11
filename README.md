@@ -28,6 +28,8 @@ We started in 2017 as a *FIRST* LEGO League team and moved up to FTC in 2020. Se
 
 **Team:** Neev, Kiyara, Arnav N, Arnav S, Medhansh, Arhaan G, Arhaan S, Eva, Vihaan, Manay, Yashica, Krisha, Krishang, Deyaan, Vedant
 
+**Electronics:** Vihaan (lead), Vedant, Eva, Krishang, Kiyara, Arnav N
+
 ### Recent seasons
 
 | Season | Game | What happened |
