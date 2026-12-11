@@ -1348,7 +1348,8 @@ us.querySelectorAll("a.mem").forEach(function(a,k){
 </style><script id="teameqj">(function(){
 var us=document.getElementById("us");if(!us)return;var gs=us.querySelectorAll(".mgrid");if(!gs.length)return;
 var main=gs[gs.length-1],cards=[].slice.call(us.querySelectorAll("a.m3"));
-cards.forEach(function(c){c.classList.remove("lead");if(c.querySelector(".m3t small"))c.classList.add("ld");main.appendChild(c)});
+cards.forEach(function(c){c.classList.remove("lead");if(c.querySelector(".m3t small"))c.classList.add("ld")});
+cards.filter(function(c){return c.classList.contains("ld")}).concat(cards.filter(function(c){return !c.classList.contains("ld")})).forEach(function(c){main.appendChild(c)});
 main.classList.remove("lead");main.classList.add("all");
 [].slice.call(gs).forEach(function(g){if(g!==main)g.remove()});
 us.querySelectorAll("h3.mh,.leads").forEach(function(e){e.remove()});
