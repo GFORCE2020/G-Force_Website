@@ -15,6 +15,8 @@
 <body data-season="decode">
 <div id="app"><p style="padding:20px">Loading the DECODE field… (this needs JavaScript and WebGL)</p></div>
 <noscript><p style="padding:20px">The simulator needs JavaScript enabled.</p></noscript>
+<script src="../../scorrer/gf-link.js"></script>
+<script>try { GFViews.hit('sim'); } catch (e) {}</script>
 <script type="module">
 import { boot } from '../js/app.js';
 import season from '../js/seasons/decode.js';

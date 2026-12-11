@@ -255,3 +255,62 @@ button.sm { padding: 4px 9px; font-size: 11px; }
 .pause-menu .pause-season select { flex: 1; width: auto; margin: 0; }
 .pause-menu .pause-season button { padding: 10px 16px; }
 .pause-menu .pause-season button { padding: 10px 16px; }
+.panel textarea.code-in { font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.4; min-height: 120px; white-space: pre; }
+.pc-chains { padding-left: 18px; margin: 6px 0; }
+.pc-chains li { margin: 2px 0; }
+.pc-result .bad { color: #ff6b6b; }
+/* controller picture (Settings → Gamepad) */
+.pad-pic { margin: 8px 0 14px; }
+.pad-svg { width: 100%; height: auto; display: block; user-select: none; }
+.pad-svg .body { fill: #161616; stroke: var(--line); stroke-width: 2; }
+.pad-svg .pp-btn { cursor: pointer; }
+.pad-svg .pp-shape rect, .pad-svg .pp-shape circle { fill: #222; stroke: #555; stroke-width: 1.5; transition: fill .08s; }
+.pad-svg .pp-shape .cap { fill: #2c2c2c; }
+.pad-svg .pp-shape text { fill: #ddd; font-size: 12px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.pad-svg .pp-shape:hover rect, .pad-svg .pp-shape:hover circle { stroke: var(--acc); }
+.pad-svg .pp-shape.sel rect, .pad-svg .pp-shape.sel circle { stroke: var(--acc); stroke-width: 3; }
+.pad-svg .pp-shape.on rect, .pad-svg .pp-shape.on circle { fill: var(--acc); }
+.pad-svg .pp-shape.on text { fill: #000; }
+.pad-svg .lead { fill: none; stroke: #3a3a3a; stroke-width: 1; }
+.pad-svg .lbl { fill: #eee; font-size: 12px; }
+.pad-svg .lbl .bn { fill: var(--acc); font-weight: 700; }
+.pad-svg .free .lbl { fill: #777; }
+.pad-svg .pp-btn:hover .lbl { text-decoration: underline; }
+.pad-svg .stick-lbl { fill: #888; font-size: 10px; text-anchor: middle; }
+.pp-pick { background: #0f0f0f; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-top: 6px; }
+.pp-pick select { margin-left: 6px; }
+/* privacy / terms / credits page */
+.doc-page { overflow: auto; }
+.doc { max-width: 900px; margin: 0 auto; padding: 24px 18px 60px; line-height: 1.6; }
+.doc h2 { font-family: Anton, Impact, sans-serif; letter-spacing: .02em; font-weight: 400; font-size: 30px; margin: 34px 0 8px; color: var(--acc); text-transform: uppercase; }
+.doc section { scroll-margin-top: 16px; }
+.doc ul { padding-left: 20px; }
+.doc li { margin: 6px 0; }
+.doc-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.doc-nav a { border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; text-decoration: none; }
+.doc-nav a:hover { border-color: var(--acc); }
+.doc-table td, .doc-table th { vertical-align: top; }
+.doc-dev { border-top: 1px solid var(--line); margin-top: 40px; }
+.doc-dev input { min-width: 220px; }
+/* dev panel */
+.dv-back { position: fixed; inset: 0; z-index: 1000; background: rgba(5,6,6,.8); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.dv { background: #111110; border: 1px solid #2c2c29; border-radius: 22px; padding: 22px; width: min(1100px, 100%); max-height: 94vh; overflow: auto; }
+.dv-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.dv-top h2 { margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 32px; text-transform: uppercase; }
+.dv-top h2 b { color: var(--acc); font-weight: 400; }
+.dv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+.dv-card { background: #171716; border: 1px solid #262624; border-radius: 18px; padding: 14px; margin: 10px 0; }
+.dv-grid .dv-card { margin: 0; }
+.dv-card h3 { margin: 0 0 10px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--acc); }
+.dv-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.dv-nums div { background: #0d0d0c; border-radius: 12px; padding: 8px; }
+.dv-nums b { display: block; font: 400 26px/1.05 Anton, Impact, sans-serif; }
+.dv-nums span { font-size: 10px; color: #9a9a92; text-transform: uppercase; letter-spacing: .06em; }
+.dv-bars { display: flex; align-items: flex-end; gap: 2px; height: 90px; margin: 12px 0 4px; border-bottom: 1px solid #2c2c29; }
+.dv-bars i { flex: 1; background: var(--acc); border-radius: 3px 3px 0 0; min-height: 2px; opacity: .85; }
+.dv-bars i.z { background: #2c2c29; }
+.dv-ax { display: flex; justify-content: space-between; font-size: 11px; color: #7a7a72; }
+.dv-dev { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.dv-dev span { background: #0d0d0c; border-radius: 99px; padding: 4px 10px; font-size: 12px; }
+/* dev debug overlay on season pages */
+.dbg-overlay { position: fixed; right: 10px; bottom: 10px; z-index: 900; background: rgba(0,0,0,.82); border: 1px solid var(--acc); border-radius: 12px; padding: 8px 10px; font: 12px/1.45 ui-monospace, Consolas, monospace; color: #e8ffd0; white-space: pre; pointer-events: none; }

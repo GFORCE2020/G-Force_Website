@@ -9,6 +9,7 @@ import { GamepadManager } from './gamepad.js';
 import { TouchControls, isTouchDevice } from './touch.js';
 import { PathEditor, newPath, samplePath } from './path-planner.js';
 import { PathFollower } from './path-simulator.js';
+import { parsePedro, chainRunSteps, toSim, headingToSim } from './pedro-import.js';
 import { PieceSet, Match, fmtTime, takeHeld, dropPiece } from './scoring.js';
 import { takeScreenshot, loadLogo } from './screenshot.js';
 import { Recorder, recordingSupport } from './recording.js';
@@ -216,9 +217,17 @@ export function boot(season) {
     toast(robot.attachmentOut ? 'Attachment deployed.' : 'Attachment retracted.', 'info', 1000);
   }
   // A / X key: does the most useful thing for where the robot is
+  function doGate() {
+    if (!rules.openGate) return toast('This season has no GATE to open.', 'info', 1500);
+    const g = rules.openGate(robot);
+    report(g !== undefined ? g : rules.gateHint(robot));
+  }
   function doInteract() {
     const g = layer.interact();
     if (g !== undefined) return report(g);
+    // DECODE: at your GATE with balls on the RAMP, Interact opens the GATE
+    const gate = rules.openGate ? rules.openGate(robot, true) : undefined;
+    if (gate !== undefined) return report(gate);
     const holdingCustom = layer.held.length || layer.clawHeld;
     if (holdingCustom && layer.goalInFront()) return doScore(false);
     if (layer.hasCustomTarget()) return robot.has('intake') ? doIntake() : doClaw();
@@ -276,11 +285,12 @@ export function boot(season) {
     if (a === 'intake') doIntake();
     else if (a === 'score' || a === 'scoreAlt') doScore(a === 'scoreAlt');
     else if (a === 'interact') doInteract();
+    else if (a === 'gate') doGate();
     else if (a === 'mechanism') activateMech();
     else if (a === 'claw') doClaw();
     else if (a === 'attachment') doAttachment();
   }
-  ['reset', 'intake', 'score', 'scoreAlt', 'camera', 'pause', 'interact', 'mechanism', 'nextMech', 'prevMech', 'claw', 'attachment', 'estop'].forEach(a => keyboard.on(a, () => action(a)));
+  ['reset', 'intake', 'score', 'scoreAlt', 'camera', 'pause', 'interact', 'mechanism', 'nextMech', 'prevMech', 'gate', 'claw', 'attachment', 'estop'].forEach(a => keyboard.on(a, () => action(a)));
   gamepads.on('button', a => action(a));
   gamepads.on('connect', p => toast(`Controller connected: ${p.id.slice(0, 60)} — release the sticks to arm it.`, 'ok', 3500));
   gamepads.on('disconnect', () => {
@@ -404,6 +414,7 @@ export function boot(season) {
         <button data-p="controls">Controls</button>
         <button data-p="robot">Robot setup</button>
         <button data-p="full">Fullscreen</button>
+        <a href="../privacy.html" class="btn">Privacy, terms &amp; credits</a>
         <a href="../index.html" class="btn">Exit to main menu</a></div>`);
       const m = modal('Paused', b, { onClose: () => { if (state.paused) togglePause(false); } });
       state.pauseModal = m;
@@ -443,7 +454,7 @@ export function boot(season) {
       <tr><th>Rotate</th><td>${kn('rotL')} · ${kn('rotR')}</td></tr><tr><th>Stop</th><td>${kn('stop')}</td></tr><tr><th>Boost</th><td>${kn('boost')} (hold)</td></tr>
       <tr><th>Intake</th><td>${kn('intake')}</td></tr><tr><th>Score</th><td>${kn('score')}</td></tr><tr><th>Score (alternate)</th><td>${kn('scoreAlt')}</td></tr>
       <tr><th>Reset</th><td>${kn('reset')}</td></tr><tr><th>Camera</th><td>${kn('camera')}</td></tr><tr><th>Pause</th><td>${kn('pause')}</td></tr>
-      <tr><th>Interact</th><td>${kn('interact')}</td></tr><tr><th>Mechanism</th><td>${kn('mechanism')} activate · ${kn('nextMech')} next · ${kn('prevMech')} previous</td></tr>
+      <tr><th>Interact</th><td>${kn('interact')}</td></tr>${rules.openGate ? `<tr><th>Open GATE</th><td>${kn('gate')}</td>` : ''}</tr><tr><th>Mechanism</th><td>${kn('mechanism')} activate · ${kn('nextMech')} next · ${kn('prevMech')} previous</td></tr>
       <tr><th>Lift</th><td>${kn('liftUp')} / ${kn('liftDown')}</td></tr><tr><th>Arm</th><td>${kn('armUp')} / ${kn('armDown')}</td></tr>
       <tr><th>Claw</th><td>${kn('claw')}</td></tr><tr><th>Attachment</th><td>${kn('attachment')}</td></tr><tr><th>Emergency stop</th><td>${kn('estop')}</td></tr></table>
       <p>Controller: left stick move · right stick rotate · RT accelerate · LT reverse/brake · A interact · B back · X activate mechanism · Y camera · LB previous mechanism · RB boost · D-pad up/down move the selected mechanism · View emergency stop · Start pause. Remap everything in Settings.</p>
@@ -453,7 +464,7 @@ export function boot(season) {
   /* ---------- modes ---------- */
   app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 
-  function stopFollower() { if (state.follower) { state.follower.stop(); state.follower = null; } state.autoByPath = false; }
+  function stopFollower() { if (state.follower) { state.follower.stop(); state.follower = null; } state.autoByPath = false; state.codeRun = null; }
 
   function setMode(mode, opts = {}) {
     stopFollower();
@@ -542,7 +553,17 @@ export function boot(season) {
       <div class="row wrap"><button data-pp="play" class="primary">▶ Play</button><button data-pp="pause">❚❚ Pause</button><button data-pp="stop">■ Stop</button><button data-pp="restart">↻ Restart</button></div>
       <label>Robot speed <input type="range" min="0.2" max="1" step="0.05" value="0.7" data-pp="speed"><output>70%</output></label>
       <label>Playback rate <select data-pp="rate"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
-      <div class="progress"><div></div></div><div class="play-status small"></div>`;
+      <div class="progress"><div></div></div><div class="play-status small"></div>
+      <h3>Run path code (Pedro Pathing or Road Runner)</h3>
+      <p class="small">Paste your autonomous <code>.java</code> file, plus the file where its poses are defined (for example <code>FieldPoses.java</code>), or add the files. The code is <b>read, not run</b>. Pedro Pathing: <code>Pose</code>s, <code>pathBuilder()</code> chains, <code>new Path(...)</code>, heading interpolation and the <code>followPath</code> / <code>FollowPathAction</code> order. Road Runner: <code>actionBuilder(...)</code> (1.0) and <code>trajectorySequenceBuilder(...)</code> (0.5) with <code>strafeTo</code>, <code>lineToX/Y</code>, <code>splineTo…</code>, <code>turn</code>, <code>waitSeconds</code> and similar. Motors, shooting and callbacks are skipped. Uses the robot speed above.</p>
+      <textarea data-pc="code" rows="8" spellcheck="false" wrap="off" class="code-in" placeholder="Paste Pedro Pathing or Road Runner code here…"></textarea>
+      <label class="pc-rr" hidden>Road Runner axes <select data-pc="rrrot">
+        <option value="0">x → red side, y → GOAL wall (assumed)</option><option value="90">turned 90° left</option><option value="180">turned 180°</option><option value="270">turned 90° right</option>
+      </select></label>
+      <div class="row wrap"><button data-pc="files">Add .java files…</button><button data-pc="read">Read code</button><button data-pc="clear" class="ghost">Clear</button></div>
+      <input type="file" data-pc="file" accept=".java,.kt,.txt" multiple hidden>
+      <div class="pc-result"></div>`;
+    bindPathCode();
     const list = panel.querySelector('[data-pp="list"]');
     const fillList = () => { list.innerHTML = paths.map(p => `<option value="${p.id}" ${current && p.id === current.id ? 'selected' : ''}>${esc(p.name)}</option>`).join(''); };
     fillList();
@@ -579,7 +600,7 @@ export function boot(season) {
       if (f.state === 'running') { f.pause(); state.userPausedPath = true; q('pause').textContent = '▶ Resume'; }
       else if (f.state === 'paused') { f.resume(); state.userPausedPath = false; q('pause').textContent = '❚❚ Pause'; }
     };
-    q('stop').onclick = () => { if (state.follower) { state.follower.stop(); toast('Path stopped.'); } };
+    q('stop').onclick = () => { if (state.follower || state.codeRun) { if (state.follower) state.follower.stop(); state.codeRun = null; toast('Path stopped.'); } };
     q('restart').onclick = () => playPath(+speed.value);
     renderPathDetails();
   }
@@ -595,6 +616,97 @@ export function boot(season) {
     box.querySelectorAll('.wps li').forEach(li => li.onclick = () => { editor.sel = +li.dataset.i; editor.redraw(); renderPathDetails(); });
   }
 
+  /* ---------- path code (Pedro Pathing / Road Runner) ---------- */
+  const codeGroup = new THREE.Group(); scene.add(codeGroup);
+  let codeParsed = null;
+  function bindPathCode() {
+    const q = s => panel.querySelector(`[data-pc="${s}"]`);
+    const ta = q('code'), out = panel.querySelector('.pc-result'), file = q('file');
+    ta.value = store.get('pathcode:' + season.id, '') || '';
+    let saveT = 0;
+    ta.oninput = () => { clearTimeout(saveT); saveT = setTimeout(() => store.set('pathcode:' + season.id, ta.value), 400); };
+    q('files').onclick = () => file.click();
+    file.onchange = async () => {
+      const texts = await Promise.all([...file.files].map(f => f.text().then(t => `// ===== ${f.name} =====\n${t}`)));
+      ta.value = (ta.value.trim() ? ta.value + '\n\n' : '') + texts.join('\n\n');
+      file.value = ''; ta.oninput(); read();
+    };
+    q('clear').onclick = () => { ta.value = ''; ta.oninput(); codeParsed = null; drawCode(); out.innerHTML = ''; };
+    q('read').onclick = () => read();
+    const rr = q('rrrot');
+    rr.value = String(store.get('rrrot:' + season.id, 0) || 0);
+    rr.onchange = () => { store.set('rrrot:' + season.id, +rr.value); read(); };
+    const deg = r => Math.round(r * 180 / Math.PI);
+    function read() {
+      store.set('pathcode:' + season.id, ta.value);
+      if (!ta.value.trim()) { out.innerHTML = '<p class="small">Paste some code first.</p>'; return; }
+      const r = codeParsed = parsePedro(ta.value, { rrRot: +rr.value });
+      panel.querySelector('.pc-rr').hidden = r.kind === 'pedro';
+      r.chains.forEach(c => {
+        if (c.error) return;
+        c.run = chainRunSteps(c);
+        // one continuous line for drawing; length counts movement only
+        c.samples = c.run.filter(st => st.samples).flatMap(st => st.samples);
+        c.len = c.run.reduce((a, st) => a + (st.samples ? st.samples[st.samples.length - 1].d : 0), 0);
+        c.waits = c.run.filter(st => st.wait).reduce((a, st) => a + st.wait, 0);
+      });
+      const ok = r.chains.filter(c => !c.error);
+      out.innerHTML = `
+        ${r.errors.map(e => `<div class="warnbox">${esc(e)}</div>`).join('')}
+        ${r.start ? `<p class="small"><b>Start:</b> x ${r.start.x.toFixed(1)}, y ${r.start.y.toFixed(1)}, ${deg(r.start.h)}° (Pedro 0–144 coordinates${r.kind !== 'pedro' ? '; Road Runner centre (0, 0) = Pedro (72, 72)' : ''})</p>` : ''}
+        ${r.chains.length ? `<p class="small">${ok.length} of ${r.chains.length} path chain${r.chains.length === 1 ? '' : 's'} read · run order from ${r.orderFrom === 'followPath' ? 'the order your code follows them (<code>followPath</code> / <code>FollowPathAction</code>)' : 'the order they are built in the code'}. Untick any you don't want.</p>
+        <ol class="pc-chains">${r.chains.map((c, i) => `<li><label class="chk"><input type="checkbox" data-ci="${i}" ${c.used && !c.error ? 'checked' : ''} ${c.error ? 'disabled' : ''}> <b>${esc(c.name)}</b> ${c.error ? `<span class="bad">— ${esc(c.error)}</span>` : `<span class="small">· ${c.rr ? 'Road Runner · ' : ''}${c.paths.length} path${c.paths.length === 1 ? '' : 's'} · ${c.len.toFixed(0)} in${c.waits ? ` · waits ${c.waits.toFixed(1)} s` : ''}</span>`}</label></li>`).join('')}</ol>` : ''}
+        ${r.warnings.map(w => `<p class="small">⚠ ${esc(w)}</p>`).join('')}
+        ${r.skipped.length ? `<p class="small">Skipped (not simulated): ${r.skipped.map(x => `<code>${esc(x)}</code>`).join(', ')}</p>` : ''}
+        ${ok.length ? '<div class="row wrap"><button data-pc="run" class="primary">▶ Run code paths</button></div>' : ''}`;
+      out.querySelectorAll('[data-ci]').forEach(cb => cb.onchange = () => { r.chains[+cb.dataset.ci].used = cb.checked; drawCode(); });
+      const run = out.querySelector('[data-pc="run"]'); if (run) run.onclick = () => runCode(+panel.querySelector('[data-pp="speed"]').value);
+      drawCode();
+      if (ok.length) setCamera('top');
+    }
+    if (ta.value.trim()) read();
+  }
+  // draw the code paths on the field (lime = will run, grey = unticked)
+  function drawCode() {
+    codeGroup.clear();
+    if (!codeParsed) return;
+    for (const c of codeParsed.chains) {
+      if (!c.samples) continue;
+      const g = new THREE.BufferGeometry().setFromPoints(c.samples.map(p => new THREE.Vector3(p.x, 0.7, p.z)));
+      codeGroup.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: c.used ? 0xc8ff00 : 0x666666 })));
+      const e = c.samples[c.samples.length - 1];
+      const dot = new THREE.Mesh(new THREE.CircleGeometry(1.2, 16), new THREE.MeshBasicMaterial({ color: c.used ? 0xc8ff00 : 0x666666 }));
+      dot.rotation.x = -Math.PI / 2; dot.position.set(e.x, 0.75, e.z); codeGroup.add(dot);
+    }
+  }
+  function runCode(speed) {
+    const list = codeParsed ? codeParsed.chains.filter(c => c.used && c.run) : [];
+    if (!list.length) return toast('Tick at least one path chain.', 'warn');
+    const steps = list.flatMap(c => c.run.map((st, k) => ({ ...st, chain: c, first: k === 0 })));
+    stopFollower();
+    resetField({ preload: false });
+    const s = codeParsed.start, p = toSim(s.x, s.y);
+    robot.setPose(p.x, p.z, headingToSim(s.h));
+    if (rules.preload) rules.preload(robot);
+    state.codeRun = { list, steps, i: -1, speed, elapsed: 0, collisions: 0, wait: 0 };
+    nextCodeChain();
+    state.userPausedPath = false;
+    editor.active = false;
+    if (rig.mode === 'top') setCamera(settings.camera === 'top' ? 'third' : settings.camera);
+    const pb = panel.querySelector('[data-pp="pause"]'); if (pb) pb.textContent = '❚❚ Pause';
+  }
+  // start the next step of a code run: a path to follow, or a wait (Road Runner waitSeconds)
+  function nextCodeChain() {
+    const run = state.codeRun;
+    if (state.follower) { run.elapsed += state.follower.elapsed; run.collisions += state.follower.collisions; }
+    run.i++;
+    const st = run.steps[run.i];
+    if (st.first) toast(`Following ${st.chain.name} (${run.list.indexOf(st.chain) + 1}/${run.list.length})`, 'info', 1200);
+    if (st.wait != null) { state.follower = null; run.wait = st.wait; run.elapsed += st.wait; return; }
+    state.follower = new PathFollower(robot, st.samples, { speed: run.speed });
+    state.follower.onCollision = what => { toast(`Collision warning: robot hit ${what}.`, 'bad', 1800); sfx.bump(); };
+  }
+
   function playPath(speed) {
     if (!editor.samples || current.waypoints.length < 2) { toast('Add at least two waypoints first.', 'warn'); return; }
     stopFollower();
@@ -602,6 +714,7 @@ export function boot(season) {
     const w0 = current.waypoints[0];
     robot.setPose(w0.x, w0.z, w0.h ?? 0);
     if (rules.preload) rules.preload(robot);
+    state.codeRun = null;
     state.follower = new PathFollower(robot, editor.samples, { speed });
     state.follower.onCollision = what => { toast(`Collision warning: robot hit ${what}.`, 'bad', 1800); sfx.bump(); };
     state.userPausedPath = false;
@@ -926,7 +1039,53 @@ export function boot(season) {
     }
   }
 
+  // dev mode debug overlay (switched on from the dev panel on privacy.html, for this tab only)
+  const dbg = sessionStorage.getItem('gforce-sim:debug') === '1' ? document.body.appendChild(el('<div class="dbg-overlay" aria-hidden="true"></div>')) : null;
+  const dbgT = { frames: 0, t0: performance.now(), fps: 0, next: 0 };
+  function drawDebug() {
+    const now = performance.now();
+    dbgT.frames++;
+    if (now - dbgT.t0 >= 1000) { dbgT.fps = dbgT.frames * 1000 / (now - dbgT.t0); dbgT.frames = 0; dbgT.t0 = now; }
+    if (now < dbgT.next) return;
+    dbgT.next = now + 250;
+    const r = robot, deg = a => ((a * 180 / Math.PI) % 360 + 540) % 360 - 180, f = state.follower;
+    dbg.textContent = [
+      `DEV · ${season.id} · ${state.mode} · ${dbgT.fps.toFixed(0)} fps · x${state.timeScale || 1}`,
+      `sim   x ${r.x.toFixed(1).padStart(6)}  z ${r.z.toFixed(1).padStart(6)}  h ${deg(r.h).toFixed(0).padStart(4)}°`,
+      `pedro x ${(r.x + 72).toFixed(1).padStart(6)}  y ${(72 - r.z).toFixed(1).padStart(6)}  θ ${deg(r.h + Math.PI / 2).toFixed(0).padStart(4)}°`,
+      `speed ${Math.hypot(r.vx, r.vz).toFixed(1)} in/s · turn ${(r.w * 180 / Math.PI).toFixed(0)}°/s · ${r.drivetrain}`,
+      f ? `path ${f.state} ${Math.round(f.progress * 100)}% · step ${state.codeRun ? state.codeRun.i + 1 + '/' + state.codeRun.steps.length : '-'}` : 'path -',
+      `contacts ${(r.contacts || []).join(', ') || '-'} · pieces ${pieces.list ? pieces.list.length : '-'}`,
+    ].join('\n');
+  }
+
   function step(dt) {
+    if (dbg) drawDebug();
+    codeGroup.visible = state.mode === 'path';
+    // a path that is blocked (e.g. pushing into the GATE or a wall) moves on after the stuck
+    // time-out, like Pedro's path end timeout does on the real robot
+    if (state.codeRun && !state.follower && state.codeRun.wait > 0) {
+      state.codeRun.wait -= dt;
+      if (state.codeRun.wait <= 0) {
+        if (state.codeRun.i < state.codeRun.steps.length - 1) nextCodeChain();
+        else { toast(`Code paths finished: ${state.codeRun.list.length} chains in ${state.codeRun.elapsed.toFixed(1)} s.`, 'ok', 4000); state.codeRun = null; }
+      }
+    }
+    if (state.codeRun && state.follower && state.follower.state === 'stopped' && state.follower.stuck) {
+      const c = state.codeRun.steps[state.codeRun.i].chain;
+      toast(`${c.name}: blocked before its end point, moving on (like Pedro's end timeout).`, 'warn', 2500);
+      state.codeRun.blocked = (state.codeRun.blocked || 0) + 1;
+      state.follower.state = 'done';
+    }
+    if (state.codeRun && state.follower && state.follower.state === 'done') {
+      const run = state.codeRun;
+      if (run.i < run.steps.length - 1) nextCodeChain();
+      else {
+        run.elapsed += state.follower.elapsed; run.collisions += state.follower.collisions;
+        toast(`Code paths finished: ${run.list.length} chain${run.list.length === 1 ? '' : 's'} in ${run.elapsed.toFixed(1)} s with ${run.collisions} collision warning${run.collisions === 1 ? '' : 's'}${run.blocked ? ` and ${run.blocked} blocked path${run.blocked === 1 ? '' : 's'}` : ''}.`, 'ok', 4000);
+        state.follower.state = 'finished'; state.codeRun = null;
+      }
+    }
     if (state.follower && state.follower.state === 'running') state.follower.update(dt);
     else if (!state.follower || state.follower.state !== 'running') {
       const inp = mergeInput();

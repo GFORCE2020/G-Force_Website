@@ -1,6 +1,6 @@
 // keyboard.js — remappable keyboard input. Uses KeyboardEvent.code so layouts don't matter.
 
-const EDGE_ACTIONS = ['reset', 'intake', 'score', 'camera', 'pause', 'scoreAlt', 'interact', 'mechanism', 'nextMech', 'prevMech', 'claw', 'attachment', 'estop'];
+const EDGE_ACTIONS = ['reset', 'intake', 'score', 'camera', 'pause', 'scoreAlt', 'interact', 'mechanism', 'nextMech', 'prevMech', 'gate', 'claw', 'attachment', 'estop'];
 
 export class Keyboard {
   constructor(getKeys) {

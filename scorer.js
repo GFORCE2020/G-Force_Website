@@ -495,10 +495,11 @@
       '<p>FIRST&reg;, FIRST&reg; Tech Challenge and related names are trademarks of FIRST. This is an unofficial scoring aid and is not affiliated with or endorsed by FIRST.</p>' + '</div>' +
       '<div class="group" style="padding:14px 16px">' +
       '<details><summary><b>Privacy Policy</b></summary>' +
-      '<p><b>What we collect:</b> nothing about you. There are no accounts, no sign-up, no ads and no tracking or analytics.</p>' +
+      '<p><b>What we collect:</b> nothing that identifies you. There are no accounts, no sign-up and no ads. The only thing we count is anonymous page views (see Visit counts below).</p>' +
       '<p><b>Match data:</b> the scores, notes and settings you enter are saved only in your own browser on your device (local storage) so your work is still there when you reopen the app. We do not receive this data. Clearing your browser data or using Reset removes it.</p>' +
       '<p><b>Third parties:</b> the page loads its fonts from Google Fonts, so Google may receive your IP address and browser details as with any web font. Links to FIRST websites are governed by their own policies.</p>' +
       '<p><b>Linking devices:</b> only when you use Link devices, scores, team numbers and the timer for that match are sent through three free public relay servers (EMQX, HiveMQ and shiftr.io) so the linked devices stay in sync. The relays keep the latest values for the match code, and anyone who knows the code can see them. G-FORCE does not receive or store them.</p>' +
+      '<p><b>Visit counts:</b> when you open the scorer, it adds one to a few anonymous counters: total views, views that day, the kind of device (phone, tablet or computer) and, the first time this browser visits, unique visitors. Each browser tab counts once. The counters are kept on the same three public relay servers (EMQX, HiveMQ and shiftr.io). No name, email, match data, cookies or location are sent with them. Like any website connection, the relays can see your IP address, and anyone could read the totals. Your browser remembers that it has visited (local storage) so it is not counted as new twice.</p>' +
       '<p><b>Contact:</b> questions about this policy can be sent to Team G-FORCE 19013.</p></details>' +
       '<details style="margin-top:10px"><summary><b>Terms of Use</b></summary>' +
       '<p>This tool is provided free, as is, with no warranty. Scores are a convenience for practice and scouting; the official scorekeeper and the FIRST Game Manual always decide official results. Please use it with Gracious Professionalism&reg;.</p></details>' +
@@ -850,6 +851,9 @@
     savedAdd(v.h);
     if (tmp.tv) tvShowSaved(v.h); else savedView(v.h);
   }
+
+  /* page views (anonymous) + dev mode button */
+  if (window.GFViews) { try { GFViews.hit('scorer'); GFViews.devButton(); } catch (e) {} }
   /* ---------- link devices: the connection itself lives in gf-link.js (GFLink) ---------- */
   var LIVE = false, CFGK = KEY + '-link', ses = null, rtimer = null, upTimer = null;
   var BROKERS = (window.GFLink && GFLink.brokers) || [];

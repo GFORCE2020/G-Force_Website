@@ -43,6 +43,7 @@ export const DEFAULT_KEYS = {
   mechanism: ['KeyM'],
   nextMech: ['KeyN'],
   prevMech: [],
+  gate: ['KeyO'],
   liftUp: ['KeyU'],
   liftDown: ['KeyJ'],
   armUp: ['KeyI'],
@@ -57,7 +58,7 @@ export const KEY_LABELS = {
   rotL: 'Rotate left', rotR: 'Rotate right', stop: 'Stop (brake)', boost: 'Boost',
   reset: 'Reset robot', intake: 'Intake / pick up', score: 'Score / release', scoreAlt: 'Score (alternate, e.g. low basket / low chamber)',
   camera: 'Next camera', pause: 'Pause menu',
-  interact: 'Interact (smart: pick up / score / open gate)', mechanism: 'Activate selected mechanism', nextMech: 'Select next mechanism', prevMech: 'Select previous mechanism',
+  interact: 'Interact (smart: pick up / score / open gate)', mechanism: 'Activate selected mechanism', nextMech: 'Select next mechanism', prevMech: 'Select previous mechanism', gate: 'Open GATE (DECODE, in your GATE ZONE)',
   liftUp: 'Lift up (hold)', liftDown: 'Lift down (hold)', armUp: 'Arm up (hold)', armDown: 'Arm down (hold)',
   claw: 'Claw grab / release', attachment: 'Deploy / retract attachment', estop: 'Emergency stop (toggle)',
 };
@@ -80,7 +81,7 @@ export const DEFAULT_PAD = {
   buttons: {
     interact: 0, back: 1, mechanism: 2, camera: 3, prevMech: 4, boost: 5, reverse: 6, accel: 7,
     estop: 8, pause: 9, reset: 11, mechUp: 12, mechDown: 13, nextMech: 15,
-    intake: -1, score: -1, scoreAlt: -1, claw: -1, attachment: -1, stop: -1,
+    gate: 14, intake: -1, score: -1, scoreAlt: -1, claw: -1, attachment: -1, stop: -1,
   },
 };
 
@@ -89,7 +90,7 @@ export const PAD_BUTTON_LABELS = {
   camera: 'Next camera (default Y)', prevMech: 'Previous mechanism (default LB)', nextMech: 'Next mechanism (default D-pad right)', boost: 'Boost (hold) (default RB)',
   reverse: 'Reverse / brake (analog) (default LT)', accel: 'Accelerate (analog) (default RT)', estop: 'Emergency stop (toggle) (default View / Share)', pause: 'Pause menu (default Start)',
   reset: 'Reset robot (default R-stick click)', mechUp: 'Selected mechanism up (hold) (default D-pad up)', mechDown: 'Selected mechanism down (hold) (default D-pad down)',
-  intake: 'Intake (direct)', score: 'Score / release (direct)', scoreAlt: 'Score alternate (direct)', claw: 'Claw (direct)', attachment: 'Attachment (direct)', stop: 'Stop / brake (hold)',
+  gate: 'Open GATE (DECODE) (default D-pad left)', intake: 'Intake (direct)', score: 'Score / release (direct)', scoreAlt: 'Score alternate (direct)', claw: 'Claw (direct)', attachment: 'Attachment (direct)', stop: 'Stop / brake (hold)',
 };
 
 export const DEFAULT_SETTINGS = {
@@ -120,7 +121,15 @@ export function loadSettings() {
   const raw = store.get('settings', {}) || {};
   // gamepad mapping v1 used different button meanings: start from the new defaults
   if (raw.pad && raw.pad.version !== PAD_VERSION) delete raw.pad;
-  return deepMerge(DEFAULT_SETTINGS, raw);
+  const s = deepMerge(DEFAULT_SETTINGS, raw);
+  // actions added later get their default key/button only if nothing else already uses it
+  for (const [a, def] of Object.entries(DEFAULT_PAD.buttons)) {
+    if (raw.pad && raw.pad.buttons && !(a in raw.pad.buttons) && def >= 0 && Object.entries(s.pad.buttons).some(([b, i]) => b !== a && i === def)) s.pad.buttons[a] = -1;
+  }
+  for (const [a, def] of Object.entries(DEFAULT_KEYS)) {
+    if (raw.keys && !(a in raw.keys)) s.keys[a] = def.filter(c => !Object.entries(s.keys).some(([b, codes]) => b !== a && codes.includes(c)));
+  }
+  return s;
 }
 
 export function saveSettings(s) {

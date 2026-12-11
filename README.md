@@ -77,11 +77,30 @@ What's in it:
   - **Show full screen** shows it on the big screen. On a linked phone the button is **Show on the big screen** and sends it to the linked laptop.
   - When devices are linked, a match saved on any of them is added to every device's saved list. The laptop's full screen timer and the phones open its details at once.
   - Matches saved before this update only kept their totals, so they have no details to show.
+- **View counts and dev mode:** see [View counts and dev mode](#view-counts-and-dev-mode).
 - **Linking devices:** one laptop and two scorer phones (Red and Blue) can score one match together.
   1. On the laptop, open **Full screen timer** and tap **Link 2 scorer phones**. It shows a 5-letter code.
   2. On each phone, go to **Link devices**, pick Red or Blue scorer, type the code and tap **Join**.
 
   Scores, team numbers and the timer then stay in step on all three. The link needs internet, on WiFi or mobile data. It goes through three free public relay servers at once (EMQX, HiveMQ and shiftr.io), so if one is down or blocked the others carry on. Some school and event WiFi blocks all three; if it won't connect, switch the phones to mobile data. Anyone who knows the code can see that match.
+
+
+### View counts and dev mode
+
+The website and the scorer count their own views, using JavaScript only and no server of our own.
+
+- **What's counted:** opening a page adds one to anonymous counters:
+  - total views;
+  - views per day (India time);
+  - device type (phone, tablet or computer);
+  - unique visitors, the first time a browser visits.
+- **How:** each browser tab counts once. The counters live on the same three free public relay servers the scorer uses for linking. No names, emails, match data, cookies or location are sent. The counts are approximate: two visits in the same second can count as one.
+- **Privacy:** the website has a full privacy policy at [`#privacy`](https://gforce2020.github.io/G-Force_Website/#privacy), linked at the bottom of every page. It covers view counts, what's stored in your browser, the contact form, device linking and the outside services the site loads (GitHub Pages, Google Fonts, YouTube, Instagram, jsDelivr). The scorer's own Privacy Policy, under About Us, explains it under "Visit counts".
+- **Dev mode** shows the counts: total, unique, today, last 7 days, a 30-day chart and device split for the website and the scorer side by side, updating live.
+  - It opens from a secret entry in the website's contact form. The page code only stores a one-way fingerprint of that entry, not the entry itself.
+  - It's only on while that panel is open. Nothing is remembered: closing the panel (**Close and exit dev mode**), reloading or leaving the page ends it. To open it again, enter the details in the contact form again.
+  - Dev mode isn't real security: the counts sit on public relays, so treat them as public numbers.
+
 
 ---
 
@@ -385,3 +404,22 @@ simulator/          the FTC simulator
   js/custom/layer.js         custom objects in the simulation (physics, pick-up, goals, zones, triggers, mechanisms)
   js/custom/builder.js       the 3D field editor and its panel
   js/custom/fields.js        saved fields, scenarios, drafts, templates, JSON import/export
+css/  js/  blog/    older split-up copies of the website; index.html no longer uses them
+README.md           you're reading it (website and simulator)
+```
+
+## Updating things
+
+- **Uploading:** on GitHub use **Add file → Upload files** and drag in the files themselves. Don't open a big file and paste its code into GitHub's editor: a long file can get cut off partway, and then the page stops working. After you commit, wait a minute and press `Ctrl + F5`.
+- **Website:** everything is inside `index.html`, so changing the site means replacing that one file. Editing `css/`, `js/` or `blog/posts.js` does nothing anymore.
+- **Team photos:** upload one photo per member to `assets/img/team/`, named after them in lowercase with a dash for a space. For example `neev.png`, `arnav-n.png`, `arhaan-s.png`. `.jpg` also works.
+  - **Best look:** a PNG with the background removed (for example with remove.bg), so the person shows on their own without a box behind them.
+  - **No re-upload needed:** you don't have to upload `index.html` again; each card picks up its photo by itself. Until a photo is there, the card shows a dotted outline.
+- **New blog article:** the articles are built into `index.html`. Write the new article (title, date, category and text) and have `index.html` rebuilt with it. Never change an old article's published date; mark it as updated when you correct one. When a new manual or Team Update comes out, add it to the version history and mark the old one "Previous".
+- **Scorer:** upload `scorer.html`, `scorer.js` and `gf-link.js` together into the main folder, so they always match.
+- **New season in the simulator:** see [Adding a future season to the simulator](#adding-a-future-season-to-the-simulator).
+- **Scores and rules:** always check the latest official game manual. The scorer and simulator are only as right as the manual version they were built from.
+
+---
+
+*FIRST*® and *FIRST*® Tech Challenge are trademarks of *FIRST*. This site and the simulator are made by G-Force #19013 and aren't official *FIRST* products.

@@ -84,7 +84,7 @@ export class PathFollower {
       this.lastCollision = this.elapsed;
     }
     // stuck detection (pushing against a structure without progress)
-    if (Math.hypot(r.vx, r.vz) < 2 && Math.abs(r.w) < 0.05 && distEnd > 3) this.stuckTime += dt; else this.stuckTime = 0;
+    if (Math.hypot(r.vx, r.vz) < 2 && Math.abs(r.w) < 0.05 && (distEnd > 3 || hits.length)) this.stuckTime += dt; else this.stuckTime = 0;
     if (this.stuckTime > 2.5) { this.state = 'stopped'; this.stuck = true; r.cmd = { fwd: 0, strafe: 0, turn: 0, brake: true }; }
   }
 }

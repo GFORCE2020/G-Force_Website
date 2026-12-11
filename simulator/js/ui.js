@@ -69,6 +69,7 @@ export function openSettings({ keyboard, gamepads, onChange } = {}) {
       </section>
       <section data-pane="pad" hidden>
         <div class="pad-status"></div>
+        <div class="pad-pic"></div>
         <label>Stick dead zone <input type="range" name="pad.deadzone" min="0" max="0.4" step="0.01"><output></output></label>
         <label>Stick sensitivity <input type="range" name="pad.sensitivity" min="0.5" max="2" step="0.05"><output></output></label>
         <label>Trigger dead zone <input type="range" name="pad.triggerDeadzone" min="0" max="0.4" step="0.01"><output></output></label>
@@ -157,9 +158,119 @@ export function openSettings({ keyboard, gamepads, onChange } = {}) {
       setTimeout(upd, 800);
     };
     upd();
+    bindPadPicture(body, () => s, save, gamepads);
   };
   render();
   return modal('Settings', body, { wide: true });
+}
+
+/* ---------------- Controller picture (Gamepad tab) ---------------- */
+
+const PAD_SHORT = {
+  interact: 'Interact', back: 'Back', mechanism: 'Use mechanism', camera: 'Camera', prevMech: 'Prev. mechanism',
+  nextMech: 'Next mechanism', boost: 'Boost', reverse: 'Reverse / brake', accel: 'Accelerate', estop: 'Emergency stop',
+  pause: 'Pause menu', reset: 'Reset robot', mechUp: 'Mechanism up', mechDown: 'Mechanism down', gate: 'Open GATE',
+  intake: 'Intake', score: 'Score', scoreAlt: 'Score (alt)', claw: 'Claw', attachment: 'Attachment', stop: 'Stop / brake',
+};
+// standard-mapping button positions on the drawing (x, y, shape)
+const PAD_SPOTS = {
+  6: [215, 32, 'trig'], 7: [545, 32, 'trig'], 4: [215, 66, 'bump'], 5: [545, 66, 'bump'],
+  8: [335, 128, 'small'], 9: [425, 128, 'small'], 16: [380, 170, 'home'],
+  10: [255, 135, 'stick'], 11: [455, 225, 'stick'],
+  12: [305, 200, 'dpad'], 13: [305, 250, 'dpad'], 14: [280, 225, 'dpad'], 15: [330, 225, 'dpad'],
+  3: [505, 105, 'face'], 0: [505, 165, 'face'], 2: [475, 135, 'face'], 1: [535, 135, 'face'],
+};
+const LEFT_SIDE = [6, 4, 8, 10, 12, 14, 15, 13], RIGHT_SIDE = [7, 5, 9, 3, 2, 1, 0, 11, 16];
+const FACE_GLYPH = { Xbox: ['A', 'B', 'X', 'Y'], PS: ['✕', '○', '□', '△'] };
+
+function padSvg(kind, buttons) {
+  const names = BUTTON_NAMES_FOR(kind);
+  const actionsOn = i => Object.keys(buttons).filter(a => buttons[a] === i).map(a => PAD_SHORT[a] || a);
+  const xb = !/Dual/.test(kind); // Xbox and generic pads use Xbox names
+  const glyph = i => {
+    if (i <= 3) return (xb ? FACE_GLYPH.Xbox : FACE_GLYPH.PS)[i];
+    if (i >= 12 && i <= 15) return ['▲', '▼', '◀', '▶'][i - 12];
+    return { 4: xb ? 'LB' : 'L1', 5: xb ? 'RB' : 'R1', 6: xb ? 'LT' : 'L2', 7: xb ? 'RT' : 'R2', 8: '⧉', 9: '≡', 10: 'L', 11: 'R', 16: xb ? '⌂' : 'PS' }[i];
+  };
+  const shape = (i, [x, y, t]) => {
+    const g = esc(glyph(i));
+    if (t === 'trig') return `<rect x="${x - 34}" y="${y - 12}" width="68" height="24" rx="10"/><text x="${x}" y="${y + 5}">${g}</text>`;
+    if (t === 'bump') return `<rect x="${x - 40}" y="${y - 9}" width="80" height="18" rx="9"/><text x="${x}" y="${y + 5}">${g}</text>`;
+    if (t === 'stick') return `<circle cx="${x}" cy="${y}" r="25"/><circle cx="${x}" cy="${y}" r="15" class="cap"/><text x="${x}" y="${y + 5}">${g}</text>`;
+    if (t === 'dpad') return `<rect x="${x - 13}" y="${y - 13}" width="26" height="26" rx="4"/><text x="${x}" y="${y + 5}">${g}</text>`;
+    if (t === 'home') return `<circle cx="${x}" cy="${y}" r="13"/><text x="${x}" y="${y + 5}">${g}</text>`;
+    if (t === 'small') return `<rect x="${x - 13}" y="${y - 9}" width="26" height="18" rx="9"/><text x="${x}" y="${y + 5}">${g}</text>`;
+    return `<circle cx="${x}" cy="${y}" r="16"/><text x="${x}" y="${y + 6}">${g}</text>`;
+  };
+  const label = (i, side, k, n) => {
+    const [bx, by] = PAD_SPOTS[i];
+    const ly = 22 + k * (290 / Math.max(1, n - 1));
+    const lx = side === 'L' ? 150 : 610, tx = side === 'L' ? 144 : 616;
+    const acts = actionsOn(i);
+    return `<g class="pp-btn${acts.length ? '' : ' free'}" data-btn="${i}">
+      <polyline points="${bx},${by} ${lx},${ly}" class="lead"/>
+      <text x="${tx}" y="${ly + 4}" text-anchor="${side === 'L' ? 'end' : 'start'}" class="lbl"><tspan class="bn">${esc(names[i] || 'Button ' + i)}</tspan> ${esc(acts.join(' + ') || '— nothing —')}</text>
+    </g>`;
+  };
+  return `<svg viewBox="-50 0 860 330" class="pad-svg" role="img" aria-label="Controller layout with the action on each button">
+    <path class="body" d="M215 85 C150 85 120 120 108 190 C95 265 110 320 160 320 C200 320 215 280 245 262 L515 262 C545 280 560 320 600 320 C650 320 665 265 652 190 C640 120 610 85 545 85 Z"/>
+    ${LEFT_SIDE.map((i, k) => label(i, 'L', k, LEFT_SIDE.length)).join('')}
+    ${RIGHT_SIDE.map((i, k) => label(i, 'R', k, RIGHT_SIDE.length)).join('')}
+    ${Object.entries(PAD_SPOTS).map(([i, p]) => `<g class="pp-btn pp-shape" data-btn="${i}">${shape(+i, p)}</g>`).join('')}
+    <text x="255" y="178" class="stick-lbl">drive / strafe</text><text x="455" y="268" class="stick-lbl">rotate</text>
+  </svg>`;
+}
+const BUTTON_NAMES_FOR = kind => Array.from({ length: 17 }, (_, i) => buttonName(kind, i).replace(/ \(\d+\)$/, ''));
+
+// Draw the picture when a controller is connected; click a button on it to choose its action.
+function bindPadPicture(body, getS, save, gamepads) {
+  const box = body.querySelector('.pad-pic');
+  if (!box) return;
+  let shownFor = null, picked = null, raf = 0;
+  const kindNow = () => { const p = gamepads && gamepads.active(); return p ? padKind(p.id) : null; };
+  const draw = () => {
+    const kind = kindNow();
+    shownFor = kind;
+    if (!kind) { box.innerHTML = '<p class="small">Connect a controller and press any button: a picture of it appears here, and you can click any button on the picture to change what it does.</p>'; return; }
+    const s = getS();
+    box.innerHTML = `<p class="small"><b>Click a button on the picture</b> to choose what it does. Buttons light up when you press them.</p>${padSvg(kind, s.pad.buttons)}<div class="pp-pick" hidden></div>`;
+    box.querySelectorAll('.pp-btn').forEach(g => g.addEventListener('click', () => pick(+g.dataset.btn)));
+    if (picked != null) pick(picked);
+  };
+  const pick = i => {
+    picked = i;
+    const s = getS(), kind = kindNow() || 'Xbox';
+    const cur = Object.keys(s.pad.buttons).filter(a => s.pad.buttons[a] === i);
+    box.querySelectorAll('.pp-shape').forEach(g => g.classList.toggle('sel', +g.dataset.btn === i));
+    const el2 = box.querySelector('.pp-pick'); if (!el2) return;
+    el2.hidden = false;
+    el2.innerHTML = `<label><b>${esc(buttonName(kind, i))}</b> does
+      <select data-pp-act>${['', ...Object.keys(DEFAULT_PAD.buttons)].map(a => `<option value="${a}" ${(a ? cur[0] === a : !cur.length) ? 'selected' : ''}>${a ? esc(PAD_SHORT[a] || a) + (s.pad.buttons[a] >= 0 && s.pad.buttons[a] !== i ? ` (now on ${esc(buttonName(kind, s.pad.buttons[a]).replace(/ \(\d+\)$/, ''))})` : '') : '— nothing —'}</option>`).join('')}</select></label>
+      <p class="small">Picking an action moves it here from any other button. Menus always use the D-pad, A and B.</p>`;
+    el2.querySelector('[data-pp-act]').onchange = e => {
+      const a = e.target.value, st = getS();
+      for (const k of Object.keys(st.pad.buttons)) if (st.pad.buttons[k] === i) st.pad.buttons[k] = -1;
+      if (a) st.pad.buttons[a] = i;
+      save();
+      // keep the button table below in step
+      body.querySelectorAll('[data-pad]').forEach(b => { b.textContent = buttonName(kind, st.pad.buttons[b.dataset.pad]); });
+      draw();
+      toast(a ? `${buttonName(kind, i).replace(/ \(\d+\)$/, '')} now: ${PAD_SHORT[a] || a}` : `${buttonName(kind, i).replace(/ \(\d+\)$/, '')} now does nothing`, 'ok', 1500);
+    };
+  };
+  let attached = false;
+  const live = () => {
+    // runs from before the dialog is on the page until it is closed
+    if (document.body.contains(box)) attached = true;
+    else if (attached) { cancelAnimationFrame(raf); return; }
+    if (kindNow() !== shownFor) draw();
+    const p = gamepads && gamepads.active();
+    if (p && !box.closest('[hidden]')) {
+      box.querySelectorAll('.pp-shape').forEach(g => { const b = p.buttons[+g.dataset.btn]; g.classList.toggle('on', !!b && (b.pressed || b.value > 0.5)); });
+    }
+    raf = requestAnimationFrame(live);
+  };
+  draw(); live();
 }
 
 function loadSettingsDefaults() {

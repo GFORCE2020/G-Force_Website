@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy, terms &amp; credits · G-Force 19013 FTC Simulator</title>
+<meta name="description" content="Privacy policy, storage notice, terms of use and credits for the G-Force 19013 FTC Simulator.">
+<link rel="icon" href="assets/gforce-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Orbitron:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/sim.css">
+</head>
+<body class="doc-page">
+<div class="doc">
+  <header class="menu-head">
+    <img src="assets/gforce-logo.png" alt="G-Force logo">
+    <div>
+      <h1>PRIVACY, TERMS &amp; CREDITS</h1>
+      <p>G-FORCE 19013 · FTC SIMULATOR</p>
+    </div>
+  </header>
+
+  <nav class="doc-nav" aria-label="On this page">
+    <a href="#privacy">Privacy policy</a><a href="#storage">Cookies &amp; storage</a><a href="#terms">Terms of use</a><a href="#credits">Credits &amp; licences</a><a href="index.html">← Back to the simulator</a>
+  </nav>
+
+  <p class="small">Last updated 11 December 2026. This page covers the simulator (everything under <code>/simulator/</code>). The rest of the G-Force website and the scorer have their own notes.</p>
+
+  <section id="privacy">
+    <h2>Privacy policy</h2>
+    <p><b>Who we are.</b> The simulator is made by Team G-FORCE 19013, a <i>FIRST</i>® Tech Challenge team from Mumbai, India. Questions about this policy can be sent to the team through the contact section of the <a href="../index.html#contact">G-Force website</a>.</p>
+    <p><b>What we collect.</b> Nothing that identifies you. There are no accounts, no sign-up, no ads and no tracking cookies. The only thing counted is anonymous page views (see <i>Visit counts</i>).</p>
+    <p><b>Your work stays on your device.</b> Paths you draw, path code you paste or load (Pedro Pathing or Road Runner), custom fields, robot setups, settings, challenge progress and the leaderboard are saved only in your own browser (see <a href="#storage">Cookies &amp; storage</a>). They are never uploaded. Files you import or export are read and written by your browser only.</p>
+    <p><b>Path code is read, not run.</b> Code you paste is read as text in your browser to find poses and paths. It is not executed and not sent anywhere.</p>
+    <p><b>Visit counts.</b> When you open a simulator page, it adds one to a few anonymous counters: total views, views that day (India time), the kind of device (phone, tablet or computer) and, the first time this browser visits, unique visitors. Each browser tab counts once. The counters are kept on three free public relay servers (EMQX, HiveMQ and shiftr.io), the same ones the G-Force scorer uses. No name, email, paths, code, cookies or location are sent with them. Like any website connection, the relays can see your IP address, and anyone could read the totals. Counts are approximate.</p>
+    <p><b>Other services the pages load.</b></p>
+    <ul>
+      <li><b>Google Fonts</b> (fonts.googleapis.com, fonts.gstatic.com) for the fonts. Google may receive your IP address and browser details, as with any web font.</li>
+      <li><b>jsDelivr</b> (cdn.jsdelivr.net) for the Three.js 3D library on the season pages. jsDelivr may receive your IP address and browser details.</li>
+      <li><b>FIRST</b> websites are only linked (game manuals), not loaded. They have their own policies.</li>
+    </ul>
+    <p><b>Children.</b> The simulator is made for students. It does not ask for, collect or store personal information from anyone.</p>
+    <p><b>Changes.</b> If this policy changes, the date at the top of this page changes with it.</p>
+  </section>
+
+  <section id="storage">
+    <h2>Cookies &amp; storage</h2>
+    <p>The simulator <b>does not set cookies</b>. It uses your browser's <i>local storage</i> (kept until you clear it) and <i>session storage</i> (cleared when the tab closes). Nothing in them is sent to us.</p>
+    <table class="map doc-table">
+      <tr><th>What</th><th>Why</th></tr>
+      <tr><td><code>gforce-sim:settings</code></td><td>Graphics, sound, speed and your keyboard and controller mappings.</td></tr>
+      <tr><td><code>gforce-sim:paths:…</code>, <code>pathcode:…</code>, <code>rrrot:…</code></td><td>Paths you drew, path code you pasted and the Road Runner axes choice, per season.</td></tr>
+      <tr><td><code>gforce-sim:fields:…</code>, <code>fielddraft:…</code>, <code>objtemplates</code>, <code>buildSnap</code></td><td>Custom fields, unsaved drafts and saved objects from the field builder.</td></tr>
+      <tr><td><code>gforce-sim:robots</code>, <code>robotActive</code></td><td>Robot setups.</td></tr>
+      <tr><td><code>gforce-sim:progress</code>, <code>leaderboard</code>, <code>boardFilter</code></td><td>Challenge progress and your local leaderboard.</td></tr>
+      <tr><td><code>gforce-sim:season</code>, <code>menuPane</code></td><td>The last season and menu page you used.</td></tr>
+      <tr><td><code>gf-seen-sim</code></td><td>Remembers that this browser has visited, so it counts as a unique visitor only once.</td></tr>
+      <tr><td>Session: <code>gforce-sim:intro</code>, <code>gf-v-sim</code>, <code>gforce-sim:debug</code></td><td>Intro screen shown, this tab already counted, dev debug overlay on.</td></tr>
+    </table>
+    <p><b>Clearing it.</b> Use your browser's "clear site data" for this website, or the reset buttons inside the simulator. Clearing it deletes your paths, fields and settings for good.</p>
+  </section>
+
+  <section id="terms">
+    <h2>Terms of use</h2>
+    <ul>
+      <li>The simulator is free and provided <b>as is</b>, with no warranty. Use it for practice, planning and learning.</li>
+      <li>It is <b>unofficial</b>. Field layouts follow the official game manuals, but positions measured from drawings, simplified shapes and the physics are approximations (listed under "Sources and what is approximated" on each season page). The <i>FIRST</i> Game Manual and the referees always decide what is legal and how matches are scored.</li>
+      <li>Paths and code that work here may behave differently on a real robot. Test on the real field before relying on them.</li>
+      <li>Your paths, fields and code stay yours. Only share what you have the right to share.</li>
+      <li>Do not misuse the public relay servers or try to interfere with the view counters.</li>
+      <li>Please use it with Gracious Professionalism®.</li>
+    </ul>
+  </section>
+
+  <section id="credits">
+    <h2>Credits &amp; licences</h2>
+    <ul>
+      <li>Made by Team G-FORCE 19013.</li>
+      <li><b>Three.js</b> r170 (3D graphics), MIT licence, © three.js authors, loaded from jsDelivr.</li>
+      <li><b>Fonts:</b> Anton, Orbitron and Space Grotesk from Google Fonts, under the SIL Open Font License.</li>
+      <li><b>Pedro Pathing</b> and <b>Road Runner</b> are path-following libraries by their own authors. The simulator only reads code written for them; it does not include or run either library.</li>
+      <li><i>FIRST</i>®, <i>FIRST</i>® Tech Challenge, Gracious Professionalism® and the season game names are trademarks of <i>FIRST</i>. This simulator is not affiliated with or endorsed by <i>FIRST</i>.</li>
+    </ul>
+    <p class="small">© 2026 Team G-FORCE 19013.</p>
+  </section>
+
+  <section id="dev" class="doc-dev" hidden>
+    <h2>Dev mode</h2>
+    <p class="small">For the G-Force team only: shows view counts and simulator debug tools. Dev mode is never remembered; it ends when you close the panel or this tab.</p>
+    <form class="row wrap" id="devForm" autocomplete="off">
+      <input type="password" id="devPass" placeholder="Password" aria-label="Dev mode password" autocomplete="current-password">
+      <button type="submit">Open dev mode</button>
+      <span class="small" id="devMsg" role="status"></span>
+    </form>
+  </section>
+</div>
+<script src="../scorrer/gf-link.js"></script>
+<script>try { GFViews.hit('sim'); } catch (e) {}</script>
+<script type="module" src="js/privacy.js"></script>
+</body>
+</html>

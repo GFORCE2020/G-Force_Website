@@ -59,7 +59,8 @@ export default {
   controls: [
     'Intake (F): pick up an ARTIFACT in front of the robot (max 3). In your LOADING ZONE the human player hands you one from the ALLIANCE AREA while any are left.',
     'Score (G): launch one ARTIFACT into your GOAL — you must be inside a LAUNCH ZONE and facing your GOAL.',
-    'Alt (H): inside your GATE ZONE, open the GATE to empty the RAMP; elsewhere, drop an ARTIFACT on the floor.',
+    'Open GATE (O, or D-pad left on a controller): inside your GATE ZONE (next to the low end of your RAMP), open the GATE to empty the RAMP. Interact (X / A) and Alt (H) also open it there.',
+    'Alt (H): away from the GATE, drop an ARTIFACT on the floor.',
   ],
 
   build(kit) {
@@ -113,7 +114,8 @@ export default {
       ramp.rotation.x = -0.12;
       for (const off of [-3, 3]) kit.pipe([rx + off, 14, cz + 27], [rx + off, 6, -2], 0.4, 0xb9bec4);
       kit.collidePoly(boxPoly(rx, (cz + 27 - 2) / 2, 6.5, -2 - (cz + 27)), `${a} RAMP`);
-      kit.box({ x: rx, z: -2, w: 7, d: 1, h: 6, color: col, collide: false }); // GATE
+      kit.gates = kit.gates || {};
+      kit.gates[a] = kit.box({ x: rx, z: -2, w: 7, d: 1, h: 6, color: col, collide: false }); // GATE
       kit.label(`${a.toUpperCase()} GOAL`, cx + s * 12, 60, cz + 12, { size: 4 });
     }
     // OBELISK — outside the GOAL-side wall, centred
@@ -142,6 +144,18 @@ export default {
 
     function ball(color, x, z) {
       return pieces.add({ kind: 'ball' + BALL, color: color === 'P' ? PURPLE : GREEN, type: color, x, z, r: BALL / 2 });
+    }
+
+    function atGate(robot, a) {
+      return inZone(robot.x, robot.z, kit.zones['gate' + cap(a)]) || dist(robot, a === 'blue' ? -53 : 53, -1) < 13;
+    }
+    // simple visual: the GATE lifts while the RAMP empties, then drops back
+    function swingGate(a) {
+      const g = kit.gates && kit.gates[a]; if (!g) return;
+      const y0 = g.userData.y0 ?? (g.userData.y0 = g.position.y);
+      g.position.y = y0 + 6;
+      clearTimeout(g.userData.t);
+      g.userData.t = setTimeout(() => { g.position.y = y0; }, 1500);
     }
 
     function rampSlots(a) {
@@ -187,19 +201,31 @@ export default {
         return 'Nothing to pick up in front of the intake.';
       },
 
+      // Open your alliance's GATE. Returns undefined when the robot is not at the GATE,
+      // so callers can fall back to their normal action.
+      openGate(robot, onlyIfFull = false) {
+        const a = own();
+        if (!atGate(robot, a)) return undefined;
+        const n = st.ramp[a].length;
+        if (!n) return onlyIfFull ? undefined : 'The RAMP is already empty.';
+        for (const p of st.ramp[a].splice(0)) {
+          p.locked = false; p.held = false;
+          p.x = (a === 'blue' ? -H + 8 : H - 8) + (Math.random() - 0.5) * 4; p.z = 4 + Math.random() * 10; p.y = p.r;
+          p.vx = (a === 'blue' ? 1 : -1) * (10 + Math.random() * 10); p.vz = 15 + Math.random() * 10;
+        }
+        swingGate(a);
+        return `GATE opened: ${n} ARTIFACTS rolled out of the RAMP.`;
+      },
+      gateHint(robot) {
+        if (!atGate(robot, own())) return 'Drive into your GATE ZONE (the small zone at the low end of your RAMP) to open the GATE.';
+        return undefined;
+      },
+
       score(robot, alt) {
         const a = own();
         if (alt) {
-          if (inZone(robot.x, robot.z, kit.zones['gate' + cap(a)]) || dist(robot, a === 'blue' ? -53 : 53, -1) < 13) {
-            const n = st.ramp[a].length;
-            if (!n) return 'The RAMP is already empty.';
-            for (const p of st.ramp[a].splice(0)) {
-              p.locked = false; p.held = false;
-              p.x = (a === 'blue' ? -H + 8 : H - 8) + (Math.random() - 0.5) * 4; p.z = 4 + Math.random() * 10; p.y = p.r;
-              p.vx = (a === 'blue' ? 1 : -1) * (10 + Math.random() * 10); p.vz = 15 + Math.random() * 10;
-            }
-            return `GATE opened: ${n} ARTIFACTS rolled out of the RAMP.`;
-          }
+          const g = this.openGate(robot);
+          if (g !== undefined) return g;
           const p = takeHeld(robot); if (!p) return 'Not holding an ARTIFACT.';
           dropPiece(robot, pieces, p); return null;
         }
@@ -270,6 +296,7 @@ export default {
         return [
           `MOTIF ${st.motif} (OBELISK tag ${st.motifId})`,
           `RAMP ${st.ramp[a].length}/9 · held ${ctx.robot.held.length}/3`,
+          ...(atGate(ctx.robot, a) ? [st.ramp[a].length ? 'At the GATE: Open GATE / Interact empties the RAMP' : 'At the GATE (RAMP empty)'] : []),
         ];
       },
     };
