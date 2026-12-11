@@ -15,6 +15,17 @@ We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our web
 We started in 2017 as a *FIRST* LEGO League team and moved up to FTC in 2020. Seventeen of us design, build, code and drive a new robot every season, and we fund ourselves with help from our sponsors.
 
 **Captain:** Yash · **Vice Captain:** Rithvik
+
+| Department | Lead |
+|---|---|
+| CAD | Yash |
+| Mechanical | Rithvik |
+| Coding | Neev |
+| Documentation | Kiyara |
+| Electronics | Vihaan |
+| Outreach | Yashica |
+| Media | Krisha |
+
 **Team:** Neev, Kiyara, Arnav N, Arnav S, Medhansh, Arhaan G, Arhaan S, Eva, Vihaan, Manay, Yashica, Krisha, Krishang, Deyaan, Vedant
 
 ### Recent seasons
@@ -38,7 +49,7 @@ No frameworks and no build step. `index.html` is the whole website in one file: 
 What's in it:
 
 - **Know G-Force:** about us, the awards "trophy room", a season-by-season calendar with links to each event, the team and our mentors.
-  - **Team:** everyone is in one grid with the same size of card, and captains and leads are in green. Click a card to open that person's page.
+  - **Team:** everyone is in one grid with the same size of card, and captains and the seven department leads (CAD, Mechanical, Coding, Documentation, Electronics, Outreach, Media) are in green and come first. Click a card to open that person's page.
 - **Meet the Bots:** Orbitron and Cheetah, our two DECODE robots. Spin the CAD, read the engineering breakdown, see the specs.
 - **Artifacts:**
   - **Scorer:** a BIOBUZZ match calculator for any team. It's an estimate, not an official score.
@@ -374,22 +385,3 @@ simulator/          the FTC simulator
   js/custom/layer.js         custom objects in the simulation (physics, pick-up, goals, zones, triggers, mechanisms)
   js/custom/builder.js       the 3D field editor and its panel
   js/custom/fields.js        saved fields, scenarios, drafts, templates, JSON import/export
-css/  js/  blog/    older split-up copies of the website; index.html no longer uses them
-README.md           you're reading it (website and simulator)
-```
-
-## Updating things
-
-- **Uploading:** on GitHub use **Add file → Upload files** and drag in the files themselves. Don't open a big file and paste its code into GitHub's editor: a long file can get cut off partway, and then the page stops working. After you commit, wait a minute and press `Ctrl + F5`.
-- **Website:** everything is inside `index.html`, so changing the site means replacing that one file. Editing `css/`, `js/` or `blog/posts.js` does nothing anymore.
-- **Team photos:** upload one photo per member to `assets/img/team/`, named after them in lowercase with a dash for a space. For example `neev.png`, `arnav-n.png`, `arhaan-s.png`. `.jpg` also works.
-  - **Best look:** a PNG with the background removed (for example with remove.bg), so the person shows on their own without a box behind them.
-  - **No re-upload needed:** you don't have to upload `index.html` again; each card picks up its photo by itself. Until a photo is there, the card shows a dotted outline.
-- **New blog article:** the articles are built into `index.html`. Write the new article (title, date, category and text) and have `index.html` rebuilt with it. Never change an old article's published date; mark it as updated when you correct one. When a new manual or Team Update comes out, add it to the version history and mark the old one "Previous".
-- **Scorer:** upload `scorer.html`, `scorer.js` and `gf-link.js` together into the main folder, so they always match.
-- **New season in the simulator:** see [Adding a future season to the simulator](#adding-a-future-season-to-the-simulator).
-- **Scores and rules:** always check the latest official game manual. The scorer and simulator are only as right as the manual version they were built from.
-
----
-
-*FIRST*® and *FIRST*® Tech Challenge are trademarks of *FIRST*. This site and the simulator are made by G-Force #19013 and aren't official *FIRST* products.
