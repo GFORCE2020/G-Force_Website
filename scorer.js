@@ -503,14 +503,6 @@
       '<p><b>Contact:</b> questions about this policy can be sent to Team G-FORCE 19013.</p></details>' +
       '<details style="margin-top:10px"><summary><b>Terms of Use</b></summary>' +
       '<p>This tool is provided free, as is, with no warranty. Scores are a convenience for practice and scouting; the official scorekeeper and the FIRST Game Manual always decide official results. Please use it with Gracious Professionalism&reg;.</p></details>' +
-      '<details style="margin-top:10px"><summary><b>Dev mode</b></summary>' +
-      '<p style="font-size:13px;opacity:.8">For the G-Force team only: shows view counts for the website, scorer and simulator. Nothing is remembered; it ends when you close the panel.</p>' +
-      '<form data-gfdev autocomplete="off" style="display:grid;gap:8px;max-width:360px">' +
-      '<input name="gn" placeholder="Name" aria-label="Name" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;font:inherit">' +
-      '<input name="ge" type="email" placeholder="Email" aria-label="Email" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;font:inherit">' +
-      '<input name="gc" type="password" placeholder="Code" aria-label="Code" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;font:inherit">' +
-      '<button type="submit" style="justify-self:start;padding:10px 16px;border-radius:99px;border:0;background:#d4ff1a;color:#0b0f00;font-weight:700;cursor:pointer">Open dev mode</button>' +
-      '<span data-gfmsg role="status" style="font-size:13px"></span></form></details>' +
       '<p style="margin:12px 0 0;opacity:.7;font-size:12px">&copy; 2026 Team G-FORCE 19013. All rights reserved.</p></div>' + foot();
   }
 

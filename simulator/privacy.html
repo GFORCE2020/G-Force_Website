@@ -56,7 +56,7 @@
       <tr><td><code>gforce-sim:progress</code>, <code>leaderboard</code>, <code>boardFilter</code></td><td>Challenge progress and your local leaderboard.</td></tr>
       <tr><td><code>gforce-sim:season</code>, <code>menuPane</code></td><td>The last season and menu page you used.</td></tr>
       <tr><td><code>gf-seen-sim</code></td><td>Remembers that this browser has visited, so it counts as a unique visitor only once.</td></tr>
-      <tr><td>Session: <code>gforce-sim:intro</code>, <code>gf-v-sim</code>, <code>gforce-sim:debug</code></td><td>Intro screen shown, this tab already counted, dev debug overlay on.</td></tr>
+      <tr><td>Session: <code>gforce-sim:intro</code>, <code>gf-v-sim</code>, <code>gforce-sim:debug</code></td><td>Intro screen shown, this tab already counted, debug overlay on (team only, switched on from the website's dev mode).</td></tr>
     </table>
     <p><b>Clearing it.</b> Use your browser's "clear site data" for this website, or the reset buttons inside the simulator. Clearing it deletes your paths, fields and settings for good.</p>
   </section>
@@ -85,20 +85,8 @@
     <p class="small">© 2026 Team G-FORCE 19013.</p>
   </section>
 
-  <section id="dev" class="doc-dev">
-    <h2>Dev mode</h2>
-    <p class="small">For the G-Force team only: shows view counts and simulator debug tools. Dev mode is never remembered; it ends when you close the panel or this tab.</p>
-    <form class="row wrap" id="devForm" autocomplete="off">
-      <input id="devName" placeholder="Name" aria-label="Name" autocomplete="off">
-      <input id="devMail" type="email" placeholder="Email" aria-label="Email" autocomplete="off">
-      <input type="password" id="devPass" placeholder="Code" aria-label="Dev mode code" autocomplete="off">
-      <button type="submit">Open dev mode</button>
-      <span class="small" id="devMsg" role="status"></span>
-    </form>
-  </section>
 </div>
-<script src="../scorrer/gf-link.js"></script>
+<script src="../gf-link.js"></script>
 <script>try { GFViews.hit('sim'); } catch (e) {}</script>
-<script type="module" src="js/privacy.js"></script>
 </body>
 </html>
