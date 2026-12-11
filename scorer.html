@@ -569,7 +569,7 @@ function evaluate(m, thr) {
   var sync = { on: false, code: '', role: '', last: {}, msg: '' };
   var syncPush = function () {};
   var syncDialog = function () {};
-  function syncLabel() { return sync.on ? (sync.host ? 'Hosting' : sync.n ? 'Linked' : 'Connecting') + ' \u00b7 code ' + sync.code + ' \u00b7 ' + (sync.role === 'tv' ? 'display' : sync.role.toUpperCase() + ' scorer') + ' \u00b7 ' + (sync.n || 0) + ' connected' : 'Link devices \u00b7 laptop + phones'; }
+  function syncLabel() { return sync.on ? (upCount() ? 'Linked' : 'Connecting') + ' \u00b7 code ' + sync.code + ' \u00b7 ' + (sync.role === 'tv' ? 'display' : sync.role.toUpperCase() + ' scorer') + ' \u00b7 ' + (sync.n || 0) + ' other device' + (sync.n === 1 ? '' : 's') : 'Link devices \u00b7 laptop + phones'; }
   /* ---------- timer sounds (cut from the FTC match timer video) ---------- */
   var CLIPS = {};
   var snd = { ctx: null, buf: {}, src: [] };
@@ -668,9 +668,10 @@ function evaluate(m, thr) {
     if (!remote) clkSend();
     renderStatusOnly(); paintClock();
   }
-  function cdStart(own) {
-    cdStop(); clock.done = {}; clock.cdAt = performance.now(); clock.cdn0 = 0; sndPlay('cdown');
-    clock.cd = setTimeout(function () { startRun(!own); }, 3000);
+  function cdStart(own, ago) {
+    ago = Math.min(2900, ago || 0);
+    cdStop(); clock.done = {}; clock.cdAt = performance.now() - ago; clock.cdn0 = Math.floor(ago / 1000); if (!ago) sndPlay('cdown');
+    clock.cd = setTimeout(function () { startRun(!own); }, 3000 - ago);
     clock.cdi = setInterval(function () { var n = Math.floor((performance.now() - clock.cdAt) / 1000); if (n !== clock.cdn0 && n < 3) { clock.cdn0 = n; sndPlay('cdown'); } paintClock(); }, 100);
   }
   function clockToggle() {
@@ -691,11 +692,14 @@ function evaluate(m, thr) {
   }
   function clkState(cd) { return { md: cmode(), brk: app.ui.brk || 3, run: clock.run, el: Math.round(elapsedMs()), cd: cd ? 1 : 0 }; }
   function clkSend(cd) { if (sync && sync.on && typeof linkSend === 'function') linkSend({ t: 'clk', c: clkState(cd) }); }
-  function clkApply(c) {
+  function clkApply(c, ago) {
     if (!c || typeof c !== 'object') return;
+    ago = ago || 0;
+    if (c.cd && ago >= 3000) c = { md: c.md, brk: c.brk, run: true, el: ago - 3000 };
+    else if (c.run && ago) c = { md: c.md, brk: c.brk, run: true, el: (+c.el || 0) + ago };
     var md = MODES[c.md] ? c.md : 'full', changed = md !== cmode() || (c.brk || 3) !== (app.ui.brk || 3);
     app.ui.cmode = md; app.ui.brk = Math.max(1, Math.min(15, +c.brk || 3));
-    if (c.cd) { if (!clock.cd) { clock.run = false; clock.base = 0; clearInterval(clock.timer); clock.timer = null; cdStart(false); } }
+    if (c.cd) { if (!clock.cd) { clock.run = false; clock.base = 0; clearInterval(clock.timer); clock.timer = null; cdStart(false, ago); } }
     else {
       if (clock.cd) cdStop();
       var el = Math.max(0, +c.el || 0), run = !!c.run;
@@ -738,7 +742,7 @@ function evaluate(m, thr) {
       $('#tv' + X + 'r').textContent = app.m.type === 'qual' ? 'RP ' + r.rp : (r.dq ? 'DISQUALIFIED' : '');
       var pv = tmp.tvPrev ? tmp.tvPrev[s] : undefined;
       if (pv !== undefined && r.total > pv) { var pn = el.querySelector('.tvs.' + s); pn.insertAdjacentHTML('beforeend', '<em class="tvd">+' + (r.total - pv) + '</em>'); var em = pn.lastChild; setTimeout(function () { if (em.parentNode) em.parentNode.removeChild(em); }, 1300); }
-      var phEl = $('#tv' + X + 'ph'), roles = sync.on && sync.host ? conns.filter(function (x) { return x.open; }).map(function (x) { return x.role; }) : null;
+      var phEl = $('#tv' + X + 'ph'), roles = sync.on ? Object.keys(sync.dev || {}).map(function (k) { return sync.dev[k]; }) : null;
       phEl.innerHTML = !roles ? '' : roles.indexOf(s) >= 0 ? '<i class="ok"></i>Scorer phone linked' : '<i></i>Waiting for ' + s + ' scorer phone';
     });
     tmp.tvPrev = { red: ev.red.total, blue: ev.blue.total };
@@ -773,9 +777,9 @@ function evaluate(m, thr) {
         '<small>Scores can still change until the scorers finish. Click anywhere to close.</small></div>';
     }
     $('#tvMeta').textContent = (app.m.type === 'qual' ? 'Qualification ' : 'Playoff ') + app.m.matchNo;
-    $('#tvSync').textContent = sync.on ? (sync.host ? 'Hosting' : 'Linked') + ' \u00b7 ' + sync.n + ' device' + (sync.n === 1 ? '' : 's') : 'Link phones';
+    $('#tvSync').textContent = sync.on ? 'Linked \u00b7 ' + sync.n + ' device' + (sync.n === 1 ? '' : 's') : 'Link phones';
     $('#tvSnd').textContent = 'Sound ' + (sndOn() ? 'on' : 'off');
-    var j = $('#tvJoin'), show = sync.on && sync.host;
+    var j = $('#tvJoin'), show = sync.on;
     j.hidden = !show;
     if (show && j.getAttribute('data-c') !== sync.code) { j.setAttribute('data-c', sync.code); j.innerHTML = '<span>Join code</span><b>' + esc(sync.code) + '</b><span>On a phone: open the scorer \u2192 Link devices \u2192 type this code</span>'; }
   }
@@ -973,7 +977,7 @@ function evaluate(m, thr) {
       '<p><b>What we collect:</b> nothing about you. There are no accounts, no sign-up, no ads and no tracking or analytics.</p>' +
       '<p><b>Match data:</b> the scores, notes and settings you enter are saved only in your own browser on your device (local storage) so your work is still there when you reopen the app. We do not receive this data. Clearing your browser data or using Reset removes it.</p>' +
       '<p><b>Third parties:</b> the page loads its fonts from Google Fonts, so Google may receive your IP address and browser details as with any web font. Links to FIRST websites are governed by their own policies.</p>' +
-      '<p><b>Linking devices:</b> only when you use Link devices, the page loads the PeerJS library from unpkg.com and uses the free public PeerJS service to introduce your devices to each other. Scores and the timer then go directly between the linked devices. G-FORCE does not receive or store them.</p>' +
+      '<p><b>Linking devices:</b> only when you use Link devices, scores, team numbers and the timer for that match are sent through three free public relay servers (EMQX, HiveMQ and shiftr.io) so the linked devices stay in sync. The relays keep the latest values for the match code, and anyone who knows the code can see them. G-FORCE does not receive or store them.</p>' +
       '<p><b>Contact:</b> questions about this policy can be sent to Team G-FORCE 19013.</p></details>' +
       '<details style="margin-top:10px"><summary><b>Terms of Use</b></summary>' +
       '<p>This tool is provided free, as is, with no warranty. Scores are a convenience for practice and scouting; the official scorekeeper and the FIRST Game Manual always decide official results. Please use it with Gracious Professionalism&reg;.</p></details>' +
@@ -1238,16 +1242,60 @@ function evaluate(m, thr) {
 
   if (app.ui.theme) document.documentElement.setAttribute('data-theme', app.ui.theme);
 
-  /* ---------- link devices: PeerJS (a free public service) introduces the devices, then they talk directly ---------- */
-  var LIVE = false;
-  var PFX = 'gforce19013-biobuzz-', PJS = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', CFGK = KEY + '-link';
-  var peer = null, conns = [], hostConn = null, retryT = null;
-  function loadPeer(cb) {
-    if (window.Peer) return cb(true);
-    var s = document.createElement('script'); s.src = PJS; s.onload = function () { cb(!!window.Peer); }; s.onerror = function () { cb(false); };
-    document.head.appendChild(s);
+  /* tiny MQTT 3.1.1 client over secure WebSocket (QoS 0, retained messages, last will) */
+  function Mq(o) {
+    var ws = null, me = { up: false, url: o.url }, buf = new Uint8Array(0), ping = null, wait = 1000, dead = false, te = new TextEncoder(), td = new TextDecoder();
+    function str(s) { var b = te.encode(s); return [b.length >> 8, b.length & 255].concat(Array.from(b)); }
+    function bin(b) { return [b.length >> 8, b.length & 255].concat(Array.from(b)); }
+    function pkt(h, body) { var n = body.length, len = []; do { var d = n % 128; n = Math.floor(n / 128); len.push(n > 0 ? d | 128 : d); } while (n > 0); return new Uint8Array([h].concat(len, body)); }
+    function send(p) { try { if (ws && ws.readyState === 1) ws.send(p); } catch (e) {} }
+    function open() {
+      if (dead) return;
+      try { ws = new WebSocket(o.url, ['mqtt']); } catch (e) { return later(); }
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = function () {
+        var fl = 2, pl = str(o.id);
+        if (o.will) { fl |= 4 | (o.will.retain ? 32 : 0); pl = pl.concat(str(o.will.topic), bin(te.encode(o.will.payload || ''))); }
+        if (o.user) { fl |= 128; pl = pl.concat(str(o.user)); }
+        if (o.pass) { fl |= 64; pl = pl.concat(str(o.pass)); }
+        send(pkt(16, str('MQTT').concat([4, fl, 0, 30], pl)));
+      };
+      ws.onmessage = function (ev) {
+        var a = new Uint8Array(ev.data), c = new Uint8Array(buf.length + a.length); c.set(buf); c.set(a, buf.length); buf = c;
+        for (;;) {
+          if (buf.length < 2) return;
+          var mul = 1, n = 0, i = 1, d;
+          do { if (i >= buf.length) return; d = buf[i++]; n += (d & 127) * mul; mul *= 128; } while (d & 128);
+          if (buf.length < i + n) return;
+          var t = buf[0] >> 4, fb = buf[0], body = buf.subarray(i, i + n); buf = buf.slice(i + n);
+          if (t === 2) { if (body[1] === 0) { me.up = true; wait = 1000; send(pkt(130, [0, 1].concat(str(o.sub), [0]))); clearInterval(ping); ping = setInterval(function () { send(new Uint8Array([192, 0])); }, 20000); if (o.onUp) o.onUp(me); } }
+          else if (t === 3) {
+            var tl = (body[0] << 8) | body[1], topic = td.decode(body.subarray(2, 2 + tl)), off = 2 + tl + (((fb >> 1) & 3) ? 2 : 0);
+            if (o.onMsg) o.onMsg(topic, td.decode(body.subarray(off)), !!(fb & 1));
+          }
+        }
+      };
+      ws.onclose = function () { var was = me.up; me.up = false; clearInterval(ping); buf = new Uint8Array(0); if (was && o.onDown) o.onDown(me); later(); };
+      ws.onerror = function () {};
+    }
+    function later() { if (dead) return; setTimeout(open, wait); wait = Math.min(wait * 2, 15000); }
+    me.pub = function (topic, payload, retain) { if (!me.up) return false; send(pkt(48 | (retain ? 1 : 0), str(topic).concat(Array.from(te.encode(payload))))); return true; };
+    me.close = function (lastPub) { dead = true; clearInterval(ping); if (lastPub) lastPub(me); try { send(new Uint8Array([224, 0])); ws && ws.close(); } catch (e) {} };
+    open();
+    return me;
   }
+  /* ---------- link devices through free public relay servers (MQTT). Works on any network, no account. ---------- */
+  var LIVE = false;
+  var BROKERS = [
+    { url: 'wss://broker.emqx.io:8084/mqtt' },
+    { url: 'wss://broker.hivemq.com:8884/mqtt' },
+    { url: 'wss://public.cloud.shiftr.io', user: 'public', pass: 'public' }
+  ];
+  var CFGK = KEY + '-link', ROOT = 'gforce19013/biobuzz/v2/';
+  var myId = Math.random().toString(36).slice(2, 10), seq = 0, relays = [], seen = {}, lastPub = {}, rtimer = null;
+  sync.dev = {};
   function newCode() { var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 5; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
+  function T() { return ROOT + sync.code + '/'; }
   function pack() {
     var m = app.m;
     return {
@@ -1257,103 +1305,90 @@ function evaluate(m, thr) {
       meta: JSON.stringify({ n: m.matchNo, ty: m.type })
     };
   }
-  function send(c, o) { try { if (c && c.open) c.send(o); } catch (e) {} }
-  function bcast(o, except) { conns.forEach(function (c) { if (c !== except) send(c, o); }); }
-  function linkSend(o) { if (!sync.on) return; if (sync.host) bcast(o); else send(hostConn, o); }
+  function upCount() { return relays.filter(function (r) { return r.up; }).length; }
+  function pub(key, v, retain) {
+    var p = v === null ? '' : JSON.stringify({ i: myId, q: ++seq, at: Date.now(), v: v });
+    if (retain) lastPub[key] = p;
+    relays.forEach(function (r) { r.pub(T() + key, p, retain); });
+  }
+  function linkSend(o) { if (sync.on && o && o.t === 'clk') pub('clk', o.c, true); }
   syncPush = function () {
     if (!sync.on) return;
     clearTimeout(sync.pt);
     sync.pt = setTimeout(function () {
-      var f = pack(), up = {}, n = 0;
-      ['red', 'blue', 'fl', 'meta'].forEach(function (k) {
-        if (!sync.host && (k === 'red' || k === 'blue') && k !== sync.role) return;
-        if (f[k] !== sync.last[k]) { up[k] = f[k]; sync.last[k] = f[k]; n++; }
-      });
-      if (n) linkSend({ t: 'p', d: up });
+      if (!sync.ready) return;
+      var f = pack();
+      ['red', 'blue', 'fl', 'meta'].forEach(function (k) { if (f[k] !== sync.last[k]) { sync.last[k] = f[k]; pub('s/' + k, f[k], true); } });
     }, 120);
   };
-  function applyRemote(d, first) {
-    var m = app.m, ch = false;
-    function J(k) { try { return JSON.parse(d[k]); } catch (e) { return null; } }
-    ['red', 'blue'].forEach(function (c) {
-      if (typeof d[c] !== 'string' || d[c] === sync.last[c]) return;
-      if (c === sync.role && !first) return;
-      var v = J(c); if (!v || !v.a || !v.a.robots) return;
-      m[c] = v.a; m.teams[c] = v.t || ['', '']; m.garden[c] = +v.g || 0; sync.last[c] = d[c]; ch = true;
-    });
-    if (typeof d.fl === 'string' && d.fl !== sync.last.fl) { var f = J('fl'); if (Array.isArray(f) && f.length === 4) { m.flowers = f; sync.last.fl = d.fl; ch = true; } }
-    if (typeof d.meta === 'string' && d.meta !== sync.last.meta) { var mt = J('meta'); if (mt) { m.matchNo = mt.n || 1; m.type = mt.ty === 'playoff' ? 'playoff' : 'qual'; sync.last.meta = d.meta; ch = true; } }
-    if (ch) render(false);
+  function applyKey(k, v) {
+    var m = app.m, J; try { J = JSON.parse(v); } catch (e) { return; }
+    if (k === 'red' || k === 'blue') { if (!J || !J.a || !J.a.robots) return; m[k] = J.a; m.teams[k] = J.t || ['', '']; m.garden[k] = +J.g || 0; }
+    else if (k === 'fl') { if (!Array.isArray(J) || J.length !== 4) return; m.flowers = J; }
+    else if (k === 'meta') { if (!J) return; m.matchNo = J.n || 1; m.type = J.ty === 'playoff' ? 'playoff' : 'qual'; }
+    else return;
+    sync.last[k] = v;
+    clearTimeout(rtimer); rtimer = setTimeout(function () { render(false); }, 40);
   }
-  function countLink() { sync.n = sync.host ? conns.filter(function (c) { return c.open; }).length : (hostConn && hostConn.open ? 1 : 0); paintLink(); }
+  function onMsg(topic, payload, retained) {
+    var base = T(); if (topic.indexOf(base) !== 0) return;
+    var key = topic.slice(base.length);
+    if (key.indexOf('dev/') === 0) {
+      var id = key.slice(4); if (id === myId) return;
+      var d = null; try { d = payload ? JSON.parse(payload) : null; } catch (e) {}
+      if (d && d.v && d.v.r) sync.dev[id] = d.v.r; else delete sync.dev[id];
+      sync.n = Object.keys(sync.dev).length; paintLink(); return;
+    }
+    if (!payload) return;
+    var o; try { o = JSON.parse(payload); } catch (e) { return; }
+    if (!o || o.i === myId) return;
+    var sk = key + '|' + o.i; if (seen[sk] >= o.q) return; seen[sk] = o.q;
+    if (key.indexOf('s/') === 0) applyKey(key.slice(2), o.v);
+    else if (key === 'clk') clkApply(o.v, retained ? Math.max(0, Date.now() - (o.at || Date.now())) : 0);
+  }
+  function countLink() { sync.n = Object.keys(sync.dev).length; paintLink(); }
   function paintLink() {
+    var u = upCount();
+    if (sync.on) sync.msg = u ? (sync.host ? 'Code ' + sync.code + ' is live. Type it on the other devices.' : 'Linked to code ' + sync.code) + ' \u00b7 ' + u + ' of ' + BROKERS.length + ' relays' : 'Connecting to the relays\u2026 (needs internet)';
     sdlgPaint(); tvPaint();
-    document.querySelectorAll('.livebtn').forEach(function (b) { b.textContent = syncLabel(); b.classList.toggle('on', sync.on && (sync.host || sync.n > 0)); });
+    document.querySelectorAll('.livebtn').forEach(function (b) { b.textContent = syncLabel(); b.classList.toggle('on', sync.on && u > 0); });
   }
-  function onData(c, msg) {
-    if (!msg || typeof msg !== 'object') return;
-    if (msg.t === 'hi' && sync.host) { c.role = msg.role; send(c, { t: 'p', d: pack(), first: 1 }); send(c, { t: 'clk', c: clkState() }); countLink(); toast((msg.role === 'tv' ? 'A display' : (msg.role === 'red' ? 'Red' : 'Blue') + ' scorer') + ' joined'); return; }
-    if (msg.t === 'p' && msg.d) { applyRemote(msg.d, !!msg.first && !sync.host); if (sync.host) bcast({ t: 'p', d: msg.d }, c); }
-    else if (msg.t === 'clk') { clkApply(msg.c); if (sync.host) bcast(msg, c); }
-  }
-  function retry() { clearTimeout(retryT); retryT = setTimeout(function () { if (sync.on && !sync.host && peer && !peer.destroyed && !(hostConn && hostConn.open)) joinHost(); }, 3000); }
-  function joinHost() {
-    if (!sync.on || !peer || peer.destroyed) return;
-    var c = peer.connect(PFX + sync.code, { reliable: true }); hostConn = c;
-    c.on('open', function () { sync.msg = 'Linked to code ' + sync.code; send(c, { t: 'hi', role: sync.role }); countLink(); });
-    c.on('data', function (m) { onData(c, m); });
-    c.on('close', function () { if (hostConn === c) { hostConn = null; sync.msg = 'Lost the link. Reconnecting\u2026'; countLink(); retry(); } });
-    c.on('error', function () {});
-  }
-  function linkStart(role, code, host, tries) {
+  function linkStart(role, code, host) {
     linkStop(true);
-    sync.on = true; sync.role = role; sync.code = code; sync.host = host; sync.last = {}; sync.n = 0; sync.msg = 'Connecting\u2026';
+    sync.on = true; sync.role = role; sync.code = code; sync.host = host; sync.last = {}; sync.dev = {}; sync.n = 0; sync.ready = false; seen = {}; lastPub = {};
     if (role === 'red' || role === 'blue') app.ui.side = role;
+    /* a device that joins takes the match that is already running; the one that makes the code shares its own */
+    if (!host) sync.last = pack();
     try { localStorage.setItem(CFGK, JSON.stringify({ role: role, code: code, host: host })); } catch (e) {}
-    loadPeer(function (ok) {
-      if (!sync.on || sync.code !== code) return;
-      if (!ok) { sync.msg = 'Could not load the link service. Check the internet connection.'; paintLink(); return; }
-      var p = peer = host ? new Peer(PFX + code) : new Peer();
-      p.on('open', function () {
-        if (host) { sync.msg = 'Hosting. Type code ' + code + ' on the other devices.'; sync.last = pack(); countLink(); }
-        else joinHost();
-      });
-      if (host) p.on('connection', function (c) {
-        conns.push(c);
-        c.on('data', function (m) { onData(c, m); });
-        c.on('close', function () { conns = conns.filter(function (x) { return x !== c; }); countLink(); });
-        c.on('error', function () {});
-      });
-      p.on('disconnected', function () { if (sync.on && peer === p && !p.destroyed) setTimeout(function () { try { if (!p.destroyed) p.reconnect(); } catch (e) {} }, 2000); });
-      p.on('error', function (e) {
-        if (peer !== p) return;
-        if (e.type === 'unavailable-id' && host) {
-          tries = (tries || 0) + 1;
-          if (tries < 4) { sync.msg = 'Getting code ' + code + ' back\u2026'; paintLink(); setTimeout(function () { if (sync.on && sync.code === code) linkStart(role, code, true, tries); }, 3000); }
-          else linkStart(role, newCode(), true);
-          return;
-        }
-        if (e.type === 'peer-unavailable') { sync.msg = 'No host found with code ' + code + '. Check the code and that the host device is open. Retrying\u2026'; paintLink(); retry(); return; }
-        sync.msg = 'Link problem (' + e.type + '). Retrying\u2026'; paintLink(); if (!host) retry();
-      });
+    var me = JSON.stringify({ i: myId, q: 0, v: { r: role } });
+    relays = BROKERS.map(function (b, k) {
+      return Mq({ url: b.url, user: b.user, pass: b.pass, id: 'gf' + myId + k, sub: T() + '#',
+        will: { topic: T() + 'dev/' + myId, payload: '', retain: true },
+        onMsg: onMsg,
+        onUp: function (r) {
+          r.pub(T() + 'dev/' + myId, me, true);
+          Object.keys(lastPub).forEach(function (key) { r.pub(T() + key, lastPub[key], true); });
+          if (!sync.ready) setTimeout(function () { if (!sync.on) return; sync.ready = true; if (host && !lastPub.clk) clkSend(); syncPush(); }, host ? 0 : 900);
+          paintLink();
+        },
+        onDown: function () { paintLink(); } });
     });
     if (role === 'tv') tvEnter(); else if (tmp.tv) tvExit();
     render(false); paintLink();
   }
   function linkStop(silent) {
-    clearTimeout(retryT); clearTimeout(sync.pt);
-    conns.forEach(function (c) { try { c.close(); } catch (e) {} }); conns = []; hostConn = null;
-    if (peer) { var p = peer; peer = null; try { p.destroy(); } catch (e) {} }
+    clearTimeout(sync.pt);
+    relays.forEach(function (r) { r.close(function (x) { x.pub(T() + 'dev/' + myId, '', true); }); }); relays = [];
     var was = sync.role;
-    sync.on = false; sync.role = ''; sync.host = false; sync.last = {}; sync.msg = ''; sync.n = 0;
+    sync.on = false; sync.role = ''; sync.host = false; sync.last = {}; sync.msg = ''; sync.n = 0; sync.dev = {}; sync.ready = false;
     if (!silent) { try { localStorage.removeItem(CFGK); } catch (e) {} if (was === 'tv') tvExit(); render(false); paintLink(); }
   }
-  setInterval(function () { if (sync.on && sync.host && clock.run) bcast({ t: 'clk', c: clkState() }); }, 4000);
+  window.addEventListener('pagehide', function () { if (sync.on) relays.forEach(function (r) { r.pub(T() + 'dev/' + myId, '', true); }); });
   var sd = { role: 'tv' };
   function sdlgPaint() {
     var el = document.getElementById('sdlg'); if (!el) return;
     el.querySelectorAll('[data-r]').forEach(function (b) { b.classList.toggle('on', b.dataset.r === sd.role); });
-    el.querySelector('#sMsg').textContent = sync.on ? sync.msg + ' \u00b7 ' + sync.n + ' connected' : (sync.msg || 'Not linked');
+    el.querySelector('#sMsg').textContent = sync.on ? sync.msg + ' \u00b7 ' + sync.n + ' other device' + (sync.n === 1 ? '' : 's') : (sync.msg || 'Not linked');
     el.querySelector('#sOff').hidden = !sync.on;
     var big = el.querySelector('#sBig'); big.hidden = !(sync.on && sync.host); big.querySelector('b').textContent = sync.code;
   }
@@ -1361,37 +1396,9 @@ function evaluate(m, thr) {
     var el = document.getElementById('sdlg');
     if (!el) {
       document.body.insertAdjacentHTML('beforeend', '<div class="ovl" id="sdlg" hidden><div class="ovc"><h3>Link devices</h3>' +
-        '<p>Score one match on several devices. One device <b>hosts</b> and gets a code, the others <b>join</b> with that code. Scores and the timer stay in sync on every device.</p>' +
+        '<p>Score one match on several devices. One device <b>makes a code</b>, the others <b>join</b> with it. Scores and the timer stay in sync on every device.</p>' +
         '<div class="lab">This device is</div><div class="rr"><button data-r="tv">Laptop / TV display</button><button data-r="red">Red scorer</button><button data-r="blue">Blue scorer</button></div>' +
-        '<div class="ra"><button class="pri" id="sHost">Host and make a code</button></div>' +
+        '<div class="ra"><button class="pri" id="sHost">Make a code</button></div>' +
         '<div class="sbig" id="sBig" hidden><span>Code</span><b></b></div>' +
-        '<p style="margin-top:14px">Or join a host with its code:</p>' +
-        '<div class="ra" style="flex-wrap:nowrap"><input id="sCode" placeholder="CODE" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" style="margin:0"><button class="pri" id="sGo" style="flex:none">Join</button></div>' +
-        '<p id="sMsg"></p><div class="ra"><button id="sOff">Unlink</button><button id="sClose">Close</button></div>' +
-        '<p class="note" style="font-size:12px;margin-bottom:0">A free public service (PeerJS) introduces the devices, then they talk directly. Works best on the same WiFi. If strict school or event WiFi blocks it, try a phone hotspot.</p></div></div>');
-      el = document.getElementById('sdlg');
-      el.querySelectorAll('[data-r]').forEach(function (b) { b.addEventListener('click', function () { sd.role = b.dataset.r; sdlgPaint(); }); });
-      el.querySelector('#sHost').addEventListener('click', function () { sndInit(); linkStart(sd.role, newCode(), true); if (sd.role === 'tv') el.hidden = true; sdlgPaint(); });
-      el.querySelector('#sGo').addEventListener('click', function () {
-        var code = el.querySelector('#sCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-        if (!/^[A-Z0-9]{4,8}$/.test(code)) { sync.msg = 'Type the code shown on the host device'; sdlgPaint(); return; }
-        sndInit(); linkStart(sd.role, code, false); sdlgPaint();
-      });
-      el.querySelector('#sOff').addEventListener('click', function () { linkStop(false); sdlgPaint(); });
-      el.querySelector('#sClose').addEventListener('click', function () { el.hidden = true; });
-    }
-    if (sync.on) { sd.role = sync.role; if (!sync.host) el.querySelector('#sCode').value = sync.code; }
-    else if (sd.role === 'tv' && document.documentElement.getAttribute('data-device') === 'phone') sd.role = 'red';
-    el.hidden = false; sdlgPaint();
-  };
-  function linkResume() {
-    var c = null; try { c = JSON.parse(localStorage.getItem(CFGK) || 'null'); } catch (e) {}
-    if (c && /^[A-Z0-9]{4,8}$/.test(c.code || '') && /^(red|blue|tv)$/.test(c.role)) linkStart(c.role, c.code, !!c.host);
-  }
-  render(true);
-  linkResume();
-})();
-</script>
-
-
-</body></html>
+        '<p style="margin-top:14px">Or join with the code from the other device:</p>' +
+        '<div class="ra" style="flex-wrap:nowrap"><input id="sCode" placeholder="CODE
