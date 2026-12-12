@@ -79,7 +79,7 @@ What's in it:
   - **Show full screen** shows it on the big screen. On a linked phone the button is **Show on the big screen** and sends it to the linked laptop.
   - When devices are linked, a match saved on any of them is added to every device's saved list. The laptop's full screen timer and the phones open its details at once.
   - Matches saved before this update only kept their totals, so they have no details to show.
-- **View counts and dev mode:** see [View counts and dev mode](#view-counts-and-dev-mode).
+- **View counts:** see [View counts](#view-counts).
 - **Linking devices:** one laptop and two scorer phones (Red and Blue) can score one match together.
   1. On the laptop, open **Full screen timer** and tap **Link 2 scorer phones**. It shows a 5-letter code.
   2. On each phone, go to **Link devices**, pick Red or Blue scorer, type the code and tap **Join**.
@@ -87,7 +87,7 @@ What's in it:
   Scores, team numbers and the timer then stay in step on all three. The link needs internet, on WiFi or mobile data. It goes through three free public relay servers at once (EMQX, HiveMQ and shiftr.io), so if one is down or blocked the others carry on. Some school and event WiFi blocks all three; if it won't connect, switch the phones to mobile data. Anyone who knows the code can see that match.
 
 
-### View counts and dev mode
+### View counts
 
 The website and the scorer count their own views, using JavaScript only and no server of our own.
 
@@ -99,12 +99,6 @@ The website and the scorer count their own views, using JavaScript only and no s
 - **How:** each browser tab counts once. The counters live on the same three free public relay servers the scorer uses for linking. No names, emails, match data, cookies or location are sent. The counts are approximate: two visits in the same second can count as one.
 - **Privacy:** the website has a full privacy policy at [`#privacy`](https://gforce2020.github.io/G-Force_Website/#privacy), linked at the bottom of every page. It covers view counts, what's stored in your browser, the contact form, device linking and the outside services the site loads (GitHub Pages, Google Fonts, YouTube, Instagram, jsDelivr). The scorer's own Privacy Policy, under About Us, explains it under "Visit counts".
 - **Online now:** while a page stays open it sends a small "still here" signal every 20 seconds (device type and whether the tab is in view only). It stops when the page closes.
-- **Dev mode** is a live dashboard: a big **Online right now** number (who's looking vs. in another tab, per site), views today and all-time, then per site the total, unique, today and last-7-days numbers (they count up when they change), a 30-day chart and a device split, plus a **Live activity** feed ("Someone opened the Scorer on a phone", "+1 view on the Website", "Someone left…"). Everything updates the moment it happens.
-  - **Where to open it:** only the website's **Contact us** form, with the team-only details (they aren't written here). The scorer and simulator have no dev entry of their own; their views and who's online show in the website's panel.
-  - The panel's **Simulator tools** card turns the simulator's debug overlay on or off for the simulator on that page or opened in the same tab.
-  - It opens from a secret entry in the website's contact form. The page code only stores a one-way fingerprint of that entry, not the entry itself.
-  - It's only on while that panel is open. Nothing is remembered: closing the panel (**Close and exit dev mode**), reloading or leaving the page ends it. To open it again, enter the details in the contact form again.
-  - Dev mode isn't real security: the counts sit on public relays, so treat them as public numbers.
 
 
 ---
