@@ -52,11 +52,8 @@ function toast(msg, bad) {
 /* ---------- access ---------- */
 if (localStorage.getItem(LS + 'ok') !== '1') {
   $('#lock').hidden = false;
-} else if (!(load('me', {}).name) || sessionStorage.getItem(LS + 'sess') !== String(load('me', {}).loginAt)) {
-  login();
 } else {
-  $('#app').hidden = false;
-  main();
+  login(); // every time the page opens or reloads; saved entries and half-filled forms stay on the device
 }
 
 /* ---------- login: scout name, team code, team, region ---------- */
@@ -74,8 +71,10 @@ function login() {
   paint();
   $('#lDevShow').onclick = () => { $('#lDevRow').hidden = false; $('#lDevShow').hidden = true; $('#lDev').focus(); };
   $('#lName').focus();
+  let busy = false;
   $('#lForm').onsubmit = async e => {
     e.preventDefault();
+    if (busy) return;
     const name = $('#lName').value.trim(), code = $('#lCode').value, word = $('#lDev').value.trim();
     const err = t => { $('#lMsg').textContent = t; };
     if (!name) return err('Type your name first.');
@@ -88,15 +87,16 @@ function login() {
     if (!$('#lTeam').value) return err('Pick your team.');
     if (!reg) return err('Pick your region: Delhi or Mumbai.');
     const me = { name: name.slice(0, 40), team: $('#lTeam').value, region: reg, admin: lead, loginAt: Date.now() };
-    save('me', me); sessionStorage.setItem(LS + 'sess', String(me.loginAt));
-    location.reload();
+    if (busy) return; busy = true;
+    save('me', me);
+    $('#lForm').reset(); box.hidden = true; $('#app').hidden = false;
+    main(me);
   };
 }
 
-function main() {
+function main(me) {
   /* ---------- data ---------- */
   const recs = load('recs', {});
-  const me = load('me', {});
   let devId = load('dev', '');
   if (!devId) { devId = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3); save('dev', devId); }
   let blocked = load('blocked', { ids: {}, upd: 0 });
@@ -104,24 +104,35 @@ function main() {
   try { if (window.GFViews) GFViews.hit('scout'); } catch (e) {}
   const isBlocked = () => !me.admin && !!(blocked.ids || {})[devId];
   const canEdit = r => !!r && (me.admin || ((!r.dev || r.dev === devId) && String(r.scout || '').trim().toLowerCase() === me.name.trim().toLowerCase()));
-  function logout(msg) { if (msg) sessionStorage.setItem(LS + 'msg', msg); save('me', {}); sessionStorage.removeItem(LS + 'sess'); sessionStorage.setItem(LS + 'tab', 'match'); location.reload(); }
+  function logout(msg) { if (msg) sessionStorage.setItem(LS + 'msg', msg); save('me', {}); sessionStorage.setItem(LS + 'tab', 'match'); location.reload(); }
   let curTab = 'match';
+  /* name, place and logo of the five teams, set by devs (records t-<team>) */
+  const IMG = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+  const tInfo = n => { const t = recs['t-' + n]; return t && !t.del ? t : {}; };
+  const sisName = n => tInfo(n).name || (SISTERS.find(t => t.n === n) || {}).name || '';
+  const logoOf = n => tInfo(n).logo || (n === GF ? 'logo.png' : '');
+  const logoHtml = (n, name) => logoOf(n) ? `<img src="${logoOf(n)}" alt="${esc(name || n)} logo" class="lg">` : `<div class="nologo"><b>${esc(n)}</b><span>${esc(name || '')}</span></div>`;
+  /* the five teams' own data: changed by that team or by a dev */
+  const canTeam = t => me.admin || !SIS.has(t) || t === me.team;
+  const notYours = t => { toast(`Only ${t} or a dev can change ${t}'s data`, true); };
   const names = load('names', {});
   const live = kind => Object.values(recs).filter(r => r.kind === kind && !r.del);
   let saveT;
-  const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => save('recs', recs), 150); };
+  const saveRecs = () => { for (const r of Object.values(load('recs', {}))) if (!recs[r.id] || (recs[r.id].upd || 0) < r.upd) recs[r.id] = r; return save('recs', recs); };
+  const persist = () => { clearTimeout(saveT); saveT = setTimeout(saveRecs, 150); };
   let viewT;
   const later = () => { clearTimeout(viewT); viewT = setTimeout(() => { renderTeams(); renderSync(); renderUs(); }, 250); };
 
   function merge(rec) {
     const old = recs[rec.id];
     if (old && (old.upd || 0) >= rec.upd) return false;
+    for (const k of ['photo', 'logo']) if (rec[k] && !IMG.test(rec[k])) rec[k] = '';
     recs[rec.id] = rec; persist(); later();
     return true;
   }
   function commit(rec) {
     if (isBlocked()) { toast('This device is blocked', true); return 0; }
-    rec.upd = Date.now(); recs[rec.id] = rec; save('recs', recs);
+    rec.upd = Date.now(); recs[rec.id] = rec; saveRecs();
     const sent = sync ? sync.put(rec) : 0;
     later();
     return sent;
@@ -284,6 +295,7 @@ function main() {
     if (!/^\d{1,6}$/.test(md.team)) { toast('Enter the team number', true); $('#mTeam').focus(); return; }
     if (!/^\d{1,4}$/.test(md.match)) { toast('Enter the match number', true); $('#mNum').focus(); return; }
     const old = md.id && recs[md.id];
+    if (old && !old.del && !canEdit(old)) { toast('This form is editing another scout\'s entry. Press Clear to start your own.', true); return; }
     const rec = { id: md.id || newId('m'), kind: 'm', team: md.team, teamName: md.teamName || (names[md.team] || {}).name || '', match: +md.match, mtype: md.mtype, alliance: md.alliance, scout: old ? old.scout : me.name, region: old ? old.region || me.region : me.region, dev: old ? old.dev || devId : devId, a: { ...md.a }, at: old ? old.at : Date.now() };
     const sent = commit(rec);
     toast(`Saved · ${rec.team} in ${rec.mtype === 'p' ? 'P' : 'Q'}${rec.match}` + (sent ? ` · sent to ${sent} relay${sent > 1 ? 's' : ''}` : ' · will sync when online'));
@@ -319,13 +331,14 @@ function main() {
     const x = $('#pPhotoX'); if (x) x.onclick = () => { pd.photo = ''; savePDraft(); renderPhoto(); };
   }
   function loadPitFor(team) {
+    if (!canTeam(team)) { notYours(team); return false; }
     const ex = recs['p-' + team];
     if (ex && !ex.del) { pd = { team, teamName: ex.teamName, loc: ex.loc || '', a: { ...ex.a }, photo: ex.photo || '', autos: JSON.parse(JSON.stringify(ex.autos || [])), quick: pd.quick }; selAuto = 0; savePDraft(); renderPit(); toast(`Loaded saved pit data for ${team}`); return true; }
     return false;
   }
   $('#pTeam').addEventListener('input', e => {
     const t = e.target.value.trim(); pd.team = t; savePDraft();
-    if (/^\d{2,6}$/.test(t) && recs['p-' + t] && !recs['p-' + t].del) loadPitFor(t); else { $('#pSaved').hidden = true; }
+    if (/^\d{2,6}$/.test(t) && recs['p-' + t] && !recs['p-' + t].del && canTeam(t)) loadPitFor(t); else { $('#pSaved').hidden = true; }
   });
   teamInput($('#pTeam'), $('#pWho'), v => { if (v) { pd.teamName = v.name; pd.loc = v.loc; $('#pName').value = v.name; savePDraft(); } });
   $('#pName').oninput = e => { pd.teamName = e.target.value.trim(); savePDraft(); };
@@ -355,6 +368,7 @@ function main() {
   $('#pClear').onclick = () => { if (!confirm('Clear this pit form? Unsaved answers will be lost.')) return; pd = { ...blankPit(), quick: pd.quick }; selAuto = 0; savePDraft(); renderPit(); };
   $('#pSave').onclick = () => {
     if (!/^\d{1,6}$/.test(pd.team)) { toast('Enter the team number', true); $('#pTeam').focus(); return; }
+    if (!canTeam(pd.team)) { notYours(pd.team); return; }
     const oldP = recs['p-' + pd.team], rec = { id: 'p-' + pd.team, kind: 'p', team: pd.team, teamName: pd.teamName, loc: pd.loc, scout: me.name, region: (oldP && !oldP.del && oldP.region) || me.region, dev: devId, a: { ...pd.a }, photo: pd.photo, autos: pd.autos };
     if (JSON.stringify(rec).length > 400000) { toast('Too big to sync: remove the photo or shorten the code', true); return; }
     const sent = commit(rec);
@@ -435,7 +449,7 @@ function main() {
       const m = t.m;
       const total = r => num(r.a.xContrib) ?? ((num(r.a.aPts) ?? num(r.a.tPts) ?? num(r.a.ePts)) == null ? null : (num(r.a.aPts) || 0) + (num(r.a.tPts) || 0) + (num(r.a.ePts) || 0));
       return {
-        ...t, n: m.length,
+        ...t, name: tInfo(t.team).name || t.name, n: m.length,
         auto: avg(m, r => num(r.a.aPts)), tele: avg(m, r => num(r.a.tPts)), end: avg(m, r => num(r.a.ePts)), total: avg(m, total),
         best: m.length ? Math.max(...m.map(total).filter(x => x != null), -1) : null,
         cycles: avg(m, r => num(r.a.tCycles)),
@@ -489,7 +503,7 @@ function main() {
     const n = names[team] || {}, p = t.pit;
     const ms = t.m.slice().sort((a, b) => (a.mtype === b.mtype ? a.match - b.match : a.mtype === 'q' ? -1 : 1));
     $('#sheetBody').innerHTML = `
-      <div class="sh-head">${p && p.photo ? `<img src="${p.photo}" alt="Robot photo of ${esc(team)}">` : '<div class="nophoto"><img src="logo.png" alt=""></div>'}
+      <div class="sh-head">${p && p.photo ? `<img src="${p.photo}" alt="Robot photo of ${esc(team)}">` : `<div class="nophoto">${logoHtml(team, t.name)}</div>`}
         <div><div class="d big">${esc(team)}</div><div class="nm">${esc(t.name || '—')}</div><div class="mut">${esc((p && p.loc) || n.loc || '')}</div>
         <a class="link" href="https://ftcscout.org/teams/${esc(team)}" target="_blank" rel="noopener">FTCScout page ↗</a></div>
         <button class="x" data-x="close" aria-label="Close">×</button></div>
@@ -497,7 +511,7 @@ function main() {
       ${p && (p.autos || []).length ? `<h3 class="d">Autos</h3><div class="chips wrap" id="shAutos">${p.autos.map((a, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}">${esc(a.name)}</button>`).join('')}</div>
         <div class="fieldwrap"><canvas id="shField"></canvas></div><div class="row"><button class="pri" id="shPlay">▶ Run auto</button><span class="mut" id="shTime"></span></div><p class="mut" id="shNote"></p>` : ''}
       <h3 class="d">Pit interview</h3>
-      ${p ? `<p class="mut">By ${esc(p.scout || '?')}${reg(p)} · ${esc(when(p.upd))}</p>${answersHtml(PIT, p.a)}<div class="row"><button class="ghost" data-act="pedit">Edit pit data</button>${canEdit(p) ? '<button class="ghost bad" data-act="pdel">Delete pit data</button>' : ''}</div>` : '<p class="mut">Not pit scouted yet.</p>'}
+      ${p ? `<p class="mut">By ${esc(p.scout || '?')}${reg(p)} · ${esc(when(p.upd))}</p>${answersHtml(PIT, p.a)}<div class="row">${canTeam(team) ? '<button class="ghost" data-act="pedit">Edit pit data</button>' : ''}${canEdit(p) ? '<button class="ghost bad" data-act="pdel">Delete pit data</button>' : ''}</div>` : '<p class="mut">Not pit scouted yet.</p>'}
       <h3 class="d">Matches</h3>
       ${ms.length ? ms.map(r => `<details class="mrow"><summary><b>${r.mtype === 'p' ? 'P' : 'Q'}${r.match}</b><i class="al ${r.alliance}">${esc(r.alliance)}</i><span>${fmt(num(r.a.xContrib))} pts · ${esc(r.a.xResult || '')}</span><small>${esc(r.scout || '')}${reg(r)}</small></summary>${answersHtml(MATCH, r.a)}${canEdit(r) ? `<div class="row"><button class="ghost" data-act="medit" data-id="${r.id}">Edit</button><button class="ghost bad" data-act="mdel" data-id="${r.id}">Delete</button></div>` : ''}</details>`).join('') : '<p class="mut">No matches scouted yet.</p>'}`;
     $('#sheet').hidden = false; document.body.classList.add('noscroll');
@@ -525,7 +539,6 @@ function main() {
   const cmpView = fieldView($('#cField'));
   let uSel = 0, ftcStats, usT = load('usTeam', me.team || GF);
   if (!SIS.has(usT)) usT = GF;
-  $('#uTeam').innerHTML = SISTERS.map(t => `<button type="button" data-v="${t.n}">${t.n}<small>${esc(t.name)}</small></button>`).join('');
   $('#uTeam').onclick = e => { const b = e.target.closest('button'); if (!b) return; usT = b.dataset.v; save('usTeam', usT); uSel = 0; ftcStats = null; loadFtc(); $('#cOurs').value = ''; renderUs(); };
   const pitOf = t => { const p = recs['p-' + t]; return p && !p.del ? p : null; };
   const statOf = t => stats().find(x => x.team === t) || null;
@@ -543,33 +556,42 @@ function main() {
   function renderUs() {
     if ($('#v-us').hidden) return;
     const p = pitOf(usT), st = statOf(usT), n = names[usT] || {};
-    $$('#uTeam button').forEach(b => b.classList.toggle('on', b.dataset.v === usT));
+    $('#uTeam').innerHTML = SISTERS.map(t => `<button type="button" data-v="${t.n}" class="${t.n === usT ? 'on' : ''}">${t.n}<small>${esc(sisName(t.n))}</small></button>`).join('');
+    const mine = canTeam(usT);
     $('#uKick').textContent = 'Team ' + usT;
-    $('#uName').textContent = (p && p.teamName) || sisName(usT) || n.name || usT;
-    $('#uLoc').textContent = (p && p.loc) || n.loc || '';
-    $('#uPhoto').innerHTML = p && p.photo ? `<img src="${p.photo}" alt="Our robot">` : '<img src="logo.png" alt="G-Force logo" class="lg">';
-    $('#uNone').hidden = !!p;
+    const uname = tInfo(usT).name || (p && p.teamName) || sisName(usT) || n.name || usT;
+    $('#uName').textContent = uname;
+    $('#uLoc').textContent = tInfo(usT).loc || (p && p.loc) || n.loc || '';
+    $('#uPhoto').innerHTML = logoHtml(usT, uname) + (p && p.photo ? `<img src="${p.photo}" alt="${esc(uname)} robot">` : '');
+    $('#uNone').hidden = !!p || !mine;
+    $('#uEdit').hidden = !mine;
+    renderTeamEdit();
     const a = p ? p.a : {};
     const tiles = UROWS.filter(([k]) => a[k] !== undefined).map(([k, l]) => [unitOf(PQ[k], a[k]), l]);
     if (st && st.n) tiles.push([fmt(st.total), `Scouted avg (${st.n} match${st.n > 1 ? 'es' : ''})`]);
     if (ftcStats && ftcStats.tot) tiles.push([fmt(ftcStats.tot.value), `FTCScout OPR · rank ${ftcStats.tot.rank}`]);
     $('#uStats').innerHTML = tiles.map(([v, l]) => `<div class="tile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('') || '';
-    $('#uFacts').innerHTML = UFACTS.filter(([k]) => a[k]).map(([k, l]) => `<div class="ans"><span>${esc(l)}</span><b>${esc(a[k])}</b></div>`).join('') || '<p class="mut">Answer our own pit interview (team 19013) to show our strategy here.</p>';
+    $('#uFacts').innerHTML = UFACTS.filter(([k]) => a[k]).map(([k, l]) => `<div class="ans"><span>${esc(l)}</span><b>${esc(a[k])}</b></div>`).join('') || `<p class="mut">No pit interview saved for ${esc(usT)} yet. Its strategy shows here once it is answered.</p>`;
     const autos = (p && p.autos) || [];
     uItems = SLOTS.map(sl => ({ slot: sl, auto: autos.find(x => x.slot === sl.k) || null })).concat(autos.filter(x => !x.slot).map(x => ({ auto: x })));
     if (uSel >= uItems.length) uSel = 0;
-    $('#uAutos').innerHTML = uItems.map((it, i) => `<button type="button" data-i="${i}" class="${i === uSel ? 'on' : ''}${it.auto ? '' : ' miss'}">${esc(it.slot ? it.slot.name : it.auto.name)}${it.slot ? `<small>${it.auto ? 'code added' : 'add code'}</small>` : ''}</button>`).join('');
+    $('#uAutos').innerHTML = uItems.map((it, i) => `<button type="button" data-i="${i}" class="${i === uSel ? 'on' : ''}${it.auto ? '' : ' miss'}">${esc(it.slot ? it.slot.name : it.auto.name)}${it.slot ? `<small>${it.auto ? 'code added' : mine ? 'add code' : 'no code'}</small>` : ''}</button>`).join('');
     const it = uItems[uSel];
     usView.set(it.auto);
-    $('#uNote').textContent = it.auto ? (it.auto.notes || '') : it.slot ? `No ${it.slot.name} auto yet. Paste its code below.` : '';
-    $('#uSlot').hidden = !it.slot;
-    if (it.slot && document.activeElement !== $('#uSrc')) { $('#uSlotName').textContent = it.slot.name; $('#uSrc').value = it.auto ? it.auto.code || '' : ''; $('#uRot').value = String((it.auto && it.auto.rrRot) || 0); $('#uSlotDel').hidden = !it.auto; $('#uMsg').textContent = ''; }
+    $('#uNote').textContent = it.auto ? (it.auto.notes || '') : it.slot ? `No ${it.slot.name} auto yet.${mine ? ' Paste its code below.' : ''}` : '';
+    $('#uSlot').hidden = !it.slot || !mine;
+    if (it.slot && mine && document.activeElement !== $('#uSrc')) { $('#uSlotName').textContent = it.slot.name; $('#uSrc').value = cdraft[ckey()] ?? (it.auto ? it.auto.code || '' : ''); $('#uRot').value = String((it.auto && it.auto.rrRot) || 0); $('#uSlotDel').hidden = !it.auto; $('#uMsg').textContent = ''; }
     $('#uTime').textContent = usView.duration() ? `about ${usView.duration().toFixed(1)} s` : '';
     renderCompat();
   }
   $('#uAutos').onclick = e => { const b = e.target.closest('button'); if (!b) return; uSel = +b.dataset.i; renderUs(); };
+  /* half-pasted code is kept on the device, per team and auto */
+  const cdraft = load('cdraft', {});
+  const ckey = () => usT + '|' + ((uItems[uSel] || {}).slot || {}).k;
+  $('#uSrc').oninput = () => { cdraft[ckey()] = $('#uSrc').value; save('cdraft', cdraft); };
   function saveSlot(remove) {
     const it = uItems[uSel]; if (!it || !it.slot) return;
+    if (!canTeam(usT)) { notYours(usT); return; }
     const code = $('#uSrc').value.trim(), rrRot = +$('#uRot').value;
     if (!remove) {
       if (!code) { toast('Paste the auto code first', true); return; }
@@ -583,11 +605,51 @@ function main() {
     if (JSON.stringify(rec).length > 400000) { toast('Too big to sync: shorten the code', true); return; }
     const sent = commit(rec);
     toast(`${it.slot.name} auto ${remove ? 'removed' : 'saved'} for ${usT}` + (sent ? ` · sent to ${sent} relay${sent > 1 ? 's' : ''}` : ' · will sync when online'));
+    delete cdraft[ckey()]; save('cdraft', cdraft);
     $('#uSrc').blur(); renderUs();
   }
   $('#uSlotSave').onclick = () => saveSlot(false);
   $('#uSlotDel').onclick = () => saveSlot(true);
-  $('#uFile').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; $('#uSrc').value = (await Promise.all(fs.map(f => f.text()))).join('\n\n'); };
+  $('#uFile').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; $('#uSrc').value = (await Promise.all(fs.map(f => f.text()))).join('\n\n'); $('#uSrc').oninput(); };
+
+  /* ---------- team info (devs only) ---------- */
+  let te = null; // what the dev is editing: { t, upd, dirty, logo }
+  function renderTeamEdit() {
+    $('#uDev').hidden = !me.admin; if (!me.admin) return;
+    const i = tInfo(usT);
+    if (te && te.t === usT && (te.dirty || te.upd === (i.upd || 0))) return;
+    te = { t: usT, upd: i.upd || 0, dirty: false, logo: i.logo || '' };
+    $('#tdWho').textContent = usT;
+    $('#tdName').value = $('#uName').textContent; $('#tdLoc').value = $('#uLoc').textContent;
+    paintLogo();
+  }
+  function paintLogo() { $('#tdPrev').innerHTML = te.logo ? `<img src="${te.logo}" alt="Logo preview">` : '<span class="mut">No logo uploaded</span>'; $('#tdLogoX').hidden = !te.logo; }
+  ['#tdName', '#tdLoc'].forEach(k => $(k).oninput = () => { te.dirty = true; });
+  $('#tdLogo').onchange = async e => {
+    const f = e.target.files[0], mineNow = te; e.target.value = ''; if (!f) return;
+    try {
+      const url = URL.createObjectURL(f), img = new Image(); img.src = url; await img.decode();
+      let out = '';
+      for (const max of [320, 240, 160, 110]) { // PNG keeps a see-through background
+        const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); out = c.toDataURL('image/png');
+        if (out.length < 110000) break;
+      }
+      URL.revokeObjectURL(url);
+      if (te !== mineNow) return;
+      te.logo = out; te.dirty = true; paintLogo();
+    } catch (err) { toast('Could not read that picture', true); }
+  };
+  $('#tdLogoX').onclick = () => { te.logo = ''; te.dirty = true; paintLogo(); };
+  $('#tdSave').onclick = () => {
+    if (!me.admin) return;
+    const name = $('#tdName').value.trim().slice(0, 60);
+    if (!name) { toast('Type the team name', true); return; }
+    const sent = commit({ id: 't-' + usT, kind: 't', team: usT, name, loc: $('#tdLoc').value.trim().slice(0, 80), logo: te.logo, scout: me.name, dev: devId });
+    if (!isBlocked()) toast(`Team info saved for ${usT}` + (sent ? ` · sent to ${sent} relay${sent > 1 ? 's' : ''}` : ' · will sync when online'));
+    te = null; renderUs();
+  };
   usView.onTime = (t, d) => { $('#uPlay').textContent = t == null ? '▶ Run our auto' : '■ Stop'; $('#uTime').textContent = t == null ? (d ? '' : `about ${usView.duration().toFixed(1)} s`) : `${t.toFixed(1)} / ${d.toFixed(1)} s`; };
   $('#uPlay').onclick = () => usView.playing() ? usView.stop() : (usView.play() || toast('No auto to run yet', true));
   $('#uEdit').onclick = () => { go('pit'); if (!loadPitFor(usT)) { pd = { ...blankPit(), team: usT, quick: false }; savePDraft(); renderPit(); lookup(usT).then(v => { if (v && pd.team === usT) { pd.teamName = v.name; pd.loc = v.loc; savePDraft(); renderPit(); } }); } };
@@ -626,7 +688,7 @@ function main() {
     const flip = !!(ours && theirs && $('#cSame').checked && ours.alliance !== theirs.alliance);
     cmpView.setMany([ours && { auto: ours, label: usT, col: '#d4ff1a' }, theirs && { auto: theirs, flip, label: team, col: '#ffc61a', dash: 1 }]);
     $('#cTable').innerHTML = team ? compareTable(team) : '';
-    if (!team) { out.innerHTML = '<p class="mut">Pick a team you have pit scouted. Their autos come from their pit interview, ours from our own (team 19013).</p>'; return; }
+    if (!team) { out.innerHTML = '<p class="mut">Pick a team you have pit scouted. Their autos come from their pit interview, ours from the team picked at the top.</p>'; return; }
     const msgs = [];
     const [A, B] = cmpView.timelines();
     if (!ours) msgs.push(['warn', 'We have no auto saved yet: add one in our pit data.']);
@@ -713,7 +775,7 @@ function main() {
   $('#adReg').innerHTML = '<option value="All">Both regions</option>' + REGIONS.map(r => `<option>${r}</option>`).join('');
   function renderAdData() {
     const kind = $('#adKind').value, reg = $('#adReg').value, f = $('#adFind').value.trim().toLowerCase();
-    const L = Object.values(recs).filter(r => !r.del && (kind === 'all' || r.kind === kind) && (reg === 'All' || r.region === reg)
+    const L = Object.values(recs).filter(r => !r.del && r.kind !== 't' && (kind === 'all' || r.kind === kind) && (reg === 'All' || r.region === reg)
       && (!f || [r.team, r.teamName, r.scout, r.match].some(x => String(x ?? '').toLowerCase().includes(f)))).sort((a, b) => b.upd - a.upd);
     $('#adCount').textContent = `${L.length} entr${L.length === 1 ? 'y' : 'ies'}`;
     $('#adData').innerHTML = L.length ? `<table class="cmpt adt"><thead><tr><th>Type</th><th>Team</th><th>Match</th><th>Scout</th><th>Region</th><th>Saved</th><th></th></tr></thead><tbody>${L.slice(0, 300).map(r => `<tr>
@@ -750,7 +812,7 @@ function main() {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try {
       const j = JSON.parse(await f.text()); let n = 0;
-      for (const r of (j.recs || [])) if (r && r.id && r.upd && /^[mp]-/.test(r.id) && merge(r)) { sync && sync.put(r); n++; }
+      for (const r of (j.recs || [])) if (r && r.id && r.upd && /^[mpt]-/.test(r.id) && merge(r)) { sync && sync.put(r); n++; }
       save('recs', recs); toast(`${n} entr${n === 1 ? 'y' : 'ies'} added or updated`); renderSync(); renderTeams();
     } catch (err) { toast('That file is not a G-Force scouting backup', true); }
   };

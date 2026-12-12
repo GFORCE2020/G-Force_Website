@@ -274,3 +274,15 @@ body.tab #autoCard .fieldwrap{max-width:640px}
 .filebtn{cursor:pointer}
 .grow{flex:1}
 .pill{border:1px solid var(--lime);color:var(--lime);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+
+/* team logos and dev team info */
+.us-photo{display:flex;gap:10px}
+.nologo{width:150px;height:150px;border-radius:18px;border:1px dashed var(--line);background:#000;display:grid;align-content:center;justify-items:center;gap:6px;padding:10px;text-align:center}
+.nologo b{font:400 38px/1 Anton,Impact,sans-serif;color:var(--lime)}
+.nologo span{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.nophoto img.lg{width:100%;height:100%;object-fit:contain;padding:12px;opacity:1}
+.nophoto .nologo{width:100%;height:100%;border:0;background:none}.nophoto .nologo b{font-size:28px}
+.tdrow{align-items:center;margin-top:12px}
+#tdPrev img{width:72px;height:72px;object-fit:contain;background:#000;border:1px solid var(--line);border-radius:12px;display:block}
+body.present #uDev,body.present #uSlot{display:none}
+@media(max-width:560px){.us-photo{width:100%}.us-photo>*{flex:1;min-width:0}.us-photo img,.us-photo .nologo{width:100%;height:170px}}

@@ -175,10 +175,24 @@
       <div class="kick lime" id="uKick">Team 19013</div>
       <div class="d big" id="uName">G-Force</div>
       <div class="mut" id="uLoc"></div>
-      <div class="row wrap"><button class="pri" id="uPresent">Present full screen</button><button class="ghost" id="uEdit">Edit our data</button></div>
+      <div class="row wrap"><button class="pri" id="uPresent">Present full screen</button><button class="ghost" id="uEdit">Edit pit answers</button></div>
     </div>
   </div>
-  <p class="note" id="uNone" hidden>This team's own pit interview isn't saved yet. Press <b>Edit our data</b> to answer it and add its autos; they show up here on every device.</p>
+  <p class="note" id="uNone" hidden>This team's own pit interview isn't saved yet. Press <b>Edit pit answers</b> to answer it and add its autos; they show up here on every device.</p>
+  <div class="card" id="uDev" hidden>
+    <h3><i>✎</i>Team info <small>devs only · team <span id="tdWho"></span></small></h3>
+    <div class="grid2">
+      <label class="f">Team name<input class="in" id="tdName" maxlength="60"></label>
+      <label class="f">Place<input class="in" id="tdLoc" maxlength="80" placeholder="City, state, country"></label>
+    </div>
+    <div class="row wrap tdrow">
+      <div id="tdPrev"></div>
+      <label class="ghost filebtn">Upload logo<input type="file" id="tdLogo" accept="image/*" hidden></label>
+      <button class="ghost bad" id="tdLogoX">Remove logo</button>
+      <button class="pri" id="tdSave">Save team info</button>
+    </div>
+    <p class="fine">Saves for every device. To change this team's auto code, pick an auto below. To change its answers, press Edit pit answers.</p>
+  </div>
   <div class="tiles" id="uStats"></div>
   <div class="us-grid">
     <div class="card">
