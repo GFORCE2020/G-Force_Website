@@ -361,7 +361,7 @@ function main() {
     if (JSON.stringify(rec).length > 400000) { toast('Too big to sync: remove the photo or shorten the code', true); return; }
     const sent = commit(rec);
     toast(`Pit data saved for ${rec.team}` + (sent ? ` · sent to ${sent} relay${sent > 1 ? 's' : ''}` : ' · will sync when online'));
-    renderPit();
+    pd = { ...blankPit(), quick: pd.quick }; selAuto = 0; savePDraft(); renderPit(); scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   /* ---------- auto map ---------- */
