@@ -18,6 +18,11 @@ const REGIONS = ['Delhi', 'Mumbai'];
 const CODE_FP = '8e51793e72b83aaf7cd0d492909ae5852d7a93f421a859a49d82baa581bd9729';
 const DEV_FPS = new Set([
   '8c84815f6dac7d81d30ccecb647b69d0c5263d2d2e079e0fe9ad520ccdbd5e8f',
+  '069f69ee310c7abcefcfa0a23921cac9adc53a353e147747db78767b78ae04f0',
+  '3c99b9427e2f0d218cbc830e0e735fe7bdaf695e7c3cd9e04acf8b6a99401acf',
+  '1eb450077dfa0b8a0238928cf9f0ed7bfcc1ff3c5703d38d168adeb33bd6deda',
+  '61a8025d0b183f1d2238c20ac1ac9dec44ba6b6e6d1f9f53bf297b0ceec622e3',
+  '3556285ce436748c32e505343ea7c9d606f0d0e4f0d06f141d8f84be02002a8f',
 ]);
 async function fp(w) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gforce-scout|' + String(w).trim().toLowerCase()));
