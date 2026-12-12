@@ -4,9 +4,11 @@ We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our web
 
 **Website:** https://gforce2020.github.io/G-Force_Website/
 **Simulator:** https://gforce2020.github.io/G-Force_Website/simulator/
+**Scouter:** https://gforce2020.github.io/G-Force_Website/scouter/
+**How-to guide (PDF):** https://gforce2020.github.io/G-Force_Website/G-FORCE-Tools-Guide.pdf
 **Instagram:** [@gforce_19013](https://www.instagram.com/gforce_19013/) · **YouTube:** [@ftcgforce19013](https://www.youtube.com/@ftcgforce19013) · **FTC Scout:** [Team 19013](https://ftcscout.org/teams/19013)
 
-**Contents:** [Who we are](#who-we-are) · [The website](#the-website) · [The scorer](#the-scorer) · [The simulator](#the-simulator) · [Simulator controls](#controls) · [Troubleshooting](#troubleshooting) · [Files](#files) · [Updating things](#updating-things)
+**Contents:** [Who we are](#who-we-are) · [The website](#the-website) · [The scorer](#the-scorer) · [The scouter](#the-scouter) · [The simulator](#the-simulator) · [Simulator controls](#controls) · [Troubleshooting](#troubleshooting) · [Files](#files) · [Updating things](#updating-things)
 
 ---
 
@@ -56,6 +58,8 @@ What's in it:
 - **Artifacts:**
   - **Scorer:** a BIOBUZZ match calculator for any team. It's an estimate, not an official score.
   - **Game:** an info page for the simulator, with a Play button.
+  - **Scouter:** a free BIOBUZZ scouting tool for any team.
+  - **How-to guide:** a 4-page PDF on using the scorer, simulator and scouter.
   - **Blog:** FTC news and updates. Rule changes between manual versions (what changed, why it matters, what to do), a manual version history, team news, search and category filters.
 - **About FIRST:** what FIRST, FTC and the CANOPY season are, and how this year's game scores.
 - **Community:**
@@ -88,9 +92,21 @@ What's in it:
   Scores, team numbers and the timer then stay in step on all three. The link needs internet, on WiFi or mobile data. It goes through three free public relay servers at once (EMQX, HiveMQ and shiftr.io), so if one is down or blocked the others carry on. Some school and event WiFi blocks all three; if it won't connect, switch the phones to mobile data. Anyone who knows the code can see that match.
 
 
+### The scouter
+
+A free BIOBUZZ scouting tool for every FTC team. No login and nothing to install: https://gforce2020.github.io/G-Force_Website/scouter/
+
+- **Match:** watch one robot and answer what you can about its Auto, TeleOp, endgame and fouls. Every question can be skipped.
+- **Pit:** a quick 15-question interview or the full list, a robot photo, and the team's autos (drawn on the field, or read from Pedro Pathing or Road Runner code).
+- **Teams:** everyone you scouted, ranked by average. Tap a team for the details.
+- **Us:** type your own team number, add your autos and run them next to another team's to see if they fit.
+- **Share:** entries stay on your device until you tap **Make a room**. Type the 8-character room code on your other devices and they all share the same entries. Anyone with the code can see and change them.
+- **Data:** match and pit CSV, and a full backup you can import again. It saves offline and sends when you are back online.
+- **Privacy:** rooms go through the same three public relay servers as the scorer, which keep the latest copy of each entry. Don't type personal details. The full text is at the bottom of the **Share** tab.
+
 ### View counts
 
-The website and the scorer count their own views, using JavaScript only and no server of our own.
+The website, the scorer, the simulator and the scouter count their own views, using JavaScript only and no server of our own.
 
 - **What's counted:** opening a page adds one to anonymous counters:
   - total views;
@@ -383,6 +399,8 @@ scorer.html         BIOBUZZ scorer: page layout, styles and the GF tab icon
 scorer.js           BIOBUZZ scorer: scoring, timer, full screen timer, match sounds
 gf-link.js          linking the laptop and phones through the relay servers
 assets/scorer/      the scorer's pictures
+scouter/            the public scouter (index.html, app.js, sync.js)
+G-FORCE-Tools-Guide.pdf   how to use the scorer, simulator and scouter
 simulator/          the FTC simulator
   index.html                 main menu
   seasons/*.html             one page per season

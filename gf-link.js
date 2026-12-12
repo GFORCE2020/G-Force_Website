@@ -158,7 +158,7 @@
   if (!window.GFLink || !GFLink.Mq || !GFLink.relayList) return;
   var ROOT = 'gforce19013/stats/v1/v/', DEVK = 'gf-dev';
   var KEYHASH = 'cad51108b846eb07597ef9e9d60783408d7518eddbe6150f91fea109fb0227be';
-  var SITES = [['site', 'Website'], ['scorer', 'Scorer'], ['sim', 'Simulator'], ['scout', 'Scouter']];
+  var SITES = [['site', 'Website'], ['scorer', 'Scorer'], ['sim', 'Simulator'], ['scout', 'Team scouter'], ['scouter', 'Public scouter']];
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   var devOn = false; ls(DEVK, null); /* dev mode is never remembered: only while the panel opened by the secret entry is open */
   function isDev() { return devOn; }
@@ -415,7 +415,7 @@
       el.querySelector('[data-hrssub]').textContent = hrs(todayMin) + ' today · ' + perMin.join(' · ');
       el.querySelector('[data-livesub]').textContent = up ? (allLive ? (mine ? 'You' + (allLive > mine ? ' + ' + (allLive - mine) + ' other' + (allLive - mine > 1 ? 's' : '') : ' only') + ' · ' : '') + looking + ' looking at the page · ' + (allLive - looking) + ' in another tab' : 'Nobody is on right now') : 'Waiting for the relays…';
       el.querySelector('[data-livechips]').innerHTML = chips.join('');
-      el.querySelector('[data-todaysub]').textContent = 'Website, scorer, simulator and scouter';
+      el.querySelector('[data-todaysub]').textContent = 'Website, scorer, simulator and both scouters';
       el.querySelector('[data-totalsub]').textContent = SITES.map(function (s) { return s[1] + ' ' + ((data[s[0]] || {}).total || 0).toLocaleString('en-IN'); }).join(' · ');
     }
     function onKey(e) { if (e.key === 'Escape') close(); }
