@@ -99,6 +99,7 @@ The website and the scorer count their own views, using JavaScript only and no s
 - **How:** each browser tab counts once. The counters live on the same three free public relay servers the scorer uses for linking. No names, emails, match data, cookies or location are sent. The counts are approximate: two visits in the same second can count as one.
 - **Privacy:** the website has a full privacy policy at [`#privacy`](https://gforce2020.github.io/G-Force_Website/#privacy), linked at the bottom of every page. It covers view counts, what's stored in your browser, the contact form, device linking and the outside services the site loads (GitHub Pages, Google Fonts, YouTube, Instagram, jsDelivr). The scorer's own Privacy Policy, under About Us, explains it under "Visit counts".
 - **Online now:** while a page stays open it sends a small "still here" signal every 20 seconds (device type and whether the tab is in view only). It stops when the page closes.
+- **Hours used:** each page also adds up the seconds it was open and in view, and adds them to a shared total about once a minute (and when you leave).
 
 
 ---
