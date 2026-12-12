@@ -296,7 +296,7 @@ function main(me) {
     if (!/^\d{1,4}$/.test(md.match)) { toast('Enter the match number', true); $('#mNum').focus(); return; }
     const old = md.id && recs[md.id];
     if (old && !old.del && !canEdit(old)) { toast('This form is editing another scout\'s entry. Press Clear to start your own.', true); return; }
-    const rec = { id: md.id || newId('m'), kind: 'm', team: md.team, teamName: md.teamName || (names[md.team] || {}).name || '', match: +md.match, mtype: md.mtype, alliance: md.alliance, scout: old ? old.scout : me.name, region: old ? old.region || me.region : me.region, dev: old ? old.dev || devId : devId, a: { ...md.a }, at: old ? old.at : Date.now() };
+    const rec = { id: md.id || newId('m'), kind: 'm', team: md.team, teamName: md.teamName || (names[md.team] || {}).name || '', match: +md.match, mtype: md.mtype, alliance: md.alliance, scout: old ? old.scout : me.name, by: old ? old.by || '' : me.team, region: old ? old.region || me.region : me.region, dev: old ? old.dev || devId : devId, a: { ...md.a }, at: old ? old.at : Date.now() };
     const sent = commit(rec);
     toast(`Saved · ${rec.team} in ${rec.mtype === 'p' ? 'P' : 'Q'}${rec.match}` + (sent ? ` · sent to ${sent} relay${sent > 1 ? 's' : ''}` : ' · will sync when online'));
     md = blankMatch(md); saveMDraft(); renderMatch(); scrollTo({ top: 0, behavior: 'smooth' });
@@ -369,7 +369,7 @@ function main(me) {
   $('#pSave').onclick = () => {
     if (!/^\d{1,6}$/.test(pd.team)) { toast('Enter the team number', true); $('#pTeam').focus(); return; }
     if (!canTeam(pd.team)) { notYours(pd.team); return; }
-    const oldP = recs['p-' + pd.team], rec = { id: 'p-' + pd.team, kind: 'p', team: pd.team, teamName: pd.teamName, loc: pd.loc, scout: me.name, region: (oldP && !oldP.del && oldP.region) || me.region, dev: devId, a: { ...pd.a }, photo: pd.photo, autos: pd.autos };
+    const oldP = recs['p-' + pd.team], rec = { id: 'p-' + pd.team, kind: 'p', team: pd.team, teamName: pd.teamName, loc: pd.loc, scout: me.name, by: me.team, region: (oldP && !oldP.del && oldP.region) || me.region, dev: devId, a: { ...pd.a }, photo: pd.photo, autos: pd.autos };
     if (JSON.stringify(rec).length > 400000) { toast('Too big to sync: remove the photo or shorten the code', true); return; }
     const sent = commit(rec);
     toast(`Pit data saved for ${rec.team}` + (sent ? ` · sent to ${sent} relay${sent > 1 ? 's' : ''}` : ' · will sync when online'));
@@ -464,9 +464,9 @@ function main(me) {
   $('#tSort').value = load('sort', 'total');
   $('#tSort').onchange = () => { save('sort', $('#tSort').value); renderTeams(); };
   $('#tFind').oninput = renderTeams;
-  let treg = load('treg', me.region || 'All');
+  let treg = 'All'; // everyone starts by seeing all teams' scouting from both regions
   $('#tReg').innerHTML = [...REGIONS, 'All'].map(r => `<button type="button" data-v="${r}">${r === 'All' ? 'Both' : r}</button>`).join('');
-  $('#tReg').onclick = e => { const b = e.target.closest('button'); if (!b) return; treg = b.dataset.v; save('treg', treg); renderTeams(); };
+  $('#tReg').onclick = e => { const b = e.target.closest('button'); if (!b) return; treg = b.dataset.v; renderTeams(); };
   function renderTeams() {
     const box = $('#tList'); if ($('#v-teams').hidden) return;
     const k = $('#tSort').value, f = $('#tFind').value.trim().toLowerCase();
@@ -499,7 +499,7 @@ function main(me) {
   }
   function openTeam(team) {
     const t = stats().find(x => x.team === team); if (!t) return;
-    const reg = r => r.region ? ` · ${esc(r.region)}` : '';
+    const reg = r => (r.by ? ` · ${esc(r.by)} ${esc(sisName(r.by))}` : '') + (r.region ? ` · ${esc(r.region)}` : '');
     const n = names[team] || {}, p = t.pit;
     const ms = t.m.slice().sort((a, b) => (a.mtype === b.mtype ? a.match - b.match : a.mtype === 'q' ? -1 : 1));
     $('#sheetBody').innerHTML = `
@@ -599,7 +599,7 @@ function main(me) {
       if (!t.parsed || !t.parsed.chains.length) { $('#uMsg').textContent = 'Could not read a path in this code. Check it is Pedro Pathing or Road Runner code.'; return; }
     } else if (!confirm(`Remove the ${it.slot.name} auto for ${usT}?`)) return;
     const p = pitOf(usT);
-    const rec = p ? JSON.parse(JSON.stringify(p)) : { id: 'p-' + usT, kind: 'p', team: usT, teamName: sisName(usT), loc: '', scout: me.name, region: me.region, dev: devId, a: {}, photo: '', autos: [] };
+    const rec = p ? JSON.parse(JSON.stringify(p)) : { id: 'p-' + usT, kind: 'p', team: usT, teamName: sisName(usT), loc: '', scout: me.name, by: me.team, region: me.region, dev: devId, a: {}, photo: '', autos: [] };
     rec.autos = (rec.autos || []).filter(x => x.slot !== it.slot.k);
     if (!remove) rec.autos.push({ ...(it.auto || { id: newId('a'), notes: '' }), slot: it.slot.k, name: it.slot.name, kind: 'code', alliance: it.slot.al, code, rrRot, pts: [] });
     if (JSON.stringify(rec).length > 400000) { toast('Too big to sync: shorten the code', true); return; }
@@ -776,11 +776,11 @@ function main(me) {
   function renderAdData() {
     const kind = $('#adKind').value, reg = $('#adReg').value, f = $('#adFind').value.trim().toLowerCase();
     const L = Object.values(recs).filter(r => !r.del && r.kind !== 't' && (kind === 'all' || r.kind === kind) && (reg === 'All' || r.region === reg)
-      && (!f || [r.team, r.teamName, r.scout, r.match].some(x => String(x ?? '').toLowerCase().includes(f)))).sort((a, b) => b.upd - a.upd);
+      && (!f || [r.team, r.teamName, r.scout, r.by, r.match].some(x => String(x ?? '').toLowerCase().includes(f)))).sort((a, b) => b.upd - a.upd);
     $('#adCount').textContent = `${L.length} entr${L.length === 1 ? 'y' : 'ies'}`;
     $('#adData').innerHTML = L.length ? `<table class="cmpt adt"><thead><tr><th>Type</th><th>Team</th><th>Match</th><th>Scout</th><th>Region</th><th>Saved</th><th></th></tr></thead><tbody>${L.slice(0, 300).map(r => `<tr>
       <td>${r.kind === 'm' ? 'Match' : 'Pit'}</td><td><b>${esc(r.team)}</b> <small>${esc(r.teamName || '')}</small></td>
-      <td>${r.kind === 'm' ? (r.mtype === 'p' ? 'P' : 'Q') + esc(r.match) : '–'}</td><td>${esc(r.scout || '')}</td><td>${esc(r.region || '–')}</td><td>${esc(when(r.upd))}</td>
+      <td>${r.kind === 'm' ? (r.mtype === 'p' ? 'P' : 'Q') + esc(r.match) : '–'}</td><td>${esc(r.scout || '')}${r.by ? `<br><small>${esc(r.by)} ${esc(sisName(r.by))}</small>` : ''}</td><td>${esc(r.region || '–')}</td><td>${esc(when(r.upd))}</td>
       <td class="acts"><button class="ghost sm" data-ad="edit" data-id="${esc(r.id)}">Edit</button><button class="ghost bad sm" data-ad="del" data-id="${esc(r.id)}">Delete</button></td></tr>`).join('')}</tbody></table>` : '<p class="mut">No entries match.</p>';
   }
   if (me.admin) setInterval(renderAdmin, 10000);
@@ -798,13 +798,13 @@ function main(me) {
   $('#xMatch').onclick = () => {
     const qs = allQs(MATCH), L = live('m').sort((a, b) => a.match - b.match);
     if (!L.length) { toast('No match entries yet', true); return; }
-    const rows = [['Team', 'Team name', 'Match', 'Type', 'Alliance', 'Scout', 'Saved', ...qs.map(q => q.t)], ...L.map(r => [r.team, r.teamName, r.match, r.mtype === 'p' ? 'Playoff' : 'Qual', r.alliance, r.scout, new Date(r.upd).toISOString(), ...qs.map(q => r.a[q.id] ?? '')])];
+    const rows = [['Team', 'Team name', 'Match', 'Type', 'Alliance', 'Scout', 'Scout team', 'Saved', ...qs.map(q => q.t)], ...L.map(r => [r.team, r.teamName, r.match, r.mtype === 'p' ? 'Playoff' : 'Qual', r.alliance, r.scout, r.by || '', new Date(r.upd).toISOString(), ...qs.map(q => r.a[q.id] ?? '')])];
     dl(`gforce-biobuzz-matches-${stamp()}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv'); toast('Match CSV downloaded');
   };
   $('#xPit').onclick = () => {
     const qs = allQs(PIT), L = live('p').sort((a, b) => +a.team - +b.team);
     if (!L.length) { toast('No pit interviews yet', true); return; }
-    const rows = [['Team', 'Team name', 'Location', 'Scout', 'Saved', 'Autos', ...qs.map(q => q.t)], ...L.map(r => [r.team, r.teamName, r.loc, r.scout, new Date(r.upd).toISOString(), (r.autos || []).map(a => a.name).join(' | '), ...qs.map(q => r.a[q.id] ?? '')])];
+    const rows = [['Team', 'Team name', 'Location', 'Scout', 'Scout team', 'Saved', 'Autos', ...qs.map(q => q.t)], ...L.map(r => [r.team, r.teamName, r.loc, r.scout, r.by || '', new Date(r.upd).toISOString(), (r.autos || []).map(a => a.name).join(' | '), ...qs.map(q => r.a[q.id] ?? '')])];
     dl(`gforce-biobuzz-pit-${stamp()}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv'); toast('Pit CSV downloaded');
   };
   $('#xJson').onclick = () => { dl(`gforce-biobuzz-scouting-${stamp()}.json`, JSON.stringify({ app: 'gforce-scout', season: 'biobuzz', saved: Date.now(), recs: Object.values(recs) }), 'application/json'); toast('Backup downloaded'); };
