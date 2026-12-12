@@ -258,3 +258,19 @@ body.tab #autoCard .fieldwrap{max-width:640px}
 .badge.bad{background:var(--red);color:#fff}
 .top>*{min-width:0}.net{overflow:hidden;text-overflow:ellipsis;flex-shrink:1}.whoami{flex-shrink:1}
 @media(max-width:420px){.lay{display:none}}
+
+/* back to website, dev login, auto slots */
+.backsite{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.backsite:hover{border-color:var(--lime);color:var(--lime)}
+@media(max-width:620px){.backsite span{display:none}}
+.lfoot{justify-content:space-between;align-items:center}
+.lfoot a{text-decoration:none}
+.linkbtn{background:none;border:0;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+#uAutos button small{display:block;font-size:10px;opacity:.7;font-weight:600}
+#uAutos button.miss{border-style:dashed;opacity:.75}
+.slotbox{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.slotbox h4{margin:0 0 8px}
+.slotbox textarea{width:100%;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.filebtn{cursor:pointer}
+.grow{flex:1}
+.pill{border:1px solid var(--lime);color:var(--lime);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700;white-space:nowrap}

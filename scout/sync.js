@@ -104,7 +104,7 @@ export function createSync(opts) {
     const rest = topic.slice(base.length);
     if (rest.startsWith('d/')) {
       const id = rest.slice(2);
-      if (!payload) delete peers[id]; else { try { const p = JSON.parse(payload); const o = {}; for (const k of ['n', 'team', 'reg', 'dev', 'os', 'tab', 'admin']) if (p[k] != null) o[k] = String(p[k]).slice(0, 40); o.at = Math.min(+p.at || 0, Date.now()); peers[id] = o; } catch (e) {} }
+      if (!payload) delete peers[id]; else { try { const p = JSON.parse(payload); const o = {}; for (const k of ['n', 'team', 'reg', 'dev', 'os', 'tab', 'admin']) if (p[k] != null) o[k] = String(p[k]).slice(0, 40); o.at = Math.min(+p.at || 0, Date.now()); if (+p.on) o.on = Math.min(+p.on, Date.now()); peers[id] = o; } catch (e) {} }
       peersOut();
       return;
     }

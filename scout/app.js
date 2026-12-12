@@ -2,7 +2,7 @@
 // team summaries, an auto map, and live sync between all scouting devices.
 import { MATCH, PIT, QUICK, allQs } from './questions.js';
 import { createSync } from './sync.js';
-import { fieldView, compare } from './field.js';
+import { fieldView, compare, timelineOf } from './field.js';
 
 const LS = 'gforce-scout:';
 const GF = '19013';
@@ -14,9 +14,11 @@ const SISTERS = [
 const SIS = new Set(SISTERS.map(t => t.n));
 const sisName = n => (SISTERS.find(t => t.n === n) || {}).name || '';
 const REGIONS = ['Delhi', 'Mumbai'];
-// one-way fingerprints of the team code and the scouting-lead word (the words themselves are not in this file)
+// one-way fingerprints of the team code and of each dev's own word (the words themselves are not in this file)
 const CODE_FP = '8e51793e72b83aaf7cd0d492909ae5852d7a93f421a859a49d82baa581bd9729';
-const LEAD_FP = '8c84815f6dac7d81d30ccecb647b69d0c5263d2d2e079e0fe9ad520ccdbd5e8f';
+const DEV_FPS = new Set([
+  '8c84815f6dac7d81d30ccecb647b69d0c5263d2d2e079e0fe9ad520ccdbd5e8f',
+]);
 async function fp(w) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gforce-scout|' + String(w).trim().toLowerCase()));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -65,18 +67,21 @@ function login() {
   $('#lReg').innerHTML = REGIONS.map(r => `<button type="button" data-v="${r}">${r}</button>`).join('');
   $('#lReg').onclick = e => { const b = e.target.closest('button'); if (b) { reg = b.dataset.v; paint(); } };
   paint();
+  $('#lDevShow').onclick = () => { $('#lDevRow').hidden = false; $('#lDevShow').hidden = true; $('#lDev').focus(); };
   $('#lName').focus();
   $('#lForm').onsubmit = async e => {
     e.preventDefault();
-    const name = $('#lName').value.trim(), code = $('#lCode').value;
+    const name = $('#lName').value.trim(), code = $('#lCode').value, word = $('#lDev').value.trim();
     const err = t => { $('#lMsg').textContent = t; };
     if (!name) return err('Type your name first.');
     if (!window.crypto || !crypto.subtle) return err('This browser is too old for the scouter.');
     if ((await fp(code)) !== CODE_FP) { $('#lCode').value = ''; return err('That team code is not right.'); }
-    const lead = (await fp(name)) === LEAD_FP;
-    if (!lead && !reg) return err('Pick your region: Delhi or Mumbai.');
-    const me = { name: lead ? 'Scouting lead' : name.slice(0, 40), team: $('#lTeam').value, region: reg || 'Mumbai', admin: lead, loginAt: Date.now() };
-    save('me', me); if (!lead) save('last', { name: me.name, team: me.team, region: me.region });
+    if (DEV_FPS.has(await fp(name))) { $('#lName').value = ''; $('#lDevRow').hidden = false; return err('Type your own name in Your name, and the dev word in Dev word.'); }
+    const lead = !!word && DEV_FPS.has(await fp(word));
+    if (word && !lead) { $('#lDev').value = ''; return err('That dev word is not right. Leave it empty if you are a scout.'); }
+    if (!reg) return err('Pick your region: Delhi or Mumbai.');
+    const me = { name: name.slice(0, 40), team: $('#lTeam').value, region: reg, admin: lead, loginAt: Date.now() };
+    save('me', me); save('last', { name: me.name, team: me.team, region: me.region });
     location.reload();
   };
 }
@@ -88,6 +93,8 @@ function main() {
   let devId = load('dev', '');
   if (!devId) { devId = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3); save('dev', devId); }
   let blocked = load('blocked', { ids: {}, upd: 0 });
+  const onSince = Date.now();
+  try { if (window.GFViews) GFViews.hit('scout'); } catch (e) {}
   const isBlocked = () => !me.admin && !!(blocked.ids || {})[devId];
   const canEdit = r => !!r && (me.admin || r.dev === devId || (!r.dev && r.scout === me.name));
   function logout(msg) { if (msg) sessionStorage.setItem(LS + 'msg', msg); save('me', {}); sessionStorage.setItem(LS + 'tab', 'match'); location.reload(); }
@@ -119,11 +126,11 @@ function main() {
     if (sync) sync.close();
     sync = createSync({
       room: 'o' + CODE_FP.slice(0, 16), devId, all: () => Object.values(recs),
-      info: () => ({ n: me.name, team: me.team, reg: me.region, dev: DEV, os: OS, tab: curTab, admin: me.admin ? 1 : '' }),
+      info: () => ({ n: me.name, team: me.team, reg: me.region, dev: DEV, os: OS, tab: curTab, admin: me.admin ? 1 : '', on: onSince }),
       onRecord: merge,
       onStatus: (u, n) => { up = u; status(n); },
       onPeers: p => { peers = p; status(3); renderSync(); renderAdmin(); },
-      onCtl: c => { if (me.admin || !(c.at > (me.loginAt || 0))) return; if (c.cmd === 'logout') { sync.clearCtl(); logout('You were logged out by the scouting lead.'); } },
+      onCtl: c => { if (me.admin || !(c.at > (me.loginAt || 0))) return; if (c.cmd === 'logout') { sync.clearCtl(); logout('You were logged out by a dev.'); } },
       onBlocked: b => { if (!b || (b.upd || 0) <= (blocked.upd || 0)) return; blocked = { ids: b.ids || {}, upd: b.upd }; save('blocked', blocked); blockScreen(); renderAdmin(); },
     });
   }
@@ -137,8 +144,8 @@ function main() {
   blockScreen();
   addEventListener('beforeunload', () => sync && sync.close());
   $('#whoName').textContent = me.name;
-  $('#heroKick').textContent = me.admin ? 'Scouting lead · all teams and regions' : `Team ${me.team} ${sisName(me.team)} · ${me.region} · scouting`;
-  $('#whoMeta').textContent = me.admin ? 'Scouting lead' : `${me.team} · ${me.region}`;
+  $('#heroKick').textContent = `Team ${me.team} ${sisName(me.team)} · ${me.region} · ${me.admin ? 'dev' : 'scouting'}`;
+  $('#whoMeta').textContent = (me.admin ? 'Dev · ' : '') + `${me.team} · ${me.region}`;
   $('#whoOut').onclick = () => { if (confirm('Log out of the scouter on this device? Saved entries stay.')) logout(); };
   if (me.admin) $$('.admin-only').forEach(el => el.hidden = false);
 
@@ -517,6 +524,9 @@ function main() {
   const statOf = t => stats().find(x => x.team === t) || null;
   const unitOf = (q, v) => v == null || v === '' ? '–' : `${v}${q && q.type === 'pct' ? '%' : q && q.unit === 's' ? ' s' : ''}`;
   const PQ = Object.fromEntries(allQs(PIT).map(q => [q.id, q]));
+  const SLOTS = [{ k: 'aud-red', name: 'Audience · Red', al: 'red' }, { k: 'aud-blue', name: 'Audience · Blue', al: 'blue' }, { k: 'back-red', name: 'Back · Red', al: 'red' }, { k: 'back-blue', name: 'Back · Blue', al: 'blue' }];
+  let uItems = [];
+  $('#uRot').innerHTML = $('#aRot').innerHTML;
   const UROWS = [
     ['pa1', 'Max AUTO'], ['pa2', 'Avg AUTO'], ['pt1', 'Max TeleOp'], ['pt2', 'Avg TeleOp'], ['pt5', 'Cycles / match'], ['pt4', 'Cycle time'],
     ['ptHeld', 'Elements held'], ['peRate', 'Endgame success'], ['ps7', 'Best match'],
@@ -539,14 +549,38 @@ function main() {
     $('#uStats').innerHTML = tiles.map(([v, l]) => `<div class="tile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('') || '';
     $('#uFacts').innerHTML = UFACTS.filter(([k]) => a[k]).map(([k, l]) => `<div class="ans"><span>${esc(l)}</span><b>${esc(a[k])}</b></div>`).join('') || '<p class="mut">Answer our own pit interview (team 19013) to show our strategy here.</p>';
     const autos = (p && p.autos) || [];
-    if (uSel >= autos.length) uSel = 0;
-    $('#uAutos').innerHTML = autos.map((x, i) => `<button type="button" data-i="${i}" class="${i === uSel ? 'on' : ''}">${esc(x.name)}</button>`).join('') || '<span class="mut">No autos saved for 19013 yet.</span>';
-    usView.set(autos[uSel] || null);
-    $('#uNote').textContent = autos[uSel] ? (autos[uSel].notes || '') : '';
+    uItems = SLOTS.map(sl => ({ slot: sl, auto: autos.find(x => x.slot === sl.k) || null })).concat(autos.filter(x => !x.slot).map(x => ({ auto: x })));
+    if (uSel >= uItems.length) uSel = 0;
+    $('#uAutos').innerHTML = uItems.map((it, i) => `<button type="button" data-i="${i}" class="${i === uSel ? 'on' : ''}${it.auto ? '' : ' miss'}">${esc(it.slot ? it.slot.name : it.auto.name)}${it.slot ? `<small>${it.auto ? 'code added' : 'add code'}</small>` : ''}</button>`).join('');
+    const it = uItems[uSel];
+    usView.set(it.auto);
+    $('#uNote').textContent = it.auto ? (it.auto.notes || '') : it.slot ? `No ${it.slot.name} auto yet. Paste its code below.` : '';
+    $('#uSlot').hidden = !it.slot;
+    if (it.slot && document.activeElement !== $('#uSrc')) { $('#uSlotName').textContent = it.slot.name; $('#uSrc').value = it.auto ? it.auto.code || '' : ''; $('#uRot').value = String((it.auto && it.auto.rrRot) || 0); $('#uSlotDel').hidden = !it.auto; $('#uMsg').textContent = ''; }
     $('#uTime').textContent = usView.duration() ? `about ${usView.duration().toFixed(1)} s` : '';
     renderCompat();
   }
   $('#uAutos').onclick = e => { const b = e.target.closest('button'); if (!b) return; uSel = +b.dataset.i; renderUs(); };
+  function saveSlot(remove) {
+    const it = uItems[uSel]; if (!it || !it.slot) return;
+    const code = $('#uSrc').value.trim(), rrRot = +$('#uRot').value;
+    if (!remove) {
+      if (!code) { toast('Paste the auto code first', true); return; }
+      const t = timelineOf({ kind: 'code', code, rrRot });
+      if (!t.parsed || !t.parsed.chains.length) { $('#uMsg').textContent = 'Could not read a path in this code. Check it is Pedro Pathing or Road Runner code.'; return; }
+    } else if (!confirm(`Remove the ${it.slot.name} auto for ${usT}?`)) return;
+    const p = pitOf(usT);
+    const rec = p ? JSON.parse(JSON.stringify(p)) : { id: 'p-' + usT, kind: 'p', team: usT, teamName: sisName(usT), loc: '', scout: me.name, region: me.region, dev: devId, a: {}, photo: '', autos: [] };
+    rec.autos = (rec.autos || []).filter(x => x.slot !== it.slot.k);
+    if (!remove) rec.autos.push({ ...(it.auto || { id: newId('a'), notes: '' }), slot: it.slot.k, name: it.slot.name, kind: 'code', alliance: it.slot.al, code, rrRot, pts: [] });
+    if (JSON.stringify(rec).length > 400000) { toast('Too big to sync: shorten the code', true); return; }
+    const sent = commit(rec);
+    toast(`${it.slot.name} auto ${remove ? 'removed' : 'saved'} for ${usT}` + (sent ? ` · sent to ${sent} relay${sent > 1 ? 's' : ''}` : ' · will sync when online'));
+    $('#uSrc').blur(); renderUs();
+  }
+  $('#uSlotSave').onclick = () => saveSlot(false);
+  $('#uSlotDel').onclick = () => saveSlot(true);
+  $('#uFile').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; $('#uSrc').value = (await Promise.all(fs.map(f => f.text()))).join('\n\n'); };
   usView.onTime = (t, d) => { $('#uPlay').textContent = t == null ? '▶ Run our auto' : '■ Stop'; $('#uTime').textContent = t == null ? (d ? '' : `about ${usView.duration().toFixed(1)} s`) : `${t.toFixed(1)} / ${d.toFixed(1)} s`; };
   $('#uPlay').onclick = () => usView.playing() ? usView.stop() : (usView.play() || toast('No auto to run yet', true));
   $('#uEdit').onclick = () => { go('pit'); if (!loadPitFor(usT)) { pd = { ...blankPit(), team: usT, quick: false }; savePDraft(); renderPit(); lookup(usT).then(v => { if (v && pd.team === usT) { pd.teamName = v.name; pd.loc = v.loc; savePDraft(); renderPit(); } }); } };
@@ -634,17 +668,19 @@ function main() {
   applyLayout();
 
   /* ================= ADMIN (scouting lead only) ================= */
+  const dur = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
   const ago = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? s + ' s ago' : Math.round(s / 60) + ' min ago'; };
   function renderAdmin() {
     if (!me.admin || $('#v-admin').hidden) return;
-    const others = peers.filter(p => !p.me);
-    $('#adOnline').innerHTML = others.length ? `<table class="cmpt adt"><thead><tr><th>Scout</th><th>Team · region</th><th>Device</th><th>On</th><th>Seen</th><th></th></tr></thead><tbody>${others.map(p => `<tr>
-      <td><b>${esc(p.n || 'Scout')}</b>${p.admin ? ' <em class="badge">lead</em>' : ''}${(blocked.ids || {})[p.id] ? ' <em class="badge bad">blocked</em>' : ''}</td>
+    const others = peers.slice().sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0));
+    $('#adCountOn').textContent = `${others.length} online`;
+    $('#adOnline').innerHTML = others.length ? `<table class="cmpt adt"><thead><tr><th>Scout</th><th>Team · region</th><th>Device</th><th>Tab</th><th>Online for</th><th></th></tr></thead><tbody>${others.map(p => `<tr>
+      <td><b>${esc(p.n || 'Scout')}</b>${p.me ? ' <small>(you)</small>' : ''}${p.admin ? ' <em class="badge">dev</em>' : ''}${(blocked.ids || {})[p.id] ? ' <em class="badge bad">blocked</em>' : ''}</td>
       <td>${esc(p.team || '–')} ${esc(sisName(p.team) || '')}${p.reg ? ' · ' + esc(p.reg) : ''}</td>
       <td>${esc(p.dev || '?')}${p.os ? `<br><small>${esc(p.os)}</small>` : ''}</td>
-      <td>${esc(p.tab || '')}</td><td>${esc(ago(p.at))}</td>
-      <td class="acts">${p.admin ? '' : `<button class="ghost sm" data-ad="out" data-id="${esc(p.id)}" data-n="${esc(p.n || '')}">Log out</button>${(blocked.ids || {})[p.id] ? `<button class="ghost sm" data-ad="unblock" data-id="${esc(p.id)}">Unblock</button>` : `<button class="ghost bad sm" data-ad="block" data-id="${esc(p.id)}" data-n="${esc(p.n || '')}">Block</button>`}`}</td></tr>`).join('')}</tbody></table>`
-      : '<p class="mut">No other scouting devices online right now.</p>';
+      <td>${esc(p.tab || '')}</td><td>${p.on ? esc(dur(p.on)) : '–'}<br><small>seen ${esc(ago(p.at))}</small></td>
+      <td class="acts">${p.admin || p.me ? '' : `<button class="ghost sm" data-ad="out" data-id="${esc(p.id)}" data-n="${esc(p.n || '')}">Log out</button>${(blocked.ids || {})[p.id] ? `<button class="ghost sm" data-ad="unblock" data-id="${esc(p.id)}">Unblock</button>` : `<button class="ghost bad sm" data-ad="block" data-id="${esc(p.id)}" data-n="${esc(p.n || '')}">Block</button>`}`}</td></tr>`).join('')}</tbody></table>`
+      : '<p class="mut">Waiting for the relays…</p>';
     const bl = Object.entries(blocked.ids || {});
     $('#adBlocked').innerHTML = bl.length ? bl.map(([id, b]) => `<div class="ans"><span><b>${esc(b.n || 'Scout')}</b> · blocked ${esc(when(b.at))}</span><button class="ghost sm" data-ad="unblock" data-id="${esc(id)}">Unblock</button></div>`).join('') : '<p class="mut">No devices are blocked.</p>';
     renderAdData();
@@ -682,7 +718,7 @@ function main() {
 
   /* ================= SYNC & DATA ================= */
   function renderSync() {
-    $('#sMe').innerHTML = `<b>${esc(me.name)}</b> · ${me.admin ? 'Scouting lead' : `${esc(me.team)} ${esc(sisName(me.team))} · ${esc(me.region)}`} · ${esc(DEV)}${OS ? ' · ' + esc(OS) : ''}`;
+    $('#sMe').innerHTML = `<b>${esc(me.name)}</b>${me.admin ? ' · Dev' : ''} · ${esc(me.team)} ${esc(sisName(me.team))} · ${esc(me.region)} · ${esc(DEV)}${OS ? ' · ' + esc(OS) : ''}`;
     $('#sRelays').textContent = up ? `${up} of 3 relays connected` : 'Not connected — entries are saved here and sent when you are back online';
     $('#sPeers').innerHTML = peers.length ? peers.map(p => `<li class="${p.me ? 'me' : ''}"><span class="dot"></span>${esc(p.n || 'Scout')}${p.team ? ` <small>${esc(p.team)}${p.reg ? ' · ' + esc(p.reg) : ''}</small>` : ''}${p.me ? ' <small>(this device)</small>' : ''}</li>`).join('') : '<li class="mut">Waiting for the relays…</li>';
     $('#sCounts').textContent = `${live('m').length} match entries · ${live('p').length} pit interviews on this device`;

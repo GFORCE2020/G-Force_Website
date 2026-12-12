@@ -31,10 +31,12 @@
     <p class="mut">BIOBUZZ 2026–27 · G-Force and sister teams</p>
     <label class="f">Your name<input class="in" id="lName" maxlength="40" placeholder="Scout name" autocomplete="name" required></label>
     <label class="f">Team code<input class="in" id="lCode" type="password" placeholder="Code from your team" autocomplete="off" required></label>
+    <label class="f" id="lDevRow" hidden>Dev word<input class="in" id="lDev" type="password" placeholder="Only for devs" autocomplete="off"></label>
     <label class="f">Your team<select class="in" id="lTeam"></select></label>
     <div class="f">Region<div class="chips" id="lReg"></div></div>
     <p class="lmsg" id="lMsg"></p>
     <button class="pri" type="submit">Start scouting</button>
+    <div class="row lfoot"><a class="ghost" href="../index.html">← Back to website</a><button type="button" class="linkbtn" id="lDevShow">I'm a dev</button></div>
   </form>
 </div>
 
@@ -49,6 +51,7 @@
 <div id="app" hidden>
 <header class="top">
   <a class="brand" href="../index.html" title="G-Force website"><img src="logo.png" alt="G-Force logo" width="40" height="40"><span class="d">G-FORCE <em>SCOUT</em></span></a>
+  <a class="backsite" href="../index.html" title="Back to the G-Force website">← <span>Website</span></a>
   <div class="whoami"><b id="whoName"></b><small id="whoMeta"></small><button type="button" id="whoOut" title="Log out">⏻</button></div>
   <button type="button" class="lay" id="lay" title="Tablet mode: side-by-side layout for tablets">⊞ Tablet</button>
   <div class="net" id="net"><i></i><span>Connecting…</span></div>
@@ -68,7 +71,7 @@
   <button data-tab="pit">Pit</button>
   <button data-tab="teams">Teams</button>
   <button data-tab="us">Us</button>
-  <button data-tab="admin" class="admin-only" hidden>Lead</button>
+  <button data-tab="admin" class="admin-only" hidden>Dev</button>
   <button data-tab="sync">Sync</button>
 </nav>
 
@@ -183,6 +186,17 @@
       <div class="fieldwrap"><canvas id="uField" aria-label="Our auto on the BIOBUZZ field"></canvas></div>
       <div class="row wrap"><button class="pri" id="uPlay">▶ Run our auto</button><span class="mut" id="uTime"></span></div>
       <p class="mut" id="uNote"></p>
+      <div id="uSlot" class="slotbox" hidden>
+        <h4>Code for <span id="uSlotName"></span></h4>
+        <textarea class="in code" id="uSrc" rows="7" spellcheck="false" placeholder="Paste the Pedro Pathing or Road Runner code for this auto"></textarea>
+        <div class="row wrap">
+          <button class="pri" id="uSlotSave">Save this auto</button>
+          <label class="ghost filebtn">Load .java file<input type="file" id="uFile" accept=".java,.kt,.txt" multiple hidden></label>
+          <label class="f inline">Road Runner axes<select class="in" id="uRot"></select></label>
+          <button class="ghost bad" id="uSlotDel">Remove</button>
+        </div>
+        <p class="mut" id="uMsg"></p>
+      </div>
     </div>
     <div class="card">
       <h3><i>S</i>How we play</h3>
@@ -210,8 +224,8 @@
 <!-- ============ LEAD (admin) ============ -->
 <section class="view" id="v-admin" hidden>
   <div class="card">
-    <h2 class="d">Online now</h2>
-    <p class="fine">Every scouting device that is open right now. Log out sends the scout back to the login screen; Block stops that device from scouting until you unblock it.</p>
+    <div class="row"><h2 class="d grow">Online now</h2><span class="pill" id="adCountOn"></span></div>
+    <p class="fine">Every scouting device that is open right now, you included. Log out sends the scout back to the login screen; Block stops that device from scouting until you unblock it. Only devs can do this.</p>
     <div id="adOnline"></div>
   </div>
   <div class="card">
@@ -270,6 +284,7 @@
 <div id="sheet" hidden><div class="sheet-in" id="sheetBody"></div></div>
 </div>
 <div id="toast" role="status"></div>
+<script src="../gf-link.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -158,7 +158,7 @@
   if (!window.GFLink || !GFLink.Mq || !GFLink.relayList) return;
   var ROOT = 'gforce19013/stats/v1/v/', DEVK = 'gf-dev';
   var KEYHASH = 'cad51108b846eb07597ef9e9d60783408d7518eddbe6150f91fea109fb0227be';
-  var SITES = [['site', 'Website'], ['scorer', 'Scorer'], ['sim', 'Simulator']];
+  var SITES = [['site', 'Website'], ['scorer', 'Scorer'], ['sim', 'Simulator'], ['scout', 'Scouter']];
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   var devOn = false; ls(DEVK, null); /* dev mode is never remembered: only while the panel opened by the secret entry is open */
   function isDev() { return devOn; }
@@ -225,7 +225,7 @@
     var n = 0; tick = setInterval(function () { beat(); if (++n % 3 === 0) flush(); }, 20000);
     document.addEventListener('visibilitychange', vis);
     window.addEventListener('pagehide', function () { gone(); });
-    me = { site: site, stop: function () { gone(true); } };
+    me = { site: site, id: id, stop: function () { gone(true); } };
   }
 
   /* ---------- read every counter + who's online (dev panel) ---------- */
@@ -385,7 +385,7 @@
     var agoT = setInterval(function () { [].forEach.call(feed.querySelectorAll('li[data-t]'), function (li) { li.querySelector('time').textContent = ago(+li.getAttribute('data-t')); }); }, 5000);
     function paint(data, up, total, live) {
       if (!document.body.contains(el)) return;
-      live = live || {}; var now = Date.now(), today = day(), allLive = 0, looking = 0, allToday = 0, allTotal = 0, allMin = 0, todayMin = 0, chips = [], perMin = [];
+      live = live || {}; var now = Date.now(), today = day(), mine = 0, allLive = 0, looking = 0, allToday = 0, allTotal = 0, allMin = 0, todayMin = 0, chips = [], perMin = [];
       var st = el.querySelector('#gfdevst'); st.className = 'gxst' + (up ? ' on' : ''); st.lastChild.textContent = up ? 'Live · ' + up + '/' + total + ' relays' : 'Connecting…';
       SITES.forEach(function (s, si) {
         var k = s[0], d = data[k] || {}, c = el.querySelector('[data-site="' + k + '"]');
@@ -396,7 +396,7 @@
         prevLive[k] = cur;
         if (prevTot[k] !== undefined && (d.total || 0) > prevTot[k]) { log('v', '+' + ((d.total || 0) - prevTot[k]) + ' view on the ' + s[1] + ' · now ' + (d.total || 0).toLocaleString('en-IN')); c.classList.add('ping'); setTimeout(function () { c.classList.remove('ping'); }, 1500); }
         if (up) prevTot[k] = d.total || 0;
-        allLive += on; looking += act; if (on) chips.push('<span>' + s[1] + ' <b>' + on + '</b></span>');
+        if (me && cur[me.id]) mine++; allLive += on; looking += act; if (on) chips.push('<span>' + s[1] + ' <b>' + on + '</b></span>');
         var days = [], wk = 0, mo = 0;
         for (var i = 29; i >= 0; i--) { var dt = day(new Date(now - i * 864e5)), v = d['d/' + dt] || 0; days.push([dt, v]); if (i < 7) wk += v; mo += v; }
         allToday += d['d/' + today] || 0; allTotal += d.total || 0;
@@ -413,9 +413,9 @@
       });
       setNum(el, 'all:live', allLive); setNum(el, 'all:today', allToday); setNum(el, 'all:total', allTotal); setNum(el, 'all:hrs', allMin, hrs);
       el.querySelector('[data-hrssub]').textContent = hrs(todayMin) + ' today · ' + perMin.join(' · ');
-      el.querySelector('[data-livesub]').textContent = up ? (allLive ? looking + ' looking at the page · ' + (allLive - looking) + ' in another tab' : 'Nobody else is on right now') : 'Waiting for the relays…';
+      el.querySelector('[data-livesub]').textContent = up ? (allLive ? (mine ? 'You' + (allLive > mine ? ' + ' + (allLive - mine) + ' other' + (allLive - mine > 1 ? 's' : '') : ' only') + ' · ' : '') + looking + ' looking at the page · ' + (allLive - looking) + ' in another tab' : 'Nobody is on right now') : 'Waiting for the relays…';
       el.querySelector('[data-livechips]').innerHTML = chips.join('');
-      el.querySelector('[data-todaysub]').textContent = 'Website, scorer and simulator';
+      el.querySelector('[data-todaysub]').textContent = 'Website, scorer, simulator and scouter';
       el.querySelector('[data-totalsub]').textContent = SITES.map(function (s) { return s[1] + ' ' + ((data[s[0]] || {}).total || 0).toLocaleString('en-IN'); }).join(' · ');
     }
     function onKey(e) { if (e.key === 'Escape') close(); }
@@ -426,7 +426,7 @@
     if (stop) stop(); stop = watch(paint);
     return close;
   }
-  function activate(opts) { devOn = true; if (me) me.stop(); return panel(opts); }
+  function activate(opts) { devOn = true; return panel(opts); }
 
   /* any <form data-gfdev> with fields gn, ge, gc (name, email, code) opens dev mode, e.g. in the scorer */
   document.addEventListener('submit', function (ev) {

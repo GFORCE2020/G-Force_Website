@@ -1258,9 +1258,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){lastT=per
 wake();
 })();
 </script><style id="team3d">
-#us .mgrid{grid-template-columns:repeat(auto-fill,minmax(min(190px,44%),1fr));gap:30px 18px}
+#us .mgrid,#mentors .mgrid{grid-template-columns:repeat(auto-fill,minmax(min(190px,44%),1fr));gap:30px 18px}
 #us .mgrid.lead{grid-template-columns:repeat(auto-fill,minmax(min(250px,44%),1fr))}
-#us a.m3{display:flex;flex-direction:column;gap:18px;text-decoration:none;color:#f4f4ee;outline:0;-webkit-tap-highlight-color:transparent}
+#us a.m3,#mentors a.m3{display:flex;flex-direction:column;gap:18px;text-decoration:none;color:#f4f4ee;outline:0;-webkit-tap-highlight-color:transparent}
 .m3s{perspective:900px;animation:m3f 6s ease-in-out infinite;animation-delay:var(--fd,0s)}
 @keyframes m3f{50%{transform:translateY(-7px)}}
 .m3c{position:relative;aspect-ratio:3/4.4;border-radius:24px;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .7s cubic-bezier(.2,.8,.2,1)}
@@ -1288,14 +1288,14 @@ wake();
 .m3.lead .m3t b{font-size:clamp(28px,3.6vw,40px)}
 @media (prefers-reduced-motion:reduce){.m3s,.m3fl{animation:none}.m3c{transition:none}}
 </style><script id="team3dj">(function(){
-var us=document.getElementById("us");if(!us)return;
+var us=document;
 var FINE=matchMedia("(hover:hover) and (pointer:fine)").matches,RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 var EXT=["jpg","png"];
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-us.querySelectorAll("a.mem").forEach(function(a,k){
+us.querySelectorAll("#us a.mem,#mentors a.mem").forEach(function(a,k){var mt=!!a.closest("#mentors");
   var href=a.getAttribute("href")||"",id=href.replace("#member-",""),name=(a.querySelector("b")||{}).textContent||"",
-      ld=a.querySelector("small.ldr"),tag=a.querySelector(".tag"),roles=(a.querySelector("span")||{}).textContent||"",
-      lead=a.classList.contains("l"),t=tag?tag.textContent.trim():"",
+      ld=a.querySelector(mt?"small":"small.ldr"),tag=a.querySelector(".tag"),roles=(a.querySelector("span")||{}).textContent||"",
+      lead=!mt&&a.classList.contains("l"),t=tag?tag.textContent.trim():"",
       title=(t==="C"?"Captain \u00b7 ":t==="VC"?"Vice Captain \u00b7 ":"")+(ld?ld.textContent.trim():"");
   roles=roles.replace(/^(Captain|Vice Captain) \u00b7 /,"");
   var ini=name.split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
@@ -1590,7 +1590,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)d
   if (!window.GFLink || !GFLink.Mq || !GFLink.relayList) return;
   var ROOT = 'gforce19013/stats/v1/v/', DEVK = 'gf-dev';
   var KEYHASH = 'cad51108b846eb07597ef9e9d60783408d7518eddbe6150f91fea109fb0227be';
-  var SITES = [['site', 'Website'], ['scorer', 'Scorer'], ['sim', 'Simulator']];
+  var SITES = [['site', 'Website'], ['scorer', 'Scorer'], ['sim', 'Simulator'], ['scout', 'Scouter']];
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   var devOn = false; ls(DEVK, null); /* dev mode is never remembered: only while the panel opened by the secret entry is open */
   function isDev() { return devOn; }
@@ -1657,7 +1657,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)d
     var n = 0; tick = setInterval(function () { beat(); if (++n % 3 === 0) flush(); }, 20000);
     document.addEventListener('visibilitychange', vis);
     window.addEventListener('pagehide', function () { gone(); });
-    me = { site: site, stop: function () { gone(true); } };
+    me = { site: site, id: id, stop: function () { gone(true); } };
   }
 
   /* ---------- read every counter + who's online (dev panel) ---------- */
@@ -1817,7 +1817,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)d
     var agoT = setInterval(function () { [].forEach.call(feed.querySelectorAll('li[data-t]'), function (li) { li.querySelector('time').textContent = ago(+li.getAttribute('data-t')); }); }, 5000);
     function paint(data, up, total, live) {
       if (!document.body.contains(el)) return;
-      live = live || {}; var now = Date.now(), today = day(), allLive = 0, looking = 0, allToday = 0, allTotal = 0, allMin = 0, todayMin = 0, chips = [], perMin = [];
+      live = live || {}; var now = Date.now(), today = day(), mine = 0, allLive = 0, looking = 0, allToday = 0, allTotal = 0, allMin = 0, todayMin = 0, chips = [], perMin = [];
       var st = el.querySelector('#gfdevst'); st.className = 'gxst' + (up ? ' on' : ''); st.lastChild.textContent = up ? 'Live · ' + up + '/' + total + ' relays' : 'Connecting…';
       SITES.forEach(function (s, si) {
         var k = s[0], d = data[k] || {}, c = el.querySelector('[data-site="' + k + '"]');
@@ -1828,7 +1828,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)d
         prevLive[k] = cur;
         if (prevTot[k] !== undefined && (d.total || 0) > prevTot[k]) { log('v', '+' + ((d.total || 0) - prevTot[k]) + ' view on the ' + s[1] + ' · now ' + (d.total || 0).toLocaleString('en-IN')); c.classList.add('ping'); setTimeout(function () { c.classList.remove('ping'); }, 1500); }
         if (up) prevTot[k] = d.total || 0;
-        allLive += on; looking += act; if (on) chips.push('<span>' + s[1] + ' <b>' + on + '</b></span>');
+        if (me && cur[me.id]) mine++; allLive += on; looking += act; if (on) chips.push('<span>' + s[1] + ' <b>' + on + '</b></span>');
         var days = [], wk = 0, mo = 0;
         for (var i = 29; i >= 0; i--) { var dt = day(new Date(now - i * 864e5)), v = d['d/' + dt] || 0; days.push([dt, v]); if (i < 7) wk += v; mo += v; }
         allToday += d['d/' + today] || 0; allTotal += d.total || 0;
@@ -1845,9 +1845,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)d
       });
       setNum(el, 'all:live', allLive); setNum(el, 'all:today', allToday); setNum(el, 'all:total', allTotal); setNum(el, 'all:hrs', allMin, hrs);
       el.querySelector('[data-hrssub]').textContent = hrs(todayMin) + ' today · ' + perMin.join(' · ');
-      el.querySelector('[data-livesub]').textContent = up ? (allLive ? looking + ' looking at the page · ' + (allLive - looking) + ' in another tab' : 'Nobody else is on right now') : 'Waiting for the relays…';
+      el.querySelector('[data-livesub]').textContent = up ? (allLive ? (mine ? 'You' + (allLive > mine ? ' + ' + (allLive - mine) + ' other' + (allLive - mine > 1 ? 's' : '') : ' only') + ' · ' : '') + looking + ' looking at the page · ' + (allLive - looking) + ' in another tab' : 'Nobody is on right now') : 'Waiting for the relays…';
       el.querySelector('[data-livechips]').innerHTML = chips.join('');
-      el.querySelector('[data-todaysub]').textContent = 'Website, scorer and simulator';
+      el.querySelector('[data-todaysub]').textContent = 'Website, scorer, simulator and scouter';
       el.querySelector('[data-totalsub]').textContent = SITES.map(function (s) { return s[1] + ' ' + ((data[s[0]] || {}).total || 0).toLocaleString('en-IN'); }).join(' · ');
     }
     function onKey(e) { if (e.key === 'Escape') close(); }
@@ -1858,7 +1858,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)d
     if (stop) stop(); stop = watch(paint);
     return close;
   }
-  function activate(opts) { devOn = true; if (me) me.stop(); return panel(opts); }
+  function activate(opts) { devOn = true; return panel(opts); }
 
   /* any <form data-gfdev> with fields gn, ge, gc (name, email, code) opens dev mode, e.g. in the scorer */
   document.addEventListener('submit', function (ev) {
