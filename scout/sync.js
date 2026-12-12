@@ -7,7 +7,10 @@
 // when it connects it re-sends any entry a relay is missing, so the data heals itself even if a relay
 // forgets it. Deleting sends a small "deleted" marker so other devices drop the entry too.
 //
-// createSync({ room, name, all, onRecord, onStatus, onPeers }) -> { put(rec), setName(n), close() }
+// createSync({ room, devId, info, all, onRecord, onStatus, onPeers, onCtl, onBlocked })
+//   -> { put(rec), hello(), ctl(devId, cmd), clearCtl(), setBlocked(map), close() }
+// Presence: .../d/<device>  (who is online, kept while the page is open)
+// Control:  .../ctl/<device> (log out / block messages from the scouting lead), .../blocked (blocked devices)
 
 const ROOT = 'gforce19013/scout/biobuzz/';
 const BROKERS = [
@@ -82,18 +85,17 @@ function relay(o) {
 }
 
 export function createSync(opts) {
-  const room = String(opts.room || 'gforce').replace(/[^\w-]/g, '').slice(0, 24) || 'gforce';
+  const room = String(opts.room || 'omotec').replace(/[^\w-]/g, '').slice(0, 40) || 'omotec';
   const base = ROOT + room + '/';
-  const devId = Math.random().toString(36).slice(2, 10);
-  let name = opts.name || '';
-  const peers = {};            // devId -> { n, at }
+  const devId = opts.devId || Math.random().toString(36).slice(2, 10);
+  const peers = {};            // devId -> presence info
   let closed = false;
 
-  const hello = () => JSON.stringify({ n: name || 'Scout', at: Date.now() });
+  const hello = () => JSON.stringify({ ...(opts.info ? opts.info() : {}), at: Date.now() });
   const status = () => opts.onStatus && opts.onStatus(relays.filter(r => r.up).length, relays.length);
   const peersOut = () => {
     if (!opts.onPeers) return;
-    const now = Date.now(), list = Object.entries(peers).filter(([, p]) => now - p.at < 100000).map(([id, p]) => ({ id, n: p.n, me: id === devId }));
+    const now = Date.now(), list = Object.entries(peers).filter(([, p]) => now - p.at < 100000).map(([id, p]) => ({ ...p, id, me: id === devId }));
     opts.onPeers(list);
   };
 
@@ -102,10 +104,12 @@ export function createSync(opts) {
     const rest = topic.slice(base.length);
     if (rest.startsWith('d/')) {
       const id = rest.slice(2);
-      if (!payload) delete peers[id]; else { try { const p = JSON.parse(payload); peers[id] = { n: String(p.n || 'Scout').slice(0, 40), at: Math.min(+p.at || 0, Date.now()) }; } catch (e) {} }
+      if (!payload) delete peers[id]; else { try { const p = JSON.parse(payload); const o = {}; for (const k of ['n', 'team', 'reg', 'dev', 'os', 'tab', 'admin']) if (p[k] != null) o[k] = String(p[k]).slice(0, 40); o.at = Math.min(+p.at || 0, Date.now()); peers[id] = o; } catch (e) {} }
       peersOut();
       return;
     }
+    if (rest === 'ctl/' + devId) { if (payload) { try { const c = JSON.parse(payload); opts.onCtl && opts.onCtl(c); } catch (e) {} } return; }
+    if (rest === 'blocked') { try { opts.onBlocked && opts.onBlocked(payload ? JSON.parse(payload) : { ids: {}, upd: 0 }); } catch (e) {} return; }
     if (!rest.startsWith('r/') || !payload) return;
     let rec; try { rec = JSON.parse(payload); } catch (e) { return; }
     if (!rec || typeof rec !== 'object' || rec.id !== rest.slice(2) || !+rec.upd) return;
@@ -139,7 +143,10 @@ export function createSync(opts) {
       relays.forEach(r => { if (r.pub(base + 'r/' + rec.id, s, true)) { r.seen.set(rec.id, rec.upd); sent++; } });
       return sent;
     },
-    setName(n) { name = n; relays.forEach(r => r.pub(base + 'd/' + devId, hello(), true)); },
+    hello() { relays.forEach(r => r.pub(base + 'd/' + devId, hello(), true)); },
+    ctl(id, cmd) { const m = JSON.stringify({ cmd, at: Date.now() }); return relays.filter(r => r.pub(base + 'ctl/' + id, m, true)).length; },
+    clearCtl() { relays.forEach(r => r.pub(base + 'ctl/' + devId, '', true)); },
+    setBlocked(map) { const m = JSON.stringify(map); return relays.filter(r => r.pub(base + 'blocked', m, true)).length; },
     upCount: () => relays.filter(r => r.up).length,
     close() {
       closed = true; clearInterval(beat);

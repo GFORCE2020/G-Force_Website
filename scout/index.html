@@ -24,9 +24,32 @@
   </div>
 </div>
 
+<div id="login" hidden>
+  <form class="lockbox loginbox" id="lForm" autocomplete="off">
+    <img src="logo.png" alt="G-Force logo" width="84" height="84">
+    <h1 class="d">G-FORCE <em>SCOUT</em></h1>
+    <p class="mut">BIOBUZZ 2026–27 · G-Force and sister teams</p>
+    <label class="f">Your name<input class="in" id="lName" maxlength="40" placeholder="Scout name" autocomplete="name" required></label>
+    <label class="f">Team code<input class="in" id="lCode" type="password" placeholder="Code from your team" autocomplete="off" required></label>
+    <label class="f">Your team<select class="in" id="lTeam"></select></label>
+    <div class="f">Region<div class="chips" id="lReg"></div></div>
+    <p class="lmsg" id="lMsg"></p>
+    <button class="pri" type="submit">Start scouting</button>
+  </form>
+</div>
+
+<div id="blockedScr" hidden>
+  <div class="lockbox">
+    <img src="logo.png" alt="G-Force logo" width="84" height="84">
+    <h1 class="d">Device <em>blocked</em></h1>
+    <p>The scouting lead has blocked this device. Talk to them to get it unblocked.</p>
+  </div>
+</div>
+
 <div id="app" hidden>
 <header class="top">
   <a class="brand" href="../index.html" title="G-Force website"><img src="logo.png" alt="G-Force logo" width="40" height="40"><span class="d">G-FORCE <em>SCOUT</em></span></a>
+  <div class="whoami"><b id="whoName"></b><small id="whoMeta"></small><button type="button" id="whoOut" title="Log out">⏻</button></div>
   <button type="button" class="lay" id="lay" title="Tablet mode: side-by-side layout for tablets">⊞ Tablet</button>
   <div class="net" id="net"><i></i><span>Connecting…</span></div>
 </header>
@@ -36,7 +59,7 @@
   <div class="hero-in">
     <div class="kick">FIRST® Tech Challenge · 2026–27</div>
     <div class="d title">BIO<em>BUZZ</em></div>
-    <div class="kick">Team 19013 · Mumbai · scouting</div>
+    <div class="kick" id="heroKick">G-Force and sister teams · scouting</div>
   </div>
 </div>
 
@@ -45,6 +68,7 @@
   <button data-tab="pit">Pit</button>
   <button data-tab="teams">Teams</button>
   <button data-tab="us">Us</button>
+  <button data-tab="admin" class="admin-only" hidden>Lead</button>
   <button data-tab="sync">Sync</button>
 </nav>
 
@@ -55,7 +79,6 @@
     <h2 class="d">Match scouting</h2>
     <p class="mut" id="mEditing" hidden>Editing a saved entry — saving replaces it.</p>
     <div class="grid2">
-      <label class="f">Your name<input class="in" id="mScout" autocomplete="name" placeholder="Scout name"></label>
       <label class="f">Match #<input class="in" id="mNum" type="number" inputmode="numeric" min="1" placeholder="e.g. 12"></label>
       <label class="f">Team #<input class="in" id="mTeam" type="number" inputmode="numeric" min="1" placeholder="e.g. 19013"></label>
       <label class="f">Team name<input class="in" id="mName" placeholder="Fills in from FTCScout"></label>
@@ -130,6 +153,7 @@
 <!-- ============ TEAMS ============ -->
 <section class="view" id="v-teams" hidden>
   <div class="tiles" id="tHead"></div>
+  <div class="chips" id="tReg"></div>
   <div class="row wrap tools">
     <input class="in grow" id="tFind" placeholder="Search team number or name" type="search">
     <label class="f inline">Sort<select class="in" id="tSort"></select></label>
@@ -140,16 +164,17 @@
 
 <!-- ============ US ============ -->
 <section class="view" id="v-us" hidden>
+  <div class="chips wrap teampick" id="uTeam"></div>
   <div class="card us-hero">
     <div class="us-photo" id="uPhoto"></div>
     <div class="us-id">
-      <div class="kick lime">Team 19013</div>
+      <div class="kick lime" id="uKick">Team 19013</div>
       <div class="d big" id="uName">G-Force</div>
       <div class="mut" id="uLoc"></div>
       <div class="row wrap"><button class="pri" id="uPresent">Present full screen</button><button class="ghost" id="uEdit">Edit our data</button></div>
     </div>
   </div>
-  <p class="note" id="uNone" hidden>Our own pit interview isn't saved yet. Press <b>Edit our data</b> to answer it for team 19013 and add our autos; they show up here for every device.</p>
+  <p class="note" id="uNone" hidden>This team's own pit interview isn't saved yet. Press <b>Edit our data</b> to answer it and add its autos; they show up here on every device.</p>
   <div class="tiles" id="uStats"></div>
   <div class="us-grid">
     <div class="card">
@@ -182,15 +207,36 @@
   </div>
 </section>
 
+<!-- ============ LEAD (admin) ============ -->
+<section class="view" id="v-admin" hidden>
+  <div class="card">
+    <h2 class="d">Online now</h2>
+    <p class="fine">Every scouting device that is open right now. Log out sends the scout back to the login screen; Block stops that device from scouting until you unblock it.</p>
+    <div id="adOnline"></div>
+  </div>
+  <div class="card">
+    <h3>Blocked devices</h3>
+    <div id="adBlocked"></div>
+  </div>
+  <div class="card">
+    <h2 class="d">All data</h2>
+    <div class="row wrap">
+      <select class="in" id="adKind"><option value="all">Matches and pit</option><option value="m">Matches</option><option value="p">Pit interviews</option></select>
+      <select class="in" id="adReg"></select>
+      <input class="in grow" id="adFind" type="search" placeholder="Team, scout or match">
+      <span class="mut" id="adCount"></span>
+    </div>
+    <div class="tablewrap" id="adData"></div>
+    <p class="fine">Edit opens the entry in the Match or Pit form; saving it updates it on every device. To add an entry, use the Match or Pit tab.</p>
+  </div>
+</section>
+
 <!-- ============ SYNC ============ -->
 <section class="view" id="v-sync" hidden>
   <div class="card">
     <h2 class="d">Sync</h2>
-    <p>Every device in the same <b>room</b> shares the same scouting data live. Use one room code for G-Force and the sister teams.</p>
-    <div class="grid2">
-      <label class="f">Your name<input class="in" id="sName" placeholder="Scout name"></label>
-      <div class="f">Room code<div class="row"><input class="in grow" id="sRoom" maxlength="24" placeholder="e.g. gforce"><button class="ghost" id="sRoomGo">Join</button></div></div>
-    </div>
+    <p>Every device logged in with the team code shares the same scouting data live, with no limit on how many devices.</p>
+    <p id="sMe"></p>
     <p class="mut" id="sRelays"></p>
     <h3>Devices online</h3>
     <ul class="peers" id="sPeers"></ul>
@@ -208,12 +254,13 @@
     <p class="fine">Download a backup after each event day. Importing adds entries and keeps the newest copy of each.</p>
     <div class="row wrap">
       <button class="ghost bad" id="xWipe">Clear this device</button>
+      <button class="ghost" id="xOut">Log out</button>
       <button class="ghost" id="xLock">Lock scouter</button>
     </div>
   </div>
   <div class="card">
     <h3>How the data is kept</h3>
-    <p class="fine">Entries are saved in this browser first, then sent through three free public relays (EMQX, HiveMQ, shiftr.io), the same ones the G-Force website and scorer use. There are no accounts. Anyone who knows the room code could read the entries, so pick an unusual room code and don't type personal details. Public relays may forget old data, which is why every device keeps a full copy and re-sends missing entries when it connects. Team names come from FTCScout.</p>
+    <p class="fine">Entries are saved in this browser first, then sent through three free public relays (EMQX, HiveMQ, shiftr.io), the same ones the G-Force website and scorer use. There are no accounts. Anyone who knows the team code could read the entries, so keep it inside the teams and don't type personal details. Public relays may forget old data, which is why every device keeps a full copy and re-sends missing entries when it connects. Team names come from FTCScout.</p>
   </div>
 </section>
 </main>

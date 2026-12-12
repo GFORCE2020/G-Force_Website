@@ -229,3 +229,32 @@ body.tab #sheet{justify-content:flex-end;align-items:stretch}
 body.tab .sheet-in{max-width:640px;max-height:100svh;border-radius:22px 0 0 22px;border:1px solid var(--line);animation:side .22s ease}
 @keyframes side{from{transform:translateX(60px);opacity:0}}
 body.tab #autoCard .fieldwrap{max-width:640px}
+
+/* login, blocked */
+#login,#blockedScr{min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(700px 400px at 50% 0,rgba(212,255,26,.12),transparent 70%)}
+#blockedScr{position:fixed;inset:0;z-index:200;background:#0b0b0b}
+.loginbox{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px;text-align:left}
+.loginbox img,.loginbox h1,.loginbox>p{align-self:center;text-align:center;margin:0}
+.loginbox h1{font-size:46px}
+.loginbox .pri{justify-content:center}
+.lmsg{color:#ff8a96;min-height:20px;margin:0;font-size:14px}
+/* who is logged in */
+.whoami{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:4px 4px 4px 12px;font-size:12px;max-width:44vw}
+.whoami b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.whoami small{color:var(--mut);white-space:nowrap}
+.whoami button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}
+@media(max-width:620px){.whoami small{display:none}.brand .d{display:none}}
+#tReg{margin-bottom:12px}
+.teampick{margin-bottom:12px}
+.teampick button{text-align:left}
+.peers small{color:var(--mut)}
+/* admin */
+.tablewrap,#adOnline{overflow-x:auto}
+.adt td{vertical-align:top}
+.adt small{color:var(--mut)}
+.acts{white-space:nowrap;text-align:right}
+.acts .sm{margin-left:6px}
+.badge{font-style:normal;font-size:10px;font-weight:700;text-transform:uppercase;background:var(--lime);color:#000;padding:1px 6px;border-radius:6px}
+.badge.bad{background:var(--red);color:#fff}
+.top>*{min-width:0}.net{overflow:hidden;text-overflow:ellipsis;flex-shrink:1}.whoami{flex-shrink:1}
+@media(max-width:420px){.lay{display:none}}
