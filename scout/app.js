@@ -16,6 +16,7 @@ const sisName = n => (SISTERS.find(t => t.n === n) || {}).name || '';
 const REGIONS = ['Delhi', 'Mumbai'];
 // one-way fingerprints of the team code and of each dev's own word (the words themselves are not in this file)
 const CODE_FP = '8e51793e72b83aaf7cd0d492909ae5852d7a93f421a859a49d82baa581bd9729';
+const PASS_FP = '52edbaab1cf38573adc06d7804f4652e1c9659a08ee1f41fdd4fd4b0792cab3d';
 const DEV_FPS = new Set([
   '8c84815f6dac7d81d30ccecb647b69d0c5263d2d2e079e0fe9ad520ccdbd5e8f',
   '069f69ee310c7abcefcfa0a23921cac9adc53a353e147747db78767b78ae04f0',
@@ -67,6 +68,8 @@ function login() {
   /* the team code is asked once per device; the name is asked every time the scouter opens */
   const known = !!load('codeok', false) || !!load('me', {}).name;
   if (known) { $('#lCodeRow').hidden = true; $('#lCode').required = false; }
+  const passOk = !!load('passok', false);
+  if (passOk) { $('#lPassRow').hidden = true; $('#lPass').required = false; }
   $('#lName').value = '';
   if (last.name) { $('#lSame').hidden = false; $('#lSame').textContent = `I'm ${last.name}`; $('#lSame').onclick = () => { $('#lName').value = last.name; $('#lForm').requestSubmit(); }; }
   $('#lTeam').innerHTML = SISTERS.map(t => `<option value="${t.n}">${t.n} · ${esc(t.name)}</option>`).join('');
@@ -85,12 +88,13 @@ function login() {
     if (!name) return err('Type your name first.');
     if (!window.crypto || !crypto.subtle) return err('This browser is too old for the scouter.');
     if (!known && (await fp(code)) !== CODE_FP) { $('#lCode').value = ''; return err('That team code is not right.'); }
+    if (!passOk && (await fp($('#lPass').value)) !== PASS_FP) { $('#lPass').value = ''; return err('That password is not right.'); }
     if (DEV_FPS.has(await fp(name))) { $('#lName').value = ''; $('#lDevRow').hidden = false; return err('Type your own name in Your name, and the dev word in Dev word.'); }
     const lead = !!word && DEV_FPS.has(await fp(word));
     if (word && !lead) { $('#lDev').value = ''; return err('That dev word is not right. Leave it empty if you are a scout.'); }
     if (!reg) return err('Pick your region: Delhi or Mumbai.');
     const me = { name: name.slice(0, 40), team: $('#lTeam').value, region: reg, admin: lead, loginAt: Date.now() };
-    save('me', me); save('last', { name: me.name, team: me.team, region: me.region }); save('codeok', true); sessionStorage.setItem(LS + 'sess', '1');
+    save('me', me); save('last', { name: me.name, team: me.team, region: me.region }); save('codeok', true); save('passok', true); sessionStorage.setItem(LS + 'sess', '1');
     location.reload();
   };
 }
