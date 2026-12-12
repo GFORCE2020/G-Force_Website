@@ -13,7 +13,7 @@ const SISTERS = [
 ];
 const SIS = new Set(SISTERS.map(t => t.n));
 const sisName = n => (SISTERS.find(t => t.n === n) || {}).name || '';
-const REGIONS = ['Delhi', 'Mumbai'];
+const REGIONS = ['Delhi', 'Mumbai', 'Nationals']; // where the scouting happened; the Nationals view in Teams adds all of it together
 // one-way fingerprints of the team code and of each dev's own word (the words themselves are not in this file)
 const CODE_FP = '8e51793e72b83aaf7cd0d492909ae5852d7a93f421a859a49d82baa581bd9729';
 const PASS_FP = '52edbaab1cf38573adc06d7804f4652e1c9659a08ee1f41fdd4fd4b0792cab3d';
@@ -85,7 +85,7 @@ function login() {
     const lead = !!word && DEV_FPS.has(await fp(word));
     if (word && !lead) { $('#lDev').value = ''; return err('That dev word is not right. Leave it empty if you are a scout.'); }
     if (!$('#lTeam').value) return err('Pick your team.');
-    if (!reg) return err('Pick your region: Delhi or Mumbai.');
+    if (!reg) return err('Pick your region: Delhi, Mumbai or Nationals.');
     const me = { name: name.slice(0, 40), team: $('#lTeam').value, region: reg, admin: lead, loginAt: Date.now() };
     if (busy) return; busy = true;
     save('me', me);
@@ -439,8 +439,8 @@ function main(me) {
   renderPit();
 
   /* ================= TEAMS ================= */
-  function stats(reg = 'All') {
-    const T = {}, inR = r => reg === 'All' || !r.region || r.region === reg;
+  function stats(reg = 'All', strict) {
+    const T = {}, inR = r => reg === 'All' || (!strict && !r.region) || r.region === reg;
     const get = (team, name) => T[team] || (T[team] = { team, name: name || (names[team] || {}).name || '', m: [] });
     for (const r of live('m').filter(inR)) { const t = get(r.team, r.teamName); t.m.push(r); if (r.teamName) t.name = r.teamName; }
     for (const p of live('p').filter(inR)) { const t = get(p.team, p.teamName); t.pit = p; if (!t.name) t.name = p.teamName; }
@@ -466,7 +466,7 @@ function main(me) {
   $('#tSort').onchange = () => { save('sort', $('#tSort').value); renderTeams(); };
   $('#tFind').oninput = renderTeams;
   let treg = 'All'; // everyone starts by seeing all teams' scouting from both regions
-  $('#tReg').innerHTML = [...REGIONS, 'All'].map(r => `<button type="button" data-v="${r}">${r === 'All' ? 'Both' : r}</button>`).join('');
+  $('#tReg').innerHTML = ['All', 'Delhi', 'Mumbai'].map(r => `<button type="button" data-v="${r}">${r === 'All' ? 'Nationals · all data' : r + ' only'}</button>`).join('');
   $('#tReg').onclick = e => { const b = e.target.closest('button'); if (!b) return; treg = b.dataset.v; renderTeams(); };
   function renderTeams() {
     const box = $('#tList'); if ($('#v-teams').hidden) return;
@@ -481,7 +481,7 @@ function main(me) {
     box.innerHTML = L.map((t, i) => `<button class="team${SIS.has(t.team) ? ' us' : ''}" data-t="${esc(t.team)}">
       <div class="rk">${k === 'team' ? '' : i + 1}</div>
       <div class="tn"><b>${esc(t.team)}${t.team === me.team ? ' <em>US</em>' : SIS.has(t.team) ? ' <em>SISTER</em>' : ''}</b><span>${esc(t.name || '—')}</span>
-        <div class="tags">${t.n ? `<i>${t.n} match${t.n > 1 ? 'es' : ''}</i>` : ''}${t.pit ? '<i class="g">Pit</i>' : ''}${t.pit && (t.pit.autos || []).length ? `<i class="y">${t.pit.autos.length} auto${t.pit.autos.length > 1 ? 's' : ''}</i>` : ''}${t.pit && t.pit.photo ? '<i>Photo</i>' : ''}</div></div>
+        <div class="tags">${t.n ? `<i>${t.n} match${t.n > 1 ? 'es' : ''}</i>` : ''}${REGIONS.filter(r => t.m.some(x => x.region === r)).map(r => `<i>${r}</i>`).join('')}${t.pit ? '<i class="g">Pit</i>' : ''}${t.pit && (t.pit.autos || []).length ? `<i class="y">${t.pit.autos.length} auto${t.pit.autos.length > 1 ? 's' : ''}</i>` : ''}${t.pit && t.pit.photo ? '<i>Photo</i>' : ''}</div></div>
       <div class="ts"><div><b>${fmt(t.total)}</b><span>avg</span></div><div><b>${fmt(t.auto)}</b><span>auto</span></div><div><b>${fmt(t.tele)}</b><span>tele</span></div><div><b>${fmt(t.end)}</b><span>end</span></div><div><b>${t.partner == null ? '–' : Math.round(t.partner) + '%'}</b><span>pick</span></div></div>
     </button>`).join('');
   }
@@ -502,13 +502,16 @@ function main(me) {
     const t = stats().find(x => x.team === team); if (!t) return;
     const reg = r => (r.by ? ` · ${esc(r.by)} ${esc(sisName(r.by))}` : '') + (r.region ? ` · ${esc(r.region)}` : '');
     const n = names[team] || {}, p = t.pit;
-    const ms = t.m.slice().sort((a, b) => (a.mtype === b.mtype ? a.match - b.match : a.mtype === 'q' ? -1 : 1));
+    const ms = t.m.slice().sort((a, b) => REGIONS.indexOf(a.region) - REGIONS.indexOf(b.region) || (a.mtype === b.mtype ? a.match - b.match : a.mtype === 'q' ? -1 : 1));
+    const evs = REGIONS.map(r => [r, stats(r, true).find(x => x.team === team)]).filter(([, x]) => x && x.n);
+    const byEvent = evs.length ? `<h3 class="d">By event</h3><div class="tablewrap"><table class="cmpt"><thead><tr><th>Event</th><th>Matches</th><th>Avg</th><th>Auto</th><th>Tele</th><th>End</th></tr></thead><tbody>${[...evs, ...(evs.length > 1 ? [['Combined', t]] : [])].map(([r, x]) => `<tr><td><b>${esc(r)}</b></td><td>${x.n}</td><td>${fmt(x.total)}</td><td>${fmt(x.auto)}</td><td>${fmt(x.tele)}</td><td>${fmt(x.end)}</td></tr>`).join('')}</tbody></table></div>` : '';
     $('#sheetBody').innerHTML = `
       <div class="sh-head">${p && p.photo ? `<img src="${p.photo}" alt="Robot photo of ${esc(team)}">` : `<div class="nophoto">${logoHtml(team, t.name)}</div>`}
         <div><div class="d big">${esc(team)}</div><div class="nm">${esc(t.name || '—')}</div><div class="mut">${esc((p && p.loc) || n.loc || '')}</div>
         <a class="link" href="https://ftcscout.org/teams/${esc(team)}" target="_blank" rel="noopener">FTCScout page ↗</a></div>
         <button class="x" data-x="close" aria-label="Close">×</button></div>
       <div class="tiles">${[[fmt(t.total), 'Avg contribution'], [fmt(t.auto), 'Avg AUTO'], [fmt(t.tele), 'Avg TeleOp'], [fmt(t.end), 'Avg Endgame'], [fmt(t.cycles), 'Avg cycles'], [fmt(t.fouls), 'Fouls / match'], [t.autoOk == null ? '–' : Math.round(t.autoOk) + '%', 'Auto done'], [t.partner == null ? '–' : Math.round(t.partner) + '%', 'Want as partner']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+      ${byEvent}
       ${p && (p.autos || []).length ? `<h3 class="d">Autos</h3><div class="chips wrap" id="shAutos">${p.autos.map((a, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}">${esc(a.name)}</button>`).join('')}</div>
         <div class="fieldwrap"><canvas id="shField"></canvas></div><div class="row"><button class="pri" id="shPlay">▶ Run auto</button><span class="mut" id="shTime"></span></div><p class="mut" id="shNote"></p>` : ''}
       <h3 class="d">Pit interview</h3>
@@ -773,7 +776,7 @@ function main(me) {
     if (b.dataset.ad === 'del') { const r = recs[id]; if (r && confirm(`Delete this ${r.kind === 'm' ? 'match entry' : 'pit interview'} on every synced device?`)) { commit({ id, kind: r.kind, del: 1 }); toast('Deleted'); renderAdmin(); } }
   });
   ['#adKind', '#adReg', '#adFind'].forEach(k => $(k).addEventListener('input', () => renderAdData()));
-  $('#adReg').innerHTML = '<option value="All">Both regions</option>' + REGIONS.map(r => `<option>${r}</option>`).join('');
+  $('#adReg').innerHTML = '<option value="All">All regions</option>' + REGIONS.map(r => `<option>${r}</option>`).join('');
   function renderAdData() {
     const kind = $('#adKind').value, reg = $('#adReg').value, f = $('#adFind').value.trim().toLowerCase();
     const L = Object.values(recs).filter(r => !r.del && r.kind !== 't' && (kind === 'all' || r.kind === kind) && (reg === 'All' || r.region === reg)
@@ -799,13 +802,13 @@ function main(me) {
   $('#xMatch').onclick = () => {
     const qs = allQs(MATCH), L = live('m').sort((a, b) => a.match - b.match);
     if (!L.length) { toast('No match entries yet', true); return; }
-    const rows = [['Team', 'Team name', 'Match', 'Type', 'Alliance', 'Scout', 'Scout team', 'Saved', ...qs.map(q => q.t)], ...L.map(r => [r.team, r.teamName, r.match, r.mtype === 'p' ? 'Playoff' : 'Qual', r.alliance, r.scout, r.by || '', new Date(r.upd).toISOString(), ...qs.map(q => r.a[q.id] ?? '')])];
+    const rows = [['Team', 'Team name', 'Match', 'Type', 'Alliance', 'Scout', 'Scout team', 'Region', 'Saved', ...qs.map(q => q.t)], ...L.map(r => [r.team, r.teamName, r.match, r.mtype === 'p' ? 'Playoff' : 'Qual', r.alliance, r.scout, r.by || '', r.region || '', new Date(r.upd).toISOString(), ...qs.map(q => r.a[q.id] ?? '')])];
     dl(`gforce-biobuzz-matches-${stamp()}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv'); toast('Match CSV downloaded');
   };
   $('#xPit').onclick = () => {
     const qs = allQs(PIT), L = live('p').sort((a, b) => +a.team - +b.team);
     if (!L.length) { toast('No pit interviews yet', true); return; }
-    const rows = [['Team', 'Team name', 'Location', 'Scout', 'Scout team', 'Saved', 'Autos', ...qs.map(q => q.t)], ...L.map(r => [r.team, r.teamName, r.loc, r.scout, r.by || '', new Date(r.upd).toISOString(), (r.autos || []).map(a => a.name).join(' | '), ...qs.map(q => r.a[q.id] ?? '')])];
+    const rows = [['Team', 'Team name', 'Location', 'Scout', 'Scout team', 'Region', 'Saved', 'Autos', ...qs.map(q => q.t)], ...L.map(r => [r.team, r.teamName, r.loc, r.scout, r.by || '', r.region || '', new Date(r.upd).toISOString(), (r.autos || []).map(a => a.name).join(' | '), ...qs.map(q => r.a[q.id] ?? '')])];
     dl(`gforce-biobuzz-pit-${stamp()}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv'); toast('Pit CSV downloaded');
   };
   $('#xJson').onclick = () => { dl(`gforce-biobuzz-scouting-${stamp()}.json`, JSON.stringify({ app: 'gforce-scout', season: 'biobuzz', saved: Date.now(), recs: Object.values(recs) }), 'application/json'); toast('Backup downloaded'); };
