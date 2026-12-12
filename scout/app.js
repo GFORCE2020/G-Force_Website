@@ -101,7 +101,7 @@ function main(me) {
   if (!devId) { devId = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3); save('dev', devId); }
   let blocked = load('blocked', { ids: {}, upd: 0 });
   const onSince = Date.now();
-  try { if (window.GFViews) GFViews.hit('scout'); } catch (e) {}
+  try { if (window.GFViews) { sessionStorage.removeItem('gf-v-scout'); GFViews.hit('scout'); } /* shared devices: every login counts as one view */ } catch (e) {}
   const isBlocked = () => !me.admin && !!(blocked.ids || {})[devId];
   const canEdit = r => !!r && (me.admin || ((!r.dev || r.dev === devId) && String(r.scout || '').trim().toLowerCase() === me.name.trim().toLowerCase()));
   function logout(msg) { if (msg) sessionStorage.setItem(LS + 'msg', msg); save('me', {}); sessionStorage.setItem(LS + 'tab', 'match'); location.reload(); }
@@ -175,6 +175,7 @@ function main(me) {
     sessionStorage.setItem(LS + 'tab', tab);
     curTab = tab; sync && sync.hello();
     if (tab === 'admin') renderAdmin();
+    watchViews(tab === 'admin');
     if (tab === 'teams') renderTeams();
     if (tab === 'sync') renderSync();
     if (tab === 'us') renderUs();
@@ -741,6 +742,21 @@ function main(me) {
   applyLayout();
 
   /* ================= ADMIN (scouting lead only) ================= */
+  /* view counter: the same shared counters the website's dev mode reads, only connected while the Dev tab is open */
+  let stopViews = null;
+  function watchViews(on) {
+    if (!on || !me.admin || !window.GFViews) { if (stopViews) { stopViews(); stopViews = null; } return; }
+    if (stopViews) return;
+    stopViews = GFViews.watch((data, upN) => {
+      const d = data.scout || {}, day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      let wk = 0; for (let i = 0; i < 7; i++) wk += d['d/' + day(Date.now() - i * 864e5)] || 0;
+      const time = s => { const m = Math.round((s || 0) / 60); return m < 60 ? m + ' min' : (m / 60).toFixed(1) + ' h'; };
+      const today = day(Date.now());
+      $('#adViews').innerHTML = [[d.total || 0, 'All-time views'], [d['d/' + today] || 0, 'Today'], [wk, 'Last 7 days'], [d.uniq || 0, 'Devices'], [time(d.secs), 'Time used · all time'], [time(d['s/' + today]), 'Time used · today']]
+        .map(([v, l]) => `<div class="tile"><b>${upN ? esc(v) : '–'}</b><span>${l}</span></div>`).join('');
+      $('#adViewDev').textContent = upN ? `Phones ${d['dev/phone'] || 0} · Tablets ${d['dev/tablet'] || 0} · Computers ${d['dev/desktop'] || 0}` : 'Connecting to the relays…';
+    });
+  }
   const dur = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
   const ago = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? s + ' s ago' : Math.round(s / 60) + ' min ago'; };
   function renderAdmin() {
