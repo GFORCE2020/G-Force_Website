@@ -174,3 +174,58 @@ select.in{padding:10px 12px;width:auto}
 #toast.show{transform:translate(-50%,0)}
 #toast.bad{background:var(--red);color:#fff}
 @media(max-width:520px){.brand .d{font-size:20px;white-space:nowrap}.brand img{width:32px;height:32px}.net{font-size:10px;padding:5px 9px}.net .long{display:none}.tabs{gap:4px;padding-left:10px;padding-right:10px}.tabs button{font-size:11px;padding:10px 6px}.card,.qs{padding:14px}.savebar .row .mut{font-size:11px}}
+
+/* header layout button */
+.lay{font:700 12px "Space Grotesk",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);background:transparent;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.lay.on{color:#000;background:var(--lime);border-color:var(--lime)}
+@media(max-width:520px){.lay{font-size:10px;padding:5px 8px}}
+
+/* US tab */
+.lime{color:var(--lime)}
+.us-hero{display:flex;gap:18px;align-items:center;background:radial-gradient(600px 300px at 0 0,rgba(212,255,26,.14),transparent 70%),var(--card)}
+.us-photo img{width:150px;height:150px;object-fit:cover;border-radius:18px;border:1px solid var(--line);display:block}
+.us-photo img.lg{object-fit:contain;padding:14px;background:#000}
+.us-id{flex:1;min-width:0}
+.us-id .big{font-size:clamp(44px,8vw,76px)}
+@media(max-width:560px){.us-hero{flex-direction:column;align-items:flex-start}.us-photo img{width:100%;height:220px}}
+.us-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:720px){.grid3{grid-template-columns:1fr}}
+.grid3 select.in{width:100%}
+.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14px;color:var(--mut);cursor:pointer}
+.check input{accent-color:var(--lime);width:18px;height:18px;margin-top:1px}
+.legend{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase}
+.legend i{width:18px;height:4px;border-radius:2px;display:inline-block;background:var(--lime);margin-left:6px}
+.legend i.them{background:repeating-linear-gradient(90deg,var(--honey) 0 6px,transparent 6px 9px)}
+.cmp{margin:0 0 8px;padding:10px 12px;border-radius:12px;font-size:14px;border:1px solid var(--line);background:var(--card2)}
+.cmp.good{border-color:rgba(212,255,26,.45);color:var(--lime)}
+.cmp.warn{border-color:rgba(255,198,26,.45);color:var(--honey)}
+.cmp.bad{border-color:rgba(255,59,78,.6);color:#ff8a96}
+.cmp.info{color:var(--mut)}
+.cmpt{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.cmpt th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--lime);padding:8px 6px;border-bottom:1px solid var(--line)}
+.cmpt td{padding:7px 6px;border-bottom:1px solid var(--line)}
+.cmpt td:first-child{color:var(--mut)}
+.cmpt td:nth-child(2){font-weight:700}
+
+/* present mode: just the Us page, big */
+body.present .top,body.present .hero,body.present .tabs,body.present .foot,body.present #uEdit,body.present #uNone{display:none!important}
+body.present main{max-width:1400px}
+body.present .tile b{font-size:44px}
+
+/* tablet mode */
+body.tab main{max-width:1320px;padding:18px 22px 40px}
+body.tab #mForm,body.tab #pForm{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+body.tab #mForm .qs,body.tab #pForm .qs{margin:0}
+body.tab #pForm .qs:only-child{grid-column:1/-1}
+body.tab .qs{scroll-margin-top:120px}
+body.tab .chips button{padding:13px 18px;font-size:15px}
+body.tab .num button{width:58px;height:58px}
+body.tab #tList{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+body.tab .tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+body.tab .us-grid{grid-template-columns:1fr 1fr;align-items:start}
+body.tab .grid2{grid-template-columns:1fr 1fr}
+body.tab #sheet{justify-content:flex-end;align-items:stretch}
+body.tab .sheet-in{max-width:640px;max-height:100svh;border-radius:22px 0 0 22px;border:1px solid var(--line);animation:side .22s ease}
+@keyframes side{from{transform:translateX(60px);opacity:0}}
+body.tab #autoCard .fieldwrap{max-width:640px}

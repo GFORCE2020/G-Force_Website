@@ -116,11 +116,43 @@ function at(tl, t) {
   return tl[tl.length - 1];
 }
 
-// a field canvas that can show an auto, let you draw one, and play it
+// the timeline of one saved auto ({ kind: 'draw', pts } or { kind: 'code', code, rrRot })
+export function timelineOf(auto, speed) {
+  if (!auto) return { tl: [], parsed: null };
+  if (auto.kind === 'code') {
+    if (!auto.code) return { tl: [], parsed: null };
+    try { const parsed = readCode(auto.code, auto.rrRot || 0); return { tl: timelineFromCode(parsed, speed), parsed }; } catch (e) { return { tl: [], parsed: null }; }
+  }
+  return { tl: timelineFromPoints(auto.pts || [], speed), parsed: null };
+}
+// the same auto run by the other alliance (BIOBUZZ is laid out point-symmetric about the field centre)
+export const flipTl = tl => tl.map(p => ({ ...p, x: F - p.x, y: F - p.y, ang: p.ang + Math.PI }));
+
+// two autos run at the same time: how close do the robots get, and do their paths cross?
+export function compare(A, B) {
+  const T = Math.max(A.length ? A[A.length - 1].t : 0, B.length ? B[B.length - 1].t : 0);
+  if (!A.length || !B.length) return null;
+  let minD = 1e9, minT = 0, hitT = null, closeT = null;
+  const pa = [], pb = [];
+  for (let t = 0; t <= T + 1e-6; t += 0.05) {
+    const a = at(A, t), b = at(B, t), d = Math.hypot(a.x - b.x, a.y - b.y);
+    pa.push(a); pb.push(b);
+    if (d < minD) { minD = d; minT = t; }
+    if (d < ROBOT && hitT == null) hitT = t;
+    if (d < ROBOT * 1.42 && closeT == null) closeT = t;
+  }
+  let pathMin = 1e9;
+  for (const a of pa) for (const b of pb) { const d = Math.hypot(a.x - b.x, a.y - b.y); if (d < pathMin) pathMin = d; }
+  return { T, minD, minT, hitT, closeT, pathMin };
+}
+
+const COLS = { red: C.red, blue: C.blue };
+// a field canvas that shows one or more autos, lets you draw the first one, and plays them together
 export function fieldView(canvas, opts = {}) {
   const ctx = canvas.getContext('2d');
-  let s = 4, auto = null, tl = [], play = null, drag = -1, parsed = null;
+  let s = 4, items = [], play = null, drag = -1;
   const me = { speed: 40, onChange: null, onTime: null, editable: !!opts.editable };
+  const first = () => items[0] && items[0].auto;
 
   function size() {
     const w = canvas.clientWidth || 300, dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -128,59 +160,65 @@ export function fieldView(canvas, opts = {}) {
     s = (w * dpr) / F; draw();
   }
   const toPx = (x, y) => [x * s, (F - y) * s];
-  function ptsOf() { return auto && auto.kind === 'draw' ? auto.pts || [] : []; }
+  const colOf = it => it.col || COLS[it.flip ? (it.auto.alliance === 'blue' ? 'red' : 'blue') : it.auto.alliance] || C.lime;
 
-  function draw(pose) {
+  function draw(t) {
     drawField(ctx, s);
-    if (!auto) return;
-    const col = auto.alliance === 'blue' ? C.blue : auto.alliance === 'red' ? C.red : C.lime;
-    let line = auto.kind === 'code' ? tl : ptsOf().map(p => ({ x: p[0], y: p[1] }));
-    if (line.length) {
-      ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, s * 0.9); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-      ctx.beginPath(); line.forEach((p, i) => { const [a, b] = toPx(p.x, p.y); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.stroke();
-    }
-    if (auto.kind === 'draw') {
-      ptsOf().forEach((p, i) => {
-        const [a, b] = toPx(p[0], p[1]);
-        ctx.fillStyle = i === 0 ? C.lime : '#0b0b0b'; ctx.strokeStyle = col; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(a, b, Math.max(6, s * 1.8), 0, 7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = i === 0 ? '#000' : C.ink; ctx.font = `700 ${Math.max(10, s * 2.2)}px "Space Grotesk",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(i === 0 ? 'S' : String(i), a, b + 0.5);
-      });
-    }
-    const r = pose || (tl.length ? tl[0] : null);
-    if (r) robot(r, col);
+    items.forEach((it, k) => {
+      const col = colOf(it), tl = it.tl;
+      if (tl.length > 1) {
+        ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, s * 0.9); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        if (it.dash) ctx.setLineDash([s * 3, s * 2]);
+        ctx.beginPath(); tl.forEach((p, i) => { const [a, b] = toPx(p.x, p.y); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (k === 0 && me.editable && it.auto.kind === 'draw') {
+        (it.auto.pts || []).forEach((p, i) => {
+          const [a, b] = toPx(p[0], p[1]);
+          ctx.fillStyle = i === 0 ? C.lime : '#0b0b0b'; ctx.strokeStyle = col; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(a, b, Math.max(6, s * 1.8), 0, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = i === 0 ? '#000' : C.ink; ctx.font = `700 ${Math.max(10, s * 2.2)}px "Space Grotesk",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(i === 0 ? 'S' : String(i), a, b + 0.5);
+        });
+      }
+      const r = t == null ? tl[0] : at(tl, t);
+      if (r) robot(r, col, it.label);
+    });
   }
-  function robot(r, col) {
+  function robot(r, col, label) {
     const [a, b] = toPx(r.x, r.y), w = ROBOT * s;
     ctx.save(); ctx.translate(a, b); ctx.rotate(r.ang);
-    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(-w / 2, -w / 2, w, w);
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(-w / 2, -w / 2, w, w);
     ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, s * 0.7); ctx.strokeRect(-w / 2, -w / 2, w, w);
     ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2 - w * 0.3, -w * 0.22); ctx.lineTo(w / 2 - w * 0.3, w * 0.22); ctx.fill();
     ctx.restore();
+    if (label) { ctx.fillStyle = C.ink; ctx.font = `700 ${Math.max(10, s * 2.6)}px "Space Grotesk",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, a, b - w * 0.2); }
   }
   function rebuild() {
-    tl = [];
-    if (!auto) return;
-    if (auto.kind === 'code' && auto.code) {
-      try { parsed = readCode(auto.code, auto.rrRot || 0); tl = timelineFromCode(parsed, me.speed); } catch (e) { parsed = null; }
-    } else tl = timelineFromPoints(ptsOf(), me.speed);
+    for (const it of items) {
+      const r = timelineOf(it.auto, me.speed);
+      it.parsed = r.parsed; it.tl = it.flip ? flipTl(r.tl) : r.tl;
+    }
   }
 
-  me.set = a => { stop(); auto = a; rebuild(); draw(); };
+  // list: [{ auto, flip, col, label, dash }]
+  me.setMany = list => { stop(); items = (list || []).filter(x => x && x.auto).map(x => ({ ...x, tl: [] })); rebuild(); draw(); };
+  me.set = a => me.setMany(a ? [{ auto: a }] : []);
   me.refresh = () => { rebuild(); draw(); };
-  me.parsed = () => parsed;
-  me.duration = () => tl.length ? tl[tl.length - 1].t : 0;
+  me.parsed = () => items[0] ? items[0].parsed : null;
+  me.timelines = () => items.map(it => it.tl);
+  me.duration = () => Math.max(0, ...items.map(it => it.tl.length ? it.tl[it.tl.length - 1].t : 0));
+  me.showAt = t => { stop(); draw(t); };
   function stop() { if (play) cancelAnimationFrame(play.raf); play = null; me.onTime && me.onTime(null); }
   me.stop = () => { stop(); draw(); };
   me.playing = () => !!play;
   me.play = () => {
     stop(); rebuild();
-    if (tl.length < 2) return false;
+    if (!items.some(it => it.tl.length > 1)) return false;
     const t0 = performance.now(), dur = me.duration();
     const step = now => {
       const t = (now - t0) / 1000;
-      draw(at(tl, t)); me.onTime && me.onTime(Math.min(t, dur), dur);
+      draw(t); me.onTime && me.onTime(Math.min(t, dur), dur);
       if (t < dur + 0.6) play.raf = requestAnimationFrame(step); else { play = null; me.onTime && me.onTime(null); }
     };
     play = { raf: requestAnimationFrame(step) };
@@ -195,6 +233,7 @@ export function fieldView(canvas, opts = {}) {
   }
   let lastTap = { i: -1, at: 0 }, moved = false;
   canvas.addEventListener('pointerdown', e => {
+    const auto = first();
     if (!me.editable || !auto || auto.kind !== 'draw' || play) return;
     const [x, y] = evPt(e), pts = auto.pts || (auto.pts = []);
     const i = pts.findIndex(p => Math.hypot(p[0] - x, p[1] - y) < 5);
@@ -205,12 +244,12 @@ export function fieldView(canvas, opts = {}) {
   });
   canvas.addEventListener('pointermove', e => {
     if (drag < 0) return;
-    auto.pts[drag] = evPt(e); moved = true; rebuild(); draw();
+    first().pts[drag] = evPt(e); moved = true; rebuild(); draw();
   });
   canvas.addEventListener('pointerup', () => {
     if (drag < 0) return;
     const now = Date.now();
-    if (!moved && lastTap.i === drag && now - lastTap.at < 400) { auto.pts.splice(drag, 1); rebuild(); draw(); lastTap = { i: -1, at: 0 }; }
+    if (!moved && lastTap.i === drag && now - lastTap.at < 400) { first().pts.splice(drag, 1); rebuild(); draw(); lastTap = { i: -1, at: 0 }; }
     else lastTap = { i: drag, at: now };
     drag = -1; me.onChange && me.onChange();
   });

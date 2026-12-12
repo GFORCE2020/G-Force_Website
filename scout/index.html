@@ -27,6 +27,7 @@
 <div id="app" hidden>
 <header class="top">
   <a class="brand" href="../index.html" title="G-Force website"><img src="logo.png" alt="G-Force logo" width="40" height="40"><span class="d">G-FORCE <em>SCOUT</em></span></a>
+  <button type="button" class="lay" id="lay" title="Tablet mode: side-by-side layout for tablets">⊞ Tablet</button>
   <div class="net" id="net"><i></i><span>Connecting…</span></div>
 </header>
 
@@ -43,6 +44,7 @@
   <button data-tab="match" class="on">Match</button>
   <button data-tab="pit">Pit</button>
   <button data-tab="teams">Teams</button>
+  <button data-tab="us">Us</button>
   <button data-tab="sync">Sync</button>
 </nav>
 
@@ -136,6 +138,50 @@
   <p class="fine">Averages come from your scouts' answers. "Avg contribution" uses the final score contribution, or AUTO + TeleOp + Endgame points when that is blank.</p>
 </section>
 
+<!-- ============ US ============ -->
+<section class="view" id="v-us" hidden>
+  <div class="card us-hero">
+    <div class="us-photo" id="uPhoto"></div>
+    <div class="us-id">
+      <div class="kick lime">Team 19013</div>
+      <div class="d big" id="uName">G-Force</div>
+      <div class="mut" id="uLoc"></div>
+      <div class="row wrap"><button class="pri" id="uPresent">Present full screen</button><button class="ghost" id="uEdit">Edit our data</button></div>
+    </div>
+  </div>
+  <p class="note" id="uNone" hidden>Our own pit interview isn't saved yet. Press <b>Edit our data</b> to answer it for team 19013 and add our autos; they show up here for every device.</p>
+  <div class="tiles" id="uStats"></div>
+  <div class="us-grid">
+    <div class="card">
+      <h3><i>⬢</i>Our autos</h3>
+      <div class="chips wrap" id="uAutos"></div>
+      <div class="fieldwrap"><canvas id="uField" aria-label="Our auto on the BIOBUZZ field"></canvas></div>
+      <div class="row wrap"><button class="pri" id="uPlay">▶ Run our auto</button><span class="mut" id="uTime"></span></div>
+      <p class="mut" id="uNote"></p>
+    </div>
+    <div class="card">
+      <h3><i>S</i>How we play</h3>
+      <div id="uFacts"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3><i>⇄</i>Compatibility check <small>our auto + their auto, run together</small></h3>
+    <div class="grid3">
+      <label class="f">Their team<select class="in" id="cTeam"></select></label>
+      <label class="f">Our auto<select class="in" id="cOurs"></select></label>
+      <label class="f">Their auto<select class="in" id="cTheirs"></select></label>
+    </div>
+    <label class="check"><input type="checkbox" id="cSame" checked> Put both autos on the same alliance (turn theirs around if it was drawn for the other colour)</label>
+    <div class="us-grid">
+      <div>
+        <div class="fieldwrap"><canvas id="cField" aria-label="Both autos on the BIOBUZZ field"></canvas></div>
+        <div class="row wrap"><button class="pri" id="cPlay">▶ Run both autos</button><span class="mut" id="cTime"></span><span class="legend"><i class="us"></i>Us <i class="them"></i>Them</span></div>
+      </div>
+      <div><div id="cOut"></div><div id="cTable"></div></div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ SYNC ============ -->
 <section class="view" id="v-sync" hidden>
   <div class="card">
@@ -158,6 +204,7 @@
       <button class="ghost" id="xJson">Full backup (.json)</button>
       <label class="ghost file">Import backup<input type="file" id="xImport" accept=".json,application/json" hidden></label>
     </div>
+    <div class="f">Layout<div class="chips" id="sLayout"><button type="button" data-v="auto">Auto</button><button type="button" data-v="phone">Phone</button><button type="button" data-v="tablet">Tablet</button></div></div>
     <p class="fine">Download a backup after each event day. Importing adds entries and keeps the newest copy of each.</p>
     <div class="row wrap">
       <button class="ghost bad" id="xWipe">Clear this device</button>
