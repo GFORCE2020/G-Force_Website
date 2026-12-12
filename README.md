@@ -79,6 +79,7 @@ What's in it:
   - **Show full screen** shows it on the big screen. On a linked phone the button is **Show on the big screen** and sends it to the linked laptop.
   - When devices are linked, a match saved on any of them is added to every device's saved list. The laptop's full screen timer and the phones open its details at once.
   - Matches saved before this update only kept their totals, so they have no details to show.
+- **How to use it:** the steps, how to link two phones and the feature list are at the top of the **About Us** tab. The scoring tabs have a **How to use it** link at the bottom.
 - **View counts:** see [View counts](#view-counts).
 - **Linking devices:** one laptop and two scorer phones (Red and Blue) can score one match together.
   1. On the laptop, open **Full screen timer** and tap **Link 2 scorer phones**. It shows a 5-letter code.

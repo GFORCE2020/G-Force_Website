@@ -388,7 +388,7 @@
   }
   function sub(label, n) { return '<div class="sub"><span>' + label + '</span><b>' + n + '</b></div>'; }
   function foot() {
-    return '<p class="foot">Scoring follows the BIOBUZZ&trade; presented by RTX Competition Manual V1. FIRST&reg; and BIOBUZZ are trademarks of FIRST. <button data-act="about"' + fk('about') + '>About and credits</button></p><p class="keys">Shortcuts: <kbd>1</kbd>–<kbd>6</kbd> tabs · <kbd>R</kbd> / <kbd>B</kbd> alliance · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</p>';
+    return '<p class="foot">Scoring follows the BIOBUZZ&trade; presented by RTX Competition Manual V1. FIRST&reg; and BIOBUZZ are trademarks of FIRST. <button data-act="tab" data-v="about"' + fk('howto') + '>How to use it</button> \u00b7 <button data-act="about"' + fk('about') + '>About and credits</button></p><p class="keys">Shortcuts: <kbd>1</kbd>–<kbd>6</kbd> tabs · <kbd>R</kbd> / <kbd>B</kbd> alliance · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</p>';
   }
 
   /* ---------- views ---------- */
@@ -478,6 +478,21 @@
 
   function viewAbout() {
     return '<div class="stack"><div><p class="eyebrow">Meet the team</p><p class="status">About Us</p></div>' +
+      '<div class="group" id="howto" style="padding:14px 16px"><h3 class="gt" style="margin-top:0">How to use it</h3>' +
+      '<ol style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li><b>Set up:</b> on the Auto tab, open Match setup and type the team numbers.</li>' +
+      '<li><b>Score:</b> start the timer, pick Red or Blue, and tap + as they score. Flowers are on the Field tab.</li>' +
+      '<li><b>Save:</b> check the Total tab, then tap Save and next match.</li></ol>' +
+      '<h3 class="gt" style="margin-top:18px">Score with 2 phones</h3>' +
+      '<ol style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li>On the laptop, open Full screen timer and tap Link 2 scorer phones. It shows a code.</li>' +
+      '<li>On each phone, tap Link devices, pick Red or Blue scorer, type the code and tap Join.</li></ol>' +
+      '<p class="note" style="margin-top:8px">Linking needs internet on every device.</p></div>' +
+      '<div class="group" id="features" style="padding:14px 16px"><h3 class="gt" style="margin-top:0">Features</h3>' +
+      '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li><b>Live scores:</b> points and ranking points add up as you tap.</li>' +
+      '<li><b>Match timer with sounds:</b> full screen on a laptop or TV.</li>' +
+      '<li><b>Linked devices:</b> Red and Blue each score on their own phone.</li>' +
+      '<li><b>Fouls, cards and undo:</b> quick buttons, and a wrong tap is easy to fix.</li>' +
+      '<li><b>Saved matches:</b> full breakdown, team stats and CSV export.</li>' +
+      '<li><b>Free in your browser:</b> no install, no sign-up and no ads.</li></ul></div>' +
       '<img src="' + (window.GF_ROOT || '') + 'assets/scorer/3603352724.jpg" alt="Team G-FORCE 19013 with their Inspire Award and Finalist Alliance banners at the C. V. Raman West India Regional QT" style="width:100%;border-radius:14px;display:block">' +
       '<div class="group" style="padding:14px 16px"><h3 class="gt" style="margin-top:0">G-FORCE \u00b7 FTC Team 19013</h3>' +
       '<p>We are G-FORCE, FIRST&reg; Tech Challenge team 19013 from Mumbai, India. We are a team of young students who design, build, program and drive a robot from scratch, and we love every messy, loud, exciting minute of it.</p>' +
