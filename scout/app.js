@@ -110,7 +110,8 @@ function main(me) {
   const IMG = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
   const tInfo = n => { const t = recs['t-' + n]; return t && !t.del ? t : {}; };
   const sisName = n => tInfo(n).name || (SISTERS.find(t => t.n === n) || {}).name || '';
-  const logoOf = n => tInfo(n).logo || (n === GF ? 'logo.png' : '');
+  const LOGOS = { 19013: 'logo.png', 25100: 'logos/25100.png', 28298: 'logos/28298.png' }; // files the teams gave us; a logo uploaded by a dev wins
+  const logoOf = n => tInfo(n).logo || LOGOS[n] || '';
   const logoHtml = (n, name) => logoOf(n) ? `<img src="${logoOf(n)}" alt="${esc(name || n)} logo" class="lg">` : `<div class="nologo"><b>${esc(n)}</b><span>${esc(name || '')}</span></div>`;
   /* the five teams' own data: changed by that team or by a dev */
   const canTeam = t => me.admin || !SIS.has(t) || t === me.team;
@@ -623,7 +624,7 @@ function main(me) {
     $('#tdName').value = $('#uName').textContent; $('#tdLoc').value = $('#uLoc').textContent;
     paintLogo();
   }
-  function paintLogo() { $('#tdPrev').innerHTML = te.logo ? `<img src="${te.logo}" alt="Logo preview">` : '<span class="mut">No logo uploaded</span>'; $('#tdLogoX').hidden = !te.logo; }
+  function paintLogo() { $('#tdPrev').innerHTML = te.logo ? `<img src="${te.logo}" alt="Logo preview">` : LOGOS[usT] ? `<img src="${LOGOS[usT]}" alt="Current logo">` : '<span class="mut">No logo yet</span>'; $('#tdLogoX').hidden = !te.logo; }
   ['#tdName', '#tdLoc'].forEach(k => $(k).oninput = () => { te.dirty = true; });
   $('#tdLogo').onchange = async e => {
     const f = e.target.files[0], mineNow = te; e.target.value = ''; if (!f) return;
