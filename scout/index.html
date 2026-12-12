@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0b0b">
+<title>G-FORCE Scout · BIOBUZZ 2026–27</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scout.css">
+</head>
+<body>
+
+<div id="lock" hidden>
+  <div class="lockbox">
+    <img src="logo.png" alt="G-Force logo" width="96" height="96">
+    <h1 class="d">G-FORCE <em>SCOUT</em></h1>
+    <p>This scouting tool is for G-Force 19013 and our sister teams.</p>
+    <p class="mut">Open it from the contact form on the G-Force website.</p>
+    <a class="pri" href="../index.html#contact">Go to the G-Force website</a>
+  </div>
+</div>
+
+<div id="app" hidden>
+<header class="top">
+  <a class="brand" href="../index.html" title="G-Force website"><img src="logo.png" alt="G-Force logo" width="40" height="40"><span class="d">G-FORCE <em>SCOUT</em></span></a>
+  <div class="net" id="net"><i></i><span>Connecting…</span></div>
+</header>
+
+<div class="hero">
+  <div class="hx"></div>
+  <div class="hero-in">
+    <div class="kick">FIRST® Tech Challenge · 2026–27</div>
+    <div class="d title">BIO<em>BUZZ</em></div>
+    <div class="kick">Team 19013 · Mumbai · scouting</div>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Scouting">
+  <button data-tab="match" class="on">Match</button>
+  <button data-tab="pit">Pit</button>
+  <button data-tab="teams">Teams</button>
+  <button data-tab="sync">Sync</button>
+</nav>
+
+<main>
+<!-- ============ MATCH ============ -->
+<section class="view" id="v-match">
+  <div class="card">
+    <h2 class="d">Match scouting</h2>
+    <p class="mut" id="mEditing" hidden>Editing a saved entry — saving replaces it.</p>
+    <div class="grid2">
+      <label class="f">Your name<input class="in" id="mScout" autocomplete="name" placeholder="Scout name"></label>
+      <label class="f">Match #<input class="in" id="mNum" type="number" inputmode="numeric" min="1" placeholder="e.g. 12"></label>
+      <label class="f">Team #<input class="in" id="mTeam" type="number" inputmode="numeric" min="1" placeholder="e.g. 19013"></label>
+      <label class="f">Team name<input class="in" id="mName" placeholder="Fills in from FTCScout"></label>
+    </div>
+    <div class="who" id="mWho"></div>
+    <div class="grid2">
+      <div class="f">Match type<div class="chips" id="mType"><button type="button" data-v="q">Qualification</button><button type="button" data-v="p">Playoff</button></div></div>
+      <div class="f">Alliance<div class="chips" id="mAll"><button type="button" data-v="red" class="red">Red</button><button type="button" data-v="blue" class="blue">Blue</button></div></div>
+    </div>
+  </div>
+  <div class="jump" id="mJump"><button data-s="auto">Auto</button><button data-s="tele">TeleOp</button><button data-s="end">Endgame</button><button data-s="pen">Fouls</button><button data-s="final">Final</button></div>
+  <div id="mForm"></div>
+  <div class="savebar">
+    <div class="prog"><div id="mProg"></div></div>
+    <div class="row"><span class="mut" id="mProgT"></span><button class="ghost" id="mClear">Clear</button><button class="pri" id="mSave">Save match</button></div>
+  </div>
+</section>
+
+<!-- ============ PIT ============ -->
+<section class="view" id="v-pit" hidden>
+  <div class="card">
+    <h2 class="d">Pit scouting</h2>
+    <div class="grid2">
+      <label class="f">Team #<input class="in" id="pTeam" type="number" inputmode="numeric" min="1" placeholder="e.g. 19013"></label>
+      <label class="f">Team name<input class="in" id="pName" placeholder="Fills in from FTCScout"></label>
+    </div>
+    <div class="who" id="pWho"></div>
+    <p class="note" id="pSaved" hidden></p>
+    <div class="row wrap">
+      <label class="ghost file">📷 Robot photo<input type="file" id="pPhotoIn" accept="image/*" capture="environment" hidden></label>
+      <div class="chips" id="pMode"><button type="button" data-v="quick">Quick 15</button><button type="button" data-v="full">All questions</button></div>
+    </div>
+    <div class="photo" id="pPhoto"></div>
+  </div>
+  <div id="pForm"></div>
+
+  <div class="card" id="autoCard">
+    <h3><i>⬢</i>Auto map <small>draw an auto or paste its code, then run it</small></h3>
+    <div class="chips wrap" id="aList"></div>
+    <div class="row wrap"><button class="ghost" id="aNewDraw">+ Draw an auto</button><button class="ghost" id="aNewCode">+ Auto from code</button></div>
+    <p class="mut" id="aEmpty">No autos yet for this team.</p>
+    <div id="aEdit" hidden>
+      <div class="grid2">
+        <label class="f">Name<input class="in" id="aName" maxlength="40" placeholder="e.g. Near side 3 + park"></label>
+        <div class="f">Alliance<div class="chips" id="aAll"><button type="button" data-v="red" class="red">Red</button><button type="button" data-v="blue" class="blue">Blue</button></div></div>
+      </div>
+      <div id="aCode" hidden>
+        <label class="f">Pedro Pathing or Road Runner code (Java)<textarea class="in code" id="aSrc" rows="7" spellcheck="false" placeholder="Paste the auto's path code here"></textarea></label>
+        <div class="row wrap">
+          <button class="pri" id="aRead">Read code</button>
+          <label class="ghost file">Add .java files<input type="file" id="aFile" accept=".java,.kt,.txt" multiple hidden></label>
+          <label class="f inline" id="aRotRow" hidden>Road Runner axes<select class="in" id="aRot"><option value="0">0° (same as Pedro)</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+        </div>
+      </div>
+      <div id="aDraw" class="row wrap"><button class="ghost" id="aUndo">Undo last point</button><button class="ghost" id="aWipe">Clear points</button><span class="mut">Tap to add · drag to move · double-tap a point to delete</span></div>
+      <p class="mut" id="aMsg"></p>
+      <div class="fieldwrap"><canvas id="pField" aria-label="BIOBUZZ field map"></canvas></div>
+      <div class="row wrap">
+        <button class="pri" id="aPlay">▶ Run auto</button>
+        <label class="f inline">Speed <input type="range" id="aSpeed" min="15" max="80" step="5" value="40"> <span id="aSpeedT">40 in/s</span></label>
+        <span class="mut" id="aTime"></span>
+      </div>
+      <label class="f">Notes on this auto<textarea class="in" id="aNotes" rows="2" maxlength="500" placeholder="e.g. scores 4 POLLEN, tips HIVE, parks"></textarea></label>
+      <button class="ghost bad sm" id="aDel">Delete this auto</button>
+      <p class="fine">Field parts are approximate, measured off the BIOBUZZ manual figures (as in the G-Force simulator). Robot runs at a constant speed, not your real motion profile. Code is only read, never run.</p>
+    </div>
+  </div>
+
+  <div class="savebar"><div class="row"><span class="mut">Pit data is one entry per team.</span><button class="ghost" id="pClear">Clear</button><button class="pri" id="pSave">Save pit data</button></div></div>
+</section>
+
+<!-- ============ TEAMS ============ -->
+<section class="view" id="v-teams" hidden>
+  <div class="tiles" id="tHead"></div>
+  <div class="row wrap tools">
+    <input class="in grow" id="tFind" placeholder="Search team number or name" type="search">
+    <label class="f inline">Sort<select class="in" id="tSort"></select></label>
+  </div>
+  <div id="tList"></div>
+  <p class="fine">Averages come from your scouts' answers. "Avg contribution" uses the final score contribution, or AUTO + TeleOp + Endgame points when that is blank.</p>
+</section>
+
+<!-- ============ SYNC ============ -->
+<section class="view" id="v-sync" hidden>
+  <div class="card">
+    <h2 class="d">Sync</h2>
+    <p>Every device in the same <b>room</b> shares the same scouting data live. Use one room code for G-Force and the sister teams.</p>
+    <div class="grid2">
+      <label class="f">Your name<input class="in" id="sName" placeholder="Scout name"></label>
+      <div class="f">Room code<div class="row"><input class="in grow" id="sRoom" maxlength="24" placeholder="e.g. gforce"><button class="ghost" id="sRoomGo">Join</button></div></div>
+    </div>
+    <p class="mut" id="sRelays"></p>
+    <h3>Devices online</h3>
+    <ul class="peers" id="sPeers"></ul>
+    <p class="mut" id="sCounts"></p>
+  </div>
+  <div class="card">
+    <h2 class="d">Data</h2>
+    <div class="row wrap">
+      <button class="ghost" id="xMatch">Match CSV</button>
+      <button class="ghost" id="xPit">Pit CSV</button>
+      <button class="ghost" id="xJson">Full backup (.json)</button>
+      <label class="ghost file">Import backup<input type="file" id="xImport" accept=".json,application/json" hidden></label>
+    </div>
+    <p class="fine">Download a backup after each event day. Importing adds entries and keeps the newest copy of each.</p>
+    <div class="row wrap">
+      <button class="ghost bad" id="xWipe">Clear this device</button>
+      <button class="ghost" id="xLock">Lock scouter</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>How the data is kept</h3>
+    <p class="fine">Entries are saved in this browser first, then sent through three free public relays (EMQX, HiveMQ, shiftr.io), the same ones the G-Force website and scorer use. There are no accounts. Anyone who knows the room code could read the entries, so pick an unusual room code and don't type personal details. Public relays may forget old data, which is why every device keeps a full copy and re-sends missing entries when it connects. Team names come from FTCScout.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><img src="logo.png" alt="" width="24" height="24"> G-FORCE 19013 · Mumbai · <a href="../index.html">Website</a> · Not an official FIRST® product</footer>
+
+<div id="sheet" hidden><div class="sheet-in" id="sheetBody"></div></div>
+</div>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

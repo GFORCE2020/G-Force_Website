@@ -1,0 +1,221 @@
+// field.js — top-down BIOBUZZ field, auto drawing and auto playback.
+// Field parts and positions come from the G-Force simulator's BIOBUZZ field, which was measured off the
+// 2026–27 BIOBUZZ Competition Manual figures (9-2, 10-2). They are approximate.
+// Coordinates are Pedro Pathing inches: (0, 0) bottom-left, x to the right, y away from the audience.
+import { parsePedro, chainRunSteps } from './pedro-import.js';
+
+const F = 144, ROBOT = 18;
+const C = { tile: '#1c1c1a', tile2: '#222220', line: '#2f2f2c', wall: '#585852', red: '#ff3b4e', blue: '#3b8cff', lime: '#d4ff1a', pollen: '#ffd21f', ink: '#f4f4ee', mut: '#9a9a92' };
+
+// sim (x right, z toward audience, centre origin) -> Pedro
+const P = (x, z) => [x + 72, 72 - z];
+const ZONES = [
+  { c: C.red, a: 0.22, r: [P(-72, -24), P(-61, -47)], t: 'LOADING' },
+  { c: C.blue, a: 0.22, r: [P(61, 47), P(72, 24)], t: 'LOADING' },
+  { c: C.red, a: 0.55, r: [P(-72, 70), P(-49, 72)], t: '' },
+  { c: C.blue, a: 0.55, r: [P(49, -72), P(72, -70)], t: '' },
+];
+const FLOWERS = [P(-24, -68.5), P(68.5, -24), P(24, 68.5), P(-68.5, 24)];
+
+export function drawField(ctx, s, opts = {}) {
+  const px = (x, y) => [x * s, (F - y) * s];
+  ctx.save();
+  ctx.fillStyle = '#0b0b0b'; ctx.fillRect(0, 0, F * s, F * s);
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
+    ctx.fillStyle = (i + j) % 2 ? C.tile : C.tile2;
+    ctx.fillRect(i * 24 * s, j * 24 * s, 24 * s, 24 * s);
+  }
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  for (let i = 1; i < 6; i++) {
+    ctx.beginPath(); ctx.moveTo(i * 24 * s, 0); ctx.lineTo(i * 24 * s, F * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i * 24 * s); ctx.lineTo(F * s, i * 24 * s); ctx.stroke();
+  }
+  // alliance sides (red on the left from the audience)
+  ctx.fillStyle = C.red; ctx.fillRect(0, 0, 3 * s / 2, F * s);
+  ctx.fillStyle = C.blue; ctx.fillRect(F * s - 3 * s / 2, 0, 3 * s / 2, F * s);
+  for (const z of ZONES) {
+    const [a, b] = z.r, [x1, y1] = px(Math.min(a[0], b[0]), Math.max(a[1], b[1])), w = Math.abs(a[0] - b[0]) * s, h = Math.abs(a[1] - b[1]) * s;
+    ctx.globalAlpha = z.a; ctx.fillStyle = z.c; ctx.fillRect(x1, y1, w, h);
+    ctx.globalAlpha = 1; ctx.strokeStyle = z.c; ctx.lineWidth = 1.5; ctx.strokeRect(x1, y1, w, h);
+  }
+  // HIVE frame and the two HIVES (each with two CELLS)
+  const [fx, fy] = px(72 - 24.73, 72 + 19.48);
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = '#8a9099'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(fx, fy, 49.46 * s, 38.95 * s); ctx.setLineDash([]);
+  for (const [cx, col] of [[72 - 12.5, C.red], [72 + 12.5, C.blue]]) {
+    for (const cz of [-9.4, 9.4]) {
+      const [x, y] = px(cx - 10, 72 - cz + 6);
+      ctx.globalAlpha = 0.85; ctx.fillStyle = col; ctx.fillRect(x, y, 20 * s, 12 * s); ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.strokeRect(x, y, 20 * s, 12 * s);
+    }
+  }
+  ctx.strokeStyle = C.lime; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(...px(72 - 24.73, 72)); ctx.lineTo(...px(72 + 24.73, 72)); ctx.stroke();
+  // FLOWERS
+  for (const [x, y] of FLOWERS) {
+    const [a, b] = px(x, y);
+    ctx.fillStyle = C.pollen; ctx.beginPath(); ctx.arc(a, b, 4.5 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(a, b, 2 * s, 0, 7); ctx.fill();
+  }
+  if (opts.labels !== false && s > 2.2) {
+    ctx.fillStyle = C.mut; ctx.font = `700 ${Math.max(9, 3.4 * s)}px "Space Grotesk",sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText('HIVE', ...px(72, 72 + 23));
+    ctx.fillText('AUDIENCE', ...px(72, 3));
+    ctx.fillText('FLOWER', ...px(FLOWERS[0][0], FLOWERS[0][1] - 9));
+  }
+  ctx.restore();
+}
+
+// one path to play: [{ x, y, ang (canvas radians, direction the robot faces), t (s) }]
+export function timelineFromPoints(pts, speed) {
+  if (!pts.length) return [];
+  const out = [{ x: pts[0][0], y: pts[0][1], ang: 0, t: 0 }];
+  let t = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i], d = Math.hypot(bx - ax, by - ay);
+    if (d < 0.01) continue;
+    const ang = Math.atan2(-(by - ay), bx - ax);
+    if (out.length === 1) out[0].ang = ang;
+    t += d / speed; out.push({ x: bx, y: by, ang, t });
+  }
+  if (out.length > 1 && out.length === 2) out[0].ang = out[1].ang;
+  return out;
+}
+
+export function readCode(code, rrRot = 0) {
+  const r = parsePedro(code, { rrRot });
+  const chains = r.chains.filter(c => c.used && !c.error).map(c => ({ name: c.name, run: chainRunSteps(c) }));
+  return { r, chains };
+}
+
+export function timelineFromCode(parsed, speed) {
+  const out = []; let t = 0;
+  for (const c of parsed.chains) for (const st of c.run) {
+    if (st.wait) { if (out.length) { const l = out[out.length - 1]; out.push({ ...l, t: t + st.wait }); } t += st.wait; continue; }
+    let lastD = null;
+    for (const p of st.samples) {
+      const [x, y] = P(p.x, p.z), ang = Math.atan2(-Math.cos(p.h), -Math.sin(p.h));
+      if (lastD !== null) t += Math.max(0, p.d - lastD) / speed;
+      lastD = p.d;
+      out.push({ x, y, ang, t });
+    }
+  }
+  return out;
+}
+
+function at(tl, t) {
+  if (!tl.length) return null;
+  if (t <= 0) return tl[0];
+  for (let i = 1; i < tl.length; i++) {
+    if (tl[i].t >= t) {
+      const a = tl[i - 1], b = tl[i], k = b.t > a.t ? (t - a.t) / (b.t - a.t) : 1;
+      let da = b.ang - a.ang; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, ang: a.ang + da * k };
+    }
+  }
+  return tl[tl.length - 1];
+}
+
+// a field canvas that can show an auto, let you draw one, and play it
+export function fieldView(canvas, opts = {}) {
+  const ctx = canvas.getContext('2d');
+  let s = 4, auto = null, tl = [], play = null, drag = -1, parsed = null;
+  const me = { speed: 40, onChange: null, onTime: null, editable: !!opts.editable };
+
+  function size() {
+    const w = canvas.clientWidth || 300, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(w * dpr);
+    s = (w * dpr) / F; draw();
+  }
+  const toPx = (x, y) => [x * s, (F - y) * s];
+  function ptsOf() { return auto && auto.kind === 'draw' ? auto.pts || [] : []; }
+
+  function draw(pose) {
+    drawField(ctx, s);
+    if (!auto) return;
+    const col = auto.alliance === 'blue' ? C.blue : auto.alliance === 'red' ? C.red : C.lime;
+    let line = auto.kind === 'code' ? tl : ptsOf().map(p => ({ x: p[0], y: p[1] }));
+    if (line.length) {
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, s * 0.9); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath(); line.forEach((p, i) => { const [a, b] = toPx(p.x, p.y); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.stroke();
+    }
+    if (auto.kind === 'draw') {
+      ptsOf().forEach((p, i) => {
+        const [a, b] = toPx(p[0], p[1]);
+        ctx.fillStyle = i === 0 ? C.lime : '#0b0b0b'; ctx.strokeStyle = col; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(a, b, Math.max(6, s * 1.8), 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = i === 0 ? '#000' : C.ink; ctx.font = `700 ${Math.max(10, s * 2.2)}px "Space Grotesk",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(i === 0 ? 'S' : String(i), a, b + 0.5);
+      });
+    }
+    const r = pose || (tl.length ? tl[0] : null);
+    if (r) robot(r, col);
+  }
+  function robot(r, col) {
+    const [a, b] = toPx(r.x, r.y), w = ROBOT * s;
+    ctx.save(); ctx.translate(a, b); ctx.rotate(r.ang);
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(-w / 2, -w / 2, w, w);
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, s * 0.7); ctx.strokeRect(-w / 2, -w / 2, w, w);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2 - w * 0.3, -w * 0.22); ctx.lineTo(w / 2 - w * 0.3, w * 0.22); ctx.fill();
+    ctx.restore();
+  }
+  function rebuild() {
+    tl = [];
+    if (!auto) return;
+    if (auto.kind === 'code' && auto.code) {
+      try { parsed = readCode(auto.code, auto.rrRot || 0); tl = timelineFromCode(parsed, me.speed); } catch (e) { parsed = null; }
+    } else tl = timelineFromPoints(ptsOf(), me.speed);
+  }
+
+  me.set = a => { stop(); auto = a; rebuild(); draw(); };
+  me.refresh = () => { rebuild(); draw(); };
+  me.parsed = () => parsed;
+  me.duration = () => tl.length ? tl[tl.length - 1].t : 0;
+  function stop() { if (play) cancelAnimationFrame(play.raf); play = null; me.onTime && me.onTime(null); }
+  me.stop = () => { stop(); draw(); };
+  me.playing = () => !!play;
+  me.play = () => {
+    stop(); rebuild();
+    if (tl.length < 2) return false;
+    const t0 = performance.now(), dur = me.duration();
+    const step = now => {
+      const t = (now - t0) / 1000;
+      draw(at(tl, t)); me.onTime && me.onTime(Math.min(t, dur), dur);
+      if (t < dur + 0.6) play.raf = requestAnimationFrame(step); else { play = null; me.onTime && me.onTime(null); }
+    };
+    play = { raf: requestAnimationFrame(step) };
+    return true;
+  };
+
+  // drawing: tap empty field = add a point, drag a point = move it, tap a point twice quickly = delete it
+  function evPt(e) {
+    const r = canvas.getBoundingClientRect(), k = F / r.width;
+    const x = Math.max(0, Math.min(F, (e.clientX - r.left) * k)), y = Math.max(0, Math.min(F, F - (e.clientY - r.top) * k));
+    return [Math.round(x * 2) / 2, Math.round(y * 2) / 2];
+  }
+  let lastTap = { i: -1, at: 0 }, moved = false;
+  canvas.addEventListener('pointerdown', e => {
+    if (!me.editable || !auto || auto.kind !== 'draw' || play) return;
+    const [x, y] = evPt(e), pts = auto.pts || (auto.pts = []);
+    const i = pts.findIndex(p => Math.hypot(p[0] - x, p[1] - y) < 5);
+    moved = false;
+    if (i >= 0) { drag = i; canvas.setPointerCapture(e.pointerId); }
+    else { pts.push([x, y]); rebuild(); draw(); me.onChange && me.onChange(); }
+    e.preventDefault();
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (drag < 0) return;
+    auto.pts[drag] = evPt(e); moved = true; rebuild(); draw();
+  });
+  canvas.addEventListener('pointerup', () => {
+    if (drag < 0) return;
+    const now = Date.now();
+    if (!moved && lastTap.i === drag && now - lastTap.at < 400) { auto.pts.splice(drag, 1); rebuild(); draw(); lastTap = { i: -1, at: 0 }; }
+    else lastTap = { i: drag, at: now };
+    drag = -1; me.onChange && me.onChange();
+  });
+
+  new ResizeObserver(size).observe(canvas);
+  size();
+  return me;
+}
