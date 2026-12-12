@@ -51,7 +51,7 @@ function toast(msg, bad) {
 /* ---------- access ---------- */
 if (localStorage.getItem(LS + 'ok') !== '1') {
   $('#lock').hidden = false;
-} else if (!(load('me', {}).name)) {
+} else if (!(load('me', {}).name) || !sessionStorage.getItem(LS + 'sess')) {
   login();
 } else {
   $('#app').hidden = false;
@@ -64,7 +64,11 @@ function login() {
   const msg = sessionStorage.getItem(LS + 'msg'); sessionStorage.removeItem(LS + 'msg');
   if (msg) $('#lMsg').textContent = msg;
   const last = load('last', {});
-  $('#lName').value = last.name || '';
+  /* the team code is asked once per device; the name is asked every time the scouter opens */
+  const known = !!load('codeok', false) || !!load('me', {}).name;
+  if (known) { $('#lCodeRow').hidden = true; $('#lCode').required = false; }
+  $('#lName').value = '';
+  if (last.name) { $('#lSame').hidden = false; $('#lSame').textContent = `I'm ${last.name}`; $('#lSame').onclick = () => { $('#lName').value = last.name; $('#lForm').requestSubmit(); }; }
   $('#lTeam').innerHTML = SISTERS.map(t => `<option value="${t.n}">${t.n} · ${esc(t.name)}</option>`).join('');
   $('#lTeam').value = last.team || '19013';
   let reg = last.region || '';
@@ -80,13 +84,13 @@ function login() {
     const err = t => { $('#lMsg').textContent = t; };
     if (!name) return err('Type your name first.');
     if (!window.crypto || !crypto.subtle) return err('This browser is too old for the scouter.');
-    if ((await fp(code)) !== CODE_FP) { $('#lCode').value = ''; return err('That team code is not right.'); }
+    if (!known && (await fp(code)) !== CODE_FP) { $('#lCode').value = ''; return err('That team code is not right.'); }
     if (DEV_FPS.has(await fp(name))) { $('#lName').value = ''; $('#lDevRow').hidden = false; return err('Type your own name in Your name, and the dev word in Dev word.'); }
     const lead = !!word && DEV_FPS.has(await fp(word));
     if (word && !lead) { $('#lDev').value = ''; return err('That dev word is not right. Leave it empty if you are a scout.'); }
     if (!reg) return err('Pick your region: Delhi or Mumbai.');
     const me = { name: name.slice(0, 40), team: $('#lTeam').value, region: reg, admin: lead, loginAt: Date.now() };
-    save('me', me); save('last', { name: me.name, team: me.team, region: me.region });
+    save('me', me); save('last', { name: me.name, team: me.team, region: me.region }); save('codeok', true); sessionStorage.setItem(LS + 'sess', '1');
     location.reload();
   };
 }
@@ -102,7 +106,7 @@ function main() {
   try { if (window.GFViews) GFViews.hit('scout'); } catch (e) {}
   const isBlocked = () => !me.admin && !!(blocked.ids || {})[devId];
   const canEdit = r => !!r && (me.admin || r.dev === devId || (!r.dev && r.scout === me.name));
-  function logout(msg) { if (msg) sessionStorage.setItem(LS + 'msg', msg); save('me', {}); sessionStorage.setItem(LS + 'tab', 'match'); location.reload(); }
+  function logout(msg) { if (msg) sessionStorage.setItem(LS + 'msg', msg); save('me', {}); sessionStorage.removeItem(LS + 'sess'); sessionStorage.setItem(LS + 'tab', 'match'); location.reload(); }
   let curTab = 'match';
   const names = load('names', {});
   const live = kind => Object.values(recs).filter(r => r.kind === kind && !r.del);

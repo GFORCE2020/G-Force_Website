@@ -29,8 +29,9 @@
     <img src="logo.png" alt="G-Force logo" width="84" height="84">
     <h1 class="d">G-FORCE <em>SCOUT</em></h1>
     <p class="mut">BIOBUZZ 2026–27 · G-Force and sister teams</p>
-    <label class="f">Your name<input class="in" id="lName" maxlength="40" placeholder="Scout name" autocomplete="name" required></label>
-    <label class="f">Team code<input class="in" id="lCode" type="password" placeholder="Code from your team" autocomplete="off" required></label>
+    <label class="f">Who's scouting? Type your name<input class="in" id="lName" maxlength="40" placeholder="Your name" autocomplete="off" required></label>
+    <button type="button" class="ghost" id="lSame" hidden></button>
+    <label class="f" id="lCodeRow">Team code<input class="in" id="lCode" type="password" placeholder="Code from your team" autocomplete="off" required></label>
     <label class="f" id="lDevRow" hidden>Dev word<input class="in" id="lDev" type="password" placeholder="Only for devs" autocomplete="off"></label>
     <label class="f">Your team<select class="in" id="lTeam"></select></label>
     <div class="f">Region<div class="chips" id="lReg"></div></div>
