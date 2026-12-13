@@ -580,7 +580,7 @@
         trow('RP this match', R.rp, B.rp, 's big') + '</div>' +
         '<details data-details="thr"' + (app.ui.thr ? ' open' : '') + '><summary>RP thresholds <span>' + app.thr.swarm + ' / ' + app.thr.p1 + ' / ' + app.thr.p2 + '</span></summary><div class="dbody">' +
         '<div class="group" style="padding-block:0">' + st('SWARM points', 'Leave + park points', 'thr.swarm', { min: 0, max: 30 }) + st('POLLINATOR 1', 'Tips', 'thr.p1', { min: 1, max: 30 }) + st('POLLINATOR 2', 'Tips', 'thr.p2', { min: 1, max: 30 }) + '</div>' +
-        '<p class="note">Regular events use 16 points and 4 / 7 tips. Regional and FIRST Championship values are announced in Team Updates.</p>' +
+        '<p class="note">Regional Championships and all other events use 16 points and 4 / 7 tips. FIRST Championship values are not announced yet.</p>' +
         '<button class="btn" data-act="preset"' + fk('preset') + '>Use standard values (16 / 4 / 7)</button></div></details>';
     } else rp = '<p class="note">Playoff matches do not award ranking points.</p>';
     var hist = app.hist.length ? '<h3 class="gt">Saved matches</h3><div class="group"><div class="hist">' + app.hist.map(function (h, i) {
