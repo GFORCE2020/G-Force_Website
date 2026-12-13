@@ -719,6 +719,7 @@ function showMember(id){const i=PEOPLE.findIndex(p=>p.id===id);if(i<0)return fal
 
    HOW TO ADD AN ARTICLE
    1. Add a source document to DOCS if it is new (never edit or delete old ones; set the old one's status to "Previous").
+      Always compare a new version with the one just before it (TU14 against TU13, and so on), and compare the pictures too.
    2. Add an article object to the top of POSTS. Never change an old article's "published" date;
       if you correct an article, set "modified" to the correction date.
    3. Body blocks: ["h","Heading"] ["p","Text"] ["ul",["item","item"]] ["note","Our analysis / caveat"]
@@ -739,82 +740,106 @@ window.GF_BLOG = {
       source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Not compared (V1 used as the baseline)", status: "Previous"
     },
     {
+      id: "biobuzz-tu00", name: "BIOBUZZ Team Update 00", season: "2026–27 BIOBUZZ",
+      version: "—", revision: "Not identified", teamUpdate: "00", published: "2026-09-12",
+      fileDate: "2026-12-10", uploaded: "2026-12-13", type: "Team Update (3 pages)",
+      source: "https://ftc-resources.firstinspires.org/ftc/game", comparison: "Kickoff · what changed since V0 and last season", status: "Included in TU13"
+    },
+    {
       id: "biobuzz-cm-v1", name: "2026–2027 FIRST Tech Challenge Competition Manual (BIOBUZZ)", season: "2026–27 BIOBUZZ",
       version: "V1", revision: "Not identified", teamUpdate: "None", published: "Not printed in the document",
       fileDate: "2026-09-12", uploaded: "2026-12-10", type: "Competition Manual (173 pages)",
       source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Baseline", status: "Previous"
     },
     {
+      id: "biobuzz-tu01", name: "BIOBUZZ Team Update 01", season: "2026–27 BIOBUZZ",
+      version: "—", revision: "Not identified", teamUpdate: "01", published: "2026-09-17",
+      fileDate: "2026-09-17", uploaded: "2026-12-13", type: "Team Update (2 pages)",
+      source: "https://ftc-resources.firstinspires.org/ftc/game", comparison: "TU01 against V1 · 13 Dec 2026", status: "Included in TU13"
+    },
+    {
       id: "biobuzz-tu02", name: "BIOBUZZ Team Update 02", season: "2026–27 BIOBUZZ",
       version: "—", revision: "Not identified", teamUpdate: "02", published: "2026-09-24",
       fileDate: "2026-09-24", uploaded: "2026-12-13", type: "Team Update (4 pages)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Checked against the TU13 manual · 13 Dec 2026", status: "Included in TU13"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "TU02 against TU01 · 13 Dec 2026", status: "Included in TU13"
     },
     {
       id: "biobuzz-tu03", name: "BIOBUZZ Team Update 03", season: "2026–27 BIOBUZZ",
       version: "—", revision: "Not identified", teamUpdate: "03", published: "2026-10-01",
       fileDate: "2026-10-01", uploaded: "2026-12-13", type: "Team Update (1 page)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Checked against the TU13 manual · 13 Dec 2026", status: "Included in TU13"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "TU03 against TU02 · 13 Dec 2026", status: "Included in TU13"
     },
     {
       id: "biobuzz-tu04", name: "BIOBUZZ Team Update 04", season: "2026–27 BIOBUZZ",
       version: "—", revision: "Not identified", teamUpdate: "04", published: "2026-10-08",
       fileDate: "2026-10-08", uploaded: "2026-12-13", type: "Team Update (1 page)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Checked against the TU13 manual · 13 Dec 2026", status: "Included in TU13"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "TU04 against TU03 · 13 Dec 2026", status: "Included in TU13"
     },
     {
       id: "biobuzz-tu05", name: "BIOBUZZ Team Update 05", season: "2026–27 BIOBUZZ",
       version: "—", revision: "Not identified", teamUpdate: "05", published: "2026-10-15",
       fileDate: "2026-10-15", uploaded: "2026-12-13", type: "Team Update (2 pages)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Checked against the TU13 manual · 13 Dec 2026", status: "Included in TU13"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "TU05 against TU04 · 13 Dec 2026", status: "Included in TU13"
     },
     {
       id: "biobuzz-tu06", name: "BIOBUZZ Team Update 06", season: "2026–27 BIOBUZZ",
       version: "—", revision: "Not identified", teamUpdate: "06", published: "2026-10-22",
       fileDate: "2026-10-22", uploaded: "2026-12-13", type: "Team Update (2 pages)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Checked against the TU13 manual · 13 Dec 2026", status: "Included in TU13"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "TU06 against TU05 · 13 Dec 2026", status: "Included in TU13"
     },
     {
       id: "biobuzz-tu07", name: "BIOBUZZ Team Update 07", season: "2026–27 BIOBUZZ",
       version: "—", revision: "Not identified", teamUpdate: "07", published: "2026-10-29",
       fileDate: "2026-10-29", uploaded: "2026-12-13", type: "Team Update (2 pages)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Checked against the TU13 manual · 13 Dec 2026", status: "Included in TU13"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "TU07 against TU06 · 13 Dec 2026", status: "Included in TU13"
     },
     {
       id: "biobuzz-tu08", name: "BIOBUZZ Team Update 08", season: "2026–27 BIOBUZZ",
       version: "—", revision: "Not identified", teamUpdate: "08", published: "2026-11-05",
       fileDate: "2026-11-05", uploaded: "2026-12-13", type: "Team Update (1 page)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Checked against the TU13 manual · 13 Dec 2026", status: "Included in TU13"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "TU08 against TU07 · 13 Dec 2026", status: "Included in TU13"
     },
     {
       id: "biobuzz-tu09", name: "BIOBUZZ Team Update 09", season: "2026–27 BIOBUZZ",
       version: "—", revision: "Not identified", teamUpdate: "09", published: "2026-11-12",
       fileDate: "2026-11-12", uploaded: "2026-12-13", type: "Team Update (1 page)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Checked against the TU13 manual · 13 Dec 2026", status: "Included in TU13"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "TU09 against TU08 · 13 Dec 2026", status: "Included in TU13"
     },
     {
       id: "biobuzz-tu10", name: "BIOBUZZ Team Update 10", season: "2026–27 BIOBUZZ",
       version: "—", revision: "Not identified", teamUpdate: "10", published: "2026-11-19",
       fileDate: "2026-11-19", uploaded: "2026-12-13", type: "Team Update (1 page)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Checked against the TU13 manual · 13 Dec 2026", status: "Included in TU13"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "TU10 against TU09 · 13 Dec 2026", status: "Included in TU13"
     },
     {
       id: "biobuzz-tu11", name: "BIOBUZZ Team Update 11", season: "2026–27 BIOBUZZ",
       version: "—", revision: "Not identified", teamUpdate: "11", published: "2026-11-26",
       fileDate: "2026-11-25", uploaded: "2026-12-13", type: "Team Update (1 page)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Checked against the TU13 manual · 13 Dec 2026", status: "Included in TU13"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "TU11 against TU10 · 13 Dec 2026", status: "Included in TU13"
+    },
+    {
+      id: "biobuzz-tu12", name: "BIOBUZZ Team Update 12", season: "2026–27 BIOBUZZ",
+      version: "—", revision: "Not identified", teamUpdate: "12", published: "2026-12-03",
+      fileDate: "2026-12-03", uploaded: "2026-12-13", type: "Team Update (1 page)",
+      source: "https://ftc-resources.firstinspires.org/ftc/game", comparison: "TU12 against TU11 · 13 Dec 2026", status: "Included in TU13"
     },
     {
       id: "biobuzz-cm-tu12", name: "2026–2027 FIRST Tech Challenge Competition Manual (BIOBUZZ)", season: "2026–27 BIOBUZZ",
       version: "TU12 (cover reads “Version: TU12”)", revision: "Not identified",
-      teamUpdate: "12 — taken from the cover label; the separate Team Update 12 post was not provided",
+      teamUpdate: "12",
       published: "Not printed in the document", fileDate: "2026-12-03", uploaded: "2026-12-10", type: "Competition Manual (171 pages)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with V1 · 10 Dec 2026", status: "Previous"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with V1 · 10 Dec 2026, and with TU11 · 13 Dec 2026", status: "Previous"
+    },
+    {
+      id: "biobuzz-tu13", name: "BIOBUZZ Team Update 13", season: "2026–27 BIOBUZZ",
+      version: "—", revision: "Not identified", teamUpdate: "13", published: "2026-12-10",
+      fileDate: "2026-12-10", uploaded: "2026-12-13", type: "Team Update (1 page)",
+      source: "https://ftc-resources.firstinspires.org/ftc/game", comparison: "TU13 against TU12 · 13 Dec 2026", status: "Included in TU13"
     },
     {
       id: "biobuzz-cm-tu13", name: "2026–2027 FIRST Tech Challenge Competition Manual (BIOBUZZ)", season: "2026–27 BIOBUZZ",
       version: "TU13 (cover reads “Version: TU13”)", revision: "Not identified",
-      teamUpdate: "13 — taken from the cover label; the separate Team Update 13 post was not provided",
+      teamUpdate: "13",
       published: "Not printed in the document", fileDate: "2026-12-10", uploaded: "2026-12-13", type: "Competition Manual (175 pages)",
       source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU12 · 13 Dec 2026", status: "Latest"
     }
@@ -828,7 +853,7 @@ window.GF_BLOG = {
       summary: "We compared TU13 with TU12 word by word. Every rule, point value and penalty is the same. One missing heading is back, so two section numbers moved.",
       sourceDoc: "biobuzz-cm-tu13", compareWith: "biobuzz-cm-tu12", manualVersion: "TU13", teamUpdate: "13",
       sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"], ["FIRST Tech Challenge Q&A", "https://ftc-qa.firstinspires.org/"]],
-      related: ["a006", "a007", "a001"],
+      related: ["a008", "a006", "a001"],
       body: [
         ["p", "The newest BIOBUZZ Competition Manual is labelled “Version: TU13”. If you already follow TU12, nothing changes for your robot, your strategy or your scoring."],
         ["h", "What's changed"],
@@ -848,82 +873,152 @@ window.GF_BLOG = {
           "All robot construction rules."
         ]],
         ["h", "What should teams do?"],
-        ["ul", ["Download TU13 so you have the latest copy at your event.", "Coming from an older version? Read our week-by-week list of changes."]],
-        ["link", ["See every Team Update, week by week", "#post-biobuzz-team-updates-02-to-11"]],
-        ["note", "How we compared: we extracted the text of both PDFs and compared every word, then compared the pictures. TU13 has 4 more pages, but that is only layout. We did not have the separate Team Update 13 post, so anything announced only there is not covered."]
+        ["ul", ["Download TU13 so you have the latest copy at your event.", "Coming from an older version? Read our version-by-version list of changes."]],
+        ["link", ["See every version compared with the one before it", "#post-biobuzz-team-updates-02-to-11"]],
+        ["note", "How we compared: we extracted the text of both PDFs and compared every word, then compared the pictures. TU13 has 4 more pages, but that is only layout. Team Update 13 itself, dated 10 December 2026, says “No updates this week!”. It does not mention the heading."]
+      ]
+    },
+    {
+      id: "a008", slug: "biobuzz-tu12-against-tu11", featured: false,
+      title: "TU12 against TU11: one rule changed, G411 hoarding",
+      published: "2026-12-13", modified: "",
+      category: "FTC Rule Updates", tags: ["BIOBUZZ", "TU12", "G411", "Game strategy", "GARDEN"],
+      summary: "Team Update 12 only touched the hoarding rule. Scoring and carrying elements is fine. Blocking more than 8 in the GARDEN is not.",
+      sourceDoc: "biobuzz-tu12", compareWith: "biobuzz-tu11", docs: ["biobuzz-cm-tu12"], manualVersion: "TU12", teamUpdate: "12",
+      sources: [["Game and Season Materials (official page)", "https://ftc-resources.firstinspires.org/ftc/game"]],
+      related: ["a005", "a003", "a006"],
+      body: [
+        ["p", "Team Update 12 is dated 3 December 2026. Team Update 11 had no updates, so this is the first change after Team Update 10. TU13 keeps the same text."],
+        ["h", "What's changed"],
+        ["changes", [
+          { rule: "G411 · What is allowed",
+            prev: "Using your own NECTAR and/or POLLEN “for scoring” is not a violation.",
+            latest: "Using them for “typical offensive gameplay” is not a violation. Examples: elements scored in a FLOWER or HIVE, and elements CONTROLLED by your ROBOT.",
+            what: "The safe list is wider, and now has examples.",
+            impact: "Elements you have scored in a FLOWER or HIVE, or are carrying, are not hoarding.",
+            action: "Score and carry as normal." },
+          { rule: "G411 · The GARDEN",
+            prev: "Corralling more than 8 elements in a limited part of the FIELD and blocking access is likely STRATEGIC.",
+            latest: "The same, with the words “including the GARDEN” added.",
+            what: "The GARDEN is named.",
+            impact: "Blocking more than 8 elements in a GARDEN can cost a MAJOR FOUL and a YELLOW CARD.",
+            action: "Once more than 8 elements are in the GARDEN, do not park across it." }
+        ]],
+        ["note", "“What changed”, “Impact” and “Action” are our own words, not official FIRST guidance."]
+      ]
+    },
+    {
+      id: "a009", slug: "hive-height-corrected-30-6-inches", featured: false,
+      title: "Built from the V1 manual? Check your HIVE height",
+      published: "2026-12-13", modified: "",
+      category: "Robot Engineering", tags: ["BIOBUZZ", "HIVE", "Figure 9-10", "Team Update 01", "CAD"],
+      summary: "V1 printed the wrong gap under the HIVE. It is 30.6 in, not 25.5 in. Fix it in your CAD and practice field.",
+      sourceDoc: "biobuzz-tu01", compareWith: "biobuzz-cm-v1", docs: ["biobuzz-cm-tu13"], manualVersion: "TU13", teamUpdate: "01",
+      sources: [["Game and Season Materials (official page)", "https://ftc-resources.firstinspires.org/ftc/game"]],
+      related: ["a006", "a005"],
+      body: [
+        ["p", "Team Update 01, dated 17 September 2026, corrected one number in Figure 9-10. It is in a picture, so a text search will not find it."],
+        ["changes", [
+          { rule: "Figure 9-10 · Bottom of HIVE above TILES",
+            prev: "25.5 in (64.75 cm)",
+            latest: "30.6 in (77.70 cm)",
+            what: "A drawing correction. The other heights in the figure are the same: 53.5 in to the bottom of the HIVE opening and 65.6 in to the top.",
+            impact: "There is 5.1 in more room under the lowest CELL than V1 showed.",
+            action: "Check your CAD, your practice HIVE and any “can we drive under it” plans." }
+        ]],
+        ["note", "Our take: R105 lets a ROBOT expand to 29 in tall. That is too tall for the V1 number but fits under 30.6 in, with only about 1.6 in to spare. Field parts can be off by about 1 in, so test it on a real HIVE. A TIP also moves the CELLS."]
       ]
     },
     {
       id: "a006", slug: "biobuzz-team-updates-02-to-11", featured: false,
-      title: "BIOBUZZ Team Updates 02 to 11: what changed each week",
+      title: "BIOBUZZ: every version compared with the one before it",
       published: "2026-12-13", modified: "",
       category: "Team Updates", tags: ["BIOBUZZ", "Team Updates", "Rule changes", "G401", "G407", "G411", "G412", "G420", "G426", "R612"],
-      summary: "Every rule change from September to November, with its official date. Find the week you last read the manual and start from there.",
-      sourceDoc: "biobuzz-tu11", compareWith: "", docs: ["biobuzz-tu02", "biobuzz-tu03", "biobuzz-tu04", "biobuzz-tu05", "biobuzz-tu06", "biobuzz-tu07", "biobuzz-tu08", "biobuzz-tu09", "biobuzz-tu10"],
-      manualVersion: "TU13", teamUpdate: "02 to 11",
+      summary: "V1 to TU13, one step at a time, with the official dates. Find the version you last read and start from there.",
+      sourceDoc: "biobuzz-tu13", compareWith: "", docs: ["biobuzz-tu00", "biobuzz-tu01", "biobuzz-tu02", "biobuzz-tu03", "biobuzz-tu04", "biobuzz-tu05", "biobuzz-tu06", "biobuzz-tu07", "biobuzz-tu08", "biobuzz-tu09", "biobuzz-tu10", "biobuzz-tu11", "biobuzz-tu12"],
+      manualVersion: "TU13", teamUpdate: "00 to 13",
       sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"], ["FIRST Tech Challenge Q&A", "https://ftc-qa.firstinspires.org/"]],
-      related: ["a005", "a001", "a003"],
+      related: ["a005", "a008", "a009", "a007"],
       body: [
-        ["p", "FIRST posts Team Updates during the season. Everything below is already inside the TU13 manual. The dates are the ones printed on each update."],
-        ["h", "Team Update 02 · 24 September 2026"],
+        ["p", "FIRST posts a Team Update almost every week, and each one changes the version before it. Everything below is already inside the TU13 manual. The dates are the ones printed on each update."],
+        ["h", "V1 · Kickoff, 12 September 2026 (Team Update 00)"],
+        ["ul", [
+          "R503: the limit is 8 motors and 8 servos. The servo limit was reduced to 8.",
+          "R501: the WATTOS Stingray motor was added to the allowed list.",
+          "R105: new expansion limits for BIOBUZZ.",
+          "The rule restricting gamepads (last season's R903) was removed.",
+          "STRATEGIC became a defined term, used in many violations.",
+          "G202: follow the Competition Integrity Contract (CIC).",
+          "E510: do not heat or cool ROBOT components to gain an advantage.",
+          "The Structured Interview is now called the Initial Interview."
+        ]],
+        ["h", "TU01 against V1 · 17 September 2026"],
+        ["ul", [
+          "Figure 9-10: “Bottom of HIVE above TILES” was corrected from 25.5 in to 30.6 in (77.70 cm).",
+          "Section 13.3: up to two “representatives”, not “STUDENTS”, may ask the Head REFEREE about a ruling.",
+          "G204: an example now points to G427 instead of G426.",
+          "10.6.1: duplicated text was removed."
+        ]],
+        ["link", ["Check your HIVE height", "#post-hive-height-corrected-30-6-inches"]],
+        ["h", "TU02 against TU01 · 24 September 2026"],
         ["ul", [
           "G420: getting tangled with exposed wiring or a delicate intake in normal play is not likely a violation.",
           "G423 and G425: the penalty goes to the team the DRIVE TEAM member belongs to.",
           "G426: each HIVE TIP lets you enter one additional NECTAR. You do not have to enter it right away. NECTAR that leaves the FIELD can be re-entered at any time (see G427).",
           "Table 10-6: the examples that explain penalties were reworded."
         ]],
-        ["h", "Team Update 03 · 1 October 2026"],
+        ["h", "TU03 against TU02 · 1 October 2026"],
         ["ul", [
           "10.3.4 and G304: pre-load POLLEN placed on the TILES must be fully on your own side of the FIELD.",
           "The Outreach Terms and Definitions were updated for this season."
         ]],
-        ["h", "Team Update 04 · 8 October 2026"],
+        ["h", "TU04 against TU03 · 8 October 2026"],
         ["ul", [
           "Table 9-1: the sound at 1:00, when FLOWER ownership unlocks, is a “Chime”.",
           "The Judging Feedback Form, Judge Interview Question Bank and Escalation Guidelines were linked."
         ]],
-        ["h", "Team Update 05 · 15 October 2026"],
+        ["h", "TU05 against TU04 · 15 October 2026"],
         ["ul", [
           "G407: REPEATED CONTROL of 5 or more SCORING ELEMENTS is likely STRATEGIC, even with a “keep 4 and discard the rest” sorter.",
           "G408: REPEATED CONTROL of opponent NECTAR is likely STRATEGIC, even if a sorter puts it back.",
           "R403: small decorations and gaps in team numbers are okay if the number is readable from 12 ft at a quick glance.",
           "10.8.4: after the MATCH, the signal no longer mentions stopping ROBOTS. It starts FIELD reset and tells you to collect your ROBOT."
         ]],
-        ["h", "Team Update 06 · 22 October 2026"],
+        ["h", "TU06 against TU05 · 22 October 2026"],
         ["ul", [
           "G401: in AUTO you may press stop at your team's own discretion. The words about the Head REFEREE telling you to were removed.",
           "G402: two examples of disrupting AUTO were added: CONTROLLING elements on the opponent's side, and contacting an opponent ROBOT on their side.",
           "6.6.1: the Digital Animation Award, sponsored by WPI, was added. It is optional.",
           "Inspection Checklist version 26-27.2 was posted."
         ]],
-        ["h", "Team Update 07 · 29 October 2026"],
+        ["h", "TU07 against TU06 · 29 October 2026"],
         ["ul", [
           "G304: you may touch other POLLEN on the FIELD at setup, but it does not count as one of your 4 pre-loads.",
           "G412: a later out-of-control violation at the event now means DISABLED as well as a YELLOW CARD.",
           "G419: unplugging an opponent's battery or switching off their ROBOT is now listed as an example of a ROBOT no longer able to drive. The words “clearly results in a RED CARD” were removed."
         ]],
-        ["h", "Team Update 08 · 5 November 2026"],
+        ["h", "TU08 against TU07 · 5 November 2026"],
         ["ul", [
           "G405: an element that leaves the FIELD because a ROBOT blocked a shot is not a deliberate ejection.",
           "R612: slip rings and sliding contacts on critical power paths must be unmodified COTS parts.",
           "T402: a ROBOT can only be DISABLED for a rule violation. “ROBOT failure” was removed."
         ]],
-        ["h", "Team Update 09 · 12 November 2026"],
+        ["h", "TU09 against TU08 · 12 November 2026"],
         ["ul", [
           "G411: hoarding now has a number. You may not stop the other ALLIANCE from accessing more than 8 SCORING ELEMENTS. First a VERBAL WARNING; a MAJOR FOUL and YELLOW CARD if STRATEGIC.",
           "Field Mitigation Guide version 26-27.2 was posted."
         ]],
-        ["h", "Team Update 10 · 19 November 2026"],
+        ["h", "TU10 against TU09 · 19 November 2026"],
         ["ul", ["Table 10-3: Regional Championship ranking-point thresholds were set at 16 points, 4 TIPS and 7 TIPS."]],
         ["link", ["Why FIRST did not raise them", "#post-why-regional-rp-thresholds-did-not-go-up"]],
-        ["h", "Team Update 11 · 26 November 2026"],
+        ["h", "TU11 against TU10 · 26 November 2026"],
         ["ul", ["No updates."]],
-        ["h", "Changes that are not in Updates 02 to 11"],
-        ["ul", [
-          "G411: the TU12 manual explains more than Team Update 09 did. Elements scored in a FLOWER or HIVE, or held by your ROBOT, are typical offensive gameplay. The GARDEN is named as a place where corralling counts.",
-          "Section 13.3: “up to two STUDENTS” became “up to two representatives”."
-        ]],
-        ["note", "We did not have the separate posts for Team Updates 01, 12 and 13, so we cannot say which one made the last two changes. The bullets are our short summaries. The official manual always wins."]
+        ["h", "TU12 against TU11 · 3 December 2026"],
+        ["ul", ["G411: explains what is not hoarding, and names the GARDEN. This is the only rule change."]],
+        ["link", ["Read TU12 against TU11", "#post-biobuzz-tu12-against-tu11"]],
+        ["h", "TU13 against TU12 · 10 December 2026"],
+        ["ul", ["No rule changes. Two section numbers moved."]],
+        ["note", "Two versions are checked PDF against PDF: TU12 with V1, and TU13 with TU12. We do not have the manuals for the weeks in between, so for those steps we used the changes marked in each Team Update. The TU12 manual also fixes a wrong label in Figure 10-2 (a blue CELL was labelled red) that no Team Update mentions. The bullets are our short summaries. The official manual always wins."]
       ]
     },
     {
@@ -958,11 +1053,11 @@ window.GF_BLOG = {
       summary: "We compared the V1 and TU12 Competition Manuals line by line. Hoarding is now defined as 8 elements, sorting intakes get a warning, Regional Championship RP thresholds are set, and slip rings on power paths must be COTS.",
       sourceDoc: "biobuzz-cm-tu12", compareWith: "biobuzz-cm-v1", manualVersion: "TU12", teamUpdate: "12",
       sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"], ["FIRST Tech Challenge Q&A", "https://ftc-qa.firstinspires.org/"]],
-      related: ["a005", "a006", "a002", "a003", "a004"],
+      related: ["a005", "a006", "a009", "a002", "a003", "a004"],
       body: [
         ["p", "FIRST has published the BIOBUZZ Competition Manual labelled “Version: TU12”. This is the first manual we are tracking on this blog, so we compared it against the V1 manual from September, rule by rule, to find what actually changed for teams."],
         ["note", "How we compared: we extracted the text of both PDFs and compared every rule (175 in each version) and every paragraph. Page-number, layout and formatting differences were ignored. The TU12 PDF has no yellow highlights or strikethroughs, so changes made in earlier Team Updates are not marked in the document itself. The rule text below is summarised; the official PDF is the final authority."],
-        ["note", "Update, 13 December 2026: we added three smaller changes we had missed (G401, G419 and Section 10.8.4). They are at the end of the list."],
+        ["note", "Update, 13 December 2026: we added three smaller changes we had missed (G401, G419 and Section 10.8.4) and one corrected HIVE height in Figure 9-10. They are at the end of the list."],
         ["h", "What's new"],
         ["ul", [
           "Regional Championship ranking-point thresholds are now set: SWARM 16 points, POLLINATOR 1 at 4 TIPS, POLLINATOR 2 at 7 TIPS (Table 10-3). FIRST Championship is still TBA.",
@@ -1082,7 +1177,13 @@ window.GF_BLOG = {
             latest: "A signal starts field reset and prompts DRIVE TEAMS to retrieve their robots.",
             what: "The words about stopping robots were removed.",
             impact: "No change to when you may collect your robot.",
-            action: "Wait for the signal before you go in." }
+            action: "Wait for the signal before you go in." },
+          { rule: "Figure 9-10 · Bottom of HIVE above TILES",
+            prev: "25.5 in (64.75 cm)",
+            latest: "30.6 in (77.70 cm)",
+            what: "A wrong number in the drawing was corrected (Team Update 01).",
+            impact: "There is more room under the lowest CELL than V1 showed.",
+            action: "Check your CAD and your practice HIVE." }
         ]],
         ["h", "Why it matters"],
         ["p", "Most of these changes turn judgement calls into clear numbers (8 elements for hoarding, 4 elements for control) and close loopholes that sorting intakes could have used. Teams that built a sort-and-eject intake, or plan GARDEN-heavy defence, are the most affected."],
@@ -1221,13 +1322,14 @@ let PV="Previous version",LV="Latest version";function block(b){const t=b[0],v=b
  if(t==="link")return '<a class="blink" href="'+esc(v[1])+'">'+esc(v[0])+' →</a>';
  if(t==="changes")return v.map(c=>'<div class="bch"><h4>'+esc(c.rule)+'</h4><div class="bcmp"><div class="o"><small>'+esc(PV)+'</small>'+esc(c.prev)+'</div><div class="n"><small>'+esc(LV)+'</small>'+esc(c.latest)+'</div></div><div class="bchx"><div><small>What changed</small>'+esc(c.what)+'</div><div><small>Impact</small>'+esc(c.impact)+'</div><div><small>Action</small>'+esc(c.action)+'</div></div></div>').join("");
  return ""}
+const vn=d=>d.version==="—"?"TU"+d.teamUpdate:"Manual "+d.version.split(" (")[0];
 function article(slug){const B=data();const p=B&&B.POSTS.find(x=>x.slug===slug);
  if(!p){V.innerHTML='<div class="bart"><a class="bback" href="#blog">← All updates</a><div class="bempty">That article was not found.</div></div>';return}
  const d=docOf(p.sourceDoc),c=docOf(p.compareWith);
  let h='<article class="bart"><a class="bback" href="#blog">← All updates</a>'+meta(p)+'<h1>'+esc(p.title)+'</h1>';
  h+='<div class="binfo"><div><small>Published</small><b>'+fmt(p.published)+'</b></div><div><small>Last updated</small><b>'+(p.modified?fmt(p.modified):"Not updated")+'</b></div><div><small>Category</small><b>'+esc(p.category)+'</b></div>'+
-  (d?'<div><small>Source document</small><b>'+esc(d.name)+'</b></div>':'')+'<div><small>Manual version</small><b>'+esc(p.manualVersion||"Version not identified")+'</b></div><div><small>Team Update</small><b>'+esc(p.teamUpdate||"None")+'</b></div>'+(c?'<div><small>Compared with</small><b>Manual '+esc(c.version)+'</b></div>':'')+'</div>';
- PV=c?'Previous · Manual '+c.version:'Previous';LV='Latest · Manual '+(p.manualVersion||'');h+='<div class="bbody">'+p.body.map(block).join("")+'</div>';
+  (d?'<div><small>Source document</small><b>'+esc(d.name)+'</b></div>':'')+'<div><small>Manual version</small><b>'+esc(p.manualVersion||"Version not identified")+'</b></div><div><small>Team Update</small><b>'+esc(p.teamUpdate||"None")+'</b></div>'+(c?'<div><small>Compared with</small><b>'+esc(vn(c))+'</b></div>':'')+'</div>';
+ PV=c?'Previous · '+vn(c):'Previous';LV='Latest · Manual '+(p.manualVersion||'');h+='<div class="bbody">'+p.body.map(block).join("")+'</div>';
  h+='<div class="btags">'+p.tags.map(t=>'<span>#'+esc(t)+'</span>').join("")+'</div>';
  h+='<div class="bsrc"><h2 style="font:400 26px Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 8px">Official sources</h2><ul>'+p.sources.map(s=>'<li><a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[0])+' ↗</a></li>').join("")+'</ul></div>';
  const rel=(p.related||[]).map(id=>B.POSTS.find(x=>x.id===id)).filter(Boolean);
