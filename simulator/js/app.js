@@ -464,7 +464,7 @@ export function boot(season) {
   /* ---------- modes ---------- */
   app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 
-  function stopFollower() { if (state.follower) { state.follower.stop(); state.follower = null; } state.autoByPath = false; state.codeRun = null; }
+  function stopFollower() { if (state.follower) { state.follower.stop(); state.follower = null; } state.autoByPath = false; state.codeRun = null; state.pathTime = null; }
 
   function setMode(mode, opts = {}) {
     stopFollower();
@@ -592,11 +592,15 @@ export function boot(season) {
     };
     bindAlliance(panel, () => { resetField({ preload: false }); renderPathPanel(); });
     const speed = q('speed');
-    speed.oninput = () => { speed.nextElementSibling.textContent = Math.round(speed.value * 100) + '%'; if (state.follower) state.follower.speed = +speed.value; };
+    speed.oninput = () => { speed.nextElementSibling.textContent = Math.round(speed.value * 100) + '%'; state.codeSpeed = +speed.value; if (state.follower) state.follower.speed = +speed.value; if (state.codeRun) state.codeRun.speed = +speed.value; };
+    speed.value = state.codeSpeed || 0.7; speed.nextElementSibling.textContent = Math.round(speed.value * 100) + '%';
+    q('rate').value = String(state.timeScale);
     q('rate').onchange = () => { state.timeScale = +q('rate').value; };
     q('play').onclick = () => playPath(+speed.value);
     q('pause').onclick = () => {
-      const f = state.follower; if (!f) return;
+      const f = state.follower, run = state.codeRun;
+      if (!f && run) { run.paused = !run.paused; q('pause').textContent = run.paused ? '▶ Resume' : '❚❚ Pause'; return; } // paused during a wait
+      if (!f) return;
       if (f.state === 'running') { f.pause(); state.userPausedPath = true; q('pause').textContent = '▶ Resume'; }
       else if (f.state === 'paused') { f.resume(); state.userPausedPath = false; q('pause').textContent = '❚❚ Pause'; }
     };
@@ -618,7 +622,64 @@ export function boot(season) {
 
   /* ---------- path code (Pedro Pathing / Road Runner) ---------- */
   const codeGroup = new THREE.Group(); scene.add(codeGroup);
-  let codeParsed = null;
+  let codeParsed = null, codeKey = null;
+  const codeText = () => store.get('pathcode:' + season.id, '') || '';
+  function loadCode(text = codeText(), rot = +(store.get('rrrot:' + season.id, 0) || 0)) {
+    const key = rot + '|' + text;
+    if (codeParsed && codeKey === key) return codeParsed; // keep the ticked chains
+    codeKey = key;
+    if (!text.trim()) return codeParsed = null;
+    const r = codeParsed = parsePedro(text, { rrRot: rot });
+    r.chains.forEach(c => {
+      if (c.error) return;
+      c.run = chainRunSteps(c);
+      // one continuous line for drawing; length counts movement only
+      c.samples = c.run.filter(st => st.samples).flatMap(st => st.samples);
+      c.len = c.run.reduce((a, st) => a + (st.samples ? st.samples[st.samples.length - 1].d : 0), 0);
+      c.waits = c.run.filter(st => st.wait).reduce((a, st) => a + st.wait, 0);
+    });
+    r.first = r.chains.find(c => c.used && c.run);
+    return r;
+  }
+  const runnable = () => { const r = loadCode(); return r ? r.chains.filter(c => c.used && c.run && c.run.length) : []; };
+  // the AUTO choice in Match and the 30-second challenge: drive, a saved path, or path code
+  const autoChoice = () => state.autoChoice ?? (runnable().length ? 'code' : '');
+  function autoPicker() {
+    const v = autoChoice();
+    return `<select data-auto aria-label="What runs in AUTO">
+        <option value="">Drive it myself (practice — real AUTO has no driver control)</option>
+        <option value="code" ${v === 'code' ? 'selected' : ''}>Run my auto code (Pedro Pathing or Road Runner)</option>
+        ${paths.map(p => `<option value="${p.id}" ${v === p.id ? 'selected' : ''}>Run saved path: ${esc(p.name)}</option>`).join('')}
+      </select>
+      <div class="auto-code" ${v === 'code' ? '' : 'hidden'}>
+        <textarea rows="6" spellcheck="false" wrap="off" class="code-in" placeholder="Paste your auto .java code here, and the file with its poses…"></textarea>
+        <div class="row wrap"><button data-ac="files">Add .java files…</button><button data-ac="clear" class="ghost">Clear</button></div>
+        <input type="file" accept=".java,.kt,.txt" multiple hidden>
+        <p class="small" data-ac="msg"></p></div>`;
+  }
+  function bindAutoPicker() {
+    const sel = panel.querySelector('[data-auto]'), box = panel.querySelector('.auto-code'); if (!sel) return;
+    const ta = box.querySelector('textarea'), file = box.querySelector('input'), msg = box.querySelector('[data-ac="msg"]');
+    const show = () => {
+      const r = loadCode(), L = runnable();
+      msg.textContent = !r ? 'The robot follows the paths in your code. It does not run intake or shooter commands.'
+        : L.length ? `✓ ${L.length} path chain${L.length === 1 ? '' : 's'} ready, ${L.reduce((a, c) => a + c.len, 0).toFixed(0)} in. Untick chains or set the speed in "Draw a path".` : '⚠ ' + (r.errors[0] || 'No path found in this code.');
+    };
+    sel.onchange = () => { state.autoChoice = sel.value; box.hidden = sel.value !== 'code'; };
+    ta.value = codeText(); show();
+    let t = 0;
+    ta.oninput = () => { store.set('pathcode:' + season.id, ta.value); clearTimeout(t); t = setTimeout(show, 300); };
+    box.querySelector('[data-ac="files"]').onclick = () => file.click();
+    box.querySelector('[data-ac="clear"]').onclick = () => { ta.value = ''; ta.oninput(); };
+    file.onchange = async () => {
+      const texts = await Promise.all([...file.files].map(f => f.text().then(x => `// ===== ${f.name} =====\n${x}`)));
+      ta.value = (ta.value.trim() ? ta.value + '\n\n' : '') + texts.join('\n\n'); file.value = ''; ta.oninput();
+    };
+  }
+  function autoReady(choice) {
+    if (choice !== 'code' || runnable().length) return true;
+    toast('Paste auto code with at least one path first.', 'warn'); return false;
+  }
   function bindPathCode() {
     const q = s => panel.querySelector(`[data-pc="${s}"]`);
     const ta = q('code'), out = panel.querySelector('.pc-result'), file = q('file');
@@ -631,7 +692,7 @@ export function boot(season) {
       ta.value = (ta.value.trim() ? ta.value + '\n\n' : '') + texts.join('\n\n');
       file.value = ''; ta.oninput(); read();
     };
-    q('clear').onclick = () => { ta.value = ''; ta.oninput(); codeParsed = null; drawCode(); out.innerHTML = ''; };
+    q('clear').onclick = () => { ta.value = ''; store.set('pathcode:' + season.id, ''); codeParsed = null; codeKey = null; drawCode(); out.innerHTML = ''; };
     q('read').onclick = () => read();
     const rr = q('rrrot');
     rr.value = String(store.get('rrrot:' + season.id, 0) || 0);
@@ -640,16 +701,8 @@ export function boot(season) {
     function read() {
       store.set('pathcode:' + season.id, ta.value);
       if (!ta.value.trim()) { out.innerHTML = '<p class="small">Paste some code first.</p>'; return; }
-      const r = codeParsed = parsePedro(ta.value, { rrRot: +rr.value });
+      const r = loadCode(ta.value, +rr.value);
       panel.querySelector('.pc-rr').hidden = r.kind === 'pedro';
-      r.chains.forEach(c => {
-        if (c.error) return;
-        c.run = chainRunSteps(c);
-        // one continuous line for drawing; length counts movement only
-        c.samples = c.run.filter(st => st.samples).flatMap(st => st.samples);
-        c.len = c.run.reduce((a, st) => a + (st.samples ? st.samples[st.samples.length - 1].d : 0), 0);
-        c.waits = c.run.filter(st => st.wait).reduce((a, st) => a + st.wait, 0);
-      });
       const ok = r.chains.filter(c => !c.error);
       out.innerHTML = `
         ${r.errors.map(e => `<div class="warnbox">${esc(e)}</div>`).join('')}
@@ -679,17 +732,23 @@ export function boot(season) {
       dot.rotation.x = -Math.PI / 2; dot.position.set(e.x, 0.75, e.z); codeGroup.add(dot);
     }
   }
-  function runCode(speed) {
-    const list = codeParsed ? codeParsed.chains.filter(c => c.used && c.run) : [];
-    if (!list.length) return toast('Tick at least one path chain.', 'warn');
+  // put the robot at the code's start and begin; used by Draw a path and by AUTO
+  function startCode(list, speed) {
     const steps = list.flatMap(c => c.run.map((st, k) => ({ ...st, chain: c, first: k === 0 })));
+    const f = list[0].samples[0], held = robot.held.slice();
+    if (f && list[0] !== codeParsed.first) robot.setPose(f.x, f.z, f.h);
+    else { const st = codeParsed.start, p = toSim(st.x, st.y); robot.setPose(p.x, p.z, headingToSim(st.h)); }
+    robot.held = held;
+    state.codeRun = { list, steps, i: -1, speed, clock: 0, collisions: 0, wait: 0, paused: false };
+    nextCodeChain();
+  }
+  function runCode(speed) {
+    const list = runnable();
+    if (!list.length) return toast('Tick at least one path chain.', 'warn');
     stopFollower();
     resetField({ preload: false });
-    const s = codeParsed.start, p = toSim(s.x, s.y);
-    robot.setPose(p.x, p.z, headingToSim(s.h));
+    startCode(list, speed);
     if (rules.preload) rules.preload(robot);
-    state.codeRun = { list, steps, i: -1, speed, elapsed: 0, collisions: 0, wait: 0 };
-    nextCodeChain();
     state.userPausedPath = false;
     editor.active = false;
     if (rig.mode === 'top') setCamera(settings.camera === 'top' ? 'third' : settings.camera);
@@ -698,11 +757,11 @@ export function boot(season) {
   // start the next step of a code run: a path to follow, or a wait (Road Runner waitSeconds)
   function nextCodeChain() {
     const run = state.codeRun;
-    if (state.follower) { run.elapsed += state.follower.elapsed; run.collisions += state.follower.collisions; }
+    if (state.follower) { run.collisions += state.follower.collisions; }
     run.i++;
     const st = run.steps[run.i];
     if (st.first) toast(`Following ${st.chain.name} (${run.list.indexOf(st.chain) + 1}/${run.list.length})`, 'info', 1200);
-    if (st.wait != null) { state.follower = null; run.wait = st.wait; run.elapsed += st.wait; return; }
+    if (st.wait != null) { state.follower = null; run.wait = st.wait; return; }
     state.follower = new PathFollower(robot, st.samples, { speed: run.speed });
     state.follower.onCollision = what => { toast(`Collision warning: robot hit ${what}.`, 'bad', 1800); sfx.bump(); };
   }
@@ -726,25 +785,24 @@ export function boot(season) {
 
   /* ---------- match mode ---------- */
   function renderMatchPanel() {
-    const own = paths;
     panel.innerHTML = `<h2>Match</h2>
       <p class="hint">AUTO ${season.timing.auto} s → ${season.timing.transition} s transition → TELEOP ${fmtTime(season.timing.teleop)}, with ${esc(season.name)} scoring for one robot on your alliance.</p>
       ${allianceSelect()}
-      <label>AUTO period <select data-auto>
-        <option value="">Drive it myself (practice — real AUTO has no driver control)</option>
-        ${own.map(p => `<option value="${p.id}">Run saved path: ${esc(p.name)}</option>`).join('')}
-      </select></label>
-      ${own.length ? '' : '<p class="small">Tip: draw a path in "Draw a path" mode to run a real autonomous routine here.</p>'}
+      <label>AUTO period</label>
+      ${autoPicker()}
       <button class="primary big" data-go>START MATCH</button>
       <div class="breakdown"></div>`;
-    bindAlliance(panel, () => { resetField(); renderMatchPanel(); });
+    bindAutoPicker();
+    bindAlliance(panel, () => setMode('match')); // a new alliance starts over, so no old clock keeps running
     panel.querySelector('[data-go]').onclick = () => startMatch(panel.querySelector('[data-auto]').value);
   }
 
   function startMatch(pathId) {
+    if (!autoReady(pathId)) return;
+    stopFollower();
     resetField();
-    match.reset('match');
-    state.matchPath = pathId ? paths.find(p => p.id === pathId) : null;
+    match.reset('match'); state.firedCues = null;
+    state.matchPath = pathId === 'code' ? 'code' : pathId ? paths.find(p => p.id === pathId) : null;
     match.period = 'COUNTDOWN'; match.countdown = 3; match.running = true;
     panel.querySelector('[data-go]').disabled = true;
     robot.frozen = true;
@@ -753,7 +811,10 @@ export function boot(season) {
   function beginAuto() {
     match.period = 'AUTO'; match.t = 0; robot.frozen = false; sfx.start();
     state.autoByPath = false;
-    if (state.matchPath) {
+    if (state.matchPath === 'code') {
+      const list = runnable();
+      if (list.length) { drawCode(); startCode(list, state.codeSpeed || 0.7); state.autoByPath = true; }
+    } else if (state.matchPath) {
       const samples = state.matchPath.waypoints.length >= 2 ? samplePath(state.matchPath) : null;
       if (samples) {
         const w0 = state.matchPath.waypoints[0];
@@ -812,21 +873,24 @@ export function boot(season) {
         const p = prog[`${season.id}:${c.id}`];
         const best = p && p.best != null ? (c.metric === 'time' ? `best ${(-p.best).toFixed(2)} s` : `best ${p.best} pts`) : 'not completed yet';
         return `<div class="chal ${selected === c.id ? 'sel' : ''}"><h3>${esc(c.name)}</h3><p class="small">${esc(c.desc)}</p>
-          ${c.id === 'auto' ? `<select data-cpath><option value="">Drive it myself (practice)</option>${paths.map(p => `<option value="${p.id}">Path: ${esc(p.name)}</option>`).join('')}</select>` : ''}
+          ${c.id === 'auto' ? autoPicker() : ''}
           <div class="row"><button class="primary" data-ch="${c.id}">Start</button><span class="small">${p && p.done ? '✓ ' : ''}${best}</span></div></div>`;
       }).join('')}
       ${doc ? (() => { const p = prog[`${season.id}:custom:${doc.id}`]; return `<div class="chal"><h3>Your scenario: ${esc(doc.name)}</h3><p class="small">${esc(SCENARIO_TYPES[doc.scenario.type])}${doc.scenario.type !== 'free' ? ` · limit ${doc.scenario.timeLimit} s` : ''}${doc.scenario.type === 'target' ? ` · target ${doc.scenario.target} pts` : ''}${doc.scenario.notes ? ' · ' + esc(doc.scenario.notes) : ''}</p>
         <div class="row"><button class="primary" data-scn>Start</button><span class="small">${p && p.best != null ? (p.metric === 'time' ? `best ${(-p.best).toFixed(2)} s` : `best ${p.best} pts`) : 'not completed yet'}</span></div></div>`; })() : ''}</div>`;
-    bindAlliance(panel, () => { resetField(); renderChallengePanel(selected); });
-    panel.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => startChallenge(b.dataset.ch, panel.querySelector('[data-cpath]')?.value));
+    bindAutoPicker();
+    bindAlliance(panel, () => setMode('challenge', { challenge: selected }));
+    panel.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => startChallenge(b.dataset.ch, panel.querySelector('[data-auto]')?.value));
     const scn = panel.querySelector('[data-scn]'); if (scn) scn.onclick = () => startScenario();
   }
 
   function startChallenge(id, pathId) {
+    if (id === 'auto' && !autoReady(pathId)) return;
+    state.firedCues = null;
     stopFollower();
     resetField();
     const def = challengeById(id);
-    const c = state.challenge = { def, t: 0, done: false, penalties: 0, idx: 0, lastHit: -9 };
+    const c = state.challenge = { def, pathId, t: 0, done: false, penalties: 0, idx: 0, lastHit: -9 };
     while (challengeGroup.children.length) challengeGroup.remove(challengeGroup.children[0]);
     challengeGroup.visible = true;
     match.reset('free');
@@ -840,7 +904,7 @@ export function boot(season) {
     if (id === 'blitz') { match.reset('match'); match.period = 'TELEOP'; match.t = season.timing.teleop - 60; match.running = true; match.blitz = true; }
     if (id === 'auto') {
       match.reset('match'); match.period = 'AUTO'; match.t = 0; match.running = true; match.autoOnly = true;
-      state.matchPath = pathId ? paths.find(p => p.id === pathId) : null;
+      state.matchPath = pathId === 'code' ? 'code' : pathId ? paths.find(p => p.id === pathId) : null;
       beginAuto();
     }
     if (id === 'park') {
@@ -885,7 +949,7 @@ export function boot(season) {
       addBoardEntry({ season: season.id, kind: def.id === 'custom' ? 'custom:' + doc.id : def.id, label: def.name, name, score: def.metric === 'time' ? Math.max(0, Math.round(1000 - result.time * 10)) : result.points, time: result.time, metric: def.metric, alliance: state.alliance });
       toast('Saved to this browser\'s leaderboard.', 'ok'); m.close();
     });
-    body.querySelector('[data-again]').onclick = () => { m.close(); if (def.id === 'custom') startScenario(); else startChallenge(def.id); };
+    body.querySelector('[data-again]').onclick = () => { m.close(); if (def.id === 'custom') startScenario(); else startChallenge(def.id, c.pathId); };
   }
 
   function stepChallenge(dt) {
@@ -934,13 +998,15 @@ export function boot(season) {
       sc.textContent = c.scenario.type === 'target' ? `${match.total}/${c.scenario.target} pts` : `${match.total} pts`;
     } else if (state.mode === 'build') {
       per.textContent = 'FIELD BUILDER'; clock.textContent = doc ? `${doc.objects.length} obj` : 'OFFICIAL'; sc.textContent = state.dirty ? 'unsaved' : doc ? 'saved' : '';
-    } else if (c && !match.running) {
+    } else if (c && (match.kind === 'free' || !match.running)) {
       per.textContent = c.def.name.toUpperCase();
       clock.textContent = c.def.id === 'park' ? fmtTime(20 - c.t) : c.t.toFixed(1) + ' s';
       sc.textContent = c.def.id === 'sprint' ? `${c.idx}/${c.points.length}` : '';
     } else if (match.kind === 'free') {
-      per.textContent = state.mode === 'path' ? (state.follower ? `PATH ${state.follower.state.toUpperCase()}` : 'PATH EDITOR') : 'FREE DRIVE';
-      clock.textContent = '—';
+      per.textContent = state.mode === 'path' ? (state.follower ? `PATH ${state.follower.state.toUpperCase()}` : state.codeRun ? 'PATH WAITING' : 'PATH EDITOR') : 'FREE DRIVE';
+      const run = state.codeRun, f = state.follower;
+      const pt = state.mode !== 'path' ? null : run ? run.clock : state.pathTime ?? (f ? f.elapsed : null);
+      clock.textContent = pt == null ? '—' : pt.toFixed(1) + ' s';
       sc.textContent = `${match.total} practice pts`;
     } else {
       per.textContent = match.period === 'COUNTDOWN' ? 'GET READY' : match.blitz ? 'BLITZ' : match.period;
@@ -1019,9 +1085,9 @@ export function boot(season) {
       layer.periodEnd('AUTO');
       sfx.periodEnd();
       if (match.autoOnly) { robot.frozen = true; match.running = false; finishChallenge({ points: match.total }); return; }
-      match.period = 'TRANSITION'; match.t = 0; robot.frozen = true;
+      match.period = 'TRANSITION'; match.t -= T.auto; robot.frozen = true;
     } else if (match.period === 'TRANSITION' && match.t >= T.transition) {
-      match.period = 'TELEOP'; match.t = 0; robot.frozen = false; sfx.teleop();
+      match.period = 'TELEOP'; match.t -= T.transition; robot.frozen = false; sfx.teleop();
       state.firedCues = new Set();
     } else if (match.period === 'TELEOP') {
       const left = T.teleop - match.t;
@@ -1061,14 +1127,15 @@ export function boot(season) {
 
   function step(dt) {
     if (dbg) drawDebug();
-    codeGroup.visible = state.mode === 'path';
+    codeGroup.visible = state.mode === 'path' || !!(state.autoByPath && state.codeRun);
     // a path that is blocked (e.g. pushing into the GATE or a wall) moves on after the stuck
     // time-out, like Pedro's path end timeout does on the real robot
-    if (state.codeRun && !state.follower && state.codeRun.wait > 0) {
+    if (state.codeRun && !state.codeRun.paused && !(state.follower && state.follower.state === 'paused')) state.codeRun.clock += dt;
+    if (state.codeRun && !state.follower && !state.codeRun.paused) {
       state.codeRun.wait -= dt;
       if (state.codeRun.wait <= 0) {
         if (state.codeRun.i < state.codeRun.steps.length - 1) nextCodeChain();
-        else { toast(`Code paths finished: ${state.codeRun.list.length} chains in ${state.codeRun.elapsed.toFixed(1)} s.`, 'ok', 4000); state.codeRun = null; }
+        else { state.pathTime = state.codeRun.clock; toast(`Code paths finished: ${state.codeRun.list.length} chain${state.codeRun.list.length === 1 ? '' : 's'} in ${state.codeRun.clock.toFixed(1)} s${state.codeRun.clock > season.timing.auto ? `, longer than the ${season.timing.auto} s AUTO` : ''}.`, 'ok', 4000); state.codeRun = null; }
       }
     }
     if (state.codeRun && state.follower && state.follower.state === 'stopped' && state.follower.stuck) {
@@ -1081,15 +1148,15 @@ export function boot(season) {
       const run = state.codeRun;
       if (run.i < run.steps.length - 1) nextCodeChain();
       else {
-        run.elapsed += state.follower.elapsed; run.collisions += state.follower.collisions;
-        toast(`Code paths finished: ${run.list.length} chain${run.list.length === 1 ? '' : 's'} in ${run.elapsed.toFixed(1)} s with ${run.collisions} collision warning${run.collisions === 1 ? '' : 's'}${run.blocked ? ` and ${run.blocked} blocked path${run.blocked === 1 ? '' : 's'}` : ''}.`, 'ok', 4000);
+        run.collisions += state.follower.collisions; state.pathTime = run.clock;
+        toast(`Code paths finished: ${run.list.length} chain${run.list.length === 1 ? '' : 's'} in ${run.clock.toFixed(1)} s${run.clock > season.timing.auto ? ` (longer than the ${season.timing.auto} s AUTO)` : ''} with ${run.collisions} collision warning${run.collisions === 1 ? '' : 's'}${run.blocked ? ` and ${run.blocked} blocked path${run.blocked === 1 ? '' : 's'}` : ''}.`, 'ok', 4000);
         state.follower.state = 'finished'; state.codeRun = null;
       }
     }
     if (state.follower && state.follower.state === 'running') state.follower.update(dt);
     else if (!state.follower || state.follower.state !== 'running') {
       const inp = mergeInput();
-      const drivingAllowed = !robot.frozen && !(state.mode === 'path' && !state.follower) && !(state.challenge && state.challenge.done) && !(state.follower && state.follower.state === 'paused');
+      const drivingAllowed = !robot.frozen && !(match.kind === 'match' && match.period === 'AUTO' && state.autoByPath) && !(state.mode === 'path' && !state.follower) && !(state.challenge && state.challenge.done) && !(state.follower && state.follower.state === 'paused');
       robot.cmd = drivingAllowed ? inp : { fwd: 0, strafe: 0, turn: 0, brake: true };
       if (state.follower && state.follower.state === 'done' && match.kind === 'free') {
         toast(`Path finished in ${state.follower.elapsed.toFixed(1)} s with ${state.follower.collisions} collision warning${state.follower.collisions === 1 ? '' : 's'}.`, 'ok', 4000);
@@ -1112,13 +1179,15 @@ export function boot(season) {
   }
 
   /* ---------- loop ---------- */
-  let last = performance.now(), acc = 0;
+  let last = performance.now();
   function frame(now) {
     requestAnimationFrame(frame);
-    let dt = Math.min(0.05, (now - last) / 1000);
-    if (settings.performance) { acc += dt; if (acc < 1 / 31) return; dt = Math.min(0.05, acc); acc = 0; }
+    const real = Math.max(0, (now - last) / 1000);
+    if (settings.performance && real < 1 / 31) return;
     last = now;
-    if (!state.paused) step(dt * state.timeScale);
+    const dt = Math.min(0.05, real);
+    // the match clock follows real time: a slow frame is simulated in several small steps
+    if (!state.paused) for (let left = Math.min(1.5, real) * (state.mode === 'path' ? state.timeScale : 1); left > 1e-4 && !state.paused; left -= 0.05) step(Math.min(0.05, left));
     else { pollPad(); robot.mech = { lift: 0, arm: 0 }; } // keep detecting the pause/start button
     rig.update(dt, robot);
     renderer.render(scene, rig.camera);

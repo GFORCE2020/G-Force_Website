@@ -314,3 +314,7 @@ button.sm { padding: 4px 9px; font-size: 11px; }
 .dv-dev span { background: #0d0d0c; border-radius: 99px; padding: 4px 10px; font-size: 12px; }
 /* dev debug overlay on season pages */
 .dbg-overlay { position: fixed; right: 10px; bottom: 10px; z-index: 900; background: rgba(0,0,0,.82); border: 1px solid var(--acc); border-radius: 12px; padding: 8px 10px; font: 12px/1.45 ui-monospace, Consolas, monospace; color: #e8ffd0; white-space: pre; pointer-events: none; }
+
+.auto-code[hidden]{display:none}
+.auto-code{margin:8px 0}
+.auto-code .code-in{width:100%}

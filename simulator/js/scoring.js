@@ -148,6 +148,8 @@ export class Match {
     this.running = kind === 'free';
     this.flags = {};
     this.countdown = 0;
+    this.blitz = false;        // 60-second challenge
+    this.autoOnly = false;     // 30-second AUTO challenge
   }
 
   get total() { return this.log.reduce((a, e) => a + e.pts, 0); }
