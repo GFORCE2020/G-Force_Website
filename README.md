@@ -28,9 +28,9 @@ We started in 2017 as a *FIRST* LEGO League team and moved up to FTC in 2020. Ei
 | Outreach | Yashica |
 | Media | Krisha |
 
-**Team:** Neev, Kiyara, Arnav N, Arnav S, Medhansh, Arhaan G, Arhaan S, Eva, Vihaan, Manay, Yashica, Krisha, Krishang, Deyaan, Vedant, Aanya
+**Team:** Neev, Kiyara, Aarnav N, Aarnav S, Medhansh, Arhaan G, Arhaan S, Eva, Vihaan, Manay, Yashica, Krisha, Krishang, Deyaan, Vedant, Aanya
 
-**Electronics:** Vihaan (lead), Vedant, Eva, Krishang, Kiyara, Arnav N
+**Electronics:** Vihaan (lead), Vedant, Eva, Krishang, Kiyara, Aarnav N
 
 ### Recent seasons
 
