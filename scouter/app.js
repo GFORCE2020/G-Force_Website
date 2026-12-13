@@ -110,7 +110,7 @@ function main(me) {
     if (!room) return;
     const mine = room; // a late message from a room we just left must not land in the new one
     sync = createSync({
-      room, devId, all: () => Object.values(recs),
+      secret: 'room|' + room, devId, all: () => Object.values(recs),
       info: () => ({ n: who(), team: me.team, dev: DEV }),
       onRecord: r => mine === room && merge(r),
       onStatus: (u, n) => { if (mine !== room) return; up = u; status(n); if (!$('#v-sync').hidden) renderSync(); },
@@ -124,14 +124,15 @@ function main(me) {
   }
   function setRoom(code, bring) {
     clearTimeout(saveT); saveRecs();
-    const mine = Object.values(recs);
+    const mine = Object.values(recs), was = room;
     if (sync) { sync.close(); sync = null; }
     for (const k of Object.keys(recs)) delete recs[k];
     room = code; save('room', room);
     for (const r of Object.values(load(RKEY(room), {}))) { const c = clean(r); if (c) recs[c.id] = c; }
     if (bring) for (const r of mine) if (!recs[r.id] || recs[r.id].upd < r.upd) recs[r.id] = r;
     md = blankMatch(md); saveMDraft(); renderMatch(); /* a form opened from the other set of entries must not be saved into this one */
-    saveRecs(); connect(); renderSync(); renderTeams(); renderUs();
+    const kept = saveRecs(); if (bring && kept !== false && was !== room) try { localStorage.removeItem(LS + RKEY(was)); } catch (e) {} /* moved over, so no need for two copies in this browser */
+    connect(); renderSync(); renderTeams(); renderUs();
   }
   function paintMe() { $('#heroKick').textContent = [me.team ? `Team ${me.team} ${sisName(me.team)}`.trim() : 'Free for every FTC team', me.region].filter(Boolean).join(' · '); }
   connect(); paintMe();
@@ -684,10 +685,11 @@ function main(me) {
   $('#uChange').onclick = () => { setTeam(''); $('#uNum').focus(); };
   /* rooms */
   const bringQ = () => { const n = live('m').length + live('p').length; return !!n && confirm(`Add the ${n} entr${n === 1 ? 'y' : 'ies'} saved on this device to the room too?\n\nOK = add them. Cancel = keep them only on this device.`); };
-  $('#rNew').onclick = () => { setRoom(newRoom(), bringQ()); toast('Room made. Type its code on your other devices.'); };
+  $('#rNew').onclick = () => { setRoom(newRoom(), true); toast('Room made. Everything on this device is in it too.'); };
+  $('#rAgain').onclick = () => { if (!confirm('Make a new code? Everything here is copied to the new room. Then type the new code on your other devices. The old room still works for anyone who has the old code.')) return; setRoom(newRoom(), true); toast('New code made. Your entries are in the new room.'); };
   function join(code) { if (!okRoom(code)) { toast('A room code has 8 letters and numbers', true); return; } if (code === room) return; setRoom(code, !room && bringQ()); toast('Joined room ' + code); }
   $('#rJoin').onsubmit = e => { e.preventDefault(); join(cleanRoom($('#rIn').value)); $('#rIn').value = ''; };
-  $('#rLeave').onclick = () => { if (!confirm('Leave this room? Its entries stay in the room. To come back, type the code again.')) return; setRoom('', false); toast('You left the room'); };
+  $('#rLeave').onclick = () => { if (!confirm('Leave this room? Its entries stay in the room, and a copy stays in this browser. To come back, type the code again.')) return; setRoom('', true); toast('You left the room. Your entries are still on this device.'); };
   $('#rLink').onclick = async () => { const u = location.origin + location.pathname + '#room=' + room; try { await navigator.clipboard.writeText(u); toast('Link copied. Send it only to your team.'); } catch (e) { prompt('Copy this link:', u); } };
   const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };

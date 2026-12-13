@@ -1,7 +1,7 @@
 // app.js — G-FORCE Scout for BIOBUZZ (2026–27). Match scouting and pit scouting by questions,
 // team summaries, an auto map, and live sync between all scouting devices.
 import { MATCH, PIT, QUICK, allQs } from './questions.js';
-import { createSync } from './sync.js';
+import { createSync, moveOld } from './sync.js';
 import { fieldView, compare, timelineOf } from './field.js';
 
 const LS = 'gforce-scout:';
@@ -75,7 +75,7 @@ function login() {
   $('#lForm').onsubmit = async e => {
     e.preventDefault();
     if (busy) return;
-    const name = $('#lName').value.trim(), code = $('#lCode').value, word = $('#lDev').value.trim();
+    const name = $('#lName').value.trim(), code = $('#lCode').value.trim(), pass = $('#lPass').value.trim(), word = $('#lDev').value.trim();
     const err = t => { $('#lMsg').textContent = t; };
     if (!name) return err('Type your name first.');
     if (!window.crypto || !crypto.subtle) return err('This browser is too old for the scouter.');
@@ -90,11 +90,11 @@ function login() {
     if (busy) return; busy = true;
     save('me', me);
     $('#lForm').reset(); box.hidden = true; $('#app').hidden = false;
-    main(me);
+    main(me, 'team|' + (code + '|' + pass).toLowerCase());
   };
 }
 
-function main(me) {
+function main(me, secret) { // secret: only in memory, it locks everything sent to the relays
   /* ---------- data ---------- */
   const recs = load('recs', {});
   let devId = load('dev', '');
@@ -144,7 +144,7 @@ function main(me) {
   function connect() {
     if (sync) sync.close();
     sync = createSync({
-      room: 'o' + CODE_FP.slice(0, 16), devId, all: () => Object.values(recs),
+      secret, devId, all: () => Object.values(recs),
       info: () => ({ n: me.name, team: me.team, reg: me.region, dev: DEV, os: OS, tab: curTab, admin: me.admin ? 1 : '', on: onSince }),
       onRecord: merge,
       onStatus: (u, n) => { up = u; status(n); },
@@ -160,6 +160,12 @@ function main(me) {
   }
   function blockScreen() { $('#blockedScr').hidden = !isBlocked(); }
   connect();
+  if (!load('moved', 0) && Date.now() < Date.UTC(2027, 0, 1)) moveOld({
+    room: 'o' + CODE_FP.slice(0, 16),
+    onRecord: r => { merge(r); const c = recs[r.id]; if (c) sync.put(c); },
+    onBlocked: b => { if (b.upd > (blocked.upd || 0)) { blocked = b; save('blocked', blocked); blockScreen(); } sync.setBlocked(blocked); },
+    has: r => sync.has(r), done: () => save('moved', 1),
+  });
   blockScreen();
   addEventListener('beforeunload', () => sync && sync.close());
   $('#whoName').textContent = me.name;

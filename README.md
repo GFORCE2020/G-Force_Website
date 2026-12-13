@@ -100,9 +100,9 @@ A free BIOBUZZ scouting tool for every FTC team. No login and nothing to install
 - **Pit:** a quick 15-question interview or the full list, a robot photo, and the team's autos (drawn on the field, or read from Pedro Pathing or Road Runner code).
 - **Teams:** everyone you scouted, ranked by average. Tap a team for the details.
 - **Us:** type your own team number, add your autos and run them next to another team's to see if they fit.
-- **Share:** entries stay on your device until you tap **Make a room**. Type the 8-character room code on your other devices and they all share the same entries. Anyone with the code can see and change them.
+- **Share:** entries stay on your device until you tap **Make a room**. Type the 8-character room code on your other devices and they all share the same entries. Anyone with the code can see and change them. **New code** copies everything to a new room.
 - **Data:** match and pit CSV, and a full backup you can import again. It saves offline and sends when you are back online.
-- **Privacy:** rooms go through the same three public relay servers as the scorer, which keep the latest copy of each entry. Don't type personal details. The full text is at the bottom of the **Share** tab.
+- **Privacy:** rooms go through the same three public relay servers as the scorer, which keep the latest copy of each entry. Entries are encrypted on your device with a key made from the room code, so only people with the code can read them. A copy also stays in your browser. Don't type personal details. The full text is at the bottom of the **Share** tab.
 
 ### View counts
 

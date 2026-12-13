@@ -7,10 +7,14 @@
 // when it connects it re-sends any entry a relay is missing, so the data heals itself even if a relay
 // forgets it. Deleting sends a small "deleted" marker so other devices drop the entry too.
 //
-// createSync({ room, devId, info, all, onRecord, onStatus, onPeers, onCtl, onBlocked })
+// Everything sent is encrypted with a key made from `secret` (see vault.js), which is never sent.
+//
+// createSync({ secret, devId, info, all, onRecord, onStatus, onPeers, onCtl, onBlocked })
 //   -> { put(rec), hello(), ctl(devId, cmd), clearCtl(), setBlocked(map), close() }
 // Presence: .../d/<device>  (who is online, kept while the page is open)
 // Control:  .../ctl/<device> (log out / block messages from the scouting lead), .../blocked (blocked devices)
+
+import { vault } from './vault.js';
 
 const ROOT = 'gforce19013/scout/biobuzz/';
 const BROKERS = [
@@ -85,14 +89,20 @@ function relay(o) {
 }
 
 export function createSync(opts) {
-  const room = String(opts.room || 'omotec').replace(/[^\w-]/g, '').slice(0, 40) || 'omotec';
-  const base = ROOT + room + '/';
+  let base = '', box = null, relays = [];
+  let out = Promise.resolve(), inn = Promise.resolve(); // locking and unlocking take a moment: keep messages in order
   const devId = opts.devId || Math.random().toString(36).slice(2, 10);
   const peers = {};            // devId -> presence info
   let closed = false;
 
   const hello = () => JSON.stringify({ ...(opts.info ? opts.info() : {}), at: Date.now() });
-  const status = () => opts.onStatus && opts.onStatus(relays.filter(r => r.up).length, relays.length);
+  const status = () => opts.onStatus && opts.onStatus(relays.filter(r => r.up).length, BROKERS.length);
+  const pub = (r, rest, text) => {
+    if (!r.up) return false;
+    if (!text) return r.pub(base + rest, '', true);
+    out = out.then(() => box.lock(rest, text)).then(s => r.pub(base + rest, s, true)).catch(() => {});
+    return true;
+  };
   const peersOut = () => {
     if (!opts.onPeers) return;
     const now = Date.now(), list = Object.entries(peers).filter(([, p]) => now - p.at < 100000).map(([id, p]) => ({ ...p, id, me: id === devId }));
@@ -100,8 +110,11 @@ export function createSync(opts) {
   };
 
   function onMsg(r, topic, payload) {
-    if (!topic.startsWith(base)) return;
+    if (closed || !topic.startsWith(base) || payload.length > 2000000) return;
     const rest = topic.slice(base.length);
+    inn = inn.then(async () => { const text = payload ? await box.open(rest, payload) : ''; if (!closed) take(r, rest, text); }).catch(() => {}); // not locked with our key: ignore it
+  }
+  function take(r, rest, payload) {
     if (rest.startsWith('d/')) {
       const id = rest.slice(2);
       if (!payload) delete peers[id]; else { try { const p = JSON.parse(payload); const o = {}; for (const k of ['n', 'team', 'reg', 'dev', 'os', 'tab', 'admin']) if (p[k] != null) o[k] = String(p[k]).slice(0, 40); o.at = Math.min(+p.at || 0, Date.now()); if (+p.on) o.on = Math.min(+p.on, Date.now()); peers[id] = o; } catch (e) {} }
@@ -113,7 +126,7 @@ export function createSync(opts) {
     if (!rest.startsWith('r/') || !payload) return;
     let rec; try { rec = JSON.parse(payload); } catch (e) { return; }
     if (!rec || typeof rec !== 'object' || rec.id !== rest.slice(2) || !+rec.upd) return;
-    r.seen.set(rec.id, rec.upd);
+    r.seen.set(rec.id, rec.upd); r.kept.set(rec.id, rec.upd);
     opts.onRecord && opts.onRecord(rec);
   }
 
@@ -121,36 +134,66 @@ export function createSync(opts) {
   function heal(r) {
     if (!r.up || closed) return;
     for (const rec of opts.all()) {
-      if ((r.seen.get(rec.id) || 0) < rec.upd) r.pub(base + 'r/' + rec.id, JSON.stringify(rec), true);
+      if ((r.seen.get(rec.id) || 0) < rec.upd) pub(r, 'r/' + rec.id, JSON.stringify(rec));
     }
   }
 
-  const relays = BROKERS.map(b => relay({
-    ...b, id: 'gfs-' + devId + '-' + Math.random().toString(36).slice(2, 6), sub: base + '#',
-    will: { topic: base + 'd/' + devId, payload: '' },
-    onUp: r => { status(); r.pub(base + 'd/' + devId, hello(), true); setTimeout(() => heal(r), 3000); },
-    onDown: () => status(),
-    onMsg,
-  }));
-  const beat = setInterval(() => { relays.forEach(r => r.pub(base + 'd/' + devId, hello(), true)); peersOut(); }, 30000);
+  vault(opts.secret).then(v => {
+    if (closed) return;
+    box = v; base = ROOT + v.room + '/';
+    relays = BROKERS.map(b => relay({
+      ...b, id: 'gfs-' + devId + '-' + Math.random().toString(36).slice(2, 6), sub: base + '#',
+      will: { topic: base + 'd/' + devId, payload: '' },
+      onUp: r => { r.kept = new Map(); status(); pub(r, 'd/' + devId, hello()); setTimeout(() => { inn = inn.then(() => heal(r)); }, 3000); },
+      onDown: () => status(),
+      onMsg,
+    }));
+  }).catch(() => status());
+  const beat = setInterval(() => { relays.forEach(r => pub(r, 'd/' + devId, hello())); peersOut(); }, 30000);
   status();
 
   return {
-    room,
     put(rec) {
       const s = JSON.stringify(rec);
       let sent = 0;
-      relays.forEach(r => { if (r.pub(base + 'r/' + rec.id, s, true)) { r.seen.set(rec.id, rec.upd); sent++; } });
+      relays.forEach(r => { if (pub(r, 'r/' + rec.id, s)) { r.seen.set(rec.id, rec.upd); sent++; } });
       return sent;
     },
-    hello() { relays.forEach(r => r.pub(base + 'd/' + devId, hello(), true)); },
-    ctl(id, cmd) { const m = JSON.stringify({ cmd, at: Date.now() }); return relays.filter(r => r.pub(base + 'ctl/' + id, m, true)).length; },
-    clearCtl() { relays.forEach(r => r.pub(base + 'ctl/' + devId, '', true)); },
-    setBlocked(map) { const m = JSON.stringify(map); return relays.filter(r => r.pub(base + 'blocked', m, true)).length; },
+    hello() { relays.forEach(r => pub(r, 'd/' + devId, hello())); },
+    ctl(id, cmd) { const m = JSON.stringify({ cmd, at: Date.now() }); return relays.filter(r => pub(r, 'ctl/' + id, m)).length; },
+    clearCtl() { relays.forEach(r => pub(r, 'ctl/' + devId, '')); },
+    setBlocked(map) { const m = JSON.stringify(map); return relays.filter(r => pub(r, 'blocked', m)).length; },
+    has: rec => relays.some(r => r.kept && (r.kept.get(rec.id) || 0) >= rec.upd), // a relay has sent it back to us, so it is really there
     upCount: () => relays.filter(r => r.up).length,
     close() {
       closed = true; clearInterval(beat);
-      relays.forEach(r => { r.pub(base + 'd/' + devId, '', true); r.close(); });
+      relays.forEach(r => { pub(r, 'd/' + devId, ''); r.close(); });
     },
   };
+}
+
+// One time per device: entries used to be sent unlocked, in a room anyone could work out. Bring them into the
+// locked room, and remove each old copy once a relay has confirmed the locked one.
+export function moveOld({ room, onRecord, onBlocked, has, done }) {
+  const base = ROOT + room + '/', found = new Map(); let blocked = null, ups = 0;
+  const relays = BROKERS.map(b => relay({
+    ...b, id: 'gfs-old-' + Math.random().toString(36).slice(2, 8), sub: base + '#', onUp: () => { ups++; },
+    onMsg: (r, topic, payload) => {
+      const rest = topic.slice(base.length); if (!topic.startsWith(base) || !payload) return;
+      let j; try { j = JSON.parse(payload); } catch (e) { return; }
+      if (!j || typeof j !== 'object') return;
+      if (rest === 'blocked') { if (!blocked || (+j.upd || 0) > blocked.upd) blocked = { ids: j.ids || {}, upd: +j.upd || 0 }; return; }
+      if (!rest.startsWith('r/') || j.id !== rest.slice(2) || !+j.upd) return;
+      const old = found.get(j.id); if (!old || old.upd < j.upd) found.set(j.id, j);
+    },
+  }));
+  let n = 0, moved = false;
+  const t = setInterval(() => {
+    n++;
+    if (!moved && n >= 8 && ups) { moved = true; found.forEach(r => onRecord(r)); if (blocked && blocked.upd) onBlocked(blocked); }
+    if (moved && n >= 14) found.forEach((r, id) => { if (has(r)) { relays.forEach(x => x.pub(base + 'r/' + id, '', true)); found.delete(id); } });
+    const all = moved && n >= 16 && !found.size;
+    if (all) relays.forEach(x => x.pub(base + 'blocked', '', true));
+    if (all || n > 90) { clearInterval(t); setTimeout(() => relays.forEach(x => x.close()), 1500); if (all) done(); }
+  }, 1000);
 }

@@ -7,9 +7,13 @@
 // when it connects it re-sends any entry a relay is missing, so the data heals itself even if a relay
 // forgets it. Deleting sends a small "deleted" marker so other devices drop the entry too.
 //
-// createSync({ room, devId, info, all, onRecord, onStatus, onPeers })
+// Everything sent is encrypted with a key made from `secret` (see vault.js), which is never sent.
+//
+// createSync({ secret, devId, info, all, onRecord, onStatus, onPeers })
 //   -> { put(rec), hello(), close() }
 // Presence: .../d/<device>  (who is online, kept while the page is open)
+
+import { vault } from '../scout/vault.js';
 
 const ROOT = 'gforce19013/scouter/biobuzz/'; // separate from the team's own scouter
 const BROKERS = [
@@ -84,14 +88,20 @@ function relay(o) {
 }
 
 export function createSync(opts) {
-  const room = String(opts.room || 'none').replace(/[^\w-]/g, '').slice(0, 40) || 'none';
-  const base = ROOT + room + '/';
+  let base = '', box = null, relays = [];
+  let out = Promise.resolve(), inn = Promise.resolve(); // locking and unlocking take a moment: keep messages in order
   const devId = opts.devId || Math.random().toString(36).slice(2, 10);
   const peers = {};            // devId -> presence info
   let closed = false;
 
   const hello = () => JSON.stringify({ ...(opts.info ? opts.info() : {}), at: Date.now() });
-  const status = () => opts.onStatus && opts.onStatus(relays.filter(r => r.up).length, relays.length);
+  const status = () => opts.onStatus && opts.onStatus(relays.filter(r => r.up).length, BROKERS.length);
+  const pub = (r, rest, text) => {
+    if (!r.up) return false;
+    if (!text) return r.pub(base + rest, '', true);
+    out = out.then(() => box.lock(rest, text)).then(s => r.pub(base + rest, s, true)).catch(() => {});
+    return true;
+  };
   const peersOut = () => {
     if (!opts.onPeers) return;
     const now = Date.now(), list = Object.entries(peers).filter(([, p]) => now - p.at < 100000).map(([id, p]) => ({ ...p, id, me: id === devId }));
@@ -99,18 +109,21 @@ export function createSync(opts) {
   };
 
   function onMsg(r, topic, payload) {
-    if (!topic.startsWith(base)) return;
+    if (closed || !topic.startsWith(base) || payload.length > 2000000) return;
     const rest = topic.slice(base.length);
+    inn = inn.then(async () => { const text = payload ? await box.open(rest, payload) : ''; if (!closed) take(r, rest, text); }).catch(() => {}); // not locked with our key: ignore it
+  }
+  function take(r, rest, payload) {
     if (rest.startsWith('d/')) {
       const id = rest.slice(2);
       if (!payload) delete peers[id]; else if (peers[id] || Object.keys(peers).length < 60) { try { const p = JSON.parse(payload); const o = {}; for (const k of ['n', 'team', 'dev']) if (p[k] != null) o[k] = String(p[k]).slice(0, 40); o.at = Math.min(+p.at || 0, Date.now()); if (+p.on) o.on = Math.min(+p.on, Date.now()); peers[id] = o; } catch (e) {} }
       peersOut();
       return;
     }
-    if (!rest.startsWith('r/') || !payload || payload.length > 600000) return;
+    if (!rest.startsWith('r/') || !payload) return;
     let rec; try { rec = JSON.parse(payload); } catch (e) { return; }
     if (!rec || typeof rec !== 'object' || rec.id !== rest.slice(2) || !+rec.upd) return;
-    r.seen.set(rec.id, rec.upd);
+    r.seen.set(rec.id, rec.upd); r.kept.set(rec.id, rec.upd);
     opts.onRecord && opts.onRecord(rec);
   }
 
@@ -118,33 +131,37 @@ export function createSync(opts) {
   function heal(r) {
     if (!r.up || closed) return;
     for (const rec of opts.all()) {
-      if ((r.seen.get(rec.id) || 0) < rec.upd) r.pub(base + 'r/' + rec.id, JSON.stringify(rec), true);
+      if ((r.seen.get(rec.id) || 0) < rec.upd) pub(r, 'r/' + rec.id, JSON.stringify(rec));
     }
   }
 
-  const relays = BROKERS.map(b => relay({
-    ...b, id: 'gfp-' + devId + '-' + Math.random().toString(36).slice(2, 6), sub: base + '#',
-    will: { topic: base + 'd/' + devId, payload: '' },
-    onUp: r => { status(); r.pub(base + 'd/' + devId, hello(), true); setTimeout(() => heal(r), 3000); },
-    onDown: () => status(),
-    onMsg,
-  }));
-  const beat = setInterval(() => { relays.forEach(r => r.pub(base + 'd/' + devId, hello(), true)); peersOut(); }, 30000);
+  vault(opts.secret).then(v => {
+    if (closed) return;
+    box = v; base = ROOT + v.room + '/';
+    relays = BROKERS.map(b => relay({
+      ...b, id: 'gfp-' + devId + '-' + Math.random().toString(36).slice(2, 6), sub: base + '#',
+      will: { topic: base + 'd/' + devId, payload: '' },
+      onUp: r => { r.kept = new Map(); status(); pub(r, 'd/' + devId, hello()); setTimeout(() => { inn = inn.then(() => heal(r)); }, 3000); },
+      onDown: () => status(),
+      onMsg,
+    }));
+  }).catch(() => status());
+  const beat = setInterval(() => { relays.forEach(r => pub(r, 'd/' + devId, hello())); peersOut(); }, 30000);
   status();
 
   return {
-    room,
     put(rec) {
       const s = JSON.stringify(rec);
       let sent = 0;
-      relays.forEach(r => { if (r.pub(base + 'r/' + rec.id, s, true)) { r.seen.set(rec.id, rec.upd); sent++; } });
+      relays.forEach(r => { if (pub(r, 'r/' + rec.id, s)) { r.seen.set(rec.id, rec.upd); sent++; } });
       return sent;
     },
-    hello() { relays.forEach(r => r.pub(base + 'd/' + devId, hello(), true)); },
+    hello() { relays.forEach(r => pub(r, 'd/' + devId, hello())); },
+    has: rec => relays.some(r => r.kept && (r.kept.get(rec.id) || 0) >= rec.upd), // a relay has sent it back to us, so it is really there
     upCount: () => relays.filter(r => r.up).length,
     close() {
       closed = true; clearInterval(beat);
-      relays.forEach(r => { r.pub(base + 'd/' + devId, '', true); r.close(); });
+      relays.forEach(r => { pub(r, 'd/' + devId, ''); r.close(); });
     },
   };
 }

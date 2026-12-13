@@ -208,7 +208,7 @@
   <div class="card">
     <h2 class="d">Share with <em>your team</em></h2>
     <div id="sSolo">
-      <p>Right now your entries are only on this device. To scout with several phones, make a room on one and type its code on the others.</p>
+      <p>Right now your entries are only on this device. To scout with several phones, make a room on one and type its code on the others. What you already saved goes into the room too.</p>
       <div class="row wrap"><button class="pri" id="rNew">Make a room</button></div>
       <form class="row wrap" id="rJoin"><input class="in grow" id="rIn" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Room code" aria-label="Room code"><button class="ghost" type="submit">Join room</button></form>
     </div>
@@ -216,10 +216,10 @@
       <p class="mut">Your room code</p>
       <div class="d big" id="sCode" style="letter-spacing:.08em;user-select:all"></div>
       <p class="mut" id="sRelays"></p>
-      <div class="row wrap"><button class="pri" id="rLink">Copy link</button><button class="ghost" id="rLeave">Leave room</button></div>
+      <div class="row wrap"><button class="pri" id="rLink">Copy link</button><button class="ghost" id="rAgain">New code</button><button class="ghost" id="rLeave">Leave room</button></div>
       <h3>Devices online</h3>
       <ul class="peers" id="sPeers"></ul>
-      <p class="fine">Anyone with the code can see, change and delete this room's entries, so share it only with your own team.</p>
+      <p class="fine">Anyone with the code can see, change and delete this room's entries, so share it only with your own team. Entries are saved in the room and in this browser. <b>New code</b> copies them all to a new room.</p>
     </div>
     <p class="mut" id="sCounts"></p>
   </div>
@@ -247,7 +247,7 @@
   <div class="card" id="privacy">
     <h3>Privacy</h3>
     <p class="fine"><b>Your views are tracked.</b> Opening this page adds one to anonymous counters: total views, views that day, the kind of device, first visits and how long the page is open. We don't know who you are. There are no accounts and no ads.</p>
-    <p class="fine"><b>Your scouting data</b> is saved in this browser. It leaves this device only if you make or join a room. Then entries, robot photos and the scout name you typed go through three free public relays (EMQX, HiveMQ and shiftr.io), which keep the latest copy so other devices can get it. The relays are public services: treat a room as semi-private, take photos of robots and not people, and don't type personal details. Deleting an entry replaces it on the relays that are connected.</p>
+    <p class="fine"><b>Your scouting data</b> is saved in this browser. It leaves this device only if you make or join a room. Then entries, robot photos and the scout name you typed go through three free public relays (EMQX, HiveMQ and shiftr.io), which keep the latest copy so other devices can get it. They are encrypted on your device first, with a key made from the room code, so the relays can't read them, but anyone with the code can. Take photos of robots and not people, and don't type personal details. Deleting an entry replaces it on the relays that are connected.</p>
     <p class="fine"><b>Other services:</b> team numbers you type are looked up on FTCScout, fonts come from Google Fonts, and GitHub Pages hosts the page. Each can see your IP address. Questions? <a href="../index.html#contact">Contact G-FORCE 19013</a>.</p>
   </div>
 </section>
