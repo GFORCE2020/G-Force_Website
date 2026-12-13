@@ -14,7 +14,7 @@ We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our web
 
 ## Who we are
 
-We started in 2017 as a *FIRST* LEGO League team and moved up to FTC in 2020. Seventeen of us design, build, code and drive a new robot every season, and we fund ourselves with help from our sponsors.
+We started in 2017 as a *FIRST* LEGO League team and moved up to FTC in 2020. Eighteen of us design, build, code and drive a new robot every season, and we fund ourselves with help from our sponsors.
 
 **Captain:** Yash · **Vice Captain:** Rithvik
 
@@ -28,7 +28,7 @@ We started in 2017 as a *FIRST* LEGO League team and moved up to FTC in 2020. Se
 | Outreach | Yashica |
 | Media | Krisha |
 
-**Team:** Neev, Kiyara, Arnav N, Arnav S, Medhansh, Arhaan G, Arhaan S, Eva, Vihaan, Manay, Yashica, Krisha, Krishang, Deyaan, Vedant
+**Team:** Neev, Kiyara, Arnav N, Arnav S, Medhansh, Arhaan G, Arhaan S, Eva, Vihaan, Manay, Yashica, Krisha, Krishang, Deyaan, Vedant, Aanya
 
 **Electronics:** Vihaan (lead), Vedant, Eva, Krishang, Kiyara, Arnav N
 
