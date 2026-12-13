@@ -58,8 +58,8 @@ What's in it:
 - **Artifacts:**
   - **Scorer:** a BIOBUZZ match calculator for any team. It's an estimate, not an official score.
   - **Game:** an info page for the simulator, with a Play button.
-  - **Scouter:** a free BIOBUZZ scouting tool for any team.
-  - **How-to guide:** a 4-page PDF on using the scorer, simulator and scouter.
+  - **Scouter:** an info page for the public scouter, with a button to open it.
+  - **How-to guide:** a 7-page PDF on using the scorer, simulator and scouter.
   - **Blog:** FTC news and updates. Rule changes between manual versions (what changed, why it matters, what to do), a manual version history, team news, search and category filters.
 - **About FIRST:** what FIRST, FTC and the CANOPY season are, and how this year's game scores.
 - **Community:**
