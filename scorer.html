@@ -384,7 +384,8 @@ nav.tabs button[aria-current="page"] svg{animation:nbump .45s cubic-bezier(.2,1.
 .tvc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:2.4vh;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);padding:2vh 2vw}
 #tv .tv-ph{font-weight:800;font-size:min(2.2vw,3.8vh);letter-spacing:.16em;color:#d4ff1a}
 #tv .tv-tm{font:400 min(15vw,30vh)/1 var(--font-display);margin:1vh 0;font-variant-numeric:tabular-nums}
-#tv.late .tv-tm{color:#ffc233;animation:tvpulse 1s infinite}@keyframes tvpulse{50%{opacity:.55}}
+#tv .tv-ic{height:min(5vw,8vh);margin:0 0 1vh}#tv .tv-ic:empty{display:none}#tv .tv-ic svg{height:100%;fill:currentColor}
+ #tv.late .tv-tm{color:#ffc233;animation:tvpulse 1s infinite}@keyframes tvpulse{50%{opacity:.55}}
 #tv[data-phase="WAIT"] .tv-ph,#tv[data-phase="BREAK"] .tv-ph{color:#ffc233}#tv.end .tv-tm{color:#ff5a5a}
 #tv .tv-hint{position:static;font-size:min(1.5vw,2.5vh);opacity:.7}
 .tvfoot{display:flex;align-items:center;gap:2vw}

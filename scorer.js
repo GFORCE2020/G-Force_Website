@@ -163,15 +163,23 @@
     else o.hint = el === 0 ? 'Tap to start ' + (md === 'brk' ? 'the break' : MODES[md].t.toLowerCase() + ' timer') : 'Paused \u00b7 tap to resume';
     return o;
   }
+  /* in a full match the official FTC clock counts 2:30 down to 2:00 in Auto, then 0:08, then 2:00 to 0:00 */
+  function shown(c) { return mmss(c.md === 'full' && c.me < A_END ? c.rem + 120 : c.rem); }
+  /* small phase pictures like the official display: robot, hand, gamepad */
+  var TVIC = {
+    AUTO: '<svg viewBox="0 0 24 24"><path d="M11 2h2v3h5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5zM8 9.5a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm8 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zM8 15.5v2h8v-2zM1 10h2v5H1zm20 0h2v5h-2z" fill-rule="evenodd"/></svg>',
+    WAIT: '<svg viewBox="0 0 24 24"><path d="M8 11V4.5a1.25 1.25 0 0 1 2.500 0V10h.7V2.800a1.250 1.250 0 0 1 2.500 0V10h.7V4a1.250 1.250 0 0 1 2.500 0v7h.7V6.500a1.200 1.200 0 0 1 2.400 0V15c0 4-2.600 7-6.500 7-3 0-4.700-1.300-6.200-3.700L4.300 13.500c-.9-1.500 1-2.700 2.100-1.500L8 13.800z"/></svg>',
+    TELEOP: '<svg viewBox="0 0 24 24"><path d="M7 6h10a6 6 0 0 1 0 12c-1.800 0-2.700-1.500-4-1.500h-2c-1.300 0-2.200 1.500-4 1.500A6 6 0 0 1 7 6zm-1 3v2H4v2h2v2h2v-2h2v-2H8V9zm9.500 3.200a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600zM18 9.200a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z" fill-rule="evenodd"/></svg>'
+  };
   function paintClock() {
     var c = clk();
     var h = $('#hClock');
-    if (h) { h.classList.toggle('live', clock.run); h.classList.toggle('late', !!c.late); h.querySelector('.ph').textContent = c.cdn ? 'READY' : c.code === 'WAIT' ? 'PICK UP' : c.code; h.querySelector('.tm').textContent = c.cdn ? c.cdn : mmss(c.rem); }
+    if (h) { h.classList.toggle('live', clock.run); h.classList.toggle('late', !!c.late); h.querySelector('.ph').textContent = c.cdn ? 'READY' : c.code === 'WAIT' ? 'PICK UP' : c.code; h.querySelector('.tm').textContent = c.cdn ? c.cdn : shown(c); }
     document.querySelectorAll('.clock-card').forEach(function (el) {
       el.classList.toggle('late', !!c.late);
       el.querySelector('.ck-title').textContent = c.label;
       el.querySelector('.ck-hint').textContent = c.hint;
-      el.querySelector('.ck-time').textContent = c.cdn ? c.cdn : mmss(c.rem);
+      el.querySelector('.ck-time').textContent = c.cdn ? c.cdn : shown(c);
       el.querySelector('.ck-bar').style.width = (c.frac * 100).toFixed(1) + '%';
       el.querySelector('.ck-reset').hidden = c.e === 0 && !clock.cd;
     });
@@ -240,7 +248,7 @@
     '<div class="tv-tools"><button data-act="sync" id="tvSync"></button><button data-act="snd" id="tvSnd"></button><button data-act="clockreset">Reset</button><button data-act="tvoff">Exit</button></div></div>' +
     '<div class="tvmain">' +
     '<div class="tvs red"><span class="al">RED ALLIANCE</span><span class="tn" id="tvRt"></span><b id="tvR">0</b><div class="bd" id="tvRb"></div><span class="rpx" id="tvRr"></span><span class="tvph" id="tvRph"></span></div>' +
-    '<div class="tvc"><div class="tv-ph"></div><div class="tv-tm"></div><div class="tv-hint"></div><div class="tvmodes" id="tvModes" hidden></div></div>' +
+    '<div class="tvc"><div class="tv-ph"></div><div class="tv-tm"></div><div class="tv-ic" aria-hidden="true"></div><div class="tv-hint"></div><div class="tvmodes" id="tvModes" hidden></div></div>' +
     '<div class="tvs blue"><span class="al">BLUE ALLIANCE</span><span class="tn" id="tvBt"></span><b id="tvB">0</b><div class="bd" id="tvBb"></div><span class="rpx" id="tvBr"></span><span class="tvph" id="tvBph"></span></div></div>' +
     '<div class="tvfoot"><div class="tvbar"><i class="tv-bar"></i><s style="left:19%"></s><s style="left:24.05%"></s></div><button class="tvlink" id="tvLink" data-act="tvhost">Link 2 scorer phones</button><div class="tvjoin" id="tvJoin" data-act="noop" hidden></div></div>' +
     '<div class="tvban" id="tvBan" aria-live="polite"></div><div class="tvres" id="tvRes" data-act="resclose" hidden></div></div>');
@@ -250,7 +258,9 @@
     var c = clk(), md = c.md;
     el.classList.toggle('late', !!c.late); el.classList.toggle('end', c.code === 'END'); el.setAttribute('data-phase', c.cdn ? 'READY' : c.code);
     el.querySelector('.tv-ph').textContent = c.label;
-    el.querySelector('.tv-tm').textContent = c.cdn ? c.cdn : mmss(c.rem);
+    el.querySelector('.tv-tm').textContent = c.cdn ? c.cdn : shown(c);
+    var ic = el.querySelector('.tv-ic'), ik = c.cdn || !TVIC[c.code] ? '' : c.code;
+    if (ic.getAttribute('data-i') !== ik) { ic.setAttribute('data-i', ik); ic.innerHTML = TVIC[ik] || ''; }
     el.querySelector('.tv-hint').textContent = c.cdn ? 'Starting\u2026' : c.code === 'END' ? 'Press Space to reset' : c.hint.replace(/^tap to/i, 'Press Space to').replace(/tap to/i, 'Space to');
     el.querySelector('.tv-bar').style.width = ((md === 'brk' ? c.frac : Math.min(1, Math.max(0, (c.me - MODES[md].from) / (MODES[md].to - MODES[md].from)))) * 100).toFixed(2) + '%';
     el.querySelector('.tvbar').classList.toggle('segs', md === 'full');
@@ -381,7 +391,7 @@
   function clockCardOld() {
     var c = clk();
     return '<div class="clock-card' + (c.late ? ' late' : '') + '"><button class="ck-main" data-act="clock" aria-label="Start or pause match clock"' + fk('clock') + '>' +
-      '<span><span class="ck-title">' + c.label + '</span><span class="ck-hint">' + c.hint + '</span></span><span class="ck-time">' + mmss(c.rem) + '</span></button>' +
+      '<span><span class="ck-title">' + c.label + '</span><span class="ck-hint">' + c.hint + '</span></span><span class="ck-time">' + shown(c) + '</span></button>' +
       '<div class="ck-tools"><button data-act="snd" aria-pressed="' + sndOn() + '"' + fk('snd') + '>Sound ' + (sndOn() ? 'on' : 'off') + '</button><button data-act="tv"' + fk('tvbtn') + '>Full screen timer</button></div>' +
       '<button class="ck-reset" data-act="clockreset"' + (c.e === 0 ? ' hidden' : '') + fk('ckreset') + '>Reset</button>' +
       '<div class="ck-bar" style="width:' + (c.frac * 100).toFixed(1) + '%"></div></div>';
@@ -678,7 +688,7 @@
     $('#board').innerHTML = ['red', 'blue'].map(function (s) {
       return '<button class="side ' + s + '" data-act="side" data-v="' + s + '" aria-pressed="' + (app.ui.side === s) + '" aria-label="Score ' + cap(s) + ' alliance, ' + e[s].total + ' points"' + fk('hside', s) + '>' +
         '<span class="lbl">' + cap(s).toUpperCase() + '</span><span class="pts">' + e[s].total + '</span><span class="rp">' + (q ? 'RP ' + e[s].rp : 'Playoff') + '</span></button>';
-    }).join('').replace('</button><button class="side blue"', '</button><button class="hclock' + (clock.run ? ' live' : '') + '" id="hClock" data-act="clock" aria-label="Start or pause match clock"' + fk('hclock') + '><span class="ph">' + c.code + '</span><span class="tm">' + mmss(c.rem) + '</span></button><button class="side blue"');
+    }).join('').replace('</button><button class="side blue"', '</button><button class="hclock' + (clock.run ? ' live' : '') + '" id="hClock" data-act="clock" aria-label="Start or pause match clock"' + fk('hclock') + '><span class="ph">' + c.code + '</span><span class="tm">' + shown(c) + '</span></button><button class="side blue"');
     var R = e.red.total, B = e.blue.total, T = R + B, ld = $('#lead');
     if (ld) { ld.querySelector('i').style.width = (T ? R / T * 100 : 50).toFixed(1) + '%'; ld.querySelector('b').textContent = R === B ? (T ? 'Level \u00b7 ' + R + ' each' : 'No points yet') : (R > B ? 'Red' : 'Blue') + ' leads by ' + Math.abs(R - B); }
     ['red', 'blue'].forEach(function (s) {

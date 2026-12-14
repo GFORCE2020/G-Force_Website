@@ -1,0 +1,135 @@
+PHOTOS ON THE HOW TO PAGES
+(the folder "t" holds smaller copies of the same photos)
+
+1. OURS
+app-scorer, app-scouter, app-sim, ball-steps, our-launcher, our-limelight, our-plates, our-robot, our-wheel, real-ball
+Photos and screenshots by G-Force #19013. ball-steps is real OpenCV output on real-ball.
+
+2. GAME MANUAL 0
+https://gm0.org  Source: https://github.com/gamemanual0/gm0
+Licence: Creative Commons Attribution-NonCommercial 2.0, https://creativecommons.org/licenses/by-nc/2.0/
+Resized and saved again as JPG, otherwise unchanged. Team names as given by Game Manual 0:
+  arm-claw: 20700 Snap, Freight Frenzy
+  arm-robot: 11146 Barker Redbacks, Into The Deep
+  as-build
+  as-layout
+  as-logcat
+  as-newclass
+  as-project
+  belt-rig: 11190 Mechadojos, Relic Recovery
+  cable-carrier: 7236 Recharged Green, Rover Ruckus
+  chain-drive: 7244 OUT of the BOX Robotics, Relic Recovery
+  claw-relic: 11115 Gluten Free, Relic Recovery
+  double-fourbar: 11115 Gluten Free, Skystone
+  field-robot: 7182 Mechanical Paradox Cubed, Rover Ruckus
+  four-wheel: 7209 Tech Hogs, Relic Recovery
+  fourbar: 7244 OUT of the BOX Robotics, Ultimate Goal
+  gear-mesh
+  hdrive: 9804 Bomb Squad, Relic Recovery
+  hub-inside
+  intake-8680: 8680 Kraken-Pinion, Relic Recovery
+  intake-9971: 9971 LanBros, Relic Recovery
+  intake-bands: 6299 ViperBots QuadX, Res-Q
+  intake-flap: 9794 Wizards.exe, Rover Ruckus
+  intake-wheels: 11115 Gluten Free, Relic Recovery
+  linkage-slides: 7236 Recharged Green, Skystone
+  mecanum-wheel: 11316 Weapons of Mass Construction
+  motor-mounted
+  odo-offsets: 17508 Rising Tau, Skystone
+  odo-pod: 8802
+  odo-pods: 18172
+  odo-robot: 14320
+  pivot-arm: 8417 'Lectric Legends, Rover Ruckus
+  plate-cad
+  printed-part
+  printing
+  rig-cascade
+  rig-continuous
+  robot-6022: 6022 To Be Determined, Velocity Vortex
+  robot-7161: 7161 ViperBots Hydra, Relic Recovery
+  robot-731: 731 Wannabee Strange, Rover Ruckus
+  robot-8393: 8393 Giant Diencephalic BrainSTEM, Relic Recovery
+  robot-8644: 8644 Brainstormers, Relic Recovery
+  robot-9889: 9889 Cruise Control, Rover Ruckus
+  robot-9971: 9971 LanBros, Rover Ruckus
+  robot-hang: 7182 Mechanical Paradox Cubed, Rover Ruckus
+  servo-block: 10030 7 Sigma, Relic Recovery
+  servo-link: 4137 Islandbots
+  slides-box: 7236 Recharged Green, Rover Ruckus
+  slides-flat: 12791 Iterative Intentions, Power Play
+  slides-up: 12599 Overcharged, Relic Recovery
+  tank-drive: 3846 Maelstrom, Rover Ruckus
+  transfer-belt: 11115 Gluten Free
+  transfer-direct: 16461 Infinite Turtles, Freight Frenzy
+  transfer-roller: 7244 OUT of the BOX Robotics, Ultimate Goal
+  turret-bearing: 18219 Primitive Data, Ultimate Goal
+  turret-center: 16379 KookyBotz, Freight Frenzy
+  turret-slides: 19818 Jade Innovations, Power Play
+  wiring-bad
+  wiring-board: 3736 Serious Business
+  wiring-clean: 8417 'Lectric Legends
+  wiring-good: 731 Wannabee Strange, Rover Ruckus
+  xdrive: 5040 Nuts and Bolts, Relic Recovery
+
+3. PEDRO VISUALIZER
+path-meep, path-pedro, path-points
+Field pictures from https://github.com/Pedro-Pathing/Visualizer
+Licence: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+Notice from that project: This repository has significant portions of a fork of this repository created by Matthew Allen, which is licensed under the Apache License 2.0.
+Changed: cropped, resized, and a path and robot outlines drawn on top by G-Force.
+
+4. FTC DASHBOARD
+dash
+https://github.com/acmerobotics/ftc-dashboard  MIT License, Copyright (c) 2018-2022 ACME Robotics
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+5. FIRST TECH CHALLENGE DOCUMENTATION
+ball-detected, battery-plug, cell-detected, cell-telemetry, color-sensor, control-hub, driver-hub, exposure, inspection, intake-own, limelight, mecanum-own, motor-hub, phone-hub, print, printed-claw, prints, rs485, servo-plug, static, switch, tag-live, timer, touch-plug, tpu, two-hubs, usb-webcams, webcam-hub, webcam-limelight, wifi
+https://ftc-docs.firstinspires.org/  Source: https://github.com/FIRST-Tech-Challenge/ftcdocs
+Resized, some cropped. Used under this licence:
+
+BSD 3-Clause License
+
+Copyright (c) 2022, FIRST Tech Challenge
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
