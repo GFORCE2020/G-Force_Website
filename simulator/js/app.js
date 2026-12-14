@@ -9,7 +9,7 @@ import { GamepadManager } from './gamepad.js';
 import { TouchControls, isTouchDevice } from './touch.js';
 import { PathEditor, newPath, samplePath } from './path-planner.js';
 import { PathFollower } from './path-simulator.js';
-import { parsePedro, chainRunSteps, toSim, headingToSim } from './pedro-import.js';
+import { parsePedro, visualizerFile, chainRunSteps, toSim, headingToSim } from './pedro-import.js';
 import { PieceSet, Match, fmtTime, takeHeld, dropPiece } from './scoring.js';
 import { takeScreenshot, loadLogo } from './screenshot.js';
 import { Recorder, recordingSupport } from './recording.js';
@@ -696,11 +696,11 @@ export function boot(season) {
   }
   function renderCodePanel() {
     panel.innerHTML = `<h2>Run my code</h2>
-      <p class="tip">Works with <b>Pedro Pathing</b> and <b>Road Runner</b>.</p>
+      <p class="tip">Works with <b>Pedro Pathing</b>, <b>Road Runner</b> and Pedro Visualizer <b>.pp</b> files.</p>
       <label>Season <select data-x="season">${SEASONS.map(x => `<option value="${x.id}" ${x.id === season.id ? 'selected' : ''}>${esc(x.name)} · ${esc(x.year)}</option>`).join('')}</select></label>
-      <label>Your auto code <textarea data-pc="code" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" class="code-in" placeholder="Paste your auto .java code here.\nIf your poses are in another file, paste that too."></textarea></label>
-      <div class="row wrap"><button data-pc="files">+ Add .java files</button><button data-pc="clear" class="ghost">Clear</button></div>
-      <input type="file" data-pc="file" accept=".java,.kt,.txt" multiple hidden>
+      <label>Your auto code <textarea data-pc="code" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" class="code-in" placeholder="Paste your auto .java code here.\nIf your paths or poses are in another file, add that too."></textarea></label>
+      <div class="row wrap"><button data-pc="files">+ Add files (.java, .pp)</button><button data-pc="clear" class="ghost">Clear</button></div>
+      <input type="file" data-pc="file" accept=".java,.kt,.txt,.pp,.json" multiple hidden>
       <div class="pc-result"></div>
       <button data-pc="run" class="primary big" hidden>▶ Run code</button>
       <div class="pc-run" hidden>
@@ -708,9 +708,11 @@ export function boot(season) {
         <div class="progress"><div></div></div><div class="play-status small"></div>
         <details class="tuck"><summary>Speed</summary>${speedControls()}</details>
       </div>
-      <p class="small">The robot drives your paths and Road Runner waits. It does <b>not</b> run intake, shooter or other commands.</p>
+      <p class="small">The robot drives your paths, plus Road Runner and .pp waits. It does <b>not</b> run intake, shooter or other commands.</p>
       <details class="tuck"><summary>What can it read?</summary>
         <p class="small"><b>Pedro Pathing:</b> <code>Pose</code>s, <code>pathBuilder()</code> chains, <code>new Path(...)</code>, heading interpolation, and the order of your <code>followPath</code> / <code>FollowPathAction</code> calls.</p>
+        <p class="small"><b>Pedro Pathing 3:</b> <code>PoseFactory</code>, <code>Paths.line / curve / path</code>, <code>constant</code>, <code>linear</code>, <code>tangent</code>, <code>Interpolator.piecewise()</code>, and the order of your <code>follow(...)</code> calls.</p>
+        <p class="small"><b>Pedro Visualizer:</b> saved <code>.pp</code> files, with their waits.</p>
         <p class="small"><b>Road Runner:</b> <code>actionBuilder(...)</code> (1.0) and <code>trajectorySequenceBuilder(...)</code> (0.5) with <code>strafeTo</code>, <code>lineToX/Y</code>, <code>splineTo…</code>, <code>turn</code>, <code>waitSeconds</code> and similar.</p>
         <p class="small">Your code is read as text in this browser. It is not uploaded.</p></details>`;
     panel.querySelector('[data-x="season"]').onchange = e => switchSeason(e.target.value);
@@ -727,7 +729,10 @@ export function boot(season) {
     q('files').onclick = () => file.click();
     file.onchange = async () => {
       const texts = await Promise.all([...file.files].map(f => f.text().then(t => `// ===== ${f.name} =====\n${t}`)));
-      ta.value = (ta.value.trim() ? ta.value + '\n\n' : '') + texts.join('\n\n');
+      // a .pp file is a whole auto by itself: it replaces what was there
+      const pp = texts.find(t => visualizerFile(t));
+      if (pp) { ta.value = pp; if (texts.length > 1) toast('A .pp file runs on its own, so only that file was loaded.', 'info', 3500); }
+      else ta.value = (ta.value.trim() && !visualizerFile(ta.value) ? ta.value + '\n\n' : '') + texts.join('\n\n');
       file.value = ''; ta.oninput(); clearTimeout(saveT); read();
     };
     q('clear').onclick = () => { ta.value = ''; store.set('pathcode:' + season.id, ''); codeParsed = null; codeKey = null; clearTimeout(saveT); stopFollower(); read(); };
@@ -741,17 +746,17 @@ export function boot(season) {
       runBox.hidden = q('run').hidden = !ok.length;
       drawCode();
       if (!r) { out.innerHTML = ''; return; }
-      const lib = { pedro: 'Pedro Pathing', rr: 'Road Runner', mixed: 'Pedro Pathing + Road Runner' }[r.kind];
+      const lib = { pedro: 'Pedro Pathing', rr: 'Road Runner', mixed: 'Pedro Pathing + Road Runner', viz: 'Pedro Visualizer file' }[r.kind];
       const pl = n => `${n} path${n === 1 ? '' : 's'}`;
       out.innerHTML = `
         ${ok.length ? `<div class="okbox"><b>✓ ${lib} found</b><br>${pl(ok.length)} ready.</div>` : ''}
-        ${!r.chains.length ? '<div class="warnbox"><b>Can’t find any paths in this code.</b><br>Paste the whole auto file. Pedro Pathing needs <code>pathBuilder()</code> or <code>new Path(...)</code>. Road Runner needs <code>actionBuilder(...)</code> or <code>trajectorySequenceBuilder(...)</code>.</div>' : ''}
+        ${!r.chains.length && r.needs && r.needs.length ? `<div class="warnbox"><b>One more file needed.</b><br>The paths are in ${r.needs.map(n => `<code>${esc(n)}.java</code>`).join(', ')}. Add that file too.</div>` : !r.chains.length ? '<div class="warnbox"><b>Can’t find any paths in this code.</b><br>Paste the whole auto file. Pedro Pathing needs <code>Paths.line(...)</code>, <code>pathBuilder()</code> or <code>new Path(...)</code>. Road Runner needs <code>actionBuilder(...)</code> or <code>trajectorySequenceBuilder(...)</code>.</div>' : ''}
         ${bad.length ? `<div class="warnbox"><b>${lib}: can’t read ${pl(bad.length)}.</b><br>If it names a pose, add the file that pose is in.<ul>${bad.map(c => `<li><b>${esc(c.name)}</b> (line ${c.line}): ${esc(c.error)}</li>`).join('')}</ul></div>` : ''}
         ${ok.length ? `<details class="tuck"><summary>Choose paths</summary>
-          <p class="small">Order: ${r.orderFrom === 'followPath' ? 'as your code follows them' : 'as they are written in the code'}. Untick any you don't want to run.</p>
+          <p class="small">Order: ${r.orderFrom === 'followPath' ? 'as your code follows them' : r.orderFrom === 'viz' ? 'as in the Visualizer file' : 'as they are written in the code'}. Untick any you don't want to run.</p>
           <ol class="pc-chains">${r.chains.map((c, i) => c.error ? '' : `<li><label class="chk"><input type="checkbox" data-ci="${i}" ${c.used ? 'checked' : ''}> <b>${esc(c.name)}</b> <span class="small">· ${c.len.toFixed(0)} in${c.waits ? ` · waits ${+c.waits.toFixed(2)} s` : ''}</span></label></li>`).join('')}</ol>
-          ${r.start ? `<p class="small">Start: x ${r.start.x.toFixed(1)}, y ${r.start.y.toFixed(1)}, ${deg(r.start.h)}° (Pedro 0–144 coordinates${r.kind !== 'pedro' ? '; Road Runner (0, 0) is the field centre' : ''}).</p>` : ''}</details>` : ''}
-        ${ok.length && r.kind !== 'pedro' ? `<details class="tuck"><summary>Path facing the wrong way?</summary><label>Road Runner axes <select data-pc="rrrot">
+          ${r.start ? `<p class="small">Start: x ${r.start.x.toFixed(1)}, y ${r.start.y.toFixed(1)}, ${deg(r.start.h)}° (Pedro 0–144 coordinates${/rr|mixed/.test(r.kind) ? '; Road Runner (0, 0) is the field centre' : ''}).</p>` : ''}</details>` : ''}
+        ${ok.length && /rr|mixed/.test(r.kind) ? `<details class="tuck"><summary>Path facing the wrong way?</summary><label>Road Runner axes <select data-pc="rrrot">
           <option value="0">x → red side, y → GOAL wall (assumed)</option><option value="90">turned 90° left</option><option value="180">turned 180°</option><option value="270">turned 90° right</option></select></label></details>` : ''}
         ${r.warnings.length || r.skipped.length ? `<details class="tuck"><summary>Notes (${r.warnings.length + (r.skipped.length ? 1 : 0)})</summary>${r.warnings.map(w => `<p class="small">⚠ ${esc(w)}</p>`).join('')}
           ${r.skipped.length ? `<p class="small">Skipped: ${r.skipped.map(x => `<code>${esc(x)}</code>`).join(', ')}</p>` : ''}</details>` : ''}`;
