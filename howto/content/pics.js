@@ -164,7 +164,7 @@ window.HOWTO_PIC = {
   "rr-tuning": "odo-offsets",
   "rr-auto": "path-meep",
   "rr-actions": "turret-slides",
-  "rr-codes": "our-launcher",
+  "rr-codes": "our-robot",
   "rr-old": "robot-8393",
   "meepmeep": "path-meep",
   "meepmeep-use": "path-points",
@@ -172,7 +172,7 @@ window.HOWTO_PIC = {
   "pedro-auto": "path-pedro",
   "pedro-teleop": "robot-9889",
   "ivy": "arm-robot",
-  "pedro-codes": "intake-own",
+  "pedro-codes": "our-wheel",
   "pedro-visualizer": "path-points",
   "pedro-autotune": "odo-robot",
   "vision-start": "usb-webcams",
@@ -228,7 +228,7 @@ window.HOWTO_PIC = {
   "gforce-simulator": "app-sim"
 };
 /* Picture for each tool card */
-window.HOWTO_TOOLPIC = {"ports": "control-hub", "motor-sim": "motor-mounted", "servo-sim": "servo-plug", "gamepad": "driver-hub", "mecanum": "mecanum-wheel", "encoder-calc": "odo-pod", "gear-calc": "gear-mesh", "rpm-calc": "chain-drive", "pid-sim": "dash", "odometry": "odo-pods", "hwmap": "motor-hub", "hsv": "real-ball", "bbox": "ball-detected", "annotate": "ball-steps", "fov": "webcam-hub", "pixel": "path-points", "robot-coords": "our-limelight", "pipeline": "webcam-limelight"};
+window.HOWTO_TOOLPIC = {"auto-steps": "path-points", "ports": "control-hub", "motor-sim": "motor-mounted", "servo-sim": "servo-plug", "gamepad": "driver-hub", "mecanum": "mecanum-wheel", "encoder-calc": "odo-pod", "gear-calc": "gear-mesh", "rpm-calc": "chain-drive", "pid-sim": "dash", "odometry": "odo-pods", "hwmap": "motor-hub", "hsv": "real-ball", "bbox": "ball-detected", "annotate": "ball-steps", "fov": "webcam-hub", "pixel": "path-points", "robot-coords": "our-limelight", "pipeline": "webcam-limelight"};
 /* Dots on the robot photo. x and y are percent. */
 window.HOWTO_TOUR = [{"x": 28.5, "y": 43, "name": "Limelight camera", "text": "Sees tags and game pieces, and tells the robot where they are.", "go": "limelight-start"},
   {"x": 62, "y": 14, "name": "Launcher", "text": "A fast wheel throws the ball. The hood guides it.", "go": "launcher"},

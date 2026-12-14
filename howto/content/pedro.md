@@ -399,27 +399,40 @@ Command routine = sequential(
 3. `Scheduler.execute()` in every `loop()`.
 
 === pedro-codes
-title: Pedro codes: 4 ready programs
+title: Pedro codes, explained: 4 programs
 level: Intermediate
 ver: Pedro Pathing 3 with Ivy 1.1
-sum: A drive test, launcher and intake, a full match auto and a TeleOp that drives for you
-tags: pedro pathing, code, example, autonomous, teleop, ivy, launcher, intake, red and blue, ready code
+sum: The idea first, then a picture, then code with a comment on every step
+tags: pedro pathing, code, example, explained, autonomous, teleop, ivy, launcher, intake, red and blue, ready code
 find: pedro pathing example code; pedro pathing full autonomous; pedro teleop code; pedro red and blue; how to cancel a path in pedro; pedro launcher code
 related: rr-codes, pedro-auto, pedro-teleop, ivy, pedro-autotune
 src: Pedro autonomous guide | https://pedropathing.com/docs/pathing/guide/auto-usage
 src: Pedro TeleOp guide | https://pedropathing.com/docs/pathing/guide/teleop-usage
 src: Ivy docs | https://pedropathing.com/docs/ivy
 ---
-Four programs for **Pedro Pathing 3**. Using Road Runner? The same four jobs are in [Road Runner codes](#a/rr-codes). Never mix the two in one program.
+Do not copy these yet. Each program starts with **the idea**. Read that, look at the picture, then read the code. If you understand it, you can change it when something goes wrong at an event.
 
-| Code | What it does |
+| Program | What you learn |
 |---|---|
-| `PedroLineTest` | Drives 48 inches and back, then shows the error |
-| `PedroScorer` | Launcher, feeder and intake as Ivy commands |
-| `PedroMatchAuto` | Shoots, collects, shoots again, parks. Red and blue |
-| `PedroMatchTeleOp` | You drive. One button goes to the goal and shoots |
+| 1. Drive test | Can I trust where the robot thinks it is? |
+| 2. Launcher and intake | How to turn a job into a **command** |
+| 3. Match autonomous | How to put commands and paths in order |
+| 4. TeleOp | How the driver and the robot share control |
+
+Using Road Runner? The same four programs are in [Road Runner codes](#a/rr-codes). Never mix the two in one program.
 
 !> These codes compile, but we have not run them on a robot. Run [AutoTune](#a/pedro-autotune) first. Every position, speed and servo number is an **example**. Change them to yours.
+
+## Four words to know first
+
+- **Pose**: where the robot is and where it looks. Three numbers: x, y and heading.
+- **Path**: the line the robot must drive, from one pose to another.
+- **Follower**: the part of Pedro that keeps the robot on the path. You must call `follower.update()` in every loop.
+- **Command**: one small job, like "turn the intake on". Ivy, Pedro's helper library, runs them.
+
+{{fig:rrfield}}
+
+Pedro's zero is the **bottom left corner**, and the field goes from 0 to 144 inches. `PoseFactory.degrees()` lets us write angles in degrees.
 
 ## You need
 
@@ -427,22 +440,23 @@ Four programs for **Pedro Pathing 3**. Using Road Runner? The same four jobs are
 - Ivy in your Gradle file
 - Motors named `launcher` and `intake`, and a servo named `feeder`
 
-## The spots we use
-
-Pedro's zero is the **bottom left corner**. These are the same places on the floor as in the Road Runner guide. Only the numbers are different.
-
-| Spot | x | y | Heading |
-|---|---|---|---|
-| Start | 36 | 132 | -90° |
-| Score | 48 | 96 | -45° |
-| Balls | 24 | 72 | 180° |
-| Park | 60 | 84 | -90° |
-
-They are not real BIOBUZZ spots. Read yours from the field drawing and draw the path in the [Visualizer](#a/pedro-visualizer) first.
-
 ## 1. Drive test
 
-Run this first. If the error is more than about an inch, go back to tuning.
+### The idea
+
+A robot cannot see the floor. It **counts wheel turns** and works out where it must be. That guess is called localization. If the guess is wrong, every path is wrong too, even with perfect code.
+
+So the first program asks one question: drive away, come back, how far off are you?
+
+{{fig:linetest}}
+
+{{img:odo-robot|Small extra wheels between the big ones only measure. They do not push, so they slip less.}}
+
+### Why there is a step number
+
+Pedro's `follow()` does **not** wait. It says "start this path" and your program goes on at once. So the code needs to remember where it is in the plan. That is the job of `step`: 0 means going, 1 means coming back.
+
+### The code
 
 ```java pedro file=PedroLineTest.java with=Constants.java
 package org.firstinspires.ftc.teamcode.pedro;
@@ -457,33 +471,39 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 @Autonomous(name = "Pedro line test", group = "Test")
 public class PedroLineTest extends OpMode {
+    // A factory makes poses. This one takes x, y and an angle in degrees.
     private final PoseFactory p = PoseFactory.degrees();
     private final Pose start = p.of(48, 72, 0);
-    private final Pose end = p.of(96, 72, 0);      // 48 inches, keep this space free
+    private final Pose end = p.of(96, 72, 0);      // 48 inches away. Keep this space free.
 
     private Follower follower;
-    private int step;
+    private int step;                              // 0 = going, 1 = coming back
 
     @Override
     public void init() {
-        follower = Constants.create(hardwareMap);
-        follower.setPose(start);
+        follower = Constants.create(hardwareMap);  // your motors and your tuning
+        follower.setPose(start);                   // tell the robot where it stands
         follower.update();
     }
 
     @Override
     public void start() {
+        // STEP 1: begin the first path. constant(start) means: always look the same way.
         follower.follow(line(start, end).constant(start));
     }
 
+    // loop() runs many times each second. Nothing in here may wait.
     @Override
     public void loop() {
-        follower.update();
+        follower.update();                         // read the wheels, correct, drive a bit
+
+        // STEP 2: the first path is finished, so begin the way back. Only once.
         if (step == 0 && !follower.isBusy()) {
             follower.follow(line(end, start).constant(start));
             step = 1;
         }
 
+        // STEP 3: show how far we are from where we began.
         Pose now = follower.pose();
         telemetry.addData("Step", step == 0 ? "going" : follower.isBusy() ? "coming back" : "done");
         telemetry.addData("X error", "%.2f in", now.x() - start.x());
@@ -493,11 +513,39 @@ public class PedroLineTest extends OpMode {
 }
 ```
 
-Read the errors when it says **done**. They show where the robot **thinks** it is. Measure with a tape too. If the tape and the numbers disagree, the localizer is wrong.
+### What the result tells you
+
+Read the numbers when the screen says **done**.
+
+| Screen says | Tape says | It means |
+|---|---|---|
+| About 0 | About 0 | Good. Go to program 2 |
+| About 0 | 3 inches off | The robot **thinks** it is right. The localizer is wrong. Tune it again |
+| 3 inches off | 3 inches off | The localizer is right, but the robot does not follow well. Run AutoTune again |
+
+**Try it:** push the robot sideways while it drives. Pedro goes back to the line.
 
 ## 2. Launcher, feeder and intake
 
-Every method gives you a command. The next two programs use this file.
+### The idea
+
+Imagine a cook with two pans. They do not stare at one pan until it is done. They look at pan one, look at pan two, look at pan one again.
+
+A robot must work the same way. If your code waits for the launcher with `sleep`, the follower gets no updates and the robot drives on without control. So Ivy uses **commands**: small jobs it can check again and again.
+
+{{fig:commandrun}}
+
+### Why we wait for the speed
+
+{{img:our-launcher|The launcher on our robot. A heavy wheel keeps more of its speed when a ball goes through.}}
+
+{{fig:shotwait}}
+
+A fixed wait like "half a second" is a guess. A full battery is faster than an empty one. Checking the **real speed** is right every time. But we also add a limit of 2 seconds, because a broken encoder cable must not stop the whole autonomous.
+
+### The code
+
+This file does not run alone. Programs 3 and 4 use it.
 
 ```java pedro file=PedroScorer.java
 package org.firstinspires.ftc.teamcode.pedro;
@@ -517,23 +565,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PedroScorer {
-    // Example numbers. Find your own.
-    static final double SPEED = 1200;     // launcher, ticks per second
-    static final double TOLERANCE = 50;
-    static final double FEED_REST = 0.2;
-    static final double FEED_PUSH = 0.5;
+    // All numbers live here, so you change them in one place. These are examples.
+    static final double SPEED = 1200;     // launcher, in encoder ticks per second
+    static final double TOLERANCE = 50;   // this close to SPEED is good enough
+    static final double FEED_REST = 0.2;  // servo position: waiting
+    static final double FEED_PUSH = 0.5;  // servo position: pushes one ball into the wheel
 
-    private final DcMotorEx launcher;
+    private final DcMotorEx launcher;     // DcMotorEx, because we need its real speed
     private final DcMotor intake;
     private final Servo feeder;
 
     public PedroScorer(HardwareMap hw) {
+        // The names in quotes must match your robot configuration exactly.
         launcher = hw.get(DcMotorEx.class, "launcher");
         intake = hw.get(DcMotor.class, "intake");
         feeder = hw.get(Servo.class, "feeder");
-        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);   // needed for setVelocity
     }
 
+    // An instant command does one thing and is finished at once.
+    // The motor keeps running after it, until somebody tells it to stop.
     public Command spinUp()    { return instant(() -> launcher.setVelocity(SPEED)); }
     public Command intakeOn()  { return instant(() -> intake.setPower(0.8)); }
     public Command intakeOff() { return instant(() -> intake.setPower(0)); }
@@ -542,26 +593,28 @@ public class PedroScorer {
     private Command waitForSpeed() {
         ElapsedTime timer = new ElapsedTime();
         return Command.build()
+                // When this command begins: set the clock to zero.
                 .setStart(timer::reset)
+                // In every loop: are we done? Yes if the speed is right, OR if 2 seconds are over.
                 .setDone(() -> Math.abs(launcher.getVelocity() - SPEED) < TOLERANCE
                         || timer.seconds() > 2.0);
     }
 
     /** Shoots this many balls. Waits for the speed before each one. */
     public Command shoot(int balls) {
-        List<Command> steps = new ArrayList<>();
+        List<Command> steps = new ArrayList<>();                    // a to-do list
         steps.add(spinUp());
         for (int i = 0; i < balls; i++) {
-            steps.add(waitForSpeed());
-            steps.add(instant(() -> feeder.setPosition(FEED_PUSH)));
-            steps.add(waitMs(250));
-            steps.add(instant(() -> feeder.setPosition(FEED_REST)));
-            steps.add(waitMs(250));
+            steps.add(waitForSpeed());                              // 1. fast enough?
+            steps.add(instant(() -> feeder.setPosition(FEED_PUSH)));  // 2. push the ball
+            steps.add(waitMs(250));                                 // 3. let the servo move
+            steps.add(instant(() -> feeder.setPosition(FEED_REST)));  // 4. servo back
+            steps.add(waitMs(250));                                 // 5. next ball rolls in
         }
-        return sequential(steps.toArray(new Command[0]));
+        return sequential(steps.toArray(new Command[0]));           // do the list from top to bottom
     }
 
-    /** Stops everything at once. */
+    /** Stops everything at once. A normal method, not a command, so it works immediately. */
     public void stop() {
         launcher.setVelocity(0);
         intake.setPower(0);
@@ -570,9 +623,51 @@ public class PedroScorer {
 }
 ```
 
+### The part people get wrong
+
+`waitMs(250)` is not `sleep(250)`. `sleep` freezes your program. `waitMs` only says "I am not finished yet", and the follower keeps driving.
+
+**Try it:** change `TOLERANCE` to 10. Do the shots get better, or does the robot only wait longer?
+
 ## 3. Full match autonomous
 
-Press X for blue or B for red before START. It only starts a new cycle when there is time left to finish it.
+### The idea
+
+An autonomous is a list: go, shoot, collect, come back, shoot, park. Three ideas make it good:
+
+1. **Do two things at once.** The wheel gets fast while the robot drives.
+2. **Look at the clock.** Do not start a trip that you cannot finish.
+3. **Write it once for red.** Let the code work out blue.
+
+{{fig:together}}
+
+### Walk through it
+
+{{tool:auto-steps}}
+
+### The four words that build the plan
+
+| Word | Meaning |
+|---|---|
+| `sequential(a, b)` | First a, then b |
+| `parallel(a, b)` | Both together. It ends when both are done |
+| `conditional(test, a, b)` | Ask a question. Yes: do a. No: do b |
+| `instant(...)` | Do one thing now |
+
+### How red becomes blue
+
+In a mirrored field, blue is red in a mirror. The mirror stands in the middle, at x = 72. So `p.mirrorX(72)` gives us a new factory, and every pose it makes is already on the blue side.
+
+| Spot | Red: x, y, heading | Blue: x, y, heading |
+|---|---|---|
+| Start | 36, 132, -90° | 108, 132, -90° |
+| Score | 48, 96, -45° | 96, 96, -135° |
+| Balls | 24, 72, 180° | 120, 72, 0° |
+| Park | 60, 84, -90° | 84, 84, -90° |
+
+Is your field **turned** by 180° and not mirrored? Then blue is `p.of(144 - x, 144 - y, heading + 180)`. Check the field drawing. Never assume.
+
+### The code
 
 ```java pedro file=PedroMatchAuto.java with=Constants.java,PedroScorer.java
 package org.firstinspires.ftc.teamcode.pedro;
@@ -597,83 +692,97 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Autonomous(name = "Pedro match auto", group = "Match")
 public class PedroMatchAuto extends OpMode {
-    static final double LAST_CYCLE_START = 20;   // seconds. Time your own cycle!
+    static final double LAST_CYCLE_START = 20;   // seconds. After this, only park. Time your own cycle!
 
-    private final ElapsedTime timer = new ElapsedTime();
+    private final ElapsedTime timer = new ElapsedTime();   // our match clock
     private Follower follower;
     private PedroScorer scorer;
-    private boolean blue;
+    private boolean blue;                        // false = red
     private Pose start, score, balls, park;
+
+    // ---------- the spots ----------
 
     /** Write every spot for red. The factory mirrors them for blue. */
     private void setSpots() {
         PoseFactory p = PoseFactory.degrees();
-        if (blue) p = p.mirrorX(72);
+        if (blue) p = p.mirrorX(72);             // the mirror stands at x = 72
         start = p.of(36, 132, -90);
         score = p.of(48, 96, -45);
         balls = p.of(24, 72, 180);
         park = p.of(60, 84, -90);
-        follower.setPose(start);
+        follower.setPose(start);                 // tell the robot where it stands
     }
 
+    // ---------- the parts of our plan ----------
+
+    /** Drive in a straight line, and turn slowly from the first heading to the second. */
     private Command drive(Pose from, Pose to) {
         return follow(follower, line(from, to).linear(from, to));
     }
 
+    /** One trip: score to balls, back to score, shoot. */
     private Command cycle() {
         return sequential(
-                scorer.intakeOn(),
+                scorer.intakeOn(),               // intake first, so it is ready
                 drive(score, balls),
-                waitMs(300),
-                parallel(
-                        drive(balls, score),
-                        sequential(waitMs(500), scorer.intakeOff())),
+                waitMs(300),                     // give the balls time to come in
+                parallel(                        // these two happen together:
+                        drive(balls, score),     //   drive back
+                        sequential(waitMs(500), scorer.intakeOff())),   //   intake off after half a second
                 scorer.shoot(3));
     }
 
+    /** Do one more trip, but only if there is time. If not, do nothing. */
     private Command cycleIfTime() {
+        // () -> means: ask this question later, when we get here. Not now.
         return conditional(() -> timer.seconds() < LAST_CYCLE_START, cycle(), instant(() -> { }));
     }
 
+    /** The whole autonomous, from top to bottom. */
     private Command routine() {
         return sequential(
-                scorer.spinUp(),                     // speed up while driving
-                drive(start, score),
-                scorer.shoot(3),
+                scorer.spinUp(),                 // starts the wheel and is done at once,
+                drive(start, score),             // so the wheel gets fast while we drive
+                scorer.shoot(3),                 // the balls we already have
                 cycleIfTime(),
                 cycleIfTime(),
                 cycleIfTime(),
                 drive(score, park),
-                instant(scorer::stop));
+                instant(scorer::stop));          // never leave a motor running
     }
+
+    // ---------- the program ----------
 
     @Override
     public void init() {
-        Scheduler.reset();
+        Scheduler.reset();                       // forget commands from the last run
         follower = Constants.create(hardwareMap);
         scorer = new PedroScorer(hardwareMap);
         setSpots();
     }
 
+    // Before START: choose the alliance.
     @Override
     public void init_loop() {
-        if (gamepad1.xWasPressed()) { blue = true; setSpots(); }
-        if (gamepad1.bWasPressed()) { blue = false; setSpots(); }
+        if (gamepad1.xWasPressed()) { blue = true; setSpots(); }    // X is blue
+        if (gamepad1.bWasPressed()) { blue = false; setSpots(); }   // B is red
         follower.update();
         telemetry.addData("Alliance", blue ? "BLUE" : "RED");
         telemetry.addLine("X = blue, B = red");
     }
 
+    // START was pressed. This runs one time.
     @Override
     public void start() {
         timer.reset();
-        schedule(routine());
+        schedule(routine());                     // hand the whole plan to Ivy
     }
 
+    // This runs many times each second. Nothing in here may wait.
     @Override
     public void loop() {
-        follower.update();                           // every loop, no exceptions
-        Scheduler.execute();
+        follower.update();                       // keeps the robot on the path
+        Scheduler.execute();                     // moves the plan forward
         telemetry.addData("Time", "%.1f", timer.seconds());
         telemetry.addData("Position", "%.1f, %.1f", follower.pose().x(), follower.pose().y());
     }
@@ -686,11 +795,27 @@ public class PedroMatchAuto extends OpMode {
 }
 ```
 
-Is your field **turned** by 180° and not mirrored? Then blue is `p.of(144 - x, 144 - y, heading + 180)`.
+### The part people get wrong
+
+`routine()` does not drive. It only **writes the plan**. The robot moves later, a little bit in every `loop()`. If `follower.update()` or `Scheduler.execute()` is missing, the plan is there but it does not work.
+
+**Try it:** time one trip with a stopwatch. If it takes 8 seconds and autonomous is 30 seconds, the last trip must begin before second 22. Parking needs time too, so choose a smaller number for `LAST_CYCLE_START`.
+
+Before you run it on a field, draw the path in the [Visualizer](#a/pedro-visualizer).
 
 ## 4. TeleOp that can drive for you
 
-**A** drives to the score spot and shoots three. **X** goes to the balls. **B** stops the launcher and intake. Touch any stick and you are in control again.
+### The idea
+
+The robot always knows its pose. So in TeleOp it can drive to the goal **alone**, better than a nervous driver. But the driver must always be able to take over.
+
+{{fig:takeover}}
+
+One variable, `automatic`, remembers the mode. If it is `null`, the driver drives. If it holds a command, the robot follows it.
+
+{{img:driver-hub|The gamepads are plugged into the Driver Hub. The driver presses A, then can touch a stick to take over.}}
+
+### The code
 
 ```java pedro file=PedroMatchTeleOp.java with=Constants.java,PedroScorer.java
 package org.firstinspires.ftc.teamcode.pedro;
@@ -710,26 +835,29 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 @TeleOp(name = "Pedro match TeleOp", group = "Match")
 public class PedroMatchTeleOp extends OpMode {
+    // Example spots. Start must be where the robot really stands.
     private final PoseFactory p = PoseFactory.degrees();
-    private final Pose start = p.of(60, 84, -90);     // example
-    private final Pose score = p.of(48, 96, -45);     // example
-    private final Pose balls = p.of(24, 72, 180);     // example
+    private final Pose start = p.of(60, 84, -90);
+    private final Pose score = p.of(48, 96, -45);
+    private final Pose balls = p.of(24, 72, 180);
 
     private Follower follower;
     private PedroScorer scorer;
     private Command automatic;                        // null = the driver drives
 
-    /** A new path from where the robot is right now. */
+    /** A new path from where the robot is right now, wherever that is. */
     private Command driveTo(Pose target) {
         Pose now = follower.pose();
         return follow(follower, line(now, target).linear(now, target));
     }
 
+    /** Switch to automatic mode. We keep the command, so we can cancel it later. */
     private void run(Command command) {
         automatic = command;
         Scheduler.schedule(command);
     }
 
+    /** Back to driver mode, at once. */
     private void cancel() {
         if (automatic != null) Scheduler.cancel(automatic);
         automatic = null;
@@ -738,38 +866,48 @@ public class PedroMatchTeleOp extends OpMode {
 
     @Override
     public void init() {
-        Scheduler.reset();
+        Scheduler.reset();                            // forget commands from autonomous
         follower = Constants.create(hardwareMap);
         scorer = new PedroScorer(hardwareMap);
         follower.setPose(start);
         follower.update();
     }
 
+    // loop() runs many times each second. Nothing in here may wait.
     @Override
     public void loop() {
+        // 1. READ THE STICKS. Up on a stick is negative, so we flip it.
         double forward = -gamepad1.left_stick_y;
         double right = gamepad1.left_stick_x;
         double turn = gamepad1.right_stick_x;
+        // 0.15 and not 0, because a stick never rests exactly at zero.
         boolean driverMoves = Math.abs(forward) + Math.abs(right) + Math.abs(turn) > 0.15;
 
+        // 2. DOES THE DRIVER ASK FOR HELP?
         if (automatic == null) {
-            if (gamepad1.aWasPressed()) {
+            if (gamepad1.aWasPressed()) {             // A: go to the goal and shoot
                 run(sequential(scorer.spinUp(), driveTo(score), scorer.shoot(3)));
-            } else if (gamepad1.xWasPressed()) {
+            } else if (gamepad1.xWasPressed()) {      // X: go to the balls
                 run(sequential(scorer.intakeOn(), driveTo(balls)));
             }
         }
 
-        // The driver always wins. B stops launcher and intake too.
+        // 3. THE DRIVER ALWAYS WINS. A stick stops the path. B stops everything.
         if (gamepad1.bWasPressed() || (automatic != null && driverMoves)) cancel();
 
+        // 4. DRIVER MODE: send the sticks to the robot.
+        //    Field centric: pushing the stick always moves the same way on the field.
         if (automatic == null) {
             follower.manual(ManualDrive.fieldCentric(
                     forward, right, turn, follower.pose().heading()));
         }
+
+        // 5. KEEP EVERYTHING GOING. In both modes, in every loop.
         follower.update();
         Scheduler.execute();
-        if (automatic != null && !Scheduler.isRunning(automatic)) automatic = null;   // finished
+
+        // 6. FINISHED? Then give the robot back to the driver.
+        if (automatic != null && !Scheduler.isRunning(automatic)) automatic = null;
 
         telemetry.addData("Automatic", automatic != null);
         telemetry.addData("Position", "%.1f, %.1f", follower.pose().x(), follower.pose().y());
@@ -783,7 +921,13 @@ public class PedroMatchTeleOp extends OpMode {
 }
 ```
 
-!> The robot does not see walls or other robots. Test A and X in an empty space, with a thumb on the stick.
+### The part people get wrong
+
+When you cancel, you must cancel the **command** too, not only set `automatic` to `null`. If you forget `Scheduler.cancel`, the plan is still running and the robot may shoot later, when nobody expects it.
+
+**Try it:** press A in an empty space, then touch a stick. The robot must be yours again at once. Practise this before you need it.
+
+!> The robot does not see walls or other robots. Keep a thumb on the stick.
 
 ## If it goes wrong
 
@@ -791,6 +935,6 @@ public class PedroMatchTeleOp extends OpMode {
 |---|---|
 | Robot goes to a wrong place | Is the start spot in the code where the robot really stands? |
 | It shoots too soon or too slowly | The launcher never reaches `SPEED`. Add `getVelocity()` to your telemetry |
-| Blue goes the wrong way | Mirrored or turned field? See code 3 |
+| Blue goes the wrong way | Mirrored or turned field? See program 3 |
 | Robot keeps driving without control | Something in `loop()` waits. Never use `sleep` here |
-| It skips the last cycle | `LAST_CYCLE_START`. Time one cycle with a stopwatch |
+| It skips the last trip | `LAST_CYCLE_START`. Time one trip with a stopwatch |

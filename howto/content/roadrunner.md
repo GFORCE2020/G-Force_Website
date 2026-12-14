@@ -352,49 +352,58 @@ Put `afterDisp` and `afterTime` **before** the move they belong to.
 - `sleep()` inside `run`. It blocks the drivetrain.
 
 === rr-codes
-title: Road Runner codes: 4 ready programs
+title: Road Runner codes, explained: 4 programs
 level: Intermediate
 ver: Road Runner 1.0
-sum: A drive test, launcher and intake, a full match auto and a TeleOp that drives for you
-tags: road runner, code, example, autonomous, teleop, launcher, intake, red and blue, ready code
+sum: The idea first, then a picture, then code with a comment on every step
+tags: road runner, code, example, explained, autonomous, teleop, launcher, intake, red and blue, ready code
 find: road runner example code; road runner full autonomous; road runner teleop code; road runner red and blue; how to drive to a point in teleop with road runner; road runner launcher code
 related: pedro-codes, rr-auto, rr-actions, rr-tuning, meepmeep
 src: Road Runner Actions | https://rr.brott.dev/docs/v1-0/actions/
 src: Road Runner trajectory builder reference | https://rr.brott.dev/docs/v1-0/builder-ref/
 src: Road Runner quickstart | https://github.com/acmerobotics/road-runner-quickstart
 ---
-Four programs for **Road Runner 1.0**. Using Pedro? The same four jobs are in [Pedro codes](#a/pedro-codes). Never mix the two in one program.
+Do not copy these yet. Each program starts with **the idea**. Read that, look at the picture, then read the code. If you understand it, you can change it when something goes wrong at an event.
 
-| Code | What it does |
+| Program | What you learn |
 |---|---|
-| `RrLineTest` | Drives 48 inches and back, then shows the error |
-| `RrScorer` | Launcher, feeder and intake as actions |
-| `RrMatchAuto` | Shoots, collects, shoots again, parks. Red and blue |
-| `RrTeleOp` | You drive. One button goes to the goal and shoots |
+| 1. Drive test | Can I trust where the robot thinks it is? |
+| 2. Launcher and intake | How to turn a job into an **action** |
+| 3. Match autonomous | How to put actions and paths in order |
+| 4. TeleOp | How the driver and the robot share control |
+
+Using Pedro? The same four programs are in [Pedro codes](#a/pedro-codes). Never mix the two in one program.
 
 !> These codes compile, but we have not run them on a robot. [Tune](#a/rr-tuning) first. Every position, speed and servo number is an **example**. Change them to yours.
+
+## Three words to know first
+
+- **Pose**: where the robot is and where it looks. Three numbers: x, y and heading.
+- **Action**: one small job, like "turn the intake on" or "follow this path".
+- **Builder**: you list the moves one by one, and `build()` turns the list into one action.
+
+{{fig:rrfield}}
+
+Road Runner's zero is the **middle** of the field. Distances are inches. Angles in code are radians, so we write `Math.toRadians(90)`.
 
 ## You need
 
 - The quickstart, with its `MecanumDrive.java`, already tuned
 - Motors named `launcher` and `intake`, and a servo named `feeder`
 
-## The spots we use
-
-Road Runner's zero is the **middle** of the field.
-
-| Spot | x | y | Heading |
-|---|---|---|---|
-| Start | -60 | -36 | 0° |
-| Score | -24 | -24 | 45° |
-| Balls | 0 | -48 | -90° |
-| Park | -12 | -12 | 0° |
-
-They are not real BIOBUZZ spots. Read yours from the field drawing and look at the path in [MeepMeep](#a/meepmeep) first.
-
 ## 1. Drive test
 
-Run this first. If the error is more than about an inch, go back to tuning.
+### The idea
+
+A robot cannot see the floor. It **counts wheel turns** and works out where it must be. That guess is called localization. If the guess is wrong, every path is wrong too, even with perfect code.
+
+So the first program asks one question: drive away, come back, how far off are you?
+
+{{fig:linetest}}
+
+{{img:odo-robot|Small extra wheels between the big ones only measure. They do not push, so they slip less.}}
+
+### The code
 
 ```java rr file=RrLineTest.java
 package org.firstinspires.ftc.teamcode;
@@ -407,26 +416,32 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 @Autonomous(name = "RR line test", group = "Test")
 public class RrLineTest extends LinearOpMode {
-    static final double DISTANCE = 48;   // inches, keep this space free
+    static final double DISTANCE = 48;   // inches. Two floor tiles. Keep this space free.
 
     @Override
     public void runOpMode() {
+        // STEP 1: call the place where the robot stands now "zero".
+        // The three numbers are x, y and heading.
         Pose2d start = new Pose2d(0, 0, 0);
+
+        // MecanumDrive comes from the quickstart. It knows your motors and your tuning.
         MecanumDrive drive = new MecanumDrive(hardwareMap, start);
 
         waitForStart();
-        if (isStopRequested()) return;
+        if (isStopRequested()) return;   // somebody pressed STOP before START
 
+        // STEP 2: list the moves, build them into one action, and run it.
+        // runBlocking means: do not go to the next line until the path is finished.
         Actions.runBlocking(drive.actionBuilder(start)
-                .strafeTo(new Vector2d(DISTANCE, 0))
-                .waitSeconds(0.5)
-                .strafeTo(new Vector2d(0, 0))
+                .strafeTo(new Vector2d(DISTANCE, 0))   // straight to x = 48, same heading
+                .waitSeconds(0.5)                      // stand still, so it does not slip
+                .strafeTo(new Vector2d(0, 0))          // straight back to where we began
                 .build());
 
-        // Keep reading, so you can also push the robot and watch the numbers.
+        // STEP 3: we are back at zero, so every number we see now is an error.
         while (opModeIsActive()) {
-            drive.updatePoseEstimate();
-            Pose2d now = drive.localizer.getPose();
+            drive.updatePoseEstimate();                // read the wheels again
+            Pose2d now = drive.localizer.getPose();    // where the robot thinks it is
             telemetry.addData("X error", "%.2f in", now.position.x);
             telemetry.addData("Y error", "%.2f in", now.position.y);
             telemetry.addData("Heading error", "%.1f deg", Math.toDegrees(now.heading.toDouble()));
@@ -436,11 +451,37 @@ public class RrLineTest extends LinearOpMode {
 }
 ```
 
-The numbers show where the robot **thinks** it is. Measure with a tape too. If the tape and the numbers disagree, the localizer is wrong.
+### What the result tells you
+
+| Screen says | Tape says | It means |
+|---|---|---|
+| About 0 | About 0 | Good. Go to program 2 |
+| About 0 | 3 inches off | The robot **thinks** it is right. The localizer is wrong. Tune it again |
+| 3 inches off | 3 inches off | The localizer is right, but the robot does not follow well. Check the gains |
+
+**Try it:** when the robot has stopped, push it by hand. The numbers must change the way you push.
 
 ## 2. Launcher, feeder and intake
 
-Every method gives you an action. The next two programs use this file.
+### The idea
+
+Imagine a cook with two pans. They do not stare at one pan until it is done. They look at pan one, look at pan two, look at pan one again.
+
+A robot must work the same way. If your code waits for the launcher with `sleep`, the robot cannot drive in that time. So Road Runner uses **actions**: tiny jobs it can look at again and again.
+
+{{fig:actionrun}}
+
+### Why we wait for the speed
+
+{{img:our-launcher|The launcher on our robot. A heavy wheel keeps more of its speed when a ball goes through.}}
+
+{{fig:shotwait}}
+
+A fixed wait like "half a second" is a guess. A full battery is faster than an empty one. Checking the **real speed** is right every time. But we also add a limit of 2 seconds, because a broken encoder cable must not stop the whole autonomous.
+
+### The code
+
+This file does not run alone. Programs 3 and 4 use it.
 
 ```java rr file=RrScorer.java
 package org.firstinspires.ftc.teamcode;
@@ -462,23 +503,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RrScorer {
-    // Example numbers. Find your own.
-    static final double SPEED = 1200;     // launcher, ticks per second
-    static final double TOLERANCE = 50;
-    static final double FEED_REST = 0.2;
-    static final double FEED_PUSH = 0.5;
+    // All numbers live here, so you change them in one place. These are examples.
+    static final double SPEED = 1200;     // launcher, in encoder ticks per second
+    static final double TOLERANCE = 50;   // this close to SPEED is good enough
+    static final double FEED_REST = 0.2;  // servo position: waiting
+    static final double FEED_PUSH = 0.5;  // servo position: pushes one ball into the wheel
 
-    private final DcMotorEx launcher;
+    private final DcMotorEx launcher;     // DcMotorEx, because we need its real speed
     private final DcMotor intake;
     private final Servo feeder;
 
     public RrScorer(HardwareMap hw) {
+        // The names in quotes must match your robot configuration exactly.
         launcher = hw.get(DcMotorEx.class, "launcher");
         intake = hw.get(DcMotor.class, "intake");
         feeder = hw.get(Servo.class, "feeder");
-        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);   // needed for setVelocity
     }
 
+    // An InstantAction does one thing and is finished at once.
+    // The motor keeps running after it, until somebody tells it to stop.
     public Action spinUp()    { return new InstantAction(() -> launcher.setVelocity(SPEED)); }
     public Action intakeOn()  { return new InstantAction(() -> intake.setPower(0.8)); }
     public Action intakeOff() { return new InstantAction(() -> intake.setPower(0)); }
@@ -486,34 +530,39 @@ public class RrScorer {
     /** Waits until the wheel is fast enough, but never more than 2 seconds. */
     private Action waitForSpeed() {
         return new Action() {
-            private ElapsedTime timer;
+            private ElapsedTime timer;    // empty until the first call
 
             @Override
             public boolean run(@NonNull TelemetryPacket packet) {
+                // First call only: start the clock. Not earlier, or the 2 seconds
+                // would already count while the robot is still driving.
                 if (timer == null) timer = new ElapsedTime();
-                double speed = launcher.getVelocity();
-                packet.put("launcher", speed);
+
+                double speed = launcher.getVelocity();        // the real speed right now
+                packet.put("launcher", speed);                // draws a graph in the dashboard
                 boolean ready = Math.abs(speed - SPEED) < TOLERANCE;
-                return !ready && timer.seconds() < 2.0;   // true = call me again
+
+                // true = call me again.  false = I am finished.
+                return !ready && timer.seconds() < 2.0;
             }
         };
     }
 
     /** Shoots this many balls. Waits for the speed before each one. */
     public Action shoot(int balls) {
-        List<Action> steps = new ArrayList<>();
+        List<Action> steps = new ArrayList<>();               // a to-do list
         steps.add(spinUp());
         for (int i = 0; i < balls; i++) {
-            steps.add(waitForSpeed());
-            steps.add(new InstantAction(() -> feeder.setPosition(FEED_PUSH)));
-            steps.add(new SleepAction(0.25));
-            steps.add(new InstantAction(() -> feeder.setPosition(FEED_REST)));
-            steps.add(new SleepAction(0.25));
+            steps.add(waitForSpeed());                                        // 1. fast enough?
+            steps.add(new InstantAction(() -> feeder.setPosition(FEED_PUSH))); // 2. push the ball
+            steps.add(new SleepAction(0.25));                                 // 3. let the servo move
+            steps.add(new InstantAction(() -> feeder.setPosition(FEED_REST))); // 4. servo back
+            steps.add(new SleepAction(0.25));                                 // 5. next ball rolls in
         }
-        return new SequentialAction(steps);
+        return new SequentialAction(steps);                   // do the list from top to bottom
     }
 
-    /** Stops everything at once. */
+    /** Stops everything at once. A normal method, not an action, so it works immediately. */
     public void stop() {
         launcher.setVelocity(0);
         intake.setPower(0);
@@ -522,9 +571,42 @@ public class RrScorer {
 }
 ```
 
+### The part people get wrong
+
+`SleepAction` is not `sleep()`. `sleep()` freezes your program. `SleepAction` only says "I am not finished yet", and other actions keep running.
+
+**Try it:** change `TOLERANCE` to 10. Do the shots get better, or does the robot only wait longer?
+
 ## 3. Full match autonomous
 
-Press X for blue or B for red before START. It only starts a new cycle when there is time left to finish it.
+### The idea
+
+An autonomous is a list: go, shoot, collect, come back, shoot, park. Three ideas make it good:
+
+1. **Do two things at once.** The wheel gets fast while the robot drives.
+2. **Look at the clock.** Do not start a trip that you cannot finish.
+3. **Write it once for red.** Let the code work out blue.
+
+{{fig:together}}
+
+### Walk through it
+
+{{tool:auto-steps}}
+
+### How red becomes blue
+
+In a mirrored field, blue is red in a mirror. In Road Runner's numbers, x stays the same, and y and the heading change their sign. So the code multiplies them with `side`, which is 1 for red and -1 for blue.
+
+| Spot | Red: x, y, heading | Blue: x, y, heading |
+|---|---|---|
+| Start | -60, -36, 0° | -60, 36, 0° |
+| Score | -24, -24, 45° | -24, 24, -45° |
+| Balls | 0, -48, -90° | 0, 48, 90° |
+| Park | -12, -12, 0° | -12, 12, 0° |
+
+Is your field **turned** by 180° and not mirrored? Then blue is `new Pose2d(-x, -y, heading + Math.PI)`. Check the field drawing. Never assume.
+
+### The code
 
 ```java rr file=RrMatchAuto.java with=RrScorer.java
 package org.firstinspires.ftc.teamcode;
@@ -538,47 +620,57 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Autonomous(name = "RR match auto", group = "Match")
 public class RrMatchAuto extends LinearOpMode {
-    static final int CYCLES = 3;
-    static final double LAST_CYCLE_START = 20;   // seconds. Time your own cycle!
+    static final int CYCLES = 3;                 // the most trips we will try
+    static final double LAST_CYCLE_START = 20;   // seconds. After this, only park. Time your own cycle!
 
     private double side = 1;                     // 1 = red, -1 = blue
     private MecanumDrive drive;
     private RrScorer scorer;
 
-    /** Write every spot for red. This flips y and the heading for blue. */
+    // ---------- the spots ----------
+
+    /** Write every spot for red. Multiplying by side flips y and the heading for blue. */
     private Pose2d spot(double x, double y, double degrees) {
         return new Pose2d(x, y * side, Math.toRadians(degrees) * side);
     }
 
+    // Methods, not variables, so they always use the newest "side".
     private Pose2d startSpot() { return spot(-60, -36, 0); }
     private Pose2d scoreSpot() { return spot(-24, -24, 45); }
     private Pose2d ballsSpot() { return spot(0, -48, -90); }
     private Pose2d parkSpot()  { return spot(-12, -12, 0); }
 
+    // ---------- the three parts of our plan ----------
+
+    /** Start to score, then shoot the balls we already have. */
     private Action first() {
-        return drive.actionBuilder(startSpot())
-                .afterTime(0, scorer.spinUp())         // speed up while driving
-                .strafeToLinearHeading(scoreSpot().position, scoreSpot().heading)
-                .stopAndAdd(scorer.shoot(3))
+        return drive.actionBuilder(startSpot())        // the path begins here
+                .afterTime(0, scorer.spinUp())         // 0 seconds after the NEXT move begins
+                .strafeToLinearHeading(scoreSpot().position, scoreSpot().heading)  // drive and turn together
+                .stopAndAdd(scorer.shoot(3))           // stand still, shoot, then go on
                 .build();
     }
 
+    /** One trip: score to balls, back to score, shoot. */
     private Action cycle() {
-        return drive.actionBuilder(scoreSpot())
-                .afterTime(0, scorer.intakeOn())
+        return drive.actionBuilder(scoreSpot())        // we begin where first() ended
+                .afterTime(0, scorer.intakeOn())       // intake first, so it is ready
                 .strafeToLinearHeading(ballsSpot().position, ballsSpot().heading)
-                .waitSeconds(0.3)
-                .afterTime(0.5, scorer.intakeOff())
+                .waitSeconds(0.3)                      // give the balls time to come in
+                .afterTime(0.5, scorer.intakeOff())    // half a second into the way back
                 .strafeToLinearHeading(scoreSpot().position, scoreSpot().heading)
                 .stopAndAdd(scorer.shoot(3))
                 .build();
     }
 
+    /** The end: drive to the park spot. */
     private Action toPark() {
         return drive.actionBuilder(scoreSpot())
                 .strafeToLinearHeading(parkSpot().position, parkSpot().heading)
                 .build();
     }
+
+    // ---------- the program ----------
 
     @Override
     public void runOpMode() {
@@ -587,16 +679,20 @@ public class RrMatchAuto extends LinearOpMode {
 
         Action first = null, toPark = null;
         Action[] cycles = new Action[CYCLES];
-        boolean build = true;
+        boolean build = true;                          // true = paths must be made (again)
 
+        // Before START: choose the alliance.
         while (opModeInInit()) {
-            if (gamepad1.xWasPressed()) { side = -1; build = true; }
-            if (gamepad1.bWasPressed()) { side = 1; build = true; }
-            if (build) {                               // paths need time, so build them now
+            if (gamepad1.xWasPressed()) { side = -1; build = true; }   // X is blue
+            if (gamepad1.bWasPressed()) { side = 1; build = true; }    // B is red
+
+            // Making a path takes a moment. We do it now, so no match time is lost.
+            if (build) {
                 first = first();
+                // One new action for each trip. A used action cannot run again.
                 for (int i = 0; i < CYCLES; i++) cycles[i] = cycle();
                 toPark = toPark();
-                drive.localizer.setPose(startSpot());
+                drive.localizer.setPose(startSpot());  // tell the robot where it stands
                 build = false;
             }
             telemetry.addData("Alliance", side > 0 ? "RED" : "BLUE");
@@ -605,23 +701,43 @@ public class RrMatchAuto extends LinearOpMode {
         }
         if (isStopRequested() || first == null) return;
 
-        ElapsedTime timer = new ElapsedTime();
+        // START was pressed.
+        ElapsedTime timer = new ElapsedTime();         // our match clock
         Actions.runBlocking(first);
+
         for (Action cycle : cycles) {
+            // Stop pressed, or too late for one more trip? Leave the loop.
             if (!opModeIsActive() || timer.seconds() > LAST_CYCLE_START) break;
             Actions.runBlocking(cycle);
         }
+
         if (opModeIsActive()) Actions.runBlocking(toPark);
-        scorer.stop();
+        scorer.stop();                                 // never leave a motor running
     }
 }
 ```
 
-Is your field **turned** by 180° and not mirrored? Then blue is `new Pose2d(-x, -y, heading + Math.PI)`.
+### The part people get wrong
+
+`afterTime` belongs to the move **after** it, not before it. Read `.afterTime(0, spinUp())` as: "when the next move begins, do this."
+
+**Try it:** time one trip with a stopwatch. If it takes 8 seconds and autonomous is 30 seconds, the last trip must begin before second 22. Parking needs time too, so choose a smaller number for `LAST_CYCLE_START`.
+
+Before you run it on a field, look at the path in [MeepMeep](#a/meepmeep).
 
 ## 4. TeleOp that can drive for you
 
-**A** drives to the score spot and shoots three. **X** goes to the balls. **B** stops the launcher and intake. Touch any stick and you are in control again.
+### The idea
+
+The robot always knows its pose. So in TeleOp it can drive to the goal **alone**, better than a nervous driver. But the driver must always be able to take over.
+
+{{fig:takeover}}
+
+One variable, `automatic`, remembers the mode. If it is `null`, the driver drives. If it holds an action, the robot follows it.
+
+{{img:driver-hub|The gamepads are plugged into the Driver Hub. The driver presses A, then can touch a stick to take over.}}
+
+### The code
 
 ```java rr file=RrTeleOp.java with=RrScorer.java
 package org.firstinspires.ftc.teamcode;
@@ -637,9 +753,10 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 @TeleOp(name = "RR TeleOp", group = "Match")
 public class RrTeleOp extends OpMode {
-    private final Pose2d start = new Pose2d(-12, -12, 0);                      // example
-    private final Pose2d score = new Pose2d(-24, -24, Math.toRadians(45));     // example
-    private final Pose2d balls = new Pose2d(0, -48, Math.toRadians(-90));      // example
+    // Example spots. Start must be where the robot really stands.
+    private final Pose2d start = new Pose2d(-12, -12, 0);
+    private final Pose2d score = new Pose2d(-24, -24, Math.toRadians(45));
+    private final Pose2d balls = new Pose2d(0, -48, Math.toRadians(-90));
 
     private MecanumDrive drive;
     private RrScorer scorer;
@@ -651,24 +768,30 @@ public class RrTeleOp extends OpMode {
         scorer = new RrScorer(hardwareMap);
     }
 
+    // loop() runs many times each second. Nothing in here may wait.
     @Override
     public void loop() {
+        // 1. READ THE STICKS. Up on a stick is negative, so we flip it.
+        //    In Road Runner, left is positive and turning left is positive.
         double forward = -gamepad1.left_stick_y;
         double left = -gamepad1.left_stick_x;
         double turn = -gamepad1.right_stick_x;
+        // 0.15 and not 0, because a stick never rests exactly at zero.
         boolean driverMoves = Math.abs(forward) + Math.abs(left) + Math.abs(turn) > 0.15;
 
+        // 2. WHERE ARE WE?
         drive.updatePoseEstimate();
         Pose2d now = drive.localizer.getPose();
 
+        // 3. DOES THE DRIVER ASK FOR HELP? The path begins at "now", wherever that is.
         if (automatic == null) {
-            if (gamepad1.aWasPressed()) {
+            if (gamepad1.aWasPressed()) {              // A: go to the goal and shoot
                 automatic = drive.actionBuilder(now)
                         .afterTime(0, scorer.spinUp())
                         .strafeToLinearHeading(score.position, score.heading)
                         .stopAndAdd(scorer.shoot(3))
                         .build();
-            } else if (gamepad1.xWasPressed()) {
+            } else if (gamepad1.xWasPressed()) {       // X: go to the balls
                 automatic = drive.actionBuilder(now)
                         .afterTime(0, scorer.intakeOn())
                         .strafeToLinearHeading(balls.position, balls.heading)
@@ -676,15 +799,17 @@ public class RrTeleOp extends OpMode {
             }
         }
 
-        // The driver always wins. B stops launcher and intake too.
+        // 4. THE DRIVER ALWAYS WINS. A stick stops the path. B stops everything.
         if (gamepad1.bWasPressed() || (automatic != null && driverMoves)) {
             automatic = null;
             scorer.stop();
         }
 
+        // 5. MOVE. Either the path or the sticks, never both.
         if (automatic != null) {
             TelemetryPacket packet = new TelemetryPacket();
-            if (!automatic.run(packet)) automatic = null;   // false = finished
+            // Do one small piece of the path. false means it is finished.
+            if (!automatic.run(packet)) automatic = null;
             FtcDashboard.getInstance().sendTelemetryPacket(packet);
         } else {
             drive.setDrivePowers(new PoseVelocity2d(new Vector2d(forward, left), turn));
@@ -701,9 +826,13 @@ public class RrTeleOp extends OpMode {
 }
 ```
 
-Never use `Actions.runBlocking` in this program. It would lock the sticks until the path ends.
+### The part people get wrong
 
-!> The robot does not see walls or other robots. Test A and X in an empty space, with a thumb on the stick.
+Never use `Actions.runBlocking` in TeleOp. It waits until the path ends, and the sticks are dead all that time. Here we call `automatic.run(packet)` ourselves, one small piece in each loop.
+
+**Try it:** press A in an empty space, then touch a stick. The robot must be yours again at once. Practise this before you need it.
+
+!> The robot does not see walls or other robots. Keep a thumb on the stick.
 
 ## If it goes wrong
 
@@ -711,8 +840,8 @@ Never use `Actions.runBlocking` in this program. It would lock the sticks until 
 |---|---|
 | Robot goes to a wrong place | Is the start spot in the code where the robot really stands? |
 | It shoots too soon or too slowly | The launcher never reaches `SPEED`. Read `launcher` in the dashboard |
-| Blue goes the wrong way | Mirrored or turned field? See code 3 |
-| It skips the last cycle | `LAST_CYCLE_START`. Time one cycle with a stopwatch |
+| Blue goes the wrong way | Mirrored or turned field? See program 3 |
+| It skips the last trip | `LAST_CYCLE_START`. Time one trip with a stopwatch |
 
 === rr-old
 title: The old Road Runner 0.5.x
