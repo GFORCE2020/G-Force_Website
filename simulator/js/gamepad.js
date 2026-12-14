@@ -188,7 +188,7 @@ export class GamepadManager {
     if (dir && (fresh || now > this.menuRepeat)) {
       this.menuRepeat = now + (fresh ? 420 : 140);
       const root = [...document.querySelectorAll('.modal-back')].pop() || document;
-      const items = [...root.querySelectorAll('button:not([disabled]), a[href], select:not([disabled]), input:not([disabled]), [tabindex="0"]')].filter(e => e.offsetParent !== null);
+      const items = [...root.querySelectorAll('button:not([disabled]), a[href], select:not([disabled]), input:not([disabled]), summary, [tabindex="0"]')].filter(e => e.offsetParent !== null && (e.tagName === 'SUMMARY' || !e.closest('details:not([open])')));
       if (items.length) {
         const i = items.indexOf(document.activeElement);
         const sel = document.activeElement;

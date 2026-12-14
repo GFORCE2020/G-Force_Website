@@ -3,8 +3,8 @@
 // and the official 2025–26 Field Acceptance Checklist reference images (V25-26.2).
 import * as THREE from 'three';
 import { COLORS } from '../scene.js';
-import { boxPoly } from '../physics.js';
-import { piecesInReach, holdPiece, takeHeld, dropPiece, inZone, angleTo, dist, pieceTouchesZone } from '../scoring.js';
+import { boxPoly, pointInPoly } from '../physics.js';
+import { piecesInReach, holdPiece, takeHeld, dropPiece, inZone, dist, pieceTouchesZone } from '../scoring.js';
 
 const H = 72;
 const BALL = 4.9;            // 5 in nominal ARTIFACT (4.9 in at the mold seam)
@@ -33,6 +33,10 @@ export default {
   layout: { left: 'red', right: 'blue', allianceArea: { w: 96, d: 54 } },
   timing: { auto: 30, transition: 8, teleop: 120 },
   capacity: 3,
+  shooter: true,
+  thirdView: { back: 58, up: 36, ahead: 40, y: 17 }, // high enough to see the GOAL opening
+  touch: { score: 'Shoot', scoreAlt: 'Drop', gate: 'Gate' },
+  tip: 'To shoot: stand in a LAUNCH ZONE, turn until the dots reach your GOAL, then press SHOOT.',
   facts: [
     'Field ~144 × 144 in, 36 tiles of ~24 in; red ALLIANCE AREA on the left from the audience (9.2, 9.5).',
     'GOAL ~27 × 27 × 54 in tall; top lip 38.75 in above the tiles; AprilTags: blue GOAL 20, red GOAL 24 (9.7, 9.10).',
@@ -53,12 +57,12 @@ export default {
   ],
   notSimulated: [
     'Fouls and penalties, opponent robots and the second alliance robot.',
-    'Real launching physics (any launch from a LAUNCH ZONE while facing your GOAL counts as entering it).',
+    'Real launching physics. From a LAUNCH ZONE, a launch within about 20° of your GOAL goes in from any distance; outside that it misses and lands on the field.',
     'The MOTIF only scores PATTERN points; ARTIFACT order on the RAMP follows the order you launch.',
   ],
   controls: [
     'Intake (F): pick up an ARTIFACT in front of the robot (max 3). In your LOADING ZONE the human player hands you one from the ALLIANCE AREA while any are left.',
-    'Score (G): launch one ARTIFACT into your GOAL — you must be inside a LAUNCH ZONE and facing your GOAL.',
+    'Shoot (G): launch one ARTIFACT. Stand in a LAUNCH ZONE and face your GOAL. Lime dots mean it will go in, orange dots mean it will miss.',
     'Open GATE (O, or D-pad left on a controller): inside your GATE ZONE (next to the low end of your RAMP), open the GATE to empty the RAMP. Interact (X / A) and Alt (H) also open it there.',
     'Alt (H): away from the GATE, drop an ARTIFACT on the floor.',
   ],
@@ -95,6 +99,7 @@ export default {
       const mouth = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(cx + (x - cx) * 0.8 + s * 1.5, -(cz + (z - cz) * 0.8 + 1.5))))),
         new THREE.MeshBasicMaterial({ color: 0x111111 }));
       mouth.rotation.x = -Math.PI / 2; mouth.position.y = 38.8; kit.root.add(mouth);
+      (kit.mouths = kit.mouths || {})[a] = mouth;
       kit.box({ x: cx + s * 13.5, z: cz + 0.6, w: 27, d: 1.2, h: 15.25, y: 38.75, color: col });
       kit.box({ x: cx + s * 0.6, z: cz + 13.5, w: 1.2, d: 27, h: 15.25, y: 38.75, color: col });
       kit.collidePoly(poly, `${a} GOAL`);
@@ -164,11 +169,53 @@ export default {
       return i => [x, 13 - i * 0.8, cz + 29 + i * 5.2];
     }
 
+    // ---- launching ----
+    const AIM = 0.35; // rad either side of the GOAL that still goes in (a simulator simplification)
+    const inLaunch = r => inZone(r.x, r.z, kit.zones.launchBig) || inZone(r.x, r.z, kit.zones.launchSmall);
+    // signed turn to the GOAL in radians (+ = left)
+    function aimError(robot, a) {
+      const [mx, , mz] = goalMouth(a), e = Math.atan2(-(mx - robot.x), -(mz - robot.z)) - robot.h;
+      return Math.atan2(Math.sin(e), Math.cos(e));
+    }
+    const muzzle = new THREE.Vector3();
+    function launchPoint(robot) {
+      if (robot.muzzle) robot.muzzle.getWorldPosition(muzzle); else muzzle.set(robot.x, 10, robot.z);
+      return [muzzle.x, muzzle.y, muzzle.z];
+    }
+    // a miss goes straight ahead and lands before the first wall or GOAL
+    function missPoint(robot) {
+      const [fx, fz] = robot.forward(); let out = [robot.x, BALL / 2, robot.z];
+      for (let d = 4; d <= 100; d += 4) {
+        const x = robot.x + fx * d, z = robot.z + fz * d;
+        if (Math.abs(x) > H - 10 || Math.abs(z) > H - 5 || pointInPoly(x, z, goalPoly('red')) || pointInPoly(x, z, goalPoly('blue'))) break;
+        out = [x, BALL / 2, z];
+      }
+      return out;
+    }
+    const flight = (robot, a) => (Math.abs(aimError(robot, a)) <= AIM ? { to: goalMouth(a), arc: 26, hit: true } : { to: missPoint(robot), arc: 30, hit: false });
+    function flashGoal(a) {
+      const m = kit.mouths[a].material; m.color.setHex(0xd4ff1a);
+      setTimeout(() => m.color.setHex(0x111111), 600);
+    }
+
     return {
+      // for the SHOOT button, the status text and the dotted flight line
+      aim(robot) {
+        const a = own(), goal = a.toUpperCase() + ' GOAL';
+        if (!robot.held.length) return { state: 'empty', text: 'No ARTIFACT: pick one up with Intake' };
+        if (!inLaunch(robot)) return { state: 'zone', text: 'Go to a LAUNCH ZONE (white lines)' };
+        const e = aimError(robot, a), s = flight(robot, a), from = launchPoint(robot);
+        const arc = t => [0, 1, 2].map(i => from[i] + (s.to[i] - from[i]) * t + (i === 1 ? Math.sin(Math.PI * t) * s.arc : 0));
+        if (!s.hit) return { state: 'aim', text: `Turn ${e > 0 ? 'left' : 'right'} ${Math.round(Math.abs(e) * 180 / Math.PI)}° to the ${goal}`, arc };
+        const [mx, , mz] = goalMouth(a);
+        return { state: 'ready', text: `Ready · ${Math.round(dist(robot, mx, mz))} in to the ${goal}`, arc };
+      },
+
       setup() {
         st.motifId = 21 + Math.floor(Math.random() * 3);
         st.motif = MOTIFS[st.motifId];
         st.ramp = { red: [], blue: [] };
+        st.shots = { hit: 0, miss: 0 };
         st.scored = 0;            // artifacts through the SQUARE (for GOAL RP)
         st.pool = { red: 3, blue: 3 }; // ALLIANCE AREA artifacts left after a 3-artifact preload
         st.start = null;
@@ -214,7 +261,7 @@ export default {
           p.vx = (a === 'blue' ? 1 : -1) * (10 + Math.random() * 10); p.vz = 15 + Math.random() * 10;
         }
         swingGate(a);
-        return `GATE opened: ${n} ARTIFACTS rolled out of the RAMP.`;
+        return `GATE opened: ${n} ARTIFACT${n === 1 ? '' : 'S'} rolled out of the RAMP.`;
       },
       gateHint(robot) {
         if (!atGate(robot, own())) return 'Drive into your GATE ZONE (the small zone at the low end of your RAMP) to open the GATE.';
@@ -230,26 +277,35 @@ export default {
           dropPiece(robot, pieces, p); return null;
         }
         if (!robot.held.length) return 'Not holding an ARTIFACT.';
-        const inLaunch = inZone(robot.x, robot.z, kit.zones.launchBig) || inZone(robot.x, robot.z, kit.zones.launchSmall);
-        if (!inLaunch) return 'Launch from inside a LAUNCH ZONE.';
-        const [mx, , mz] = goalMouth(a);
-        if (angleTo(robot, mx, mz) > 0.35) return `Turn to face the ${a.toUpperCase()} GOAL to launch.`;
+        if (!inLaunch(robot)) return 'Go to a LAUNCH ZONE to shoot.';
+        const s = flight(robot, a);
         const p = takeHeld(robot);
         const period = match.scorePeriod;
-        pieces.flyTo(p, goalMouth(a), {
-          dur: 0.45 + dist(robot, mx, mz) / 260, arc: 22,
+        if (robot.muzzle) { robot.muzzle.add(p.mesh); p.mesh.position.set(0, 0, 0); robot.fire(); }
+        const dur = 0.7 + dist(robot, s.to[0], s.to[2]) / 200;
+        if (!s.hit) {
+          const [fx, fz] = robot.forward();
+          pieces.flyTo(p, s.to, { dur, arc: s.arc, trail: true, done: () => {
+            st.shots.miss++; p.locked = false; p.vx = fx * 20; p.vz = fz * 20;
+            ctx.pop('MISSED', 'bad'); ctx.sfx.bump();
+          } });
+          return null;
+        }
+        pieces.flyTo(p, s.to, {
+          dur, arc: s.arc, trail: true,
           done: () => {
-            st.scored++;
+            st.scored++; st.shots.hit++;
+            flashGoal(a); ctx.sfx.score();
             const slot = st.ramp[a].length;
             if (slot < 9) {
               st.ramp[a].push(p);
               pieces.flyTo(p, rampSlots(a)(slot), { dur: 0.35, arc: 2, done: () => { p.locked = true; } });
               match.add('CLASSIFIED ARTIFACT', 3, period);
-              ctx.pop('+3 CLASSIFIED');
+              ctx.pop('SCORED +3');
             } else {
               // OVERFLOW: counts 1, then leaves the GOAL back onto the field
               match.add('OVERFLOW ARTIFACT', 1, period);
-              ctx.pop('+1 OVERFLOW');
+              ctx.pop('OVERFLOW +1');
               p.locked = false; p.x = a === 'blue' ? -H + 10 : H - 10; p.z = 6; p.y = p.r; p.vz = 20;
             }
           },
@@ -294,8 +350,9 @@ export default {
       hud() {
         const a = own();
         return [
-          `MOTIF ${st.motif} (OBELISK tag ${st.motifId})`,
-          `RAMP ${st.ramp[a].length}/9 · held ${ctx.robot.held.length}/3`,
+          `Holding ${ctx.robot.held.length}/3 · RAMP ${st.ramp[a].length}/9`,
+          `MOTIF ${st.motif}`,
+          ...(st.shots.hit + st.shots.miss ? [`Shots: ${st.shots.hit} in · ${st.shots.miss} missed`] : []),
           ...(atGate(ctx.robot, a) ? [st.ramp[a].length ? 'At the GATE: Open GATE / Interact empties the RAMP' : 'At the GATE (RAMP empty)'] : []),
         ];
       },

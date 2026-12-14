@@ -25,6 +25,7 @@ export default {
   timing: { auto: 30, transition: 8, teleop: 120 },
   cues: [{ at: 30, label: 'Last 30 s — ASCENT ZONES are alliance-specific' }],
   capacity: 1,
+  touch: { scoreAlt: 'Low / drop' },
   facts: [
     'Field ~12 × 12 ft, 36 tiles of 24 in (9.1). ALLIANCE AREA 120 × 42 in (9.2).',
     'SUBMERSIBLE ZONE 27.5 × 42.75 in at the field centre; SUBMERSIBLE ~48.25 × 29.5 in with outriggers (9.2, Figure 9-6/9-7).',

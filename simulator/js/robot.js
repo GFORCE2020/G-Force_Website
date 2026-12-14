@@ -51,7 +51,7 @@ function rollerWheel(mecanum, side, front, R, accent) {
 }
 
 export class Robot {
-  constructor(scene, { logoUrl, drivetrain, allianceColor = 0xd4ff1a, config } = {}) {
+  constructor(scene, { logoUrl, shooter = false, drivetrain, allianceColor = 0xd4ff1a, config } = {}) {
     this.scene = scene;
     this.x = 0; this.z = 0; this.h = 0;       // h = heading (rad). forward = (-sin h, -cos h)
     this.vx = 0; this.vz = 0; this.w = 0;
@@ -69,6 +69,8 @@ export class Robot {
     this.contacts = [];
     this.wheelAngles = [0, 0, 0, 0];
     this.logoUrl = logoUrl;
+    this.shooter = shooter;  // draw a launcher (seasons where the outtake launches pieces)
+    this.fireT = 0;
     this.allianceColor = allianceColor;
     this.group = new THREE.Group();
     scene.add(this.group);
@@ -235,12 +237,30 @@ export class Robot {
       m.position.set(0, a.height / 2 + 0.5, -L / 2 + a.length / 2);
       body.add(m); this.attachMesh = m;
     }
+    // launcher: lime flywheel and a raised barrel on top of the towers
+    this.muzzle = this.barrel = this.flywheel = null;
+    if (this.shooter && c.outtake) {
+      const sh = new THREE.Group();
+      sh.position.set(0, Math.max(deckY + 8, deckY + towerH - 1), L * 0.2 - 2); body.add(sh);
+      const fly = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 1.6, 14), acc);
+      fly.rotation.z = Math.PI / 2; fly.position.set(0, -0.6, 2.4); sh.add(fly); this.flywheel = fly;
+      for (const sx of [-1, 1]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.5, 4.5, 6), metal); s.position.set(sx * 3.3, 0, 0.8); sh.add(s); }
+      const barrel = new THREE.Group(); barrel.rotation.x = 0.7; sh.add(barrel);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 2.9, 6, 18, 1, true), new THREE.MeshStandardMaterial({ color: 0x3c4046, metalness: 0.5, roughness: 0.4, side: THREE.DoubleSide }));
+      tube.rotation.x = Math.PI / 2; tube.position.z = -2.5; barrel.add(tube);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.4, 8, 22), acc); rim.position.z = -5.5; barrel.add(rim);
+      this.muzzle = new THREE.Group(); this.muzzle.position.z = -5.5; barrel.add(this.muzzle);
+      this.barrel = barrel;
+      sh.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    }
     // held-piece anchor
     this.holdAnchor = new THREE.Group();
     this.holdAnchor.position.set(0, deckY + 2.7, -1);
     body.add(this.holdAnchor);
     this.syncMesh();
   }
+
+  fire() { this.fireT = 0.35; }
 
   setDrivetrain(type) { if (type !== this.drivetrain) this.applyConfig({ ...this.config, drivetrain: type }); }
   setAlliance(color) { this.allianceColor = color; this.flagMat.color.setHex(color); this.flagMat.emissive.setHex(color); }
@@ -337,6 +357,11 @@ export class Robot {
     this.group.rotation.y = this.h;
     if (this.wheels) this.wheels.forEach((w, i) => { w.rotation.x = this.wheelAngles[i]; });
     if (this.intakeRoller && this.intakeOn) this.intakeRoller.rotation.x += dt * 20;
+    if (this.barrel) {
+      this.fireT = Math.max(0, this.fireT - dt);
+      this.barrel.position.set(0, -this.fireT * 2, this.fireT * 5); // recoil
+      this.flywheel.rotation.x -= dt * (this.fireT ? 45 : this.held.length ? 12 : 0);
+    }
     if (this.liftCarriage) this.liftCarriage.position.y = this.liftBaseY + this.liftExt;
     if (this.armPivot) this.armPivot.rotation.x = this.armAngle;
     if (this.clawL) { const o = this.clawClosed ? 1.0 : 2.6; this.clawL.position.x = -o; this.clawR.position.x = o; }

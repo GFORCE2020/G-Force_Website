@@ -2,17 +2,19 @@
 // Left stick drives (forward/strafe), right stick rotates. Buttons for intake/score/stop.
 
 export class TouchControls {
-  constructor(parent, onButton) {
+  constructor(parent, onButton, labels = {}) {
+    const L = { intake: 'Intake', score: 'Score', scoreAlt: 'Drop', ...labels };
     this.state = { fwd: 0, strafe: 0, turn: 0, brake: false, boost: false, active: false };
     this.el = document.createElement('div');
     this.el.className = 'touch-ui';
     this.el.innerHTML = `
       <div class="stick left" data-stick="move"><div class="knob"></div><span>DRIVE</span></div>
       <div class="stick right" data-stick="turn"><div class="knob"></div><span>TURN</span></div>
+      <button type="button" class="t-main" data-b="score">${L.score}</button>
+      <button type="button" class="t-in" data-b="intake">${L.intake}</button>
       <div class="touch-btns">
-        <button type="button" data-b="intake">Intake</button>
-        <button type="button" data-b="score">Score</button>
-        <button type="button" data-b="scoreAlt">Alt</button>
+        ${L.gate ? `<button type="button" class="t-gate" data-b="gate" hidden>${L.gate}</button>` : ''}
+        <button type="button" data-b="scoreAlt">${L.scoreAlt}</button>
         <button type="button" data-b="stop">Stop</button>
       </div>`;
     parent.appendChild(this.el);
@@ -56,6 +58,9 @@ export class TouchControls {
     const end = e => { if (e.pointerId === id) { id = null; set(0, 0); } };
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   }
+
+  setReady(v) { this.el.querySelector('.t-main').classList.toggle('ready', v); }
+  show(b, v) { const x = this.el.querySelector(`[data-b="${b}"]`); if (x) x.hidden = !v; }
 
   setVisible(v) { this.el.style.display = v ? '' : 'none'; if (!v) Object.assign(this.state, { fwd: 0, strafe: 0, turn: 0, brake: false, active: false }); }
 }

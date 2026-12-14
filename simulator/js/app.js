@@ -4,7 +4,7 @@ import { createRenderer, FieldKit, COLORS } from './scene.js';
 import { Robot } from './robot.js';
 import { fractionInside, boxPoly } from './physics.js';
 import { CameraRig, CAMERA_MODES } from './camera.js';
-import { Keyboard } from './keyboard.js';
+import { Keyboard, keyName } from './keyboard.js';
 import { GamepadManager } from './gamepad.js';
 import { TouchControls, isTouchDevice } from './touch.js';
 import { PathEditor, newPath, samplePath } from './path-planner.js';
@@ -53,17 +53,16 @@ export function boot(season) {
       <a class="brand" href="../index.html" title="Back to the simulator menu"><img src="${LOGO}" alt="G-Force logo" width="34" height="34"><span><b>G-FORCE 19013</b><small>FTC SIMULATOR</small></span></a>
       <div class="season-name"><b>${esc(season.name)}</b><small>${esc(season.year)}</small></div>
       <nav class="modes" aria-label="Mode">
-        <button data-mode="drive">Drive</button><button data-mode="path">Draw a path</button>
-        <button data-mode="match">Match</button><button data-mode="challenge">Challenges</button>
-        <button data-mode="build">Build field</button>
+        <button data-mode="drive">Drive</button><button data-mode="match">Match</button>
+        <button data-mode="code" title="Run Pedro Pathing or Road Runner code">Run code</button>
+        <details class="more"><summary>More</summary><div class="more-pop">
+          <button data-mode="path">Draw a path</button><button data-mode="challenge">Challenges</button><button data-mode="build">Build field</button>
+        </div></details>
       </nav>
       <div class="top-actions">
-        <select data-field aria-label="Field" title="Official field (read-only), your custom copies, or blank fields"></select>
+        <select data-field aria-label="Field" title="Official field (read-only), your custom copies, or blank fields" hidden></select>
         <button data-act="save" class="primary" title="Save this custom field (Ctrl+S)" hidden>SAVE</button>
-        <button data-act="robot" title="Robot setup: size, drivetrain, speed, mechanisms">Robot</button>
-        <button data-act="info" title="Sources and what is approximated">Field info</button>
-        <button data-act="settings" title="Settings">Settings</button>
-        <button data-act="pause" title="Pause menu (Esc)">❚❚</button>
+        <button data-act="pause" title="Menu: settings, robot, controls, season (Esc)" aria-label="Menu">☰<span class="wide-only"> Menu</span></button>
       </div>
     </header>
     <main class="stage">
@@ -73,20 +72,22 @@ export function boot(season) {
         <div class="hud-left"></div>
         <div class="pops"></div>
         <div class="hud-banner" hidden></div>
+        <div class="aim" hidden><button data-act="shoot"></button><span role="status"></span></div>
       </div>
       <aside class="panel"></aside>
       <div class="toolbar">
-        <div class="cams" role="group" aria-label="Camera">${CAMERA_MODES.map(c => `<button data-cam="${c.id}">${c.label}</button>`).join('')}</div>
-        <div class="tools">
-          <button data-act="shot-top" title="Save a high-resolution PNG of the top-down view">PNG top</button>
-          <button data-act="shot-3d" title="Save a high-resolution PNG of the current 3D view">PNG 3D</button>
-          <button data-act="record" title="Record a WebM video of the simulation">● Record</button>
-          <button data-act="labels" title="Show or hide field labels">Labels</button>
-          <button data-act="reset" title="Reset the robot (R)">Reset</button>
-        </div>
+        <button data-act="panel" class="panel-btn primary" aria-expanded="false">Options</button>
+        <select data-cam aria-label="Camera" title="Camera (C)">${CAMERA_MODES.map(c => `<option value="${c.id}">${c.label}</option>`).join('')}</select>
+        <button data-act="reset" title="Reset the robot (R)">Reset</button>
+        <details class="more up"><summary>More</summary><div class="more-pop">
+          <button data-act="labels" title="Show or hide field labels">Labels on / off</button>
+          <button data-act="shot-top" title="Save a high-resolution PNG of the top-down view">Picture from above</button>
+          <button data-act="shot-3d" title="Save a high-resolution PNG of the current 3D view">Picture in 3D</button>
+          <button data-act="record" title="Record a WebM video of the simulation">● Record video</button>
+        </div></details>
       </div>
     </main>`;
-  const view = $('.view', app), panel = $('.panel', app), hudLeft = $('.hud-left', app);
+  const stage = $('.stage', app), view = $('.view', app), panel = $('.panel', app), hudLeft = $('.hud-left', app);
 
   /* ---------- 3D ---------- */
   const { renderer, scene, applySettings, resize } = createRenderer(view, settings);
@@ -104,8 +105,9 @@ export function boot(season) {
   }) : season.build(kit);
   const world = kit.world;
   const rig = new CameraRig(renderer.domElement);
-  const robot = new Robot(scene, { logoUrl: LOGO, config: activeRobot() });
+  const robot = new Robot(scene, { logoUrl: LOGO, shooter: !!season.shooter && !blank, config: activeRobot() });
   robot.speedScale = settings.speed;
+  if (season.thirdView && !blank) Object.assign(rig.third, season.thirdView);
   const pieces = new PieceSet(scene, world);
   const match = new Match(season.timing);
   loadLogo(LOGO);
@@ -119,7 +121,7 @@ export function boot(season) {
     THREE, kit, world, pieces, match, robot,
     get alliance() { return state.alliance; },
     toast, sfx,
-    pop: text => popText(text),
+    pop: (text, kind) => popText(text, kind),
     fractionIn: (r, poly) => fractionInside(r.poly(), poly),
     updateObelisk: null,
   };
@@ -175,8 +177,13 @@ export function boot(season) {
   const keyboard = new Keyboard(() => settings.keys);
   const gamepads = new GamepadManager(() => settings.pad);
   gamepads.loopOwned = true;
-  const touch = new TouchControls($('.stage', app), act => action(act));
-  const applyTouch = () => touch.setVisible(settings.touch === 'on' || (settings.touch === 'auto' && isTouchDevice()));
+  const touch = new TouchControls(stage, act => action(act), blank ? {} : season.touch);
+  // the sticks are hidden where you draw, build or paste code
+  const applyTouch = () => {
+    const on = settings.touch === 'on' || (settings.touch === 'auto' && isTouchDevice());
+    stage.classList.toggle('has-touch', on);
+    touch.setVisible(on && state.mode !== 'path' && state.mode !== 'build');
+  };
   applyTouch();
 
   const report = (m, okSound) => { if (m) toast(m, /^Released/.test(m) || /opened|closed/.test(m) ? 'info' : 'warn', 2000); else if (okSound) okSound(); };
@@ -307,11 +314,27 @@ export function boot(season) {
 
   /* ---------- camera + view ---------- */
   function setCamera(m) {
-    if (state.mode === 'path' && !state.follower && m !== 'top') { toast('Path drawing uses the top-down view. Press Play to watch in 3D.', 'warn'); m = 'top'; }
+    if (state.mode === 'path' && state.view !== 'code' && !state.follower && m !== 'top') { toast('Path drawing uses the top-down view. Press Play to watch in 3D.', 'warn'); m = 'top'; }
     rig.setMode(m);
-    app.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('on', b.dataset.cam === m));
+    $('[data-cam]', app).value = m;
   }
-  app.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => setCamera(b.dataset.cam));
+  $('[data-cam]', app).onchange = e => { setCamera(e.target.value); e.target.blur(); };
+
+  /* ---------- "More" lists and, on small screens, the options drawer ---------- */
+  app.addEventListener('click', e => {
+    const b = e.target.closest('.more-pop button');
+    if (b && b.dataset.act !== 'record') b.closest('details').open = false;
+  });
+  document.addEventListener('pointerdown', e => app.querySelectorAll('details.more[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+  const panelBtn = $('[data-act="panel"]', app);
+  function setPanel(open) {
+    stage.classList.toggle('panel-open', open);
+    panelBtn.textContent = open ? '✕ Close' : 'Options';
+    panelBtn.setAttribute('aria-expanded', String(open));
+    if (!open && panel.contains(document.activeElement)) document.activeElement.blur(); // so the keys drive the robot
+  }
+  panelBtn.onclick = () => setPanel(!stage.classList.contains('panel-open'));
+  $('[data-act="shoot"]', app).onclick = e => { e.currentTarget.blur(); action('score'); };
   const onResize = () => { const [w, h] = resize(); rig.resize(w, h); };
   window.addEventListener('resize', onResize);
   new ResizeObserver(onResize).observe(view);
@@ -349,7 +372,7 @@ export function boot(season) {
   const recBtn = app.querySelector('[data-act="record"]');
   recBtn.onclick = async () => {
     if (state.recorder && state.recorder.active) {
-      recBtn.textContent = '● Record'; recBtn.classList.remove('rec');
+      recBtn.textContent = '● Record video'; recBtn.classList.remove('rec');
       const blob = await state.recorder.stop();
       toast(`Saved WebM video (${(blob.size / 1e6).toFixed(1)} MB).`, 'ok');
       return;
@@ -365,15 +388,7 @@ export function boot(season) {
   };
   app.querySelector('[data-act="labels"]').onclick = () => { state.labels = !state.labels; kit.setLabelsVisible(state.labels); };
   app.querySelector('[data-act="reset"]').onclick = () => resetRobotOnly();
-  app.querySelector('[data-act="settings"]').onclick = () => openSettingsModal();
   app.querySelector('[data-act="pause"]').onclick = () => togglePause();
-  app.querySelector('[data-act="info"]').onclick = () => openInfo();
-  app.querySelector('[data-act="robot"]').onclick = () => {
-    keyboard.enabled = false;
-    openRobotEditor({ season, onApply: () => {} });
-    const obs = new MutationObserver(() => { if (!document.querySelector('.robot-editor')) { keyboard.enabled = true; obs.disconnect(); } });
-    obs.observe(document.body, { childList: true });
-  };
 
   function openSettingsModal() {
     keyboard.enabled = false;
@@ -406,21 +421,24 @@ export function boot(season) {
       robot.cmd = { fwd: 0, strafe: 0, turn: 0, brake: true };
       const b = el(`<div class="pause-menu">
         <button data-p="resume" class="primary">Resume</button>
+        <button data-p="restart">Restart ${match.kind === 'match' ? 'match' : state.challenge ? 'challenge' : 'field'}</button>
+        <button data-p="robot">Robot setup</button>
+        <button data-p="controls">Controls</button>
+        <button data-p="settings">Settings</button>
         <div class="pause-season"><label for="pause-season-sel">Season</label> <select id="pause-season-sel" data-p="season">${SEASONS.map(x => `<option value="${x.id}" ${x.id === season.id ? 'selected' : ''}>${esc(x.name)} · ${esc(x.year)}</option>`).join('')}</select>
           <button data-p="go-season" disabled>Switch</button></div>
-        <button data-p="restart">Restart ${match.kind === 'match' ? 'match' : state.challenge ? 'challenge' : 'field'}</button>
-        <button data-p="settings">Settings</button>
-        <button data-p="pad">Controller test</button>
-        <button data-p="controls">Controls</button>
-        <button data-p="robot">Robot setup</button>
-        <button data-p="full">Fullscreen</button>
-        <a href="../privacy.html" class="btn">Privacy, terms &amp; credits</a>
+        <details class="tuck"><summary>More</summary><div class="pause-more">
+          <button data-p="info">Field info &amp; sources</button>
+          <button data-p="pad">Controller test</button>
+          <button data-p="full">Fullscreen</button>
+          <a href="../privacy.html" class="btn">Privacy, terms &amp; credits</a></div></details>
         <a href="../index.html" class="btn">Exit to main menu</a></div>`);
       const m = modal('Paused', b, { onClose: () => { if (state.paused) togglePause(false); } });
       state.pauseModal = m;
       b.querySelector('[data-p="resume"]').onclick = () => m.close();
       b.querySelector('[data-p="restart"]').onclick = () => { m.close(); restart(); };
       b.querySelector('[data-p="settings"]').onclick = () => openSettingsModal();
+      b.querySelector('[data-p="info"]').onclick = () => openInfo();
       b.querySelector('[data-p="pad"]').onclick = () => openPadTest(gamepads);
       b.querySelector('[data-p="controls"]').onclick = () => openControls();
       b.querySelector('[data-p="robot"]').onclick = () => openRobotEditor({ season, onApply: () => {} });
@@ -443,7 +461,9 @@ export function boot(season) {
     if (id === season.id || !SEASONS.some(x => x.id === id)) return;
     if (doc && state.dirty) saveField();
     store.set('season', id); // the main menu shows the same season
-    location.href = `${id}.html?mode=${encodeURIComponent(state.mode)}&alliance=${encodeURIComponent(state.alliance)}`;
+    // take pasted code along, unless the other season already has some
+    if (state.view === 'code' && codeText() && !store.get('pathcode:' + id, '')) store.set('pathcode:' + id, codeText());
+    location.href = `${id}.html?mode=${encodeURIComponent(state.view)}&alliance=${encodeURIComponent(state.alliance)}`;
   }
 
   function openControls() {
@@ -466,29 +486,37 @@ export function boot(season) {
 
   function stopFollower() { if (state.follower) { state.follower.stop(); state.follower = null; } state.autoByPath = false; state.codeRun = null; state.pathTime = null; }
 
-  function setMode(mode, opts = {}) {
+  // "code" is path mode with the code panel in place of the path editor
+  function setMode(name, opts = {}) {
+    const mode = name === 'code' ? 'path' : name;
+    state.view = name;
     stopFollower();
     state.challenge = null;
     if (state.mode === 'build' && mode !== 'build') builder.setActive(false);
     state.mode = mode;
-    app.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
-    editor.setActive(mode === 'path');
+    app.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === name));
+    $('.modes .more summary', app).classList.toggle('on', ['path', 'challenge', 'build'].includes(name));
+    editor.setActive(name === 'path');
+    applyTouch();
+    fieldSel.hidden = !doc && mode !== 'build';
     challengeGroup.visible = false;
     match.reset('free');
     $('.hud-banner', app).hidden = true;
-    history.replaceState(null, '', `?mode=${mode}&alliance=${state.alliance}${doc ? '&field=' + encodeURIComponent(doc.id) : ''}`);
+    history.replaceState(null, '', `?mode=${name}&alliance=${state.alliance}${doc ? '&field=' + encodeURIComponent(doc.id) : ''}`);
     if (mode === 'drive') { resetField(); renderDrivePanel(); setCamera(settings.camera === 'top' ? 'top' : settings.camera); }
-    if (mode === 'path') { resetField({ preload: false }); renderPathPanel(); setCamera('top'); }
+    if (mode === 'path') { resetField({ preload: false }); setCamera('top'); if (name === 'code') renderCodePanel(); else renderPathPanel(); }
     if (mode === 'match') { resetField(); match.reset('ready'); match.period = 'READY'; match.running = false; renderMatchPanel(); setCamera(settings.camera); }
     if (mode === 'challenge') { resetField(); renderChallengePanel(opts.challenge); setCamera(settings.camera); }
     if (mode === 'build') { resetField({ preload: false }); robot.frozen = true; renderBuildPanel(); setCamera('top'); }
+    setPanel(!['drive', 'path'].includes(name));
+    panel.scrollTop = 0;
   }
 
   function restart() {
     if (state.mode === 'match') { setMode('match'); }
     else if (state.challenge && state.challenge.def.id === 'custom') { setMode('challenge'); startScenario(); }
     else if (state.challenge) { const id = state.challenge.def.id; setMode('challenge', { challenge: id }); startChallenge(id); }
-    else setMode(state.mode);
+    else setMode(state.view);
   }
 
   function allianceSelect() {
@@ -504,14 +532,15 @@ export function boot(season) {
 
   function renderDrivePanel() {
     panel.innerHTML = `<h2>Free drive</h2>
-      <p class="hint">Practice driving and scoring with no clock. Points here are practice points only.</p>
+      <p class="hint">No clock. Points are for practice only.</p>
+      ${season.tip && !blank ? `<p class="tip">${esc(season.tip)}</p>` : ''}
       ${allianceSelect()}
       <div class="row"><button data-x="refield">Reset field</button></div>
-      <h3>Your controls</h3><ul class="small">${season.controls.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
-      <p class="hint">Keyboard: WASD / arrows drive, Q/E rotate, Space stops, Shift boosts, R resets, C changes camera. X interacts, M / N use and pick mechanisms, U/J lift, I/K arm, V claw, T attachment, B emergency stop.</p>
+      <details class="tuck"><summary>Controls</summary><ul class="small">${season.controls.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+      <p class="small">WASD / arrows drive, Q/E rotate, Space stops, Shift boosts, R resets, C changes camera. X interacts, M / N use and pick mechanisms, U/J lift, I/K arm, V claw, T attachment, B emergency stop.</p></details>
       ${doc ? `<p class="small">Custom field: <b>${esc(doc.name)}</b> · ${doc.objects.length} object${doc.objects.length === 1 ? '' : 's'}. Edit it in <b>Build field</b>.</p>` : ''}`;
     bindAlliance(panel, () => { resetField(); renderDrivePanel(); });
-    panel.querySelector('[data-x="refield"]').onclick = () => { resetField(); match.reset('free'); toast('Field reset.'); };
+    panel.querySelector('[data-x="refield"]').onclick = () => { resetField(); match.reset('free'); toast('Field reset.'); setPanel(false); };
   }
 
   /* ---------- path mode ---------- */
@@ -533,37 +562,27 @@ export function boot(season) {
     }
     editor.setPath(current);
     panel.innerHTML = `<h2>Draw a path</h2>
-      <p class="hint">Top-down view. <b>Click</b> to add a waypoint (Alt+click inserts after the selected one). <b>Drag</b> to move. <b>Right-click</b> or <b>Delete</b> removes. Drag the lime knob (or <b>[ ]</b>) to set heading. <b>Ctrl+Z / Ctrl+Y</b> undo/redo.</p>
-      <div class="pathbar">
-        <select data-pp="list" aria-label="Saved paths"></select>
-        <div class="row wrap">
-          <button data-pp="new">New</button><button data-pp="rename">Rename</button><button data-pp="dup">Duplicate</button><button data-pp="del" class="ghost">Delete</button>
-        </div>
-      </div>
+      <p class="hint"><b>Click</b> or tap the field to add a point. <b>Drag</b> to move it.</p>
+      <select data-pp="list" aria-label="Saved paths"></select>
+      <div class="row wrap"><button data-pp="play" class="primary">▶ Play</button><button data-pp="pause">❚❚ Pause</button><button data-pp="stop">■ Stop</button><button data-pp="restart">↻ Restart</button></div>
+      <div class="progress"><div></div></div><div class="play-status small"></div>
       <div class="row wrap">
         <button data-pp="undo">↶ Undo</button><button data-pp="redo">↷ Redo</button>
         <button data-pp="rotl">⟲ 15°</button><button data-pp="rotr">⟳ 15°</button>
-        <button data-pp="delwp">Delete point</button><button data-pp="clearh">Free heading</button>
+        <button data-pp="delwp">Delete point</button>
       </div>
-      <label class="chk"><input type="checkbox" data-pp="curved"> Curved (spline) segments</label>
-      <label>Alliance / start <span class="inline">${allianceSelect()}</span></label>
-      <button data-pp="snap">Set START to this start position</button>
       <div class="path-details"></div>
-      <h3>Play on the 3D robot</h3>
-      <div class="row wrap"><button data-pp="play" class="primary">▶ Play</button><button data-pp="pause">❚❚ Pause</button><button data-pp="stop">■ Stop</button><button data-pp="restart">↻ Restart</button></div>
-      <label>Robot speed <input type="range" min="0.2" max="1" step="0.05" value="0.7" data-pp="speed"><output>70%</output></label>
-      <label>Playback rate <select data-pp="rate"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
-      <div class="progress"><div></div></div><div class="play-status small"></div>
-      <h3>Run path code (Pedro Pathing or Road Runner)</h3>
-      <p class="small">Paste your autonomous <code>.java</code> file, plus the file where its poses are defined (for example <code>FieldPoses.java</code>), or add the files. The code is <b>read, not run</b>. Pedro Pathing: <code>Pose</code>s, <code>pathBuilder()</code> chains, <code>new Path(...)</code>, heading interpolation and the <code>followPath</code> / <code>FollowPathAction</code> order. Road Runner: <code>actionBuilder(...)</code> (1.0) and <code>trajectorySequenceBuilder(...)</code> (0.5) with <code>strafeTo</code>, <code>lineToX/Y</code>, <code>splineTo…</code>, <code>turn</code>, <code>waitSeconds</code> and similar. Motors, shooting and callbacks are skipped. Uses the robot speed above.</p>
-      <textarea data-pc="code" rows="8" spellcheck="false" wrap="off" class="code-in" placeholder="Paste Pedro Pathing or Road Runner code here…"></textarea>
-      <label class="pc-rr" hidden>Road Runner axes <select data-pc="rrrot">
-        <option value="0">x → red side, y → GOAL wall (assumed)</option><option value="90">turned 90° left</option><option value="180">turned 180°</option><option value="270">turned 90° right</option>
-      </select></label>
-      <div class="row wrap"><button data-pc="files">Add .java files…</button><button data-pc="read">Read code</button><button data-pc="clear" class="ghost">Clear</button></div>
-      <input type="file" data-pc="file" accept=".java,.kt,.txt" multiple hidden>
-      <div class="pc-result"></div>`;
-    bindPathCode();
+      <details class="tuck"><summary>Saved paths</summary><div class="row wrap">
+        <button data-pp="new">New</button><button data-pp="rename">Rename</button><button data-pp="dup">Duplicate</button><button data-pp="del" class="ghost">Delete</button></div></details>
+      <details class="tuck"><summary>Start, shape and speed</summary>
+        ${allianceSelect()}
+        <button data-pp="snap">Move START to this position</button>
+        <label class="chk"><input type="checkbox" data-pp="curved"> Curved path</label>
+        <button data-pp="clearh">Free heading</button>
+        ${speedControls()}</details>
+      <details class="tuck"><summary>Mouse and keyboard help</summary><p class="small">Alt+click adds a point after the selected one. Right-click or Delete removes it. Drag the lime knob (or [ ]) to set the heading. Ctrl+Z / Ctrl+Y undo and redo.</p></details>
+      <p class="small">Have Pedro Pathing or Road Runner code? <button class="sm" data-x="code">Run code</button></p>`;
+    panel.querySelector('[data-x="code"]').onclick = () => setMode('code');
     const list = panel.querySelector('[data-pp="list"]');
     const fillList = () => { list.innerHTML = paths.map(p => `<option value="${p.id}" ${current && p.id === current.id ? 'selected' : ''}>${esc(p.name)}</option>`).join(''); };
     fillList();
@@ -591,12 +610,23 @@ export function boot(season) {
       editor.changed();
     };
     bindAlliance(panel, () => { resetField({ preload: false }); renderPathPanel(); });
+    bindPlay();
+    q('play').onclick = q('restart').onclick = () => playPath(+q('speed').value);
+    renderPathDetails();
+  }
+
+  // speed and play buttons, shared by Draw a path and Run code
+  function speedControls() {
+    return `<label>Robot speed <input type="range" min="0.2" max="1" step="0.05" value="0.7" data-pp="speed"><output>70%</output></label>
+      <label>Playback rate <select data-pp="rate"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>`;
+  }
+  function bindPlay() {
+    const q = s => panel.querySelector(`[data-pp="${s}"]`);
     const speed = q('speed');
     speed.oninput = () => { speed.nextElementSibling.textContent = Math.round(speed.value * 100) + '%'; state.codeSpeed = +speed.value; if (state.follower) state.follower.speed = +speed.value; if (state.codeRun) state.codeRun.speed = +speed.value; };
     speed.value = state.codeSpeed || 0.7; speed.nextElementSibling.textContent = Math.round(speed.value * 100) + '%';
     q('rate').value = String(state.timeScale);
     q('rate').onchange = () => { state.timeScale = +q('rate').value; };
-    q('play').onclick = () => playPath(+speed.value);
     q('pause').onclick = () => {
       const f = state.follower, run = state.codeRun;
       if (!f && run) { run.paused = !run.paused; q('pause').textContent = run.paused ? '▶ Resume' : '❚❚ Pause'; return; } // paused during a wait
@@ -605,8 +635,6 @@ export function boot(season) {
       else if (f.state === 'paused') { f.resume(); state.userPausedPath = false; q('pause').textContent = '❚❚ Pause'; }
     };
     q('stop').onclick = () => { if (state.follower || state.codeRun) { if (state.follower) state.follower.stop(); state.codeRun = null; toast('Path stopped.'); } };
-    q('restart').onclick = () => playPath(+speed.value);
-    renderPathDetails();
   }
 
   function renderPathDetails() {
@@ -647,75 +675,93 @@ export function boot(season) {
   function autoPicker() {
     const v = autoChoice();
     return `<select data-auto aria-label="What runs in AUTO">
-        <option value="">Drive it myself (practice — real AUTO has no driver control)</option>
-        <option value="code" ${v === 'code' ? 'selected' : ''}>Run my auto code (Pedro Pathing or Road Runner)</option>
+        <option value="">Drive it myself (practice)</option>
+        <option value="code" ${v === 'code' ? 'selected' : ''}>Run my code (Pedro / Road Runner)</option>
         ${paths.map(p => `<option value="${p.id}" ${v === p.id ? 'selected' : ''}>Run saved path: ${esc(p.name)}</option>`).join('')}
       </select>
-      <div class="auto-code" ${v === 'code' ? '' : 'hidden'}>
-        <textarea rows="6" spellcheck="false" wrap="off" class="code-in" placeholder="Paste your auto .java code here, and the file with its poses…"></textarea>
-        <div class="row wrap"><button data-ac="files">Add .java files…</button><button data-ac="clear" class="ghost">Clear</button></div>
-        <input type="file" accept=".java,.kt,.txt" multiple hidden>
-        <p class="small" data-ac="msg"></p></div>`;
+      <div class="auto-code" ${v === 'code' ? '' : 'hidden'}><p class="small" data-ac="msg"></p><button data-ac="edit"></button></div>`;
   }
   function bindAutoPicker() {
     const sel = panel.querySelector('[data-auto]'), box = panel.querySelector('.auto-code'); if (!sel) return;
-    const ta = box.querySelector('textarea'), file = box.querySelector('input'), msg = box.querySelector('[data-ac="msg"]');
-    const show = () => {
-      const r = loadCode(), L = runnable();
-      msg.textContent = !r ? 'The robot follows the paths in your code. It does not run intake or shooter commands.'
-        : L.length ? `✓ ${L.length} path chain${L.length === 1 ? '' : 's'} ready, ${L.reduce((a, c) => a + c.len, 0).toFixed(0)} in. Untick chains or set the speed in "Draw a path".` : '⚠ ' + (r.errors[0] || 'No path found in this code.');
-    };
+    const n = runnable().length;
+    box.querySelector('[data-ac="msg"]').textContent = n ? `✓ ${n} path${n === 1 ? '' : 's'} ready. It follows paths only, not intake or shooter commands.` : 'No code added yet.';
+    const edit = box.querySelector('[data-ac="edit"]');
+    edit.textContent = n ? 'Change my code' : '+ Add my code';
+    edit.onclick = () => setMode('code');
     sel.onchange = () => { state.autoChoice = sel.value; box.hidden = sel.value !== 'code'; };
-    ta.value = codeText(); show();
-    let t = 0;
-    ta.oninput = () => { store.set('pathcode:' + season.id, ta.value); clearTimeout(t); t = setTimeout(show, 300); };
-    box.querySelector('[data-ac="files"]').onclick = () => file.click();
-    box.querySelector('[data-ac="clear"]').onclick = () => { ta.value = ''; ta.oninput(); };
-    file.onchange = async () => {
-      const texts = await Promise.all([...file.files].map(f => f.text().then(x => `// ===== ${f.name} =====\n${x}`)));
-      ta.value = (ta.value.trim() ? ta.value + '\n\n' : '') + texts.join('\n\n'); file.value = ''; ta.oninput();
-    };
   }
   function autoReady(choice) {
     if (choice !== 'code' || runnable().length) return true;
-    toast('Paste auto code with at least one path first.', 'warn'); return false;
+    toast('Add your auto code first.', 'warn'); setMode('code'); return false;
+  }
+  function renderCodePanel() {
+    panel.innerHTML = `<h2>Run my code</h2>
+      <p class="tip">Works with <b>Pedro Pathing</b> and <b>Road Runner</b>.</p>
+      <label>Season <select data-x="season">${SEASONS.map(x => `<option value="${x.id}" ${x.id === season.id ? 'selected' : ''}>${esc(x.name)} · ${esc(x.year)}</option>`).join('')}</select></label>
+      <label>Your auto code <textarea data-pc="code" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" class="code-in" placeholder="Paste your auto .java code here.\nIf your poses are in another file, paste that too."></textarea></label>
+      <div class="row wrap"><button data-pc="files">+ Add .java files</button><button data-pc="clear" class="ghost">Clear</button></div>
+      <input type="file" data-pc="file" accept=".java,.kt,.txt" multiple hidden>
+      <div class="pc-result"></div>
+      <button data-pc="run" class="primary big" hidden>▶ Run code</button>
+      <div class="pc-run" hidden>
+        <div class="row wrap"><button data-pp="pause">❚❚ Pause</button><button data-pp="stop">■ Stop</button><button data-x="auto">Run in a 30 s AUTO</button></div>
+        <div class="progress"><div></div></div><div class="play-status small"></div>
+        <details class="tuck"><summary>Speed</summary>${speedControls()}</details>
+      </div>
+      <p class="small">The robot drives your paths and Road Runner waits. It does <b>not</b> run intake, shooter or other commands.</p>
+      <details class="tuck"><summary>What can it read?</summary>
+        <p class="small"><b>Pedro Pathing:</b> <code>Pose</code>s, <code>pathBuilder()</code> chains, <code>new Path(...)</code>, heading interpolation, and the order of your <code>followPath</code> / <code>FollowPathAction</code> calls.</p>
+        <p class="small"><b>Road Runner:</b> <code>actionBuilder(...)</code> (1.0) and <code>trajectorySequenceBuilder(...)</code> (0.5) with <code>strafeTo</code>, <code>lineToX/Y</code>, <code>splineTo…</code>, <code>turn</code>, <code>waitSeconds</code> and similar.</p>
+        <p class="small">Your code is read as text in this browser. It is not uploaded.</p></details>`;
+    panel.querySelector('[data-x="season"]').onchange = e => switchSeason(e.target.value);
+    panel.querySelector('[data-x="auto"]').onclick = () => { if (!runnable().length) return toast('Tick at least one path.', 'warn'); state.autoChoice = 'code'; setMode('match'); };
+    bindPlay();
+    bindPathCode();
   }
   function bindPathCode() {
     const q = s => panel.querySelector(`[data-pc="${s}"]`);
     const ta = q('code'), out = panel.querySelector('.pc-result'), file = q('file');
     ta.value = store.get('pathcode:' + season.id, '') || '';
     let saveT = 0;
-    ta.oninput = () => { clearTimeout(saveT); saveT = setTimeout(() => store.set('pathcode:' + season.id, ta.value), 400); };
+    ta.oninput = () => { clearTimeout(saveT); store.set('pathcode:' + season.id, ta.value); saveT = setTimeout(read, 500); };
     q('files').onclick = () => file.click();
     file.onchange = async () => {
       const texts = await Promise.all([...file.files].map(f => f.text().then(t => `// ===== ${f.name} =====\n${t}`)));
       ta.value = (ta.value.trim() ? ta.value + '\n\n' : '') + texts.join('\n\n');
-      file.value = ''; ta.oninput(); read();
+      file.value = ''; ta.oninput(); clearTimeout(saveT); read();
     };
-    q('clear').onclick = () => { ta.value = ''; store.set('pathcode:' + season.id, ''); codeParsed = null; codeKey = null; drawCode(); out.innerHTML = ''; };
-    q('read').onclick = () => read();
-    const rr = q('rrrot');
-    rr.value = String(store.get('rrrot:' + season.id, 0) || 0);
-    rr.onchange = () => { store.set('rrrot:' + season.id, +rr.value); read(); };
+    q('clear').onclick = () => { ta.value = ''; store.set('pathcode:' + season.id, ''); codeParsed = null; codeKey = null; clearTimeout(saveT); stopFollower(); read(); };
+    q('run').onclick = () => runCode(+panel.querySelector('[data-pp="speed"]').value);
+    const rot = () => +(store.get('rrrot:' + season.id, 0) || 0);
     const deg = r => Math.round(r * 180 / Math.PI);
     function read() {
-      store.set('pathcode:' + season.id, ta.value);
-      if (!ta.value.trim()) { out.innerHTML = '<p class="small">Paste some code first.</p>'; return; }
-      const r = loadCode(ta.value, +rr.value);
-      panel.querySelector('.pc-rr').hidden = r.kind === 'pedro';
-      const ok = r.chains.filter(c => !c.error);
-      out.innerHTML = `
-        ${r.errors.map(e => `<div class="warnbox">${esc(e)}</div>`).join('')}
-        ${r.start ? `<p class="small"><b>Start:</b> x ${r.start.x.toFixed(1)}, y ${r.start.y.toFixed(1)}, ${deg(r.start.h)}° (Pedro 0–144 coordinates${r.kind !== 'pedro' ? '; Road Runner centre (0, 0) = Pedro (72, 72)' : ''})</p>` : ''}
-        ${r.chains.length ? `<p class="small">${ok.length} of ${r.chains.length} path chain${r.chains.length === 1 ? '' : 's'} read · run order from ${r.orderFrom === 'followPath' ? 'the order your code follows them (<code>followPath</code> / <code>FollowPathAction</code>)' : 'the order they are built in the code'}. Untick any you don't want.</p>
-        <ol class="pc-chains">${r.chains.map((c, i) => `<li><label class="chk"><input type="checkbox" data-ci="${i}" ${c.used && !c.error ? 'checked' : ''} ${c.error ? 'disabled' : ''}> <b>${esc(c.name)}</b> ${c.error ? `<span class="bad">— ${esc(c.error)}</span>` : `<span class="small">· ${c.rr ? 'Road Runner · ' : ''}${c.paths.length} path${c.paths.length === 1 ? '' : 's'} · ${c.len.toFixed(0)} in${c.waits ? ` · waits ${c.waits.toFixed(1)} s` : ''}</span>`}</label></li>`).join('')}</ol>` : ''}
-        ${r.warnings.map(w => `<p class="small">⚠ ${esc(w)}</p>`).join('')}
-        ${r.skipped.length ? `<p class="small">Skipped (not simulated): ${r.skipped.map(x => `<code>${esc(x)}</code>`).join(', ')}</p>` : ''}
-        ${ok.length ? '<div class="row wrap"><button data-pc="run" class="primary">▶ Run code paths</button></div>' : ''}`;
-      out.querySelectorAll('[data-ci]').forEach(cb => cb.onchange = () => { r.chains[+cb.dataset.ci].used = cb.checked; drawCode(); });
-      const run = out.querySelector('[data-pc="run"]'); if (run) run.onclick = () => runCode(+panel.querySelector('[data-pp="speed"]').value);
+      if (!panel.contains(ta)) return; // another mode was opened meanwhile
+      const r = loadCode(ta.value, rot()), runBox = panel.querySelector('.pc-run');
+      const ok = r ? r.chains.filter(c => !c.error && c.run && c.run.length) : [], bad = r ? r.chains.filter(c => c.error) : [];
+      runBox.hidden = q('run').hidden = !ok.length;
       drawCode();
-      if (ok.length) setCamera('top');
+      if (!r) { out.innerHTML = ''; return; }
+      const lib = { pedro: 'Pedro Pathing', rr: 'Road Runner', mixed: 'Pedro Pathing + Road Runner' }[r.kind];
+      const pl = n => `${n} path${n === 1 ? '' : 's'}`;
+      out.innerHTML = `
+        ${ok.length ? `<div class="okbox"><b>✓ ${lib} found</b><br>${pl(ok.length)} ready.</div>` : ''}
+        ${!r.chains.length ? '<div class="warnbox"><b>Can’t find any paths in this code.</b><br>Paste the whole auto file. Pedro Pathing needs <code>pathBuilder()</code> or <code>new Path(...)</code>. Road Runner needs <code>actionBuilder(...)</code> or <code>trajectorySequenceBuilder(...)</code>.</div>' : ''}
+        ${bad.length ? `<div class="warnbox"><b>${lib}: can’t read ${pl(bad.length)}.</b><br>If it names a pose, add the file that pose is in.<ul>${bad.map(c => `<li><b>${esc(c.name)}</b> (line ${c.line}): ${esc(c.error)}</li>`).join('')}</ul></div>` : ''}
+        ${ok.length ? `<details class="tuck"><summary>Choose paths</summary>
+          <p class="small">Order: ${r.orderFrom === 'followPath' ? 'as your code follows them' : 'as they are written in the code'}. Untick any you don't want to run.</p>
+          <ol class="pc-chains">${r.chains.map((c, i) => c.error ? '' : `<li><label class="chk"><input type="checkbox" data-ci="${i}" ${c.used ? 'checked' : ''}> <b>${esc(c.name)}</b> <span class="small">· ${c.len.toFixed(0)} in${c.waits ? ` · waits ${+c.waits.toFixed(2)} s` : ''}</span></label></li>`).join('')}</ol>
+          ${r.start ? `<p class="small">Start: x ${r.start.x.toFixed(1)}, y ${r.start.y.toFixed(1)}, ${deg(r.start.h)}° (Pedro 0–144 coordinates${r.kind !== 'pedro' ? '; Road Runner (0, 0) is the field centre' : ''}).</p>` : ''}</details>` : ''}
+        ${ok.length && r.kind !== 'pedro' ? `<details class="tuck"><summary>Path facing the wrong way?</summary><label>Road Runner axes <select data-pc="rrrot">
+          <option value="0">x → red side, y → GOAL wall (assumed)</option><option value="90">turned 90° left</option><option value="180">turned 180°</option><option value="270">turned 90° right</option></select></label></details>` : ''}
+        ${r.warnings.length || r.skipped.length ? `<details class="tuck"><summary>Notes (${r.warnings.length + (r.skipped.length ? 1 : 0)})</summary>${r.warnings.map(w => `<p class="small">⚠ ${esc(w)}</p>`).join('')}
+          ${r.skipped.length ? `<p class="small">Skipped: ${r.skipped.map(x => `<code>${esc(x)}</code>`).join(', ')}</p>` : ''}</details>` : ''}`;
+      out.querySelectorAll('[data-ci]').forEach(cb => cb.onchange = () => { r.chains[+cb.dataset.ci].used = cb.checked; drawCode(); });
+      const rr = q('rrrot');
+      if (rr) { rr.value = String(rot()); rr.onchange = () => { store.set('rrrot:' + season.id, +rr.value); read(); }; }
+      if (ok.length && !state.codeRun) {
+        if (r.start) { const p = toSim(r.start.x, r.start.y); robot.setPose(p.x, p.z, headingToSim(r.start.h)); }
+        setCamera('top');
+      }
     }
     if (ta.value.trim()) read();
   }
@@ -744,12 +790,13 @@ export function boot(season) {
   }
   function runCode(speed) {
     const list = runnable();
-    if (!list.length) return toast('Tick at least one path chain.', 'warn');
+    if (!list.length) return toast('Tick at least one path.', 'warn');
     stopFollower();
     resetField({ preload: false });
     startCode(list, speed);
     if (rules.preload) rules.preload(robot);
     state.userPausedPath = false;
+    setPanel(false);
     editor.active = false;
     if (rig.mode === 'top') setCamera(settings.camera === 'top' ? 'third' : settings.camera);
     const pb = panel.querySelector('[data-pp="pause"]'); if (pb) pb.textContent = '❚❚ Pause';
@@ -777,6 +824,7 @@ export function boot(season) {
     state.follower = new PathFollower(robot, editor.samples, { speed });
     state.follower.onCollision = what => { toast(`Collision warning: robot hit ${what}.`, 'bad', 1800); sfx.bump(); };
     state.userPausedPath = false;
+    setPanel(false);
     editor.active = false; // keep drawing visible but stop editing while playing
     editor.group.visible = true;
     if (rig.mode === 'top') setCamera(settings.camera === 'top' ? 'third' : settings.camera);
@@ -786,7 +834,8 @@ export function boot(season) {
   /* ---------- match mode ---------- */
   function renderMatchPanel() {
     panel.innerHTML = `<h2>Match</h2>
-      <p class="hint">AUTO ${season.timing.auto} s → ${season.timing.transition} s transition → TELEOP ${fmtTime(season.timing.teleop)}, with ${esc(season.name)} scoring for one robot on your alliance.</p>
+      <p class="hint">AUTO ${season.timing.auto} s, then TELEOP ${fmtTime(season.timing.teleop)}.</p>
+      ${season.tip && !blank ? `<p class="tip">${esc(season.tip)}</p>` : ''}
       ${allianceSelect()}
       <label>AUTO period</label>
       ${autoPicker()}
@@ -805,7 +854,7 @@ export function boot(season) {
     state.matchPath = pathId === 'code' ? 'code' : pathId ? paths.find(p => p.id === pathId) : null;
     match.period = 'COUNTDOWN'; match.countdown = 3; match.running = true;
     panel.querySelector('[data-go]').disabled = true;
-    robot.frozen = true;
+    robot.frozen = true; setPanel(false);
   }
 
   function beginAuto() {
@@ -886,7 +935,7 @@ export function boot(season) {
 
   function startChallenge(id, pathId) {
     if (id === 'auto' && !autoReady(pathId)) return;
-    state.firedCues = null;
+    state.firedCues = null; setPanel(false);
     stopFollower();
     resetField();
     const def = challengeById(id);
@@ -984,8 +1033,8 @@ export function boot(season) {
 
   /* ---------- HUD ---------- */
   const popBox = $('.pops', app);
-  function popText(text) {
-    const p = el(`<div class="pop">${esc(text)}</div>`);
+  function popText(text, kind = '') {
+    const p = el(`<div class="pop ${kind}">${esc(text)}</div>`);
     popBox.appendChild(p); setTimeout(() => p.remove(), 1300);
   }
 
@@ -1003,11 +1052,11 @@ export function boot(season) {
       clock.textContent = c.def.id === 'park' ? fmtTime(20 - c.t) : c.t.toFixed(1) + ' s';
       sc.textContent = c.def.id === 'sprint' ? `${c.idx}/${c.points.length}` : '';
     } else if (match.kind === 'free') {
-      per.textContent = state.mode === 'path' ? (state.follower ? `PATH ${state.follower.state.toUpperCase()}` : state.codeRun ? 'PATH WAITING' : 'PATH EDITOR') : 'FREE DRIVE';
+      per.textContent = state.mode === 'path' ? (state.follower ? `PATH ${state.follower.state.toUpperCase()}` : state.codeRun ? 'PATH WAITING' : state.view === 'code' ? 'RUN CODE' : 'PATH EDITOR') : 'FREE DRIVE';
       const run = state.codeRun, f = state.follower;
       const pt = state.mode !== 'path' ? null : run ? run.clock : state.pathTime ?? (f ? f.elapsed : null);
       clock.textContent = pt == null ? '—' : pt.toFixed(1) + ' s';
-      sc.textContent = `${match.total} practice pts`;
+      sc.textContent = state.mode === 'path' ? '' : `${match.total} practice pts`;
     } else {
       per.textContent = match.period === 'COUNTDOWN' ? 'GET READY' : match.blitz ? 'BLITZ' : match.period;
       clock.textContent = match.period === 'COUNTDOWN' ? String(Math.ceil(match.countdown)) : match.period === 'READY' ? fmtTime(season.timing.auto) : match.blitz ? fmtTime(match.timing.teleop - match.t) : fmtTime(match.remaining);
@@ -1015,7 +1064,7 @@ export function boot(season) {
       per.dataset.p = match.period;
     }
     const lines = [];
-    if (rules.hud && state.mode !== 'build') lines.push(...rules.hud());
+    if (rules.hud && state.mode !== 'build' && state.mode !== 'path') lines.push(...rules.hud());
     if (state.mode !== 'build') lines.push(...layer.hud());
     if (state.follower) {
       const f = state.follower;
@@ -1027,10 +1076,36 @@ export function boot(season) {
     lines.push(pad ? `🎮 ${pad.kind}${pad.menu ? ' · menu' : pad.armed ? '' : ' · release the sticks to arm'}` : state.padLost ? '🎮 disconnected — robot stopped' : '');
     if (robot.estop) lines.push('⛔ EMERGENCY STOP');
     const mech = selectedMech();
-    lines.push(`${robot.config.name} · ${robot.drivetrain === 'mecanum' ? 'Mecanum' : 'Tank'} · ${(Math.hypot(robot.vx, robot.vz) * 0.0254).toFixed(2)} m/s`);
-    if (mech) lines.push(`Mechanism: ${mechName(mech)}${robot.has('lift') ? ` · lift ${robot.liftExt.toFixed(0)} in` : ''}${robot.has('arm') ? ` · arm ${Math.round(robot.armAngle * 180 / Math.PI)}°` : ''} · reach ${robot.reachHeight().toFixed(0)} in`);
+    // only robots with something to choose or raise need the mechanism line
+    if (mech && ['lift', 'arm', 'claw', 'attachment'].some(m => robot.has(m))) lines.push(`Mechanism: ${mechName(mech)}${robot.has('lift') ? ` · lift ${robot.liftExt.toFixed(0)} in` : ''}${robot.has('arm') ? ` · arm ${Math.round(robot.armAngle * 180 / Math.PI)}°` : ''} · reach ${robot.reachHeight().toFixed(0)} in`);
     if (state.recorder?.active) lines.push(`● REC ${fmtTime(state.recorder.seconds)}`);
+    updateAim();
     hudLeft.innerHTML = lines.filter(Boolean).map(l => `<div>${esc(l)}</div>`).join('');
+  }
+
+  /* ---------- shooting help (seasons with rules.aim): button, status and flight line ---------- */
+  const aimBox = $('.aim', app), aimBtn = $('button', aimBox), aimText = $('span', aimBox);
+  const aimDots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.8, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85 }), 18);
+  aimDots.frustumCulled = false; aimDots.visible = false; scene.add(aimDots);
+  const dotM = new THREE.Matrix4();
+  function updateAim() {
+    const can = !!rules.aim && (robot.has('outtake') || robot.has('claw')) && !['path', 'build'].includes(state.mode) && !robot.frozen && !robot.estop
+      && match.canDrive && match.period !== 'COUNTDOWN' && !state.autoByPath && !(state.challenge && state.challenge.done);
+    const a = can ? rules.aim(robot) : null;
+    touch.setReady(!!a && a.state === 'ready');
+    touch.show('gate', !!rules.gateHint && rules.gateHint(robot) === undefined);
+    aimBox.hidden = !a; aimDots.visible = false;
+    if (!a) return;
+    aimBox.dataset.s = a.state;
+    const label = `SHOOT (${keyName((settings.keys.score || [])[0])})`;
+    if (aimBtn.textContent !== label) aimBtn.textContent = label;
+    if (aimText.textContent !== a.text) aimText.textContent = a.text;
+    if (!a.arc) return;
+    const n = aimDots.count;
+    for (let i = 0; i < n; i++) { const p = a.arc((i + 1) / n); aimDots.setMatrixAt(i, dotM.makeTranslation(p[0], p[1], p[2])); }
+    aimDots.instanceMatrix.needsUpdate = true;
+    aimDots.material.color.setHex(a.state === 'ready' ? 0xd4ff1a : 0xffa31a);
+    aimDots.visible = true;
   }
 
   /* ---------- simulation step ---------- */
@@ -1127,7 +1202,7 @@ export function boot(season) {
 
   function step(dt) {
     if (dbg) drawDebug();
-    codeGroup.visible = state.mode === 'path' || !!(state.autoByPath && state.codeRun);
+    codeGroup.visible = state.view === 'code' || !!(state.autoByPath && state.codeRun);
     // a path that is blocked (e.g. pushing into the GATE or a wall) moves on after the stuck
     // time-out, like Pedro's path end timeout does on the real robot
     if (state.codeRun && !state.codeRun.paused && !(state.follower && state.follower.state === 'paused')) state.codeRun.clock += dt;
@@ -1223,7 +1298,7 @@ export function boot(season) {
   window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS' && doc) { e.preventDefault(); saveField(); } });
   window.addEventListener('beforeunload', e => { if (doc && state.dirty) { saveDraft(season.id, doc); e.preventDefault(); e.returnValue = ''; } });
 
-  function gotoField(id, mode = state.mode) {
+  function gotoField(id, mode = state.view) {
     if (doc && state.dirty) saveField();
     const u = new URL(location.href);
     u.search = `?mode=${mode === 'challenge' ? 'drive' : mode}&alliance=${state.alliance}&field=${encodeURIComponent(id)}`;
@@ -1238,7 +1313,7 @@ export function boot(season) {
     fieldSel.value = doc ? doc.id : 'official';
   }
   fillFieldSelect();
-  fieldSel.onchange = () => gotoField(fieldSel.value, state.mode === 'build' || fieldSel.value.startsWith('new-') ? 'build' : state.mode);
+  fieldSel.onchange = () => gotoField(fieldSel.value, state.mode === 'build' || fieldSel.value.startsWith('new-') ? 'build' : state.view);
 
   const builder = new FieldBuilder({
     scene, rig, dom: renderer.domElement, view, layer, world, robot, panel, toast,
@@ -1309,6 +1384,7 @@ export function boot(season) {
     state.challenge = { def: { id: 'custom', name: `Scenario: ${doc.name}`, metric }, t: 0, done: false, penalties: 0, idx: 0, lastHit: -9, scenario: sc };
     match.reset('free');
     if (sc.type === 'course' && !layer.course.list.length) toast('This course has no checkpoints yet. Add Course checkpoints in Build field.', 'warn', 4000);
+    setPanel(sc.type === 'free'); // a free scenario is ended from the panel
     sfx.start();
     toast(`${SCENARIO_TYPES[sc.type]}${sc.type === 'free' ? '' : ` (${sc.timeLimit} s)`}. Go!`, 'ok', 3000);
     const box = panel.querySelector('.chal-list');
@@ -1347,7 +1423,7 @@ export function boot(season) {
 
   /* ---------- start ---------- */
   onResize();
-  const startMode = ['drive', 'path', 'match', 'challenge', 'build'].includes(params.get('mode')) ? params.get('mode') : 'drive';
+  const startMode = ['drive', 'path', 'code', 'match', 'challenge', 'build'].includes(params.get('mode')) ? params.get('mode') : 'drive';
 
   setMode(startMode, { challenge: params.get('challenge') });
   if (startMode === 'challenge' && params.get('challenge') && challengeById(params.get('challenge'))) startChallenge(params.get('challenge'));

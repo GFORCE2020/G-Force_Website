@@ -22,6 +22,7 @@ export class CameraRig {
     // free-camera orbit state
     this.free = { target: new THREE.Vector3(0, 0, 0), yaw: 0.6, pitch: 0.7, dist: 230 };
     this.topZoom = 1;
+    this.third = { back: 42, up: 30, ahead: 30, y: 6 }; // a season can raise the view to keep its GOAL in sight
     this.lockFreeInput = false;
     this.bindFree();
     this.persp.position.set(0, 160, 220);
@@ -108,9 +109,9 @@ export class CameraRig {
     if (this.mode === 'top') { this.look.set(0, 0, 0); return; }
     if (this.mode === 'third') {
       // locked behind the robot, turns with it
-      const pos = new THREE.Vector3(rx - fx * 42, 30 + robot.lift, rz - fz * 42);
+      const pos = new THREE.Vector3(rx - fx * this.third.back, this.third.up + robot.lift, rz - fz * this.third.back);
       cam.position.lerp(pos, Math.min(1, dt * 10));
-      this.look.set(rx + fx * 30, 6, rz + fz * 30);
+      this.look.set(rx + fx * this.third.ahead, this.third.y, rz + fz * this.third.ahead);
       cam.lookAt(this.look);
     } else if (this.mode === 'follow') {
       // chase camera from the audience side; lags behind and does not spin with the robot

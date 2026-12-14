@@ -7,12 +7,15 @@ import { pointInPoly, circlePoly } from './physics.js';
 
 /* ---------------- Pieces ---------------- */
 
+const PUFF = new THREE.SphereGeometry(1.5, 8, 6);
+
 export class PieceSet {
   constructor(scene, world) {
     this.scene = scene; this.world = world;
     this.group = new THREE.Group(); scene.add(this.group);
     this.list = world.pieces;
     this.flying = [];
+    this.puffs = [];        // fading dots behind a launched piece
   }
 
   add({ kind, color, type, x, z, y, r, rotY = 0, locked = false, meta = {} }) {
@@ -32,6 +35,7 @@ export class PieceSet {
   clear() {
     for (const p of this.list) this.group.remove(p.mesh);
     this.list.length = 0; this.flying.length = 0;
+    for (const q of this.puffs.splice(0)) this.dropPuff(q);
   }
 
   sync(p) {
@@ -43,14 +47,16 @@ export class PieceSet {
     }
   }
 
+  dropPuff(q) { this.group.remove(q.m); q.m.material.dispose(); }
+
   // Animate a piece along an arc to a 3D point, then call done().
-  flyTo(p, to, { dur = 0.6, arc = 18, done } = {}) {
+  flyTo(p, to, { dur = 0.6, arc = 18, trail = false, done } = {}) {
     p.held = false; p.locked = true;
     if (p.mesh.parent !== this.group) {
       const wp = new THREE.Vector3(); p.mesh.getWorldPosition(wp);
       this.group.attach(p.mesh); p.x = wp.x; p.y = wp.y; p.z = wp.z;
     }
-    this.flying.push({ p, from: new THREE.Vector3(p.x, p.y, p.z), to: new THREE.Vector3(...to), t: 0, dur, arc, done });
+    this.flying.push({ p, from: new THREE.Vector3(p.x, p.y, p.z), to: new THREE.Vector3(...to), t: 0, dur, arc, trail, done });
   }
 
   update(dt) {
@@ -62,7 +68,15 @@ export class PieceSet {
       pos.y += Math.sin(Math.PI * k) * f.arc;
       f.p.mesh.position.copy(pos);
       f.p.x = pos.x; f.p.y = pos.y; f.p.z = pos.z;
+      if (f.trail) {
+        const m = new THREE.Mesh(PUFF, new THREE.MeshBasicMaterial({ color: f.p.color, transparent: true, opacity: 0.6 }));
+        m.position.copy(pos); this.group.add(m); this.puffs.push({ m, t: 0.6 });
+      }
       if (k >= 1) { this.flying.splice(i, 1); f.done && f.done(f.p); }
+    }
+    for (let i = this.puffs.length - 1; i >= 0; i--) {
+      const q = this.puffs[i]; q.t -= dt;
+      if (q.t <= 0) { this.dropPuff(q); this.puffs.splice(i, 1); } else { q.m.material.opacity = q.t; q.m.scale.setScalar(0.4 + q.t); }
     }
     for (const p of this.list) if (!p.locked) this.sync(p);
   }

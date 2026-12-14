@@ -26,23 +26,41 @@
     <img src="assets/gforce-logo.png" alt="G-Force logo">
     <div>
       <h1>G-FORCE 19013 · FTC SIMULATOR</h1>
-      <p id="curSeason">SEASON: —</p>
     </div>
   </header>
 
   <main class="menu-main">
-    <nav class="menu-list" aria-label="Main menu" id="menuList">
-      <button data-pane="play">PLAY</button>
-      <button data-pane="seasons">SEASON SELECT</button>
-      <button data-pane="drive">DRIVE ROBOT</button>
-      <button data-pane="path">DRAW A PATH</button>
-      <button data-pane="challenges">CHALLENGES</button>
-      <button data-pane="build">BUILD A FIELD</button>
-      <button data-pane="robot">ROBOT SETUP</button>
-      <button data-pane="board">LEADERBOARD</button>
-      <button data-pane="settings">SETTINGS</button>
-    </nav>
-    <section class="menu-pane" id="pane" aria-live="polite"></section>
+    <p class="m-label">Season</p>
+    <div class="m-seasons" id="seasons" role="group" aria-label="Season"></div>
+
+    <div id="home">
+      <nav class="m-big" aria-label="Main menu">
+        <a class="btn" data-go="drive"><b>Drive</b><span>Free practice, no clock</span></a>
+        <a class="btn" data-go="match"><b>Play a match</b><span>AUTO, then TELEOP, with scoring</span></a>
+        <a class="btn code" data-go="code"><b>Run my code</b><span>Pedro Pathing or Road Runner</span></a>
+      </nav>
+      <details class="tuck m-more" id="more"><summary>More</summary>
+        <div class="m-grid">
+          <a class="btn" data-go="path">Draw a path</a>
+          <button data-pane="challenges">Challenges</button>
+          <button data-pane="build">Build a field</button>
+          <button data-pane="robot">Robot setup</button>
+          <button data-pane="board">Leaderboard</button>
+          <button data-pane="settings">Settings</button>
+        </div>
+      </details>
+      <details class="tuck" id="controls"><summary>Controls</summary>
+        <table class="bd">
+          <tr><th>Keyboard</th><td>WASD / arrows drive · Q/E turn · F intake · G score or shoot · Space stop · C camera · Esc menu</td></tr>
+          <tr><th>Phone</th><td>Joysticks and buttons on the screen</td></tr>
+          <tr><th>Gamepad</th><td>Left stick move · right stick turn · A interact · Y camera · Start menu</td></tr>
+          <tr><th>More keys</th><td>Shift boost · R reset · H second score · X interact · M use mechanism · N next mechanism · U/J lift · I/K arm · V claw · T attachment · B emergency stop</td></tr>
+          <tr><th>More gamepad</th><td>RT faster · LT slow / reverse · B back · X mechanism · LB previous mechanism · RB boost · D-pad mechanism up/down</td></tr>
+        </table>
+        <p class="small">Change any of these in Settings.</p>
+      </details>
+    </div>
+    <section class="menu-pane" id="pane" aria-live="polite" hidden></section>
   </main>
 
   <footer class="foot">
