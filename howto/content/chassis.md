@@ -235,3 +235,36 @@ Push the two gears together, then back off a tiny bit. They should turn freely w
 - [ ] Run it slowly, then fast. Watch from the side
 - [ ] Hold the wheel and give short power. Nothing skips
 - [ ] After 10 minutes, check the screws of every sprocket
+
+=== swerve-idea
+title: Swerve drive: what it is and why few FTC teams use it
+level: Advanced
+sum: How swerve works, what it costs in motors and time, and what to check in the rules
+tags: swerve, swerve drive, drivetrain, holonomic, module
+find: what is swerve drive; is swerve legal in ftc; should we build swerve; swerve vs mecanum
+related: drivetrain-types, mecanum-drive, odometry
+src: BIOBUZZ Competition Manual TU13, R303 and R503 | https://ftc-resources.firstinspires.org/ftc/game/manual
+---
+In a **swerve drive**, each wheel sits in a module that can **turn**. Every module has one actuator that drives the wheel and one that steers it. The robot can drive in any direction and turn at the same time, like mecanum, but with normal wheels that grip well.
+
+## Swerve compared with mecanum
+
+| | Mecanum | Swerve |
+|---|---|---|
+| Moves in any direction | Yes | Yes |
+| Pushing power and grip | Lower, rollers slip | Higher, full wheels |
+| Actuators for the drive | 4 motors | 4 drive + 4 steering |
+| Code | Simple formula | Module angles, sensor on each module |
+| Build time | Days | Weeks |
+
+## What the rules mean for swerve
+
+- **8 motors and 8 servos in total** (R503). Swerve uses 4 motors to drive, plus 4 servos or motors to steer. That leaves few for scoring.
+- **Bought parts may only have one degree of freedom** (R303). A module that drives **and** steers moves in two ways. As we read it, a bought, ready-made swerve module would not fit this rule. Building your own from single-movement parts is different. Check R303 yourself and ask the [official Q&A](https://ftc-qa.firstinspires.org/) before you buy anything.
+- Steering servos must meet the servo limits (R502).
+
+## Should you build it?
+
+Probably not in your first seasons. Swerve only pays off if your team is already very good at mecanum, has strong CAD and machining, and has a programmer who has time for it. A well-driven mecanum robot with good odometry wins far more matches than a half-finished swerve.
+
+If you want to learn it, build one module first, off-season, and make it steer to an angle accurately.

@@ -17,6 +17,7 @@ import { sfx, setSound } from './sound.js';
 import { loadSettings, saveSettings, loadPaths, savePaths, addBoardEntry, markProgress, loadBoard, loadProgress } from './storage.js';
 import { $, el, esc, toast, modal, openSettings, openPadTest, toggleFullscreen } from './ui.js';
 import { CHALLENGES, challengeById } from './challenges.js';
+import { createRanked } from './ranked.js';
 import { SEASONS } from './season-list.js';
 import { store } from './storage.js';
 import { activeRobot, openRobotEditor, downloadJSON, pickJSON } from './robot-config.js';
@@ -111,6 +112,7 @@ export function boot(season) {
   const pieces = new PieceSet(scene, world);
   const match = new Match(season.timing);
   loadLogo(LOGO);
+  const ranked = createRanked({ season: season.id, robot, match, isCustom: () => !!doc });
 
   const state = {
     mode: 'drive', alliance: params.get('alliance') === 'blue' ? 'blue' : params.get('alliance') === 'red' ? 'red' : (fieldInfo.startPoses[0].alliance),
@@ -858,6 +860,7 @@ export function boot(season) {
     match.reset('match'); state.firedCues = null;
     state.matchPath = pathId === 'code' ? 'code' : pathId ? paths.find(p => p.id === pathId) : null;
     match.period = 'COUNTDOWN'; match.countdown = 3; match.running = true;
+    ranked.start('match', state.alliance);
     panel.querySelector('[data-go]').disabled = true;
     robot.frozen = true; setPanel(false);
   }
@@ -883,6 +886,7 @@ export function boot(season) {
   }
 
   function endMatch() {
+    ranked.finish();
     match.period = 'END'; match.running = false; robot.frozen = true; sfx.end();
     const go = panel.querySelector('[data-go]'); if (go) go.disabled = false;
     showResults();
@@ -905,6 +909,7 @@ export function boot(season) {
       <p class="small">This is a practice estimate for a single robot with no opponents or fouls. Official scores come from the referees and the official scoring system.</p>
       <label>Name for the local leaderboard <input maxlength="24" value="${esc(settings.playerName)}" data-name></label>
       <div class="row"><button class="primary" data-save>Save to leaderboard</button><button data-again>Play again</button></div></div>`);
+    body.append(ranked.panel(() => match.total));
     const m = modal('Match complete', body, { wide: true });
     body.querySelector('[data-save]').onclick = () => {
       const name = body.querySelector('[data-name]').value.trim() || 'Driver';
@@ -973,12 +978,14 @@ export function boot(season) {
       const xs = c.zone.map(p => p[0]), zs = c.zone.map(p => p[1]);
       c.need = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) < robot.size ? 0.5 : 0.98;
     }
+    ranked.start(id, state.alliance);
     sfx.start();
     toast(def.id === 'park' && c.need < 0.9 ? `${def.name}: this zone is narrower than the robot, so get at least half of it inside and stop.` : `${def.name}: go!`, 'ok', 3500);
   }
 
   function finishChallenge(result) {
     const c = state.challenge; if (!c || c.done) return;
+    if (c.def.id !== 'custom' && result.success !== false) ranked.finish(c.def.metric === 'time' ? { time: +result.time.toFixed(3), penalties: c.penalties } : {}); else ranked.stop();
     c.done = true; robot.frozen = true; match.running = false;
     const def = c.def;
     const success = result.success !== false;
@@ -996,6 +1003,7 @@ export function boot(season) {
       ${match.log.length ? breakdownHTML() : ''}
       ${success ? `<label>Name for the local leaderboard <input maxlength="24" value="${esc(settings.playerName)}" data-name></label>` : ''}
       <div class="row">${success ? '<button class="primary" data-save>Save to leaderboard</button>' : ''}<button data-again>Try again</button></div></div>`);
+    body.append(ranked.panel(() => 0));
     const m = modal('Challenge finished', body, { wide: true });
     body.querySelector('[data-save]')?.addEventListener('click', () => {
       const name = body.querySelector('[data-name]').value.trim() || 'Driver';
@@ -1254,6 +1262,7 @@ export function boot(season) {
     if (layer.clawHeld && robot.armTip) layer.layoutHeld();
     pieces.update(dt);
     if (rules.tick) rules.tick(dt);
+    ranked.tick(dt);
     stepMatch(dt);
     stepChallenge(dt);
   }

@@ -1,0 +1,516 @@
+/* Results of the last link check. Made by a script that opens each link with curl.
+   [HTTP status (0 = no answer), address after redirects or ""]. Not live: run the script again to update. */
+window.HOWTO_LINKCHECK = {
+"checked": "2026-12-15",
+"tool": "curl, follows redirects",
+"results": {
+"https://acmerobotics.github.io/ftc-dashboard/": [
+200,
+""
+],
+"https://cocodataset.org/#format-data": [
+200,
+""
+],
+"https://developer.android.com/studio/debug/logcat": [
+200,
+""
+],
+"https://developer.android.com/studio/intro#version_control_basics": [
+200,
+""
+],
+"https://docs.github.com/en/get-started/start-your-journey/hello-world": [
+200,
+"https://docs.github.com/en/get-started/using-github/hello-world"
+],
+"https://docs.google.com/document/d/1tyWrXDfMidwYyP_5H4mZyVgaEswhOC35gvdmP-V-5hA/edit": [
+200,
+""
+],
+"https://docs.limelightvision.io/docs/docs-limelight/apis/ftc-programming": [
+200,
+""
+],
+"https://docs.limelightvision.io/docs/docs-limelight/getting-started/limelight-3a": [
+200,
+""
+],
+"https://docs.limelightvision.io/docs/docs-limelight/pipeline-neural/training-your-own-detector": [
+200,
+""
+],
+"https://docs.limelightvision.io/docs/docs-limelight/pipeline-python/snapscript-pipelines": [
+200,
+""
+],
+"https://docs.limelightvision.io/docs/docs-limelight/tutorials/tutorial-estimating-distance": [
+200,
+""
+],
+"https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html": [
+200,
+"https://docs.opencv.org/4.13.0/d6/d00/tutorial_py_root.html"
+],
+"https://docs.opencv.org/4.x/d7/d00/tutorial_meanshift.html": [
+200,
+"https://docs.opencv.org/4.13.0/d7/d00/tutorial_meanshift.html"
+],
+"https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html": [
+200,
+"https://docs.opencv.org/4.13.0/d9/d0c/group__calib3d.html"
+],
+"https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html": [
+200,
+"https://docs.opencv.org/4.13.0/dc/dbb/tutorial_py_calibration.html"
+],
+"https://docs.opencv.org/4.x/de/d25/imgproc_color_conversions.html": [
+200,
+"https://docs.opencv.org/4.13.0/de/d25/imgproc_color_conversions.html"
+],
+"https://docs.opencv.org/4.x/df/d9d/tutorial_py_colorspaces.html": [
+200,
+"https://docs.opencv.org/4.13.0/df/d9d/tutorial_py_colorspaces.html"
+],
+"https://docs.opencv.org/4.x/javadoc/index.html": [
+200,
+"https://docs.opencv.org/4.13.0/javadoc/index.html"
+],
+"https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html": [
+200,
+""
+],
+"https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-control/control-system-overview/control-hub-basics": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-control/control-system-overview/expansion-hub-basics": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-control/hello-robot-java/part-1/programming-servos/programming-servo-basics": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-control/programming/using-encoder-feedback": [
+200,
+"https://docs.revrobotics.com/duo-control/hello-robot-blocks/part-3/using-encoder"
+],
+"https://docs.revrobotics.com/duo-control/sensors/analog": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-control/sensors/digital": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-control/troubleshooting-the-control-system/12v-battery-best-practices-and-troubleshooting": [
+200,
+""
+],
+"https://docs.revrobotics.com/ion-build/motion/gears/advanced-gears": [
+200,
+""
+],
+"https://docs.revrobotics.com/rev-crossover-products/sensors/tbe": [
+200,
+""
+],
+"https://docs.revrobotics.com/rev-hardware-client": [
+200,
+""
+],
+"https://docs.ultralytics.com/datasets/detect/": [
+200,
+""
+],
+"https://docs.ultralytics.com/guides/model-training-tips/": [
+200,
+""
+],
+"https://docs.ultralytics.com/modes/export/": [
+200,
+""
+],
+"https://docs.ultralytics.com/modes/train/": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/": [
+200,
+"https://ftc-docs.firstinspires.org/en/latest/"
+],
+"https://ftc-docs.firstinspires.org/en/latest/apriltag/vision_portal/apriltag_intro/apriltag-intro.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/apriltag/vision_portal/vision_processor_init/vision-processor-init.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/apriltag/vision_portal/visionportal_camera_controls/visionportal-camera-controls.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/apriltag/vision_portal/visionportal_cpu_and_bandwidth/visionportal-cpu-and-bandwidth.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/apriltag/vision_portal/visionportal_overview/visionportal-overview.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/cad_resources/index.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/color_processing/color-locator-discover/color-locator-discover.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/color_processing/color-locator-round-blobs/color-locator-round-blobs.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/color_processing/color-spaces/color-spaces.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/color_processing/index.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/control_system_troubleshooting/index.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/control_system_troubleshooting/using_log_files/using-log-files.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/configuring/index.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/configuring/managing_esd/managing-esd.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/index.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/self_inspect/self-inspect.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/manufacturing/3d_printing/index.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/programming_resources/android_studio_java/Android-Studio-Tutorial.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/programming_resources/imu/imu.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/programming_resources/shared/control_system_intro/The-FTC-Control-System.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/programming_resources/vision/camera_calibration/camera-calibration.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/programming_resources/vision/vision_overview/vision-overview.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/tech_tips/tech-tips/tech-tip-apriltag-clusters/tech-tip-apriltag-clusters.html": [
+200,
+""
+],
+"https://ftc-events.firstinspires.org/": [
+200,
+""
+],
+"https://ftc-events.firstinspires.org/services/API": [
+200,
+""
+],
+"https://ftc-qa.firstinspires.org/": [
+200,
+"https://game-qa.firstinspires.org/boards/2027/FTC/QA"
+],
+"https://ftc-resources.firstinspires.org/ftc/game/manual": [
+200,
+""
+],
+"https://ftcscout.org/": [
+200,
+""
+],
+"https://ftcscout.org/teams/19013": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController#release-information": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/BasicOmniOpMode_Linear.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/BasicOpMode_Linear.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptAprilTag.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptAprilTagOptimizeExposure.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptGamepadEdgeDetection.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptMotorBulkRead.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptScanServo.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptVisionColorLocator_Circle.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveByEncoder_Linear.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveByGyro_Linear.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveByTime_Linear.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveToAprilTagOmni.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotTeleopMecanumFieldRelativeDrive.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorColor.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorGoBildaPinpoint.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorIMUOrthogonal.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorLimelight3A.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorREV2mDistance.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorSparkFunOTOS.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorTouch.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/UtilityCameraFrameCapture.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/tree/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples": [
+200,
+""
+],
+"https://github.com/Pedro-Pathing/Quickstart": [
+200,
+""
+],
+"https://github.com/Pedro-Pathing/Visualizer": [
+200,
+""
+],
+"https://github.com/acmerobotics/MeepMeep": [
+200,
+""
+],
+"https://github.com/acmerobotics/road-runner-quickstart": [
+200,
+""
+],
+"https://github.com/alan412/LearnJavaForFTC": [
+200,
+""
+],
+"https://github.com/ftc-scout/ftc-scout": [
+200,
+""
+],
+"https://github.com/rh-robotics/MeepMeep": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/common-mechanisms/arms/index.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/common-mechanisms/drivetrains/index.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/common-mechanisms/linear-motion-guide/index.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/common-mechanisms/power-transmission/chain.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/common-mechanisms/transfers/transfer-types.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/common-mechanisms/turrets/index.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/power-and-electronics/wiring.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/robot-design/index.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/software/concepts/control-loops.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/software/tutorials/mecanum-drive.html": [
+200,
+""
+],
+"https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/CRServo.html": [
+200,
+""
+],
+"https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/DcMotorEx.html": [
+200,
+""
+],
+"https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/DcMotorSimple.html": [
+200,
+""
+],
+"https://learnroadrunner.com/": [
+200,
+""
+],
+"https://my.firstinspires.org/Dashboard/": [
+200,
+"https://firstcommunity.firstinspires.org/18d81168-00e1-42fe-bc27-ef95d79b69d1/oauth2/v2.0/authorize?client_id=9a3ef547-5615-400f-ad2a-fe0c76689454&redirect_uri=https%3A%2F%2Fmy.firstinspires.org%2FDashboard%2F&response_mode=form_post&response_type=code+id_token&scope=openid+email+profile+offline_access+User.ReadWrite+User-PasswordProfile.ReadWrite.All+User-Mail.ReadWrite.All+User.ManageIdentities.All&state=OpenIdConnect.AuthenticationProperties%3DRMRnslhbAIr7lVYNXc4cO1EKBpaqvJr8TCvZr_tylGt-MQQ0-GFDe6eLqkwx11ZyYtm0xc8dwUEBIHhj35gSsinjkfv81wJx7f3DuXCkEQxo3gTC7UAhlYasQmQAwg5vFQNMnY0unXTChDfe59pBrZf5GbuJU0WSZv3lq4mk9lDWB6MqStzTdVQcByTQL01ZKVj_64svL2ZktmenKrurWwvJkwsqBpyPIkrRQMwsVTz0Xo6TXs4noMXTNynZnvBz&nonce=639329298266262512.ZGM4OTMwYTQtOGIzOC00YzZhLTgzMjctYjM0ZmQ3NWJlNjEyNGIzNmI0YjEtOGRhZS00YjdkLWJmYWQtOTNmNjY3YmJkZjRm"
+],
+"https://pedropathing.com/docs/ivy": [
+200,
+""
+],
+"https://pedropathing.com/docs/pathing": [
+200,
+""
+],
+"https://pedropathing.com/docs/pathing/guide/auto-usage": [
+200,
+""
+],
+"https://pedropathing.com/docs/pathing/guide/teleop-usage": [
+200,
+""
+],
+"https://pedropathing.com/docs/pathing/reference/coordinates": [
+200,
+""
+],
+"https://pedropathing.com/docs/pathing/tuning": [
+200,
+""
+],
+"https://rr.brott.dev/docs/v1-0/actions/": [
+200,
+""
+],
+"https://rr.brott.dev/docs/v1-0/builder-ref/": [
+200,
+""
+],
+"https://rr.brott.dev/docs/v1-0/installation/": [
+200,
+""
+],
+"https://rr.brott.dev/docs/v1-0/new-features/": [
+200,
+""
+],
+"https://rr.brott.dev/docs/v1-0/tuning/": [
+200,
+""
+],
+"https://tools.limelightvision.io/neural-network-trainer": [
+200,
+""
+],
+"https://visualizer.pedropathing.com/": [
+200,
+""
+],
+"https://www.firstinspires.org/robotics/ftc": [
+200,
+"https://www.firstinspires.org/programs/ftc/"
+],
+"https://www.onshape.com/en/education/": [
+200,
+""
+],
+"https://www.ultralytics.com/license": [
+200,
+""
+]
+}
+};

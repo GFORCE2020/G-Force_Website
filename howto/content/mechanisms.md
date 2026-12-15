@@ -628,3 +628,145 @@ When a simple arm goes up, the claw at its end tips over. A **four bar** fixes t
 - [ ] Moves by hand over the whole way, with no tight place
 - [ ] The end stays level with a load on it
 - [ ] It stops before it hits the frame
+
+=== weight-balance
+title: Weight and balance: keep the robot planted
+level: Intermediate
+sum: Where the weight sits changes grip, speed and tipping. How to measure it with bathroom scales
+tags: weight, centre of mass, center of gravity, balance, tipping, traction
+find: how heavy should our robot be; why does our robot tip; centre of mass; weight distribution on wheels; robot wheelies
+related: drivetrain-types, mecanum-drive, lift-basics
+src: BIOBUZZ Competition Manual TU13, R104 | https://ftc-resources.firstinspires.org/ftc/game/manual
+---
+BIOBUZZ has **no weight limit** (R104). That does not mean heavy is good. Weight costs speed, battery and tiles, and a high, heavy robot tips over.
+
+## The centre of mass
+
+Every robot has one point where it would balance: its **centre of mass** (CoM). Two things matter:
+
+- **Height.** The lower, the harder to tip. Put the battery and hubs low.
+- **Position.** If it is far to one side, the wheels on the other side carry little weight and slip.
+
+A lift or arm moves the CoM up and forward when it extends. Test fast stops **with the lift up**.
+
+## Measure it with four scales
+
+1. Put one bathroom or kitchen scale under each wheel. Make them all the same height.
+2. Read the four numbers. Add them: that is the robot's weight.
+3. Front share = (front left + front right) / total. Left share = (front left + back left) / total.
+4. Aim for close to 50 % front and 50 % left. Mecanum wheels especially drive badly when one wheel is light.
+
+## Signs your weight is wrong
+
+- The robot drifts when strafing: one wheel is too light.
+- It lifts its back wheels when it stops: CoM too high or too far forward.
+- The battery runs low halfway through practice: probably too heavy, or something rubs.
+
+## Fixes
+
+- Move heavy parts (battery, hubs, motors) low and to the middle.
+- Cut weight from high parts first: lighter arm, plates with holes.
+- Limit speed in code when the lift is up.
+
+=== bearings-shafts
+title: Bearings and shafts: make things spin freely
+level: Beginner
+sum: Why shafts need two supports, which bearing to use and how to stop wobble
+tags: bearing, shaft, hex shaft, d shaft, axle, flange bearing, friction, collar
+find: why does my shaft wobble; how many bearings per shaft; hex shaft vs round shaft; what is a flanged bearing; shaft spacing
+related: gear-ratio, chain-belt, intake, mecanum-drive
+---
+Anything that spins in your robot sits on a **shaft**, and the shaft sits in **bearings**. Most "my mechanism is slow" problems are really bearing problems.
+
+## Two supports, always
+
+A shaft held at one point only acts like a lever: it bends and wobbles. Hold every shaft in **two bearings**, as far apart as you can, with the load between them. A wheel or gear hanging far out past the last bearing ("cantilever") bends the shaft and wears the hole.
+
+## Shaft shapes
+
+| Shape | Good for | Watch out |
+|---|---|---|
+| Hex | Gears, wheels and sprockets turn with the shaft, no set screws | Needs hex-bore parts |
+| D-shaft | Many kit motors and servos | Set screws loosen, use thread-lock where allowed |
+| Round, smooth | Idlers that spin free | Parts need bearings or clamps |
+
+## Bearing types
+
+- **Flanged ball bearings** press into a hole in a plate. The flange stops them from falling through. The usual choice.
+- **Plain bushings** (plastic) are cheap and light, fine for slow parts.
+- **Thrust bearings** take load along the shaft, for example under a turret.
+
+## Stop sideways sliding
+
+Hold the shaft with **shaft collars** or spacers on both sides, so it cannot slide. Leave a tiny gap, so nothing is squeezed.
+
+## Test it
+
+With motors unplugged, spin the mechanism by hand. It should keep turning a little after you let go. If it stops at once, something rubs, is squeezed or is not lined up. Fix that before adding more power.
+
+=== materials
+title: Choose the right material for each part
+level: Beginner
+sum: Aluminium, polycarbonate, 3D printed plastic, wood: what each is good at
+tags: materials, aluminium, aluminum, polycarbonate, pla, petg, nylon, wood, carbon fibre
+find: what material should we use; aluminium or 3d print; is polycarbonate good; what filament is strongest; what can we use to build the robot
+related: cad-start, print-settings, test-mechanism, drivetrain-types
+src: BIOBUZZ Competition Manual TU13, R302 (raw materials) | https://ftc-resources.firstinspires.org/ftc/game/manual
+---
+The rules let you use raw materials such as sheet, extrusions, metal, plastic, rubber and wood, and you may cut, drill and paint them (R302). Here is when to use which, in general terms. Exact strength depends on the product and how you make the part, so always test.
+
+| Material | Good at | Weak at | Typical use |
+|---|---|---|---|
+| Aluminium (kit channel, sheet) | Stiff and strong for its weight | Needs tools to cut, bends permanently | Chassis, lift, structure |
+| Polycarbonate sheet | Tough, bends back instead of breaking | Flexible, scratches | Guards, ramps, intake shields |
+| PLA (3D print) | Easy to print, stiff | Brittle, soft in heat (a hot car can warp it) | Test parts, brackets with low load |
+| PETG (3D print) | Tougher than PLA | A bit harder to print | Brackets, mounts |
+| Nylon or reinforced filaments | Tough, wear resistant | Need a good printer, absorb moisture | Gears, high-load parts |
+| Wood, plywood | Cheap, quick | Breaks along the grain, swells | Prototypes, field elements for practice |
+| Rubber, foam, surgical tubing | Grip, springiness | Wears out | Intake rollers, bumpers |
+
+## Rules of thumb
+
+- **Prototype cheap, compete strong.** Wood and PLA to test an idea, then aluminium or a tougher print.
+- **Stiff where precision matters** (lifts, shooters), **tough where hits happen** (bumpers, intakes).
+- Print direction matters: a printed part is weakest **between layers**. Turn it so the load does not pull layers apart.
+- Do not use this season's balls as robot parts (R305).
+
+=== test-mechanism
+title: Test a mechanism properly before it goes on the robot
+level: Intermediate
+sum: A simple test plan with numbers, so you know if a change really helped
+tags: testing, prototype, reliability, mechanism test, data, iteration
+find: how to test an intake; how to know if our design is better; reliability testing; how many tests should we do
+related: materials, intake, engineering-notebook, driver-practice
+---
+"It worked once" is not a test. A good test gives a **number** you can compare.
+
+## 1. Decide what success means
+
+Write one sentence before you start, with a number. For example: "The intake picks up a ball from the floor in under 1 second, 19 times out of 20."
+
+## 2. Change one thing at a time
+
+If you change roller height **and** speed together, you will not know which one helped.
+
+## 3. Repeat it
+
+| Tries | What it tells you |
+|---|---|
+| 1 to 3 | Does it work at all? |
+| 10 | A first success rate |
+| 20 or more | Enough to compare two designs |
+
+Write every try in a table: try number, result, time, notes. A phone stopwatch or slow-motion video is enough.
+
+## 4. Test like a match
+
+- Balls in different spots and at different angles, not only the perfect one.
+- A robot driving, not standing still.
+- A battery that is not fully charged.
+- After 50 runs: anything loose, cracked or hot?
+
+## 5. Decide and record
+
+Compare the numbers, choose, and write the decision and the numbers into your [notebook](#a/engineering-notebook). This is exactly what judges like to see in a portfolio.

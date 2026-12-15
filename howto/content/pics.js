@@ -107,7 +107,7 @@ window.HOWTO_IMG = {
   "xdrive": ["5040 Nuts and Bolts, Relic Recovery", "gm0", "An X-drive: four omni wheels, one on each corner", 486, 373]
 };
 /* Picture for each category card */
-window.HOWTO_CATPIC = {"fundamentals": "field-robot", "hardware": "our-robot", "control-hub": "control-hub", "java": "as-layout", "motors": "mecanum-wheel", "chassis": "odo-robot", "teleop": "robot-9971", "autonomous": "double-fourbar", "roadrunner": "odo-offsets", "meepmeep": "path-meep", "pedro": "path-pedro", "pedro-tools": "path-points", "vision": "ball-steps", "visionportal": "webcam-hub", "limelight": "limelight", "apriltags": "cell-detected", "pollen": "ball-detected", "mechanisms": "arm-claw", "pid": "slides-up", "cad": "printing", "strategy": "robot-hang", "gforce": "app-sim", "fixes": "wiring-bad", "glossary": "hub-inside"};
+window.HOWTO_CATPIC = {"competition": "app-scouter", "fundamentals": "field-robot", "hardware": "our-robot", "control-hub": "control-hub", "java": "as-layout", "motors": "mecanum-wheel", "chassis": "odo-robot", "teleop": "robot-9971", "autonomous": "double-fourbar", "roadrunner": "odo-offsets", "meepmeep": "path-meep", "pedro": "path-pedro", "pedro-tools": "path-points", "vision": "ball-steps", "visionportal": "webcam-hub", "limelight": "limelight", "apriltags": "cell-detected", "pollen": "ball-detected", "mechanisms": "arm-claw", "pid": "slides-up", "cad": "printing", "strategy": "robot-hang", "gforce": "app-sim", "fixes": "wiring-bad", "glossary": "hub-inside"};
 /* Picture for each guide card */
 window.HOWTO_PIC = {
   "what-is-ftc": "field-robot",

@@ -3,6 +3,7 @@
    To add a category, add a line here and create its .md file. Nothing else needs to change. */
 window.HOWTO_CATS = [
   ["fundamentals",   "FTC Fundamentals",               "How a season, a match and an event day work"],
+  ["competition",    "Competitions and FTC Websites",  "Events, advancement, rankings, awards, FTC Scout and FTC Events"],
   ["hardware",       "Robot Hardware",                 "Every common part and sensor, and how to test it"],
   ["control-hub",    "Control Hub and Electronics",    "Ports, wiring, power and the robot configuration"],
   ["java",           "Java Programming",               "From your first line of code to your first OpMode"],
@@ -26,6 +27,6 @@ window.HOWTO_CATS = [
   ["gforce",         "G-Force Tools",                  "Our Scorer, Scouting app and Simulator"],
   ["fixes",          "Troubleshooting",                "See a problem, find the cause, fix it"]
 ];
-/* The 24th category is the glossary (glossary.md). It has its own page. */
+/* The 25th category is the glossary (glossary.md). It has its own page. */
 window.HOWTO_FEATURED = ["pollen-overview", "opmode-first", "motor-direction", "mecanum-teleop", "rr-start", "pedro-start"];
 window.HOWTO_POPULAR  = ["hub-ports", "gamepad-buttons", "motor-encoder", "servo-basics", "imu-turn", "pid-basics", "visionportal-start", "apriltag-biobuzz"];

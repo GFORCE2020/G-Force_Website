@@ -919,3 +919,79 @@ Short exposure and more gain. Lower decimation for far tags. Use the BIOBUZZ clu
 ## Stop it happening again
 
 Set the exposure in code. Test at the real distance, with the robot **moving**.
+
+=== fix-pedro
+title: Pedro Pathing robot drives wrong
+area: Autonomous
+ver: Pedro Pathing 3
+sum: Wrong place, wrong direction, drifting or shaking: check in this order
+tags: pedro pathing, pedro, follower, path wrong, drift, localizer, tuning
+find: pedro pathing goes wrong way; pedro robot drifts; pedro path not followed; follower not working; pedro robot shakes
+related: pedro-start, pedro-auto, pedro-autotune, fix-auto
+---
+## What you see
+
+The robot follows a Pedro path, but ends in the wrong place, goes the wrong way, slowly drifts, or shakes.
+
+## Likely causes
+
+- The starting pose in code is not where the robot really stands
+- The localizer reports wrong positions (directions, offsets or units)
+- `follower.update()` is not called every loop, or something in the loop waits
+- Tuning values are missing or old
+- Coordinates were copied from Road Runner without converting
+
+## Check, in this order
+
+1. **Localizer alone.** Push the robot by hand with telemetry showing x, y and heading. Forward must increase x, left must increase y, turning left must increase heading. Fix this first. Nothing else works without it.
+2. **Start pose.** Is `setPose` exactly where you put the robot on the field?
+3. **The loop.** `follower.update()` must run every loop, with no `sleep` in the loop.
+4. **Tuning.** Run AutoTune or the tuning OpModes again after any drivetrain change. See [Pedro AutoTune](#a/pedro-autotune).
+5. **Coordinates.** Pedro uses 0 to 144 from the corner. Road Runner uses 0 in the middle. Convert, do not copy (see [Pedro autonomous](#a/pedro-auto)).
+
+## Fix
+
+Fix the first check that fails, then test again from check 1.
+
+## Stop it happening again
+
+Run a short localizer check before each event, and keep your Constants file in Git.
+
+=== fix-roadrunner
+title: Road Runner 1.0 robot drives wrong
+area: Autonomous
+ver: Road Runner 1.0
+sum: Wrong size, wrong turn, drift or shaking: what each one points to
+tags: road runner, roadrunner, spline, drift, tuning, localizer, inpertick, trackwidth
+find: road runner robot goes wrong place; road runner turns too much; spline test fails; road runner shakes; road runner 0.5 code does not compile
+related: rr-tuning, rr-auto, rr-old, fix-auto
+---
+## What you see
+
+A Road Runner path ends in the wrong place, turns wrongly, drifts or shakes. Or example code from the internet does not compile.
+
+## Likely causes
+
+| You see | Look at |
+|---|---|
+| Right shape, wrong size | `inPerTick` |
+| Turns too much or too little | `trackWidthTicks`, IMU direction |
+| Shakes | Gains too high |
+| Good at first, then drifts | The localizer. Test it alone |
+| Ends in a shifted spot | The start pose in code is not where the robot stands |
+| Code does not compile | The example is for 0.5.x, not 1.0 |
+
+## Check
+
+1. Run **LocalizationTest** and drive around. The robot on the screen must match the real one.
+2. Check that the start pose in your code is where the robot really stands.
+3. Run **SplineTest**. Compare with the table above.
+4. If the code will not compile, read [Old Road Runner (0.5.x)](#a/rr-old). Words like `SampleMecanumDrive` or `trajectoryBuilder` belong to 0.5.x. Do not mix the two versions.
+
+## Fix
+
+Go back to the tuning step that matches the problem in [Tune Road Runner](#a/rr-tuning) and redo it, then all the steps after it.
+
+## Stop it happening again
+
+Re-tune after any change to wheels, weight or odometry. Keep tuned values in Git.

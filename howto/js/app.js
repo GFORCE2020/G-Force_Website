@@ -105,6 +105,7 @@
         <ol aria-hidden="true">${["Camera", "Detect", "Filter", "Locate", "Align", "Collect"].map(x => `<li>${x}</li>`).join("")}</ol></a></section>
       <section><h2>Start at your level</h2><div class="lvls">
         <a href="#s/level:beginner"><b>Beginner</b><span>New to FTC or to code</span></a><a href="#s/level:intermediate"><b>Intermediate</b><span>You have a robot that drives</span></a><a href="#s/level:advanced"><b>Advanced</b><span>Paths, vision and tuning</span></a></div></section>
+      ${HCOURSE.home(APP)}
       <section><h2>Browse by category</h2><ol class="grid cats">${CATS.map(c => `<li><a class="card" href="#c/${c[0]}">${thumb(CATPIC[c[0]])}<span class="b"><b>${c[1]}</b><span class="s">${c[2]}</span><span class="m">${(byCat[c[0]] || []).length} ${c[0] === "fixes" ? "fixes" : "guides"}</span></span></a></li>`).join("")}
         <li><a class="card" href="#glossary">${thumb(CATPIC.glossary)}<span class="b"><b>FTC Glossary</b><span class="s">Every word we use, in plain language</span><span class="m">${terms.length} words</span></span></a></li></ol></section>
       <section><h2>Featured guides</h2>${list(pick(HOWTO_FEATURED))}</section>
@@ -224,6 +225,9 @@
   }
   function missing() { show(`<header class="ph"><h1>Not found</h1><p>That guide is not here. It may have a new name.</p></header>${searchBox()}<p><a class="btn" href="#/">Back to How to</a></p>`, "Not found"); wireSearch(); }
 
+  /* Courses and the season page live in courses.js. */
+  const APP = { show, crumbs, toast, list, rows, pick, mem, keep, byCat, G, terms: () => terms };
+
   let last = "";
   function route() {
     const raw = location.hash.slice(1), p = raw.split("/"), k = p[0];
@@ -234,10 +238,12 @@
     if (k === "a") article(p[1], p[2]);
     else if (k === "c") p[1] === "fixes" ? fixes() : category(p[1]);
     else if (k === "t") tool(p[1]);
+    else if (HCOURSE.has(k)) HCOURSE.open(APP, p);
+    else if (window.HSRC && HSRC.has(k)) HSRC.open(APP, p);
     else if (k === "s") { let q = p.slice(1).join("/"); try { q = decodeURIComponent(q); } catch (e) {} results(q); }
     else ({ tools, fixes, code: () => code(p[1]), saved, glossary: () => glossary(p[1]) }[k] || home)();
     if (k !== "a" && !((k === "glossary" || k === "code") && p[1])) window.scrollTo({ top: 0, behavior: "instant" });
-    $$("nav .links a").forEach(a => a.getAttribute("href") === "#" + raw ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    $$("nav .links a").forEach(a => a.getAttribute("href") === "#" + raw || a.getAttribute("href") === "#" + k ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   }
   addEventListener("hashchange", route);
   document.addEventListener("click", e => {

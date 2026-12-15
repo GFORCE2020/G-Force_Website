@@ -649,3 +649,192 @@ com.qualcomm.robotcore.util.RobotLog.ii("GForce", "lift at %d", lift.getCurrentP
 ```
 
 Filter for `GForce` and you see only yours. Good for things that are too fast for telemetry. Do not write one in every loop for a whole match.
+
+=== project-structure
+title: How an FTC Android Studio project is organised
+level: Beginner
+ver: FTC SDK (FtcRobotController), Android Studio
+sum: Which folders are yours, which belong to the SDK, and where each file goes
+tags: android studio, teamcode, ftcrobotcontroller, project, gradle, folders, package
+find: where do i put my code; what is teamcode; what is the ftcrobotcontroller folder; can i edit the sdk; where are the samples
+related: java-setup, opmode-first, git-team
+src: FTC SDK on GitHub (FtcRobotController) | https://github.com/FIRST-Tech-Challenge/FtcRobotController
+src: FTC Docs: Android Studio guide | https://ftc-docs.firstinspires.org/en/latest/programming_resources/android_studio_java/Android-Studio-Tutorial.html
+---
+When you open the FTC SDK project in Android Studio, you see two **modules**:
+
+| Module | What it is | Do you edit it? |
+|---|---|---|
+| `FtcRobotController` | The SDK app itself, plus the official samples | No. Copy samples out of it |
+| `TeamCode` | Your team's code | Yes. Everything you write goes here |
+
+## Where your files go
+
+Your Java files go in:
+
+`TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`
+
+You can make sub-packages (folders) to keep it tidy, for example `teamcode/auto`, `teamcode/teleop`, `teamcode/subsystems`. The first line of each file (`package ...`) must match its folder.
+
+## The samples
+
+The SDK has many example OpModes inside `FtcRobotController`, in the `external/samples` folder. To use one: copy it into `TeamCode`, change the package line, and remove the `@Disabled` line so it shows on the Driver Station.
+
+## Gradle files
+
+`build.gradle` files tell Android Studio how to build the app and which libraries to add (for example Road Runner or Pedro Pathing). Only change them when a library's install guide tells you to, and follow that guide for its exact version.
+
+## Updating the SDK
+
+Because your code is all in `TeamCode`, updating the SDK is easier: get the new SDK version and bring your `TeamCode` folder over. Use [Git](#a/git-team) so you can go back if something breaks.
+
+=== java-inheritance
+title: Classes, extends and interfaces in FTC code
+level: Intermediate
+sum: What "extends LinearOpMode" really means, and how to make your own reusable classes
+tags: java, class, inheritance, extends, interface, implements, object, subsystem
+find: what does extends mean; what is inheritance in java; what is an interface; how to make a class for my mechanism; what is super
+related: java-methods, opmode-types, opmode-first
+src: Oracle Java Tutorials: Inheritance | https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html
+src: Oracle Java Tutorials: Interfaces | https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html
+---
+## A class is a plan, an object is the thing
+
+A **class** describes something: what it knows (fields) and what it can do (methods). An **object** is one real copy made with `new`.
+
+```java
+public class Lift {
+    private final DcMotor motor;          // what it knows
+
+    public Lift(HardwareMap hw) {         // runs once when you make it
+        motor = hw.get(DcMotor.class, "lift");
+    }
+
+    public void up()   { motor.setPower(0.8); }   // what it can do
+    public void stop() { motor.setPower(0); }
+}
+```
+
+In your OpMode: `Lift lift = new Lift(hardwareMap);` then `lift.up();`. (Illustrative snippet; it needs the `DcMotor` and `HardwareMap` imports from `com.qualcomm.robotcore.hardware`.)
+
+## extends: "is a kind of"
+
+`public class MyAuto extends LinearOpMode` means: *my class is a LinearOpMode, with everything it already has, plus my code.* That is why you can use `hardwareMap`, `telemetry`, `waitForStart()` and `opModeIsActive()` without writing them: you **inherit** them.
+
+- A class can extend only **one** class.
+- `@Override` marks a method that replaces the parent's version, like `runOpMode()`.
+- `super.something()` calls the parent's version.
+
+## implements: "promises to have"
+
+An **interface** is a list of methods without code. A class that `implements` it promises to have all of them. Road Runner's `Action` is an interface: your class must have `run(...)`. Many classes can implement the same interface, and a class can implement several.
+
+## When to use what
+
+- Make **one class per mechanism** (Lift, Intake, Launcher). Your OpModes stay short.
+- Use **extends** mostly for OpModes.
+- Avoid deep chains of extends in your own code. Small classes that hold other objects are easier to change.
+
+=== opmode-types
+title: LinearOpMode or OpMode: the two kinds of OpMode
+level: Beginner
+ver: FTC SDK
+sum: How each kind runs, when to use which, and how to switch between them
+tags: opmode, linearopmode, iterative opmode, loop, init_loop, runopmode, waitforstart, annotations
+find: linearopmode vs opmode; what is an iterative opmode; when to use loop; what does waitforstart do; teleop and autonomous annotation; disabled annotation
+related: opmode-first, java-inheritance, telemetry, hardwaremap
+src: FTC SDK on GitHub (samples) | https://github.com/FIRST-Tech-Challenge/FtcRobotController
+src: FTC Docs | https://ftc-docs.firstinspires.org/
+---
+Every program you run from the Driver Station is an **OpMode**. There are two kinds.
+
+## LinearOpMode: top to bottom
+
+You write one method, `runOpMode()`. It runs from top to bottom like a normal program.
+
+```java file=LinearExample.java
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
+@TeleOp(name = "Linear example")
+public class LinearExample extends LinearOpMode {
+    @Override
+    public void runOpMode() {
+        // INIT: set up hardware here
+        waitForStart();                 // waits until PLAY is pressed
+        while (opModeIsActive()) {      // repeats until STOP
+            // read gamepads, set powers, telemetry.update()
+        }
+    }
+}
+```
+
+Good for: autonomous step lists, and beginners. Never wait in a way that ignores `opModeIsActive()`, or STOP will not work in time.
+
+## OpMode: the SDK calls you
+
+You fill in methods and the SDK calls them at the right time:
+
+| Method | When it runs |
+|---|---|
+| `init()` | Once, when INIT is pressed |
+| `init_loop()` | Again and again, until PLAY |
+| `start()` | Once, when PLAY is pressed |
+| `loop()` | Again and again, until STOP |
+| `stop()` | Once, at STOP |
+
+Each call must be **quick**. Never use `sleep` or long `while` loops inside `loop()`. Good for: TeleOp, and code with many things happening at once (state machines).
+
+## Annotations
+
+- `@TeleOp(name = "...")` or `@Autonomous(name = "...")` puts it in the right list on the Driver Station.
+- `@Disabled` hides it.
+
+## Switching from linear to iterative
+
+Code before `waitForStart()` goes to `init()`. Code inside `while (opModeIsActive())` goes to `loop()`. Fields replace local variables, because each method call starts fresh. Any `sleep` must become a timer check (see [state machines](#a/auto-state)).
+
+=== java-debug
+title: Find bugs in robot code, step by step
+level: Intermediate
+sum: Telemetry first, then logs, then a smaller test. A method that finds most bugs fast
+tags: debug, debugging, bug, telemetry, logcat, robotlog, exception, null pointer
+find: how to debug ftc code; why does my code crash; null pointer exception; how to print values; robot stops with error
+related: telemetry, read-logs, java-first, fix-config
+src: FTC SDK on GitHub | https://github.com/FIRST-Tech-Challenge/FtcRobotController
+---
+## 1. Make the problem repeat
+
+Write down exactly what you did: which OpMode, which buttons, what happened. A bug you can repeat is half fixed.
+
+## 2. Look at the values
+
+Most bugs are a number that is not what you think. Show it on the Driver Station:
+
+```java
+telemetry.addData("lift ticks", lift.getCurrentPosition());
+telemetry.addData("target", target);
+telemetry.update();
+```
+
+Add one line for each value on the path from **input** (gamepad, sensor) to **output** (motor power). The first value that looks wrong is where the bug is.
+
+## 3. Read the error
+
+If the robot stops with an error, the Driver Station shows a short message. The full story is in the log (see [Read the robot logs](#a/read-logs)). Look for the **first line that names one of your own files** and its line number.
+
+| Error | Usual cause |
+|---|---|
+| `NullPointerException` | An object was never created, often a `hardwareMap.get` that did not run |
+| "unable to find a hardware device" | The name in code and in the configuration do not match |
+| Robot does not respond to STOP quickly | A loop or `sleep` that ignores `opModeIsActive()` |
+
+## 4. Make it smaller
+
+Still stuck? Copy the broken part into a tiny new OpMode that does only that one thing. If it works there, the bug is in how it fits with the rest.
+
+## 5. Change one thing, test, repeat
+
+And put each fix into Git with a clear message, so you can undo it.

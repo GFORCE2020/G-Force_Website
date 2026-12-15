@@ -1,0 +1,89 @@
+/* Sources, licences and software records for the How To pages.
+   Rules for editing this file:
+   - Only write what you have checked. Put the date you checked it.
+   - Never invent a licence, an author, a reviewer or a test result. If you do not know, write "unknown"
+     and the page will flag it for a person to look at.
+   - The guides themselves (content/*.md, the "src:" lines), the pictures (content/pics.js) and
+     img/CREDITS.txt are the main records. This file only adds what they cannot hold. */
+window.HOWTO_REG = {
+  /* Who publishes each website the guides link to. Tier is the TYPE of publisher, not a promise that
+     every page is correct:
+     1 = primary: FIRST, the maker of the product or library, official documentation
+     2 = checked technical material: universities, established reference documentation
+     3 = community: other teams, volunteers, forums, community wikis
+     4 = unknown author or unclear origin */
+  orgs: [
+    // [address starts with, organisation, category, tier]
+    ["ftc-resources.firstinspires.org", "FIRST", "Official FIRST documentation", 1],
+    ["ftc-docs.firstinspires.org", "FIRST", "Official FTC documentation", 1],
+    ["ftc-qa.firstinspires.org", "FIRST", "Official FTC documentation", 1],
+    ["ftc-events.firstinspires.org", "FIRST", "Official FTC documentation", 1],
+    ["my.firstinspires.org", "FIRST", "Official FIRST documentation", 1],
+    ["www.firstinspires.org", "FIRST", "Official FIRST documentation", 1],
+    ["github.com/FIRST-Tech-Challenge", "FIRST", "GitHub repositories", 1],
+    ["javadoc.io/doc/org.firstinspires.ftc", "FIRST (published API docs)", "API references", 1],
+    ["docs.revrobotics.com", "REV Robotics", "Manufacturer manuals", 1],
+    ["www.revrobotics.com", "REV Robotics", "Official product pages", 1],
+    ["www.gobilda.com", "goBILDA", "Official product pages", 1],
+    ["docs.limelightvision.io", "Limelight", "Manufacturer manuals", 1],
+    ["limelightvision.io", "Limelight", "Official product pages", 1],
+    ["rr.brott.dev", "Road Runner (Ryan Brott)", "Software documentation", 1],
+    ["github.com/acmerobotics", "ACME Robotics (Road Runner, FTC Dashboard)", "GitHub repositories", 1],
+    ["acmerobotics.github.io", "ACME Robotics", "Software documentation", 1],
+    ["pedropathing.com", "Pedro Pathing", "Software documentation", 1],
+    ["visualizer.pedropathing.com", "Pedro Pathing", "Software documentation", 1],
+    ["github.com/Pedro-Pathing", "Pedro Pathing", "GitHub repositories", 1],
+    ["docs.oracle.com", "Oracle (Java)", "Software documentation", 1],
+    ["developer.android.com", "Google (Android)", "Software documentation", 1],
+    ["docs.opencv.org", "OpenCV", "Software documentation", 1],
+    ["april.eecs.umich.edu", "APRIL Robotics Lab, University of Michigan", "Research publications", 2],
+    ["www.onshape.com", "Onshape (PTC)", "CAD and manufacturing references", 1],
+    ["cad.onshape.com", "Onshape (PTC)", "CAD and manufacturing references", 1],
+    ["learn.onshape.com", "Onshape (PTC)", "CAD and manufacturing references", 1],
+    ["gm0.org", "Game Manual 0 (FTC community)", "Educational tutorials", 3],
+    ["github.com/gamemanual0", "Game Manual 0 (FTC community)", "GitHub repositories", 3],
+    ["learnroadrunner.com", "Learn Road Runner (community)", "Educational tutorials", 3],
+    ["ftcscout.org", "FTC Scout (volunteers)", "Community discussions", 3],
+    ["github.com/ftc-scout", "FTC Scout (volunteers)", "GitHub repositories", 3],
+    ["github.com/rh-robotics", "RH Robotics (FTC team)", "GitHub repositories", 3],
+    ["github.com/alan412", "Alan Smith (FTC volunteer)", "Educational tutorials", 3],
+    ["www.ctrlaltftc.com", "Ctrl Alt FTC (community)", "Educational tutorials", 3]
+  ],
+
+  /* Where each picture group comes from. Keys match the second field in content/pics.js.
+     Checked against the files listed in img/CREDITS.txt and each project's licence file on 15 Dec 2026. */
+  picSources: {
+    own: { name: "G-Force #19013", url: "", licence: "All rights reserved by G-Force (no public licence chosen)", licenceUrl: "", attribution: "G-Force #19013", changes: "Our own photos and screenshots", status: "Original" },
+    gm0: { name: "Game Manual 0", url: "https://gm0.org", repo: "https://github.com/gamemanual0/gm0", licence: "CC BY-NC 2.0", licenceUrl: "https://creativecommons.org/licenses/by-nc/2.0/", attribution: "Team name and season as given by Game Manual 0, with a link to the source", changes: "Resized and saved again as JPG, otherwise unchanged", status: "Verified with restrictions", restriction: "Non-commercial use only. Credit required." },
+    pv: { name: "Pedro Pathing Visualizer", url: "https://visualizer.pedropathing.com/", repo: "https://github.com/Pedro-Pathing/Visualizer", licence: "Apache-2.0", licenceUrl: "https://www.apache.org/licenses/LICENSE-2.0", attribution: "Field from the Pedro Pathing Visualizer; notice kept in img/CREDITS.txt", changes: "Cropped, resized, path and robot outlines drawn on top by G-Force", status: "Verified with attribution" },
+    dash: { name: "FTC Dashboard", url: "https://github.com/acmerobotics/ftc-dashboard", repo: "https://github.com/acmerobotics/ftc-dashboard", licence: "MIT", licenceUrl: "https://github.com/acmerobotics/ftc-dashboard/blob/master/LICENSE", attribution: "Copyright (c) 2018-2022 ACME Robotics; MIT notice kept in img/CREDITS.txt", changes: "Resized", status: "Verified with attribution" },
+    ftc: { name: "FIRST Tech Challenge documentation", url: "https://ftc-docs.firstinspires.org/", repo: "https://github.com/FIRST-Tech-Challenge/ftcdocs", licence: "BSD-3-Clause", licenceUrl: "https://github.com/FIRST-Tech-Challenge/ftcdocs/blob/main/LICENSE", attribution: "Copyright (c) 2022, FIRST Tech Challenge; BSD notice kept in img/CREDITS.txt", changes: "Resized, some cropped", status: "Verified with attribution" }
+  },
+
+  /* Software. "used" says where: site = runs on this website, code = needed by our code examples,
+     laptop = a tool you run on your computer. Licences read from GitHub on 15 Dec 2026. */
+  software: [
+    { name: "FTC SDK (FtcRobotController)", org: "FIRST", version: "12.0 (our examples compile against it)", repo: "https://github.com/FIRST-Tech-Challenge/FtcRobotController", licence: "BSD-3-Clause-Clear", used: "code", purpose: "Every Java example" },
+    { name: "Road Runner core and actions", org: "ACME Robotics", version: "1.0.1 (ftc 0.1.25)", repo: "https://github.com/acmerobotics/road-runner", licence: "MIT", used: "code", purpose: "Road Runner guides" },
+    { name: "Road Runner quickstart", org: "ACME Robotics", version: "as linked in the guide", repo: "https://github.com/acmerobotics/road-runner-quickstart", licence: "BSD-3-Clause-Clear", used: "code", purpose: "Starting project for Road Runner" },
+    { name: "FTC Dashboard", org: "ACME Robotics", version: "0.5.1", repo: "https://github.com/acmerobotics/ftc-dashboard", licence: "MIT (own part; the file also contains the FTC SDK BSD licence)", used: "code", purpose: "Graphs and tuning" },
+    { name: "Pedro Pathing", org: "Pedro Pathing", version: "revhub 3.0.2, tuning 1.0.3", repo: "https://github.com/Pedro-Pathing/PedroPathing", licence: "BSD-3-Clause", used: "code", purpose: "Pedro Pathing guides" },
+    { name: "Ivy (Pedro commands)", org: "Pedro Pathing", version: "1.1.1", repo: "", licence: "unknown", used: "code", purpose: "Commands in the Pedro guides", flag: "We have not checked its licence yet. Check before copying its code." },
+    { name: "Pedro Pathing quickstart", org: "Pedro Pathing", version: "as linked in the guide", repo: "https://github.com/Pedro-Pathing/Quickstart", licence: "BSD-3-Clause-Clear", used: "code", purpose: "Starting project for Pedro" },
+    { name: "MeepMeep (Road Runner 1.0)", org: "ACME Robotics", version: "as linked in the guide", repo: "https://github.com/acmerobotics/MeepMeep", licence: "unknown", used: "laptop", purpose: "Preview paths", flag: "GitHub finds no licence file. We only link to it and do not copy its code." },
+    { name: "MeepMeep (RH Robotics)", org: "RH Robotics", version: "0.1.7 jar used by our compile check", repo: "https://github.com/rh-robotics/MeepMeep", licence: "unknown", used: "laptop", purpose: "Preview 0.5-style paths", flag: "GitHub finds no licence file. We only link to it and do not copy its code." },
+    { name: "three.js", org: "three.js authors", version: "0.170.0 from cdn.jsdelivr.net", repo: "https://github.com/mrdoob/three.js", licence: "MIT", used: "site", purpose: "3D view in the simulator season pages (not the How To pages)" },
+    { name: "Anton font", org: "The Anton Project Authors", version: "Google Fonts", repo: "https://github.com/google/fonts/tree/main/ofl/anton", licence: "OFL-1.1", used: "site", purpose: "Headings" },
+    { name: "Space Grotesk font", org: "The Space Grotesk Project Authors", version: "Google Fonts", repo: "https://github.com/google/fonts/tree/main/ofl/spacegrotesk", licence: "OFL-1.1", used: "site", purpose: "Body text" },
+    { name: "Orbitron font", org: "The Orbitron Project Authors", version: "Google Fonts", repo: "https://github.com/google/fonts/tree/main/ofl/orbitron", licence: "OFL-1.1", used: "site", purpose: "Some headings on the main site" }
+  ],
+
+  /* What changed, and why. Add a line for every real change. Reviewer stays empty until a team member
+     has really reviewed it. */
+  revisions: [
+    ["2026-12-15", "New category: Competitions and FTC Websites (10 guides)", "FTC Scout, FTC Events, advancement, ranking, playoffs, leagues, awards, registration", "Written with an AI assistant for G-Force from manual TU13 and the live websites", ""],
+    ["2026-12-15", "14 new course lessons", "Lessons the courses pointed to but that did not exist yet", "Written with an AI assistant for G-Force", ""],
+    ["2026-12-15", "Rule finder in the blog", "All 171 TU13 rules, explained in our words", "Written with an AI assistant for G-Force from manual TU13", ""],
+    ["2026-12-15", "Sources, credits and checks page", "This page", "Built with an AI assistant for G-Force", ""]
+  ]
+};

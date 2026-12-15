@@ -176,3 +176,44 @@ SDK 12.0 needs **Android Studio Narwhal 3 Feature Drop** or newer to build.
 - [ ] Gamepads chosen as driver 1 and driver 2
 - [ ] Right configuration is active
 - [ ] Laptop is **disconnected** from the robot's Wi-Fi (R704)
+
+=== volts-amps
+title: Volts, amps and watts for robot builders
+level: Beginner
+ver: BIOBUZZ 2026-27, TU13
+sum: The electricity you need to understand fuses, wires, brownouts and stalled motors
+tags: voltage, current, amps, watts, ohm's law, fuse, brownout, stall, battery
+find: what is voltage; what is current; why did my fuse blow; why does the robot reset when motors stall; what wire size; ohm's law
+related: power-wiring, wiring-tidy, hub-ports
+src: BIOBUZZ Competition Manual TU13, R601, R604, R609 | https://ftc-resources.firstinspires.org/ftc/game/manual
+---
+## Three words
+
+- **Voltage (V, volts)** is the "push". The robot battery is 12 V (R601).
+- **Current (A, amps)** is how much electricity flows. Motors that work hard draw more current.
+- **Power (W, watts)** = volts × amps. 12 V × 5 A = 60 W.
+
+Water picture: voltage is the water pressure, current is how much water flows through the pipe.
+
+## Ohm's law
+
+`V = I × R`: voltage = current × resistance. A thin or long wire has more resistance, so some voltage is lost in the wire and it gets warm. That is why the manual sets **minimum wire sizes** (R609).
+
+## Why stalled motors cause trouble
+
+A motor that is blocked (stalled) draws its **highest** current. Several stalled motors at once can:
+
+1. pull the battery voltage down, so the hub may reset or lose connection (a **brownout**),
+2. heat up and damage the motor,
+3. blow the main fuse.
+
+So: never push against a wall at full power for long, add current or time limits to lifts and arms, and fix rubbing parts.
+
+## Fuses
+
+A fuse is a safety part that breaks the circuit when too much current flows for too long, before wires get hot. The main battery fuse may only be replaced with the same type: a 20 A ATM mini blade fuse (R601). Never use a bigger one or bridge it (R604).
+
+## The battery
+
+- A full 12 V NiMH battery measures a bit **above** 12 V; voltage drops as it empties and when motors pull hard.
+- Mark each battery, charge them in turns, and test old ones. A weak battery makes autonomous less repeatable.

@@ -390,3 +390,92 @@ Slides go straight and far. Arms are simple and quick. Four bars keep the piece 
 - [ ] Check it against this year's rules. Old seasons had other rules
 
 > Judges like it when you say where an idea came from and what you changed.
+
+=== read-manual
+title: Read the competition manual without getting lost
+level: Beginner
+ver: BIOBUZZ 2026-27, TU13
+sum: What is in each section, how versions work and how to find the rule you need
+tags: game manual, competition manual, rules, team update, version, q&a
+find: how to read the game manual; where are the rules; what is a team update; which manual version is current; what do capital words in the manual mean
+related: biobuzz-game, rule-finder-guide, inspection, match-structure
+src: BIOBUZZ Competition Manual TU13 | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: FIRST Tech Challenge Q&A | https://ftc-qa.firstinspires.org/
+---
+The BIOBUZZ Competition Manual is long (175 pages in version TU13). Nobody reads it like a book. Learn where things are, then look things up.
+
+## The parts that matter most
+
+| Section | What is in it | Who needs it |
+|---|---|---|
+| 3 Eligibility and inspection (I) | Registration, check-in, inspection | Team lead, mentor |
+| 4 Advancement | How teams move up | Everyone, once |
+| 5 Event rules (E) | Safety and behaviour at events | Everyone |
+| 6 Awards (A) | Portfolio, interview, every award | Outreach and portfolio people |
+| 9, 10 Arena and game details | The field, the balls and the points | Drivers, strategy |
+| 11 Game rules (G) | What robots and drivers may do in a match | Drivers, coach, programmers |
+| 12 Robot construction (R) | Size, motors, servos, wiring, electronics | Builders, electrical, inspection |
+| 13 Tournament (T) | Ranking, playoffs, replays, question box | Coach, scouts |
+| 16 Glossary | Meaning of every CAPITAL word | Everyone |
+
+## Three things to understand
+
+- **CAPITAL words have a fixed meaning.** CONTROL, PIN, LAUNCH and so on are defined in the glossary. Read them there, not from everyday English.
+- **The grey boxes explain, the rule decides.** Each rule has a short headline, the rule text, then often an explanation box with examples.
+- **The version is printed on every page.** Each page says for example "Version: TU13". Rules change through **Team Updates**. Always check you have the newest one on the [official page](https://ftc-resources.firstinspires.org/ftc/game/manual).
+
+## Find a rule fast
+
+1. Use our [Rule finder](../index.html#rules). Type what happened in your own words.
+2. Open the official manual at the page it shows and read the full rule.
+3. Still not sure? Search the official [Q&A](https://ftc-qa.firstinspires.org/). If nobody asked yet, a student on your team can ask.
+
+## A good team habit
+
+Each team member reads the sections for their job, then explains three rules to the rest of the team. Repeat when a new Team Update comes out. Our [blog](../index.html#blog) explains what changed in each update.
+
+=== engineering-notebook
+title: Keep an engineering notebook that turns into a portfolio
+level: Beginner
+ver: BIOBUZZ 2026-27, TU13
+sum: A simple way to record decisions every week, so the portfolio almost writes itself
+tags: engineering notebook, notebook, portfolio, documentation, design process, judging
+find: do we need an engineering notebook; what to write in an engineering notebook; how to document our robot; notebook vs portfolio
+related: judging-portfolio, team-roles, award-rules
+src: BIOBUZZ Competition Manual TU13, A201 (portfolio) | https://ftc-resources.firstinspires.org/ftc/game/manual
+---
+**Important:** the TU13 manual does not ask for an engineering notebook. Judges use your interview and your **portfolio** (A201). The portfolio is short: 1 cover page and at most 15 pages, only about work since 1 January 2026.
+
+So why keep a notebook? Because you cannot write a good 15-page portfolio from memory in the week before an event. The notebook is your **team's own record**. The portfolio is the best of it.
+
+## One entry, every meeting
+
+Keep it short. Five lines are enough:
+
+| Line | Example |
+|---|---|
+| Date and who was there | 12 Dec, 5 people |
+| Goal | Intake picks up 2 balls side by side |
+| What we did | Tried 2 roller heights |
+| What we found | 45 mm grabbed both, 60 mm missed small balls |
+| Next | Print a 45 mm bracket, test 20 times |
+
+## Record decisions, not only work
+
+Judges want to know **why**. When you choose one idea over another, write down:
+
+- the options you had,
+- how you tested or compared them (numbers if you can),
+- what you chose and why.
+
+## Pictures
+
+Take a photo or a screenshot every time something changes: sketches, CAD, failed parts, test setups. A broken part with a note is great evidence.
+
+## Outreach and team
+
+Also record outreach events, what you taught, how many people came, and what you learned as a team. Several awards look at this.
+
+## Turning it into a portfolio
+
+Once a month, pick the 3 best stories from the notebook and write each as one page: the problem, what you tried, the numbers, the result. Read [Judging, awards and the portfolio](#a/judging-portfolio) for the portfolio rules.
