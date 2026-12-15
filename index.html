@@ -1390,7 +1390,7 @@ vw.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const o=pt
  pts.set(e.pointerId,[e.clientX,e.clientY]);ap()});
 ["pointerup","pointercancel"].forEach(t=>vw.addEventListener(t,e=>{pts.delete(e.pointerId);pd=0}));
 // routing
-function route(){const bl=location.hash==="#blog"||location.hash.startsWith("#post-")||location.hash.startsWith("#rule");document.body.classList.toggle("pb",bl);if(bl&&window.renderBlog)renderBlog(location.hash);const c=location.hash==="#cheetah"||location.hash==="#orbitron",p=location.hash==="#scorer",gm=location.hash==="#sim",sk=location.hash==="#scouter",m=location.hash.startsWith("#member-")&&window.showMember&&showMember(location.hash.slice(8));document.body.classList.toggle("pc",c);document.body.classList.toggle("ps",p);document.body.classList.toggle("pg",gm);document.body.classList.toggle("pk",sk);document.body.classList.toggle("pm",!!m);if(!m&&!bl)document.title="G-FORCE #19013 · FTC Mumbai";
+function route(){const bl=location.hash==="#blog"||location.hash.startsWith("#post-")||location.hash.startsWith("#rule");document.body.classList.toggle("pb",bl);if(bl&&window.renderBlog)renderBlog(location.hash);if(bl&&window.GFViews)try{GFViews.hit("blog")}catch(e){}const c=location.hash==="#cheetah"||location.hash==="#orbitron",p=location.hash==="#scorer",gm=location.hash==="#sim",sk=location.hash==="#scouter",m=location.hash.startsWith("#member-")&&window.showMember&&showMember(location.hash.slice(8));document.body.classList.toggle("pc",c);document.body.classList.toggle("ps",p);document.body.classList.toggle("pg",gm);document.body.classList.toggle("pk",sk);document.body.classList.toggle("pm",!!m);if(!m&&!bl)document.title="G-FORCE #19013 · FTC Mumbai";
  if(c){selBot(location.hash.slice(1))}else if(!cb){selBot("orbitron")}if(c||p||m||gm||sk||bl){scrollTo({top:0,behavior:"instant"})}else{const el=location.hash.length>1?document.querySelector(location.hash):null;if(el)setTimeout(()=>el.scrollIntoView({behavior:"instant"}),0);else scrollTo({top:0,behavior:"instant"})}}
 addEventListener("hashchange",route);route();
 // events dropdown
@@ -1713,7 +1713,7 @@ footer a.pplink{color:inherit;text-decoration:underline;text-underline-offset:3p
 <div class="pb"><span>G-Force #19013</span><a href="#home" id="ppback">← Back to the site</a></div>
 <h1 id="pph">Privacy <em>policy</em></h1>
 <p class="up">Last updated 12 December 2026 · applies to this website, the BIOBUZZ Scorer and the FTC Simulator</p>
-<p class="sum"><b>Your views are tracked.</b> When you use this website or the scorer, your visit is counted, along with the kind of device you use and how long the page is open. It is anonymous: we don’t know who you are. There are no ads, no cookies of our own and no analytics companies. What you type into the scorer or simulator stays in your own browser, unless you choose to link devices.</p>
+<p class="sum"><b>Your views are tracked.</b> When you use this website, the scorer, the simulator, the scouter or How To, your visit is counted, along with the kind of device you use and how long the page is open. It is anonymous: we don’t know who you are. There are no ads, no cookies of our own and no analytics companies. What you type into the scorer or simulator stays in your own browser, unless you choose to link devices.</p>
 
 <h2>Who we are</h2>
 <p>This website is run by <b>G-Force #19013</b>, a student <i>FIRST</i>® Tech Challenge team from Mumbai, India. It is a static site hosted on GitHub Pages, with no server or database of our own.</p>
@@ -1925,7 +1925,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)d
   if (!window.GFLink || !GFLink.Mq || !GFLink.relayList) return;
   var ROOT = 'gforce19013/stats/v1/v/', DEVK = 'gf-dev';
   var KEYHASH = 'cad51108b846eb07597ef9e9d60783408d7518eddbe6150f91fea109fb0227be';
-  var SITES = [['site', 'Website'], ['scorer', 'Scorer'], ['sim', 'Simulator'], ['scout', 'Team scouter'], ['scouter', 'Public scouter']];
+  var SITES = [['site', 'Website'], ['scorer', 'Scorer'], ['sim', 'Simulator'], ['howto', 'How To'], ['blog', 'Blog'], ['scouter', 'Scouter']];
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   var devOn = false; ls(DEVK, null); /* dev mode is never remembered: only while the panel opened by the secret entry is open */
   function isDev() { return devOn; }
@@ -2182,7 +2182,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)d
       el.querySelector('[data-hrssub]').textContent = hrs(todayMin) + ' today · ' + perMin.join(' · ');
       el.querySelector('[data-livesub]').textContent = up ? (allLive ? (mine ? 'You' + (allLive > mine ? ' + ' + (allLive - mine) + ' other' + (allLive - mine > 1 ? 's' : '') : ' only') + ' · ' : '') + looking + ' looking at the page · ' + (allLive - looking) + ' in another tab' : 'Nobody is on right now') : 'Waiting for the relays…';
       el.querySelector('[data-livechips]').innerHTML = chips.join('');
-      el.querySelector('[data-todaysub]').textContent = 'Website, scorer, simulator and both scouters';
+      el.querySelector('[data-todaysub]').textContent = 'Website, scorer, simulator, How To, blog and scouter';
       el.querySelector('[data-totalsub]').textContent = SITES.map(function (s) { return s[1] + ' ' + ((data[s[0]] || {}).total || 0).toLocaleString('en-IN'); }).join(' · ');
     }
     function onKey(e) { if (e.key === 'Escape') close(); }
