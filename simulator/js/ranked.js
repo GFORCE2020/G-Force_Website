@@ -34,27 +34,46 @@ export function createRanked({ season, robot, match, isCustom }) {
       readLog(); sample(true); run.over = true; run.extra = extra; run.real = (performance.now() - run.began) / 1000;
       run.why = run.why || whyNot(robot, isCustom());
     },
-    // The send button in the results window. score() gives the score the simulator counted.
-    panel(score) {
+    // The leaderboard question in the results window. score() gives the score the simulator counted;
+    // saveLocal(name) keeps the run on this device's leaderboard too.
+    panel(score, saveLocal) {
       const box = document.createElement('div'); box.className = 'global-send';
-      const r = run; if (!r || !r.over) return box;
-      const say = (t, cls = '') => { const p = document.createElement('p'); p.className = 'small ' + cls; p.setAttribute('role', 'status'); p.textContent = t; box.replaceChildren(p); return p; };
-      if (r.why) { say(`Not for the global leaderboard: ${r.why}.`); return box; }
-      const p = player();
-      box.innerHTML = `<p class="small"><b>Global leaderboard</b> · ${EVENT_NAMES[r.event]}. Everyone can see the name and team number.</p>
-        <div class="row wrap" style="gap:8px;align-items:end"><label class="small">Name<br><input data-n maxlength="20" autocomplete="nickname" placeholder="Not your full real name"></label>
-        <label class="small">Team number<br><input data-t maxlength="5" inputmode="numeric" style="width:7em"></label><button type="button" class="primary" data-go>Send to the global leaderboard</button></div><p class="small" role="status" data-s></p>`;
-      box.querySelector('[data-n]').value = p.name; box.querySelector('[data-t]').value = p.team;
-      const b = box.querySelector('[data-go]'), s = box.querySelector('[data-s]');
-      b.onclick = async () => {
-        try { setPlayer(box.querySelector('[data-n]').value, box.querySelector('[data-t]').value); } catch (e) { s.textContent = e.message; return; }
-        b.disabled = true; b.textContent = 'Sending…';
+      const r = run, p = player();
+      if (!r || !r.over) {
+        if (!saveLocal) return box;
+        box.innerHTML = `<h3>Put this on the leaderboard?</h3><div class="row wrap" style="gap:8px;align-items:end"><label class="small">Name<br><input data-n maxlength="20" autocomplete="nickname"></label><button type="button" class="primary" data-local>Save on this device</button></div><p class="small" role="status" data-s></p>`;
+      } else if (r.why) {
+        box.innerHTML = `<h3>Put this on the leaderboard?</h3><p class="small">Not for the global leaderboard: ${r.why}.</p>
+          ${saveLocal ? '<div class="row wrap" style="gap:8px;align-items:end"><label class="small">Name<br><input data-n maxlength="20" autocomplete="nickname"></label><button type="button" class="primary" data-local>Save on this device</button></div>' : ''}<p class="small" role="status" data-s></p>`;
+      } else {
+        box.innerHTML = `<h3>Put this on the global leaderboard?</h3>
+          <p class="small">${EVENT_NAMES[r.event]}. Everyone can see the name and team number.</p>
+          <div class="row wrap" style="gap:8px;align-items:end"><label class="small">Name<br><input data-n maxlength="20" autocomplete="nickname" placeholder="Not your full real name"></label>
+          <label class="small">Team number<br><input data-t maxlength="5" inputmode="numeric" style="width:7em"></label></div>
+          <div class="row wrap" style="gap:8px;margin-top:8px"><button type="button" class="primary" data-go>Send to the global leaderboard</button>${saveLocal ? '<button type="button" class="ghost" data-local>Only save on this device</button>' : ''}</div><p class="small" role="status" data-s></p>`;
+      }
+      const n = box.querySelector('[data-n]'), t = box.querySelector('[data-t]'), s = box.querySelector('[data-s]');
+      if (n) n.value = p.name;
+      if (t) t.value = p.team;
+      const local = () => { if (!saveLocal) return; saveLocal((n && n.value.trim()) || 'Driver'); };
+      const done = (msg, link) => {
+        const q = document.createElement('p'); q.className = 'small ok'; q.setAttribute('role', 'status'); q.textContent = msg;
+        if (link) { const a = document.createElement('a'); a.href = 'index.html?pane=board' + (link === 'global' ? '&global=1' : ''); a.textContent = 'See the leaderboard'; q.append(' ', a); }
+        box.querySelectorAll('.row').forEach(x => x.remove()); box.append(q); s.remove();
+      };
+      const lb = box.querySelector('[data-local]');
+      if (lb) lb.onclick = () => { local(); try { if (n && n.value.trim()) setPlayer(n.value, t ? t.value : p.team); } catch { } done('Saved on this device.', 'local'); };
+      const b = box.querySelector('[data-go]');
+      if (b) b.onclick = async () => {
+        try { setPlayer(n.value, t.value); } catch (e) { s.textContent = e.message; return; }
+        b.disabled = true; b.textContent = 'Sending…'; if (lb) lb.hidden = true;
+        local();
         try {
           const x = await send({ season, event: r.event, alliance: r.alliance, score: score(), time: r.extra.time ?? null, penalties: r.extra.penalties || 0, log: r.log, trace: r.trace, real: +r.real.toFixed(1), robot: { speed: robot.maxSpeed, accel: robot.accel, w: robot.config.width, l: robot.config.length } });
-          if (x.topics === undefined) say('Your best run on these boards is already better, so nothing was sent.');
-          else if (!x.sent) { b.disabled = false; b.textContent = 'Try again'; s.textContent = 'No relay answered. Check your internet and try again.'; }
-          else { const q = say(`Sent through ${x.sent} of 3 relays. `, 'ok'), a = document.createElement('a'); a.href = 'index.html?pane=board&global=1'; a.textContent = 'See the global leaderboard'; q.append(a); }
-        } catch (e) { b.disabled = false; b.textContent = 'Send to the global leaderboard'; s.textContent = e.message; }
+          if (x.topics === undefined) done('Your best run on the global leaderboard is already better, so it stays. This run was saved on this device.', 'global');
+          else if (!x.sent) { b.disabled = false; b.textContent = 'Try again'; if (lb) lb.hidden = false; s.textContent = 'No relay answered. Check your internet and try again. (It was saved on this device.)'; }
+          else done(`Sent to the global leaderboard through ${x.sent} of 3 relays.`, 'global');
+        } catch (e) { b.disabled = false; b.textContent = 'Send to the global leaderboard'; if (lb) lb.hidden = false; s.textContent = e.message + ' (It was saved on this device.)'; }
       };
       return box;
     },

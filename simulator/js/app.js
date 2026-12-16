@@ -998,17 +998,14 @@ export function boot(season) {
       ${breakdownHTML()}
       ${rp.length ? `<h3>Ranking-point thresholds (one robot only, for practice)</h3><ul>${rp.map(r => `<li>${r.got ? '✓' : '✗'} ${esc(r.name)} — ${esc(r.detail)}</li>`).join('')}</ul>` : ''}
       <p class="small">This is a practice estimate for a single robot with no opponents or fouls. Official scores come from the referees and the official scoring system.</p>
-      <label>Name for the local leaderboard <input maxlength="24" value="${esc(settings.playerName)}" data-name></label>
-      <div class="row"><button class="primary" data-save>Save to leaderboard</button><button data-again>Play again</button></div></div>`);
-    body.append(ranked.panel(() => match.total));
-    const m = modal('Match complete', body, { wide: true });
-    body.querySelector('[data-save]').onclick = () => {
-      const name = body.querySelector('[data-name]').value.trim() || 'Driver';
+      <div class="row"><button data-again>Play again</button></div></div>`);
+    // ask straight away, under the score: global leaderboard first, this device as well
+    body.querySelector('.big-score').after(ranked.panel(() => match.total, name => {
       settings.playerName = name; saveSettings(settings);
       addBoardEntry({ season: season.id, kind: 'match', label: 'Full match', name, score: match.total, alliance: state.alliance });
       markProgress(`${season.id}:match`, { done: true, best: match.total });
-      toast('Saved to this browser\'s leaderboard.', 'ok'); m.close();
-    };
+    }));
+    const m = modal('Match complete', body, { wide: true });
     body.querySelector('[data-again]').onclick = () => { m.close(); setMode('match'); };
     const bd = panel.querySelector('.breakdown'); if (bd) bd.innerHTML = breakdownHTML();
   }
@@ -1092,16 +1089,12 @@ export function boot(season) {
       <div class="big-score">${success ? (def.metric === 'time' ? result.time.toFixed(2) + ' s' : result.points + ' pts') : 'Not completed'}<small>${esc(def.name)}</small></div>
       ${result.note ? `<p>${esc(result.note)}</p>` : ''}
       ${match.log.length ? breakdownHTML() : ''}
-      ${success ? `<label>Name for the local leaderboard <input maxlength="24" value="${esc(settings.playerName)}" data-name></label>` : ''}
-      <div class="row">${success ? '<button class="primary" data-save>Save to leaderboard</button>' : ''}<button data-again>Try again</button></div></div>`);
-    body.append(ranked.panel(() => 0));
-    const m = modal('Challenge finished', body, { wide: true });
-    body.querySelector('[data-save]')?.addEventListener('click', () => {
-      const name = body.querySelector('[data-name]').value.trim() || 'Driver';
+      <div class="row"><button data-again>Try again</button></div></div>`);
+    if (success) body.querySelector('.big-score').after(ranked.panel(() => 0, name => {
       settings.playerName = name; saveSettings(settings);
       addBoardEntry({ season: season.id, kind: def.id === 'custom' ? 'custom:' + doc.id : def.id, label: def.name, name, score: def.metric === 'time' ? Math.max(0, Math.round(1000 - result.time * 10)) : result.points, time: result.time, metric: def.metric, alliance: state.alliance });
-      toast('Saved to this browser\'s leaderboard.', 'ok'); m.close();
-    });
+    }));
+    const m = modal('Challenge finished', body, { wide: true });
     body.querySelector('[data-again]').onclick = () => { m.close(); if (def.id === 'custom') startScenario(); else startChallenge(def.id, c.pathId); };
   }
 

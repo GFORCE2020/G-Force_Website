@@ -439,3 +439,5 @@ body:not(.menu-page) .toasts { bottom: auto; top: 170px; width: max-content; max
 .pc-chains li .chk { flex: 1 1 60%; min-width: 0; }
 .pc-chains .cmd-sel { width: auto; flex: 0 0 auto; padding: 4px 8px; font-size: .8rem; min-height: 36px; }
 .code-help { font-size: .78rem; line-height: 1.5; background: rgba(0,0,0,.35); border-radius: 8px; padding: 8px 10px; overflow-x: auto; white-space: pre; margin: 6px 0; }
+.results .global-send { border: 1px solid var(--acc); border-radius: 12px; padding: 12px 14px; margin: 12px 0; background: rgba(200,255,0,.06); }
+.results .global-send h3 { margin: 0 0 4px; }
