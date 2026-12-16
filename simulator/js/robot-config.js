@@ -132,6 +132,14 @@ export function openRobotEditor({ season, onApply } = {}) {
         ${field('Width', 'width', 'min="8" max="30"', 'in')}${field('Length', 'length', 'min="8" max="30"', 'in')}${field('Height', 'height', 'min="6" max="30"', 'in')}
       </div>
       <p class="small">Width × length is also the collision footprint.</p>
+      <details class="tuck px-size" ${store.get('fieldPx', 0) ? 'open' : ''}><summary>Or type the size in px (like the Pedro Visualizer)</summary>
+        <div class="grid3">
+          <label>Field picture <input type="number" data-px="field" min="0" step="1" value="${store.get('fieldPx', 0) || ''}" placeholder="e.g. 720"><small>px for the whole 144 in field</small></label>
+          <label>Width <input type="number" data-px="width" min="0" step="any" ${store.get('fieldPx', 0) ? '' : 'disabled'}><small>px</small></label>
+          <label>Length <input type="number" data-px="length" min="0" step="any" ${store.get('fieldPx', 0) ? '' : 'disabled'}><small>px</small></label>
+        </div>
+        <p class="small">First type how many px wide the field is in your Visualizer. Then px and inches change together.</p>
+      </details>
       <div class="grid3">
         <label>Drivetrain <select data-p="drivetrain"><option value="mecanum" ${cur.drivetrain === 'mecanum' ? 'selected' : ''}>Mecanum</option><option value="tank" ${cur.drivetrain === 'tank' ? 'selected' : ''}>Tank</option></select></label>
         ${field('Wheel diameter', 'wheelDiameter', 'min="2" max="6"', 'in')}
@@ -157,6 +165,20 @@ export function openRobotEditor({ season, onApply } = {}) {
       ${warns.length ? `<div class="warnbox">${warns.map(w => `<div>⚠ ${esc(w)}</div>`).join('')}</div>` : `<div class="okbox">✓ Fits the 18 in FTC starting size${season ? ` · no ${esc(season.name)} limit warnings` : ''}.</div>`}
       <div class="row wrap"><button class="primary" data-x="use">Use this robot</button><button data-x="export">Export JSON</button><button data-x="import">Import JSON</button></div>`;
 
+    // px boxes: px = inches × field px / 144
+    const pxIn = k => body.querySelector(`[data-px="${k}"]`), inBox = k => body.querySelector(`[data-p="${k}"]`);
+    const showPx = () => { const f = store.get('fieldPx', 0); for (const k of ['width', 'length']) { const b = pxIn(k); if (!b) continue; b.disabled = !f || isDefault; b.value = f ? Math.round(cur[k] * f / 144 * 10) / 10 : ''; } };
+    if (pxIn('field')) {
+      pxIn('field').disabled = false;
+      pxIn('field').onchange = () => { const f = Math.round(+pxIn('field').value); store.set('fieldPx', f > 0 && f <= 10000 ? f : 0); showPx(); };
+      for (const k of ['width', 'length']) pxIn(k).onchange = () => {
+        const f = store.get('fieldPx', 0), v = +pxIn(k).value; if (!f || !(v > 0)) return showPx();
+        const inch = Math.round(v * 144 / f * 10) / 10;
+        if (inch < 8 || inch > 30) { toast(`That is ${inch} in. Use 8 to 30 in.`, 'warn'); return showPx(); }
+        const b = inBox(k); b.value = inch; b.dispatchEvent(new Event('change'));
+      };
+      showPx();
+    }
     body.querySelectorAll('[data-p]').forEach(inp => {
       inp.addEventListener(inp.type === 'checkbox' || inp.tagName === 'SELECT' || inp.type === 'color' ? 'change' : 'change', () => {
         const path = inp.dataset.p.split('.');
