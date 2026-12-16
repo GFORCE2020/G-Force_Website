@@ -9,6 +9,7 @@
 //   Pedro 3 paths   (Paths.line / curve / path(...) with .constant/.linear/.tangent/.heading(Interpolator...),
 //                    poses from PoseFactory.degrees() / radians(), with mirrorX / mirrorY / rotateAround)
 //   Visualizer .pp  (the JSON file saved by the Pedro Pathing Visualizer, with its waits)
+//   commands        (shoot / intake calls around each follow(...), else the path's name: "Shoot Garden")
 //   start pose      (follower.setStartingPose(P) or getStartPose() { return P; })
 //   run order       (the order of followPath(NAME) / FollowPathAction(follower, NAME) calls, else build order)
 // Everything else (motors, intake, shooting, waits, callbacks, constraints) is skipped and listed.
@@ -443,9 +444,12 @@ export function parsePedro(source, opts = {}) {
     return all.find(c => q && c.cls === (varType[q] || q)) || all.find(c => c.cls === clsAt(at)) || all[0];
   };
   const add = c => { if (c && !order.includes(c)) order.push(c); };
+  const hits = [];
   for (const m of code.matchAll(/\b(?:\w*[Ff]ollowPath\w*|follow)\s*\(\s*(?:\w+\s*,\s*)?([\w.]+)/g)) {
     const at = m.index + m[0].length - m[1].length, parts = m[1].split('.');
-    add(res.chains.find(c => c.v3 && c.at === at) || named(parts[parts.length - 2], parts[parts.length - 1], m.index));
+    const c = res.chains.find(x => x.v3 && x.at === at) || named(parts[parts.length - 2], parts[parts.length - 1], m.index);
+    add(c);
+    if (c) hits.push({ c, at: m.index });
   }
   // paths used through a team helper: go(paths.toShoot())
   if (!order.length && v3.length) for (const m of code.matchAll(/\b(\w+)\s*\.\s*(\w+)\s*\(\s*\)/g)) if (varType[m[1]]) add(named(m[1], m[2], m.index));
@@ -457,6 +461,7 @@ export function parsePedro(source, opts = {}) {
     res.orderFrom = 'followPath';
   } else res.orderFrom = 'code';
   res.chains.forEach(c => { c.used = !order.length || order.includes(c); });
+  readCommands(code, hits, res);
 
   // start pose
   const first = res.chains.find(c => c.used && !c.error);
@@ -472,10 +477,71 @@ export function parsePedro(source, opts = {}) {
   } else if (res.start && res.start.h == null) res.start.h = first ? startHeading(first.paths[0]) : 0;
 
   // an auto that only uses paths kept in another file: say which file
+  res.turret = /turret/i.test(code);
   if (!res.chains.length) res.needs = [...new Set([...code.matchAll(/new\s+(\w*Paths?\w*)\s*\(\s*\)/g)].map(m => m[1]))].filter(n => !scopes.some(c => c.name === n));
   if (!res.chains.length) res.errors.push('No paths found. Paste Pedro Pathing code (follower.pathBuilder() ... .build(), new Path(...)) or Road Runner code (drive.actionBuilder(...) ... .build()).');
   res.skipped = [...res.skipped];
   return res;
+}
+
+/* ---------- shoot / intake commands ---------- */
+
+// what a call does, from its name: AutoShots.shooting(robot) -> shoot, IntakeSequence.start(robot) -> intake on
+function callKind(full) {
+  const last = full.split('.').pop();
+  if (/shoot|shot|launch|fire|preload|outtake|deposit/i.test(last) && !/stop|ramp|spin|prep|ready|set|off|idle|wait/i.test(last)) return 'shoot';
+  if (/intake|collect/i.test(full)) {
+    if (/stop|off|halt|reverse|eject|spit|out$/i.test(last)) return 'intakeOff';
+    if (/^(start|on|run|go|begin|enable)$|intake|collect/i.test(last) && !/wait/i.test(last)) return 'intakeOn';
+  }
+  return null;
+}
+
+// shoot / intake from the commands around each follow(...): a shot after a path counts for that
+// path; the intake stays on from where it is started until it is stopped
+function readCommands(code, hits, res) {
+  res.chains.forEach(c => { c.cmd = nameCommands(c.name); });
+  const names = new Set(res.chains.map(c => c.name));
+  const events = [];
+  // commands run next to a path in parallel(...) count from the start of that path
+  const groups = [...code.matchAll(/\b(parallel|race|deadline|Parallel\w*)\s*\(/g)].map(m => { const o = m.index + m[0].length - 1; return { from: m.index, to: matchParen(code, o) }; });
+  for (const m of code.matchAll(/\b([A-Za-z_][\w.]*)\s*\(/g)) {
+    const last = m[1].split('.').pop();
+    if (names.has(last) || /^(follow\w*|followPath)$/.test(last)) continue;
+    const kind = callKind(m[1]);
+    if (!kind) continue;
+    const g = groups.filter(x => x.from < m.index && m.index < x.to && hits.some(h => h.at > x.from && h.at < x.to)).sort((a, b) => b.from - a.from)[0];
+    events.push({ at: g ? g.from : m.index, kind });
+  }
+  if (!hits.length || !events.length) return;
+  res.cmdFrom = 'code';
+  const sorted = hits.slice().sort((a, b) => a.at - b.at);
+  let intake = false, e = 0;
+  events.sort((a, b) => a.at - b.at);
+  const seen = new Set();
+  sorted.forEach((h, k) => {
+    const next = sorted[k + 1] ? sorted[k + 1].at : Infinity;
+    for (; e < events.length && events[e].at <= h.at; e++) {
+      if (events[e].kind === 'shoot' && k === 0) res.preShoot = true;
+      if (events[e].kind === 'intakeOn') intake = true;
+      if (events[e].kind === 'intakeOff') intake = false;
+    }
+    let shoot = false;
+    for (let j = e; j < events.length && events[j].at < next; j++) if (events[j].kind === 'shoot') shoot = true;
+    if (seen.has(h.c)) return;
+    seen.add(h.c);
+    h.c.cmd = { intake, shoot, from: 'code' };
+  });
+}
+
+// "Shoot Garden" -> shoot at the end; "gardenIntakeToShoot" -> what happens where it goes (Shoot)
+export function nameCommands(name) {
+  const parts = String(name).split(/To(?=[A-Z0-9_])|\bto\b|->|→/), end = parts[parts.length - 1];
+  return {
+    shoot: /shoot|shot|launch|score|fire|deposit/i.test(end),
+    intake: /intake|collect|pick\s*up|pickup|grab/i.test(end),
+    from: 'name',
+  };
 }
 
 /* ---------- files with several classes ---------- */
@@ -566,6 +632,7 @@ function parseVisualizer(doc) {
   const off = Math.round(Math.abs(wrap(h0 - res.start.h)) * 180 / Math.PI);
   if (first && off > 5) res.warnings.push(`The start heading is ${Math.round(s0.headingDeg)}° but ${first.name} begins at ${Math.round(((h0 * 180 / Math.PI) % 360 + 360) % 360)}°, so the robot turns ${off}° as it sets off. Check the start heading in the Visualizer.`);
   if (!res.chains.length) res.errors.push('This Visualizer file has no paths.');
+  res.chains.forEach(c => { c.cmd = nameCommands(c.name); });
   return res;
 }
 

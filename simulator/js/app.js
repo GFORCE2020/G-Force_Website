@@ -486,7 +486,7 @@ export function boot(season) {
   /* ---------- modes ---------- */
   app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 
-  function stopFollower() { if (state.follower) { state.follower.stop(); state.follower = null; } state.autoByPath = false; state.codeRun = null; state.pathTime = null; }
+  function stopFollower() { if (state.follower) { state.follower.stop(); state.follower = null; } if (state.codeRun) robot.intakeOn = false; state.autoByPath = false; state.codeRun = null; state.pathTime = null; }
 
   // "code" is path mode with the code panel in place of the path editor
   function setMode(name, opts = {}) {
@@ -710,7 +710,7 @@ export function boot(season) {
         <div class="progress"><div></div></div><div class="play-status small"></div>
         <details class="tuck"><summary>Speed</summary>${speedControls()}</details>
       </div>
-      <p class="small">The robot drives your paths, plus Road Runner and .pp waits. It does <b>not</b> run intake, shooter or other commands.</p>
+      <p class="small">The robot drives your paths and waits, shoots where a path says <b>Shoot</b> and runs the intake where it says <b>Intake</b>. Other commands (lifts, servos, sensors) are not run.</p>
       <details class="tuck"><summary>What can it read?</summary>
         <p class="small"><b>Pedro Pathing:</b> <code>Pose</code>s, <code>pathBuilder()</code> chains, <code>new Path(...)</code>, heading interpolation, and the order of your <code>followPath</code> / <code>FollowPathAction</code> calls.</p>
         <p class="small"><b>Pedro Pathing 3:</b> <code>PoseFactory</code>, <code>Paths.line / curve / path</code>, <code>constant</code>, <code>linear</code>, <code>tangent</code>, <code>Interpolator.piecewise()</code>, and the order of your <code>follow(...)</code> calls.</p>
@@ -751,18 +751,27 @@ export function boot(season) {
       const lib = { pedro: 'Pedro Pathing', rr: 'Road Runner', mixed: 'Pedro Pathing + Road Runner', viz: 'Pedro Visualizer file' }[r.kind];
       const pl = n => `${n} path${n === 1 ? '' : 's'}`;
       out.innerHTML = `
-        ${ok.length ? `<div class="okbox"><b>✓ ${lib} found</b><br>${pl(ok.length)} ready.</div>` : ''}
+        ${ok.length ? `<div class="okbox"><b>✓ ${lib} found</b><br>${pl(ok.length)} ready.${(() => { const m = ok.map(chainCmd), s = m.filter(x => x.shoot).length + (codeOpt('pre', !!r.preShoot) ? 1 : 0), n = m.filter(x => x.intake).length; return s || n ? ` ${[s && `${s} shot${s === 1 ? '' : 's'}`, n && `intake on ${pl(n)}`].filter(Boolean).join(', ')}.` : ''; })()}</div>` : ''}
         ${!r.chains.length && r.needs && r.needs.length ? `<div class="warnbox"><b>One more file needed.</b><br>The paths are in ${r.needs.map(n => `<code>${esc(n)}.java</code>`).join(', ')}. Add that file too.</div>` : !r.chains.length ? '<div class="warnbox"><b>Can’t find any paths in this code.</b><br>Paste the whole auto file. Pedro Pathing needs <code>Paths.line(...)</code>, <code>pathBuilder()</code> or <code>new Path(...)</code>. Road Runner needs <code>actionBuilder(...)</code> or <code>trajectorySequenceBuilder(...)</code>.</div>' : ''}
         ${bad.length ? `<div class="warnbox"><b>${lib}: can’t read ${pl(bad.length)}.</b><br>If it names a pose, add the file that pose is in.<ul>${bad.map(c => `<li><b>${esc(c.name)}</b> (line ${c.line}): ${esc(c.error)}</li>`).join('')}</ul></div>` : ''}
-        ${ok.length ? `<details class="tuck"><summary>Choose paths</summary>
-          <p class="small">Order: ${r.orderFrom === 'followPath' ? 'as your code follows them' : r.orderFrom === 'viz' ? 'as in the Visualizer file' : 'as they are written in the code'}. Untick any you don't want to run.</p>
-          <ol class="pc-chains">${r.chains.map((c, i) => c.error ? '' : `<li><label class="chk"><input type="checkbox" data-ci="${i}" ${c.used ? 'checked' : ''}> <b>${esc(c.name)}</b> <span class="small">· ${c.len.toFixed(0)} in${c.waits ? ` · waits ${+c.waits.toFixed(2)} s` : ''}</span></label></li>`).join('')}</ol>
+        ${ok.length ? `<details class="tuck" open><summary>Paths and commands</summary>
+          <p class="small">Order: ${r.orderFrom === 'followPath' ? 'as your code follows them' : r.orderFrom === 'viz' ? 'as in the Visualizer file' : 'as they are written in the code'}. ${r.cmdFrom === 'code' ? 'Shoot and intake are read from the commands in your code.' : 'Shoot and intake are guessed from each path’s name.'} Change any of them here.</p>
+          <label class="chk"><input type="checkbox" data-pc="pre" ${codeOpt('pre', !!r.preShoot) ? 'checked' : ''}> Shoot the preload at the start</label>
+          ${rules.aimPoint ? `<label class="chk"><input type="checkbox" data-pc="turret" ${codeOpt('turret', !!r.turret) ? 'checked' : ''}> Turret aims for me${r.turret ? ' <span class="small">(your code has a turret)</span>' : ''}</label>` : ''}
+          <ol class="pc-chains">${r.chains.map((c, i) => c.error ? '' : `<li><label class="chk"><input type="checkbox" data-ci="${i}" ${c.used ? 'checked' : ''}> <b>${esc(c.name)}</b> <span class="small">· ${c.len.toFixed(0)} in${c.waits ? ` · waits ${+c.waits.toFixed(2)} s` : ''}</span></label>
+            <select data-cmd="${i}" class="cmd-sel" aria-label="What ${esc(c.name)} does">${CMDS.map(([v, t]) => `<option value="${v}" ${cmdValue(chainCmd(c)) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></li>`).join('')}</ol>
           ${r.start ? `<p class="small">Start: x ${r.start.x.toFixed(1)}, y ${r.start.y.toFixed(1)}, ${deg(r.start.h)}° (Pedro 0–144 coordinates${/rr|mixed/.test(r.kind) ? '; Road Runner (0, 0) is the field centre' : ''}).</p>` : ''}</details>` : ''}
         ${ok.length && /rr|mixed/.test(r.kind) ? `<details class="tuck"><summary>Path facing the wrong way?</summary><label>Road Runner axes <select data-pc="rrrot">
           <option value="0">x → red side, y → GOAL wall (assumed)</option><option value="90">turned 90° left</option><option value="180">turned 180°</option><option value="270">turned 90° right</option></select></label></details>` : ''}
         ${r.warnings.length || r.skipped.length ? `<details class="tuck"><summary>Notes (${r.warnings.length + (r.skipped.length ? 1 : 0)})</summary>${r.warnings.map(w => `<p class="small">⚠ ${esc(w)}</p>`).join('')}
           ${r.skipped.length ? `<p class="small">Skipped: ${r.skipped.map(x => `<code>${esc(x)}</code>`).join(', ')}</p>` : ''}</details>` : ''}`;
       out.querySelectorAll('[data-ci]').forEach(cb => cb.onchange = () => { r.chains[+cb.dataset.ci].used = cb.checked; drawCode(); });
+      out.querySelectorAll('[data-cmd]').forEach(s => s.onchange = () => {
+        const c = r.chains[+s.dataset.cmd], picks = cmdPicks(), k = cmdKey(c);
+        if (s.value === cmdValue(c.cmd || {})) delete picks[k]; else picks[k] = s.value;
+        store.set('pccmd:' + season.id, picks);
+      });
+      for (const k of ['pre', 'turret']) { const cb = q(k); if (cb) cb.onchange = () => setCodeOpt(k, cb.checked); }
       const rr = q('rrrot');
       if (rr) { rr.value = String(rot()); rr.onchange = () => { store.set('rrrot:' + season.id, +rr.value); read(); }; }
       if (ok.length && !state.codeRun) {
@@ -785,14 +794,34 @@ export function boot(season) {
       dot.rotation.x = -Math.PI / 2; dot.position.set(e.x, 0.75, e.z); codeGroup.add(dot);
     }
   }
+  // shoot / intake per path: what you picked, else what the code or the path's name says
+  const CMDS = [['none', 'Just drive'], ['intake', 'Intake on'], ['shoot', 'Shoot at end'], ['both', 'Intake + shoot']];
+  const cmdKey = c => c.name + '#' + codeParsed.chains.filter(x => x.name === c.name).indexOf(c);
+  const cmdPicks = () => store.get('pccmd:' + season.id, {}) || {};
+  function chainCmd(c) {
+    const v = cmdPicks()[cmdKey(c)];
+    if (v) return { intake: v === 'intake' || v === 'both', shoot: v === 'shoot' || v === 'both', from: 'you' };
+    return c.cmd || { intake: false, shoot: false };
+  }
+  const cmdValue = m => m.intake && m.shoot ? 'both' : m.intake ? 'intake' : m.shoot ? 'shoot' : 'none';
+  const codeOpt = (k, d) => { const v = store.get('pcopt:' + season.id, {}) || {}; return v[k] ?? d; };
+  const setCodeOpt = (k, x) => store.set('pcopt:' + season.id, { ...(store.get('pcopt:' + season.id, {}) || {}), [k]: x });
   // put the robot at the code's start and begin; used by Draw a path and by AUTO
   function startCode(list, speed) {
-    const steps = list.flatMap(c => c.run.map((st, k) => ({ ...st, chain: c, first: k === 0 })));
+    const steps = [];
+    if (list[0] === codeParsed.first && codeOpt('pre', !!codeParsed.preShoot)) steps.push({ shoot: true, chain: list[0], pre: true });
+    for (const c of list) {
+      const cmd = chainCmd(c), lastMove = c.run.map(s => !!s.samples).lastIndexOf(true);
+      c.run.forEach((st, k) => {
+        steps.push({ ...st, chain: c, first: k === 0, intake: cmd.intake });
+        if (k === lastMove && cmd.shoot) steps.push({ shoot: true, chain: c, intake: cmd.intake });
+      });
+    }
     const f = list[0].samples[0], held = robot.held.slice();
     if (f && list[0] !== codeParsed.first) robot.setPose(f.x, f.z, f.h);
     else { const st = codeParsed.start, p = toSim(st.x, st.y); robot.setPose(p.x, p.z, headingToSim(st.h)); }
     robot.held = held;
-    state.codeRun = { list, steps, i: -1, speed, clock: 0, collisions: 0, wait: 0, paused: false };
+    state.codeRun = { list, steps, i: -1, speed, clock: 0, collisions: 0, wait: 0, paused: false, turret: codeOpt('turret', !!codeParsed.turret), shotsFired: 0 };
     nextCodeChain();
   }
   function runCode(speed) {
@@ -815,9 +844,59 @@ export function boot(season) {
     run.i++;
     const st = run.steps[run.i];
     if (st.first) toast(`Following ${st.chain.name} (${run.list.indexOf(st.chain) + 1}/${run.list.length})`, 'info', 1200);
+    run.intake = !!st.intake && robot.has('intake');
+    robot.intakeOn = run.intake;
+    if (st.intake && !robot.has('intake') && !run.warnedIntake) { run.warnedIntake = true; toast('This robot has no intake, so the intake commands are skipped. Turn one on in Robot setup.', 'warn', 3000); }
+    if (st.shoot) {
+      // shoots everything it holds, one every 0.4 s (counted when the first shot goes, after any preload)
+      state.follower = null;
+      run.shots = 8; run.shotT = 0.15; run.shotChain = st.chain; run.shotPre = !!st.pre; run.shotFirst = true;
+      run.wait = 8;
+      return;
+    }
     if (st.wait != null) { state.follower = null; run.wait = st.wait; return; }
     state.follower = new PathFollower(robot, st.samples, { speed: run.speed });
     state.follower.onCollision = what => { toast(`Collision warning: robot hit ${what}.`, 'bad', 1800); sfx.bump(); };
+  }
+
+  // shoot / intake while code runs (called every frame)
+  function runCodeCommands(dt) {
+    const run = state.codeRun;
+    if (!run || run.paused || (state.follower && state.follower.state === 'paused')) return;
+    if (run.intake && rules.intake && robot.held.length < 6) {
+      robot.intakeOn = true;
+      run.intakeT = (run.intakeT || 0) - dt;
+      if (run.intakeT <= 0) { run.intakeT = 0.15; const n = robot.held.length; rules.intake(robot); if (robot.held.length > n) sfx.pick(); }
+    }
+    if (run.shots > 0 && !state.follower) {
+      run.shotT -= dt;
+      if (run.shotT <= 0) { run.shotT = 0.4; codeShot(run); }
+    }
+  }
+  // the heading that points the robot's front at a field point (for a turret)
+  function headingTo([x, z]) {
+    const h0 = robot.h; let best = h0, bd = -2;
+    for (let k = 0; k < 360; k++) {
+      robot.h = k * Math.PI / 180;
+      const [fx, fz] = robot.forward(), l = Math.hypot(x - robot.x, z - robot.z) || 1, d = (fx * (x - robot.x) + fz * (z - robot.z)) / l;
+      if (d > bd) { bd = d; best = robot.h; }
+    }
+    robot.h = h0; return best;
+  }
+  function codeShot(run) {
+    if (run.shotFirst) {
+      run.shotFirst = false;
+      const n = robot.held.length;
+      toast(n ? `${run.shotPre ? 'Shooting the preload' : `${run.shotChain.name}: shooting`} (${n})` : `${run.shotChain.name}: nothing to shoot, the robot is empty.`, n ? 'info' : 'warn', 1300);
+    }
+    if (!robot.held.length) { run.shots = 0; run.wait = 0.3; return; }
+    const h = robot.h;
+    if (run.turret && rules.aimPoint) robot.h = headingTo(rules.aimPoint(robot));
+    let m;
+    try { m = rules.score(robot, false); } finally { robot.h = h; }
+    if (m) { toast(`${run.shotChain.name}: ${m}${run.turret || !rules.aimPoint || !/face|aim|turn/i.test(m) ? '' : ' (tick “Turret aims for me” if your robot has one)'}`, 'warn', 3500); run.shots = 0; run.wait = Math.min(run.wait, 0.3); return; }
+    run.shots--; run.shotsFired++;
+    if (!robot.held.length || !run.shots) { run.shots = 0; run.wait = 0.5; }
   }
 
   function playPath(speed) {
@@ -1219,6 +1298,7 @@ export function boot(season) {
     // a path that is blocked (e.g. pushing into the GATE or a wall) moves on after the stuck
     // time-out, like Pedro's path end timeout does on the real robot
     if (state.codeRun && !state.codeRun.paused && !(state.follower && state.follower.state === 'paused')) state.codeRun.clock += dt;
+    runCodeCommands(dt);
     if (state.codeRun && !state.follower && !state.codeRun.paused) {
       state.codeRun.wait -= dt;
       if (state.codeRun.wait <= 0) {

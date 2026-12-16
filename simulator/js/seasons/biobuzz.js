@@ -198,6 +198,9 @@ export default {
         }
       },
 
+      // where a turret would point (used by Run my code)
+      aimPoint() { const a = own(), [x, , z] = cellMouth(a, hives[a].up); return [x, z]; },
+
       intake(robot) {
         if (robot.held.length >= 4) return 'The robot already holds 4 elements.';
         const p = piecesInReach(robot, pieces)[0];

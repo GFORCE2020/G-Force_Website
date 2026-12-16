@@ -200,6 +200,9 @@ export default {
 
     return {
       // for the SHOOT button, the status text and the dotted flight line
+      // where a turret would point (used by Run my code)
+      aimPoint() { const [x, , z] = goalMouth(own()); return [x, z]; },
+
       aim(robot) {
         const a = own(), goal = a.toUpperCase() + ' GOAL';
         if (!robot.held.length) return { state: 'empty', text: 'No ARTIFACT: pick one up with Intake' };

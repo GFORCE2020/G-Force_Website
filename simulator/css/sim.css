@@ -433,3 +433,8 @@ body:not(.menu-page) .toasts { bottom: auto; top: 170px; width: max-content; max
   .touch-btns button { min-width: 64px; }
   body:not(.menu-page) .toasts { top: 100px; }
 }
+
+/* Run my code: what each path does */
+.pc-chains li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 6px; }
+.pc-chains li .chk { flex: 1 1 60%; min-width: 0; }
+.pc-chains .cmd-sel { width: auto; flex: 0 0 auto; padding: 4px 8px; font-size: .8rem; min-height: 36px; }
