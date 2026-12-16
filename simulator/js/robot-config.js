@@ -13,6 +13,7 @@ export const DEFAULT_ROBOT = {
   wheelDiameter: 4.1,                           // in (~104 mm)
   maxSpeed: 60,                                 // in/s
   turnSpeed: 206,                               // deg/s
+  strafe: 0.85,                                 // sideways speed as a share of the top speed (mecanum)
   accel: 180,                                   // in/s²
   weight: 30,                                   // lb (used when pushing objects)
   intake: { on: true, capacity: 2 },            // custom objects the robot can hold
@@ -43,6 +44,7 @@ export function normalizeRobot(c = {}) {
     wheelDiameter: num(c.wheelDiameter, 2, 6, D.wheelDiameter),
     maxSpeed: num(c.maxSpeed, 10, 120, D.maxSpeed),
     turnSpeed: num(c.turnSpeed, 45, 540, D.turnSpeed),
+    strafe: num(c.strafe, 0.3, 1, D.strafe),
     accel: num(c.accel, 40, 600, D.accel),
     weight: num(c.weight, 5, 60, D.weight),
     intake: { on: !!intake.on, capacity: Math.round(num(intake.capacity, 1, 6, 2)) },
@@ -76,6 +78,18 @@ export function setRobotSize(length, width) {
   list = list.map(r => r.id === cur.id ? normalizeRobot(cur) : r);
   saveRobots(list); setActiveRobot(cur.id);
   return activeRobot();
+}
+// Makes (or updates) the robot "From Visualizer" from a .pp file's robot settings and puts it in use.
+export function useVizRobot(v) {
+  let list = loadRobots();
+  const base = activeRobot(), old = list.find(r => r.id === 'viz');
+  const cur = normalizeRobot({ ...JSON.parse(JSON.stringify(old || base)), id: 'viz', name: 'From Visualizer',
+    ...(v.length ? { length: v.length } : {}), ...(v.width ? { width: v.width } : {}),
+    ...(v.forward ? { maxSpeed: v.forward } : {}), ...(v.forward && v.strafe ? { strafe: v.strafe / v.forward } : {}),
+    ...(v.turn ? { turnSpeed: v.turn * 180 / Math.PI } : {}) });
+  list = old ? list.map(r => r.id === 'viz' ? cur : r) : [...list, cur];
+  saveRobots(list); setActiveRobot('viz');
+  return cur;
 }
 export function setActiveRobot(id) {
   store.set('robotActive', id);
@@ -146,7 +160,7 @@ export function openRobotEditor({ season, onApply } = {}) {
         <label>Accent colour <input type="color" data-p="color" value="${cur.color}"></label>
       </div>
       <div class="grid3">
-        ${field('Top speed', 'maxSpeed', 'min="10" max="120"', 'in/s')}${field('Turn speed', 'turnSpeed', 'min="45" max="540"', '°/s')}${field('Acceleration', 'accel', 'min="40" max="600"', 'in/s²')}
+        ${field('Top speed', 'maxSpeed', 'min="10" max="120"', 'in/s')}${field('Strafe share', 'strafe', 'min="0.3" max="1" step="0.01"', 'of top speed')}${field('Turn speed', 'turnSpeed', 'min="45" max="540"', '°/s')}${field('Acceleration', 'accel', 'min="40" max="600"', 'in/s²')}
       </div>
       ${field('Weight', 'weight', 'min="5" max="60"', 'lb — heavier robots push objects more easily')}
       <h3>Mechanisms</h3>

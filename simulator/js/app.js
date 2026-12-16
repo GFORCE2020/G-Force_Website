@@ -20,7 +20,7 @@ import { CHALLENGES, challengeById } from './challenges.js';
 import { createRanked } from './ranked.js';
 import { SEASONS } from './season-list.js';
 import { store } from './storage.js';
-import { activeRobot, openRobotEditor, downloadJSON, pickJSON, setRobotSize } from './robot-config.js';
+import { activeRobot, openRobotEditor, downloadJSON, pickJSON, setRobotSize, useVizRobot } from './robot-config.js';
 import { CustomLayer } from './custom/layer.js';
 import { FieldBuilder } from './custom/builder.js';
 import { footprint } from './custom/objects.js';
@@ -762,6 +762,10 @@ export function boot(season) {
       const pl = n => `${n} path${n === 1 ? '' : 's'}`;
       out.innerHTML = `
         ${ok.length ? `<div class="okbox"><b>✓ ${lib} found</b><br>${pl(ok.length)} ready.${(() => { const m = ok.map(chainCmd), s = m.filter(x => x.shoot).length + (codeOpt('pre', !!r.preShoot) ? 1 : 0), n = m.filter(x => x.intake).length; return s || n ? ` ${[s && `${s} shot${s === 1 ? '' : 's'}`, n && `intake on ${pl(n)}`].filter(Boolean).join(', ')}.` : ''; })()}</div>` : ''}
+        ${r.vizRobot ? (() => { const v = r.vizRobot, c = robot.config, f = x => Math.round(x * 100) / 100;
+          const same = (!v.length || f(c.length) === f(v.length)) && (!v.width || f(c.width) === f(v.width)) && (!v.forward || f(c.maxSpeed) === f(v.forward)) && (!v.turn || Math.round(c.turnSpeed) === Math.round(v.turn * 180 / Math.PI));
+          return `<div class="${same ? 'okbox' : 'warnbox'}"><b>Robot in this .pp file</b><br>${[v.length && v.width ? `${v.length} × ${v.width} in` : '', v.forward ? `forward ${v.forward} in/s` : '', v.strafe ? `strafe ${v.strafe} in/s` : '', v.turn ? `turn ${Math.round(v.turn * 180 / Math.PI)}°/s` : ''].filter(Boolean).join(' · ')}
+            ${same ? '<br>✓ The simulator robot uses these.' : '<br><button type="button" class="primary" data-pc="vizbot">Use this robot and speed</button>'}</div>`; })() : ''}
         ${!r.chains.length && r.needs && r.needs.length ? `<div class="warnbox"><b>One more file needed.</b><br>The paths are in ${r.needs.map(n => `<code>${esc(n)}.java</code>`).join(', ')}. Add that file too.</div>` : !r.chains.length ? '<div class="warnbox"><b>Can’t find any paths in this code.</b><br>Paste the whole auto file. Pedro Pathing needs <code>Paths.line(...)</code>, <code>pathBuilder()</code> or <code>new Path(...)</code>. Road Runner needs <code>actionBuilder(...)</code> or <code>trajectorySequenceBuilder(...)</code>.</div>' : ''}
         ${bad.length ? `<div class="warnbox"><b>${lib}: can’t read ${pl(bad.length)}.</b><br>If it names a pose, add the file that pose is in.<ul>${bad.map(c => `<li><b>${esc(c.name)}</b> (line ${c.line}): ${esc(c.error)}</li>`).join('')}</ul></div>` : ''}
         ${ok.length ? `<details class="tuck" open><summary>Paths and commands</summary>
@@ -783,6 +787,12 @@ export function boot(season) {
         if (s.value === cmdValue(c.cmd || {})) delete picks[k]; else picks[k] = s.value;
         store.set('pccmd:' + season.id, picks);
       });
+      const vb = q('vizbot');
+      if (vb) vb.onclick = () => {
+        useVizRobot(r.vizRobot);
+        state.codeSpeed = 1; const sp = panel.querySelector('[data-pp="speed"]'); if (sp) { sp.value = 1; sp.dispatchEvent(new Event('input')); }
+        read(); toast('Using the Visualizer robot: its size and top speed, Robot speed 100%.', 'ok', 2500);
+      };
       const len = q('len'), wid = q('wid');
       if (len && wid) len.onchange = wid.onchange = () => {
         const L = +len.value, W = +wid.value;

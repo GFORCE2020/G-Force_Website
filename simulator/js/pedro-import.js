@@ -676,6 +676,12 @@ function parseVisualizer(doc) {
   if (first && off > 5) res.warnings.push(`The start heading is ${Math.round(s0.headingDeg)}° but ${first.name} begins at ${Math.round(((h0 * 180 / Math.PI) % 360 + 360) % 360)}°, so the robot turns ${off}° as it sets off. Check the start heading in the Visualizer.`);
   if (!res.chains.length) res.errors.push('This Visualizer file has no paths.');
   res.chains.forEach(c => { c.cmd = nameCommands(c.name); });
+  // the Visualizer's robot settings: size in inches, speeds in in/s and rad/s
+  const rb = doc.robot, n = v => (Number.isFinite(+v) && +v > 0 ? +v : null);
+  if (rb && typeof rb === 'object') {
+    const v = { length: n(rb.rLength), width: n(rb.rWidth), forward: n(rb.forwardVelocity), strafe: n(rb.strafeVelocity), turn: n(rb.aVelocity) };
+    if (Object.values(v).some(x => x != null)) res.vizRobot = v;
+  }
   return res;
 }
 

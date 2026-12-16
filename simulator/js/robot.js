@@ -307,7 +307,7 @@ export class Robot {
     fl /= m; fr /= m; bl /= m; br /= m;
     const vF = (fl + fr + bl + br) / 4, vS = (fl - fr - bl + br) / 4, vT = (fl - fr + bl - br) / 4;
     const vmax = this.maxSpeed * boost;
-    const strafeEff = 0.85; // mecanum rollers lose some speed sideways
+    const strafeEff = this.config.strafe || 0.85; // mecanum rollers lose some speed sideways
     const [fx, fz] = this.forward(), [rx, rz] = this.right();
     let tvx = (fx * vF + rx * vS * strafeEff) * vmax;
     let tvz = (fz * vF + rz * vS * strafeEff) * vmax;
@@ -343,7 +343,7 @@ export class Robot {
     this.contacts = hits;
 
     // wheel spin from actual motion (so blocked wheels slow down visually)
-    const lf = this.vx * fx + this.vz * fz, ls = (this.vx * rx + this.vz * rz) / strafeEff;
+    const lf = this.vx * fx + this.vz * fz, ls = (this.vx * rx + this.vz * rz) / (this.config.strafe || 0.85);
     const lt = -this.w * Math.max(this.width, this.length) * 0.7;
     const wl = [lf + ls + lt, lf - ls - lt, lf - ls + lt, lf + ls - lt]; // FL, FR, BL, BR
     for (let i = 0; i < 4; i++) this.wheelAngles[i] -= (wl[i] / this.wheelR) * dt;
