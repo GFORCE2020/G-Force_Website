@@ -711,6 +711,16 @@ export function boot(season) {
         <details class="tuck"><summary>Speed</summary>${speedControls()}</details>
       </div>
       <p class="small">The robot drives your paths and waits, shoots where a path says <b>Shoot</b> and runs the intake where it says <b>Intake</b>. Other commands (lifts, servos, sensors) are not run.</p>
+      <details class="tuck"><summary>Easy commands</summary>
+        <p class="small">Write a comment <b>after</b> the path it belongs to (after its <code>follow(...)</code> line, or after the path in your paths file):</p>
+        <pre class="code-help">// intake on
+// intake off
+// shoot
+// shooting on      (shoot after every path)
+// shooting off
+// wait 1.5         (seconds, or: wait 500 ms)
+// intake on, shoot (two at once)</pre>
+        <p class="small">You can also type a command on a line by itself, without <code>//</code>. A command before the first path runs at the start. When you use these, they replace the commands the simulator would guess.</p></details>
       <details class="tuck"><summary>What can it read?</summary>
         <p class="small"><b>Pedro Pathing:</b> <code>Pose</code>s, <code>pathBuilder()</code> chains, <code>new Path(...)</code>, heading interpolation, and the order of your <code>followPath</code> / <code>FollowPathAction</code> calls.</p>
         <p class="small"><b>Pedro Pathing 3:</b> <code>PoseFactory</code>, <code>Paths.line / curve / path</code>, <code>constant</code>, <code>linear</code>, <code>tangent</code>, <code>Interpolator.piecewise()</code>, and the order of your <code>follow(...)</code> calls.</p>
@@ -755,10 +765,10 @@ export function boot(season) {
         ${!r.chains.length && r.needs && r.needs.length ? `<div class="warnbox"><b>One more file needed.</b><br>The paths are in ${r.needs.map(n => `<code>${esc(n)}.java</code>`).join(', ')}. Add that file too.</div>` : !r.chains.length ? '<div class="warnbox"><b>Can’t find any paths in this code.</b><br>Paste the whole auto file. Pedro Pathing needs <code>Paths.line(...)</code>, <code>pathBuilder()</code> or <code>new Path(...)</code>. Road Runner needs <code>actionBuilder(...)</code> or <code>trajectorySequenceBuilder(...)</code>.</div>' : ''}
         ${bad.length ? `<div class="warnbox"><b>${lib}: can’t read ${pl(bad.length)}.</b><br>If it names a pose, add the file that pose is in.<ul>${bad.map(c => `<li><b>${esc(c.name)}</b> (line ${c.line}): ${esc(c.error)}</li>`).join('')}</ul></div>` : ''}
         ${ok.length ? `<details class="tuck" open><summary>Paths and commands</summary>
-          <p class="small">Order: ${r.orderFrom === 'followPath' ? 'as your code follows them' : r.orderFrom === 'viz' ? 'as in the Visualizer file' : 'as they are written in the code'}. ${r.cmdFrom === 'code' ? 'Shoot and intake are read from the commands in your code.' : 'Shoot and intake are guessed from each path’s name.'} Change any of them here.</p>
+          <p class="small">Order: ${r.orderFrom === 'followPath' ? 'as your code follows them' : r.orderFrom === 'viz' ? 'as in the Visualizer file' : 'as they are written in the code'}. ${r.cmdFrom === 'comments' ? 'Shoot and intake are read from your <code>//</code> command comments.' : r.cmdFrom === 'code' ? 'Shoot and intake are read from the commands in your code.' : 'Shoot and intake are guessed from each path’s name.'} Change any of them here.</p>
           <label class="chk"><input type="checkbox" data-pc="pre" ${codeOpt('pre', !!r.preShoot) ? 'checked' : ''}> Shoot the preload at the start</label>
           ${rules.aimPoint ? `<label class="chk"><input type="checkbox" data-pc="turret" ${codeOpt('turret', !!r.turret) ? 'checked' : ''}> Turret aims for me${r.turret ? ' <span class="small">(your code has a turret)</span>' : ''}</label>` : ''}
-          <ol class="pc-chains">${r.chains.map((c, i) => c.error ? '' : `<li><label class="chk"><input type="checkbox" data-ci="${i}" ${c.used ? 'checked' : ''}> <b>${esc(c.name)}</b> <span class="small">· ${c.len.toFixed(0)} in${c.waits ? ` · waits ${+c.waits.toFixed(2)} s` : ''}</span></label>
+          <ol class="pc-chains">${r.chains.map((c, i) => c.error ? '' : `<li><label class="chk"><input type="checkbox" data-ci="${i}" ${c.used ? 'checked' : ''}> <b>${esc(c.name)}</b> <span class="small">· ${c.len.toFixed(0)} in${c.waits ? ` · waits ${+c.waits.toFixed(2)} s` : ''}${c.cmd && c.cmd.wait ? ` · then waits ${+c.cmd.wait.toFixed(2)} s` : ''}</span></label>
             <select data-cmd="${i}" class="cmd-sel" aria-label="What ${esc(c.name)} does">${CMDS.map(([v, t]) => `<option value="${v}" ${cmdValue(chainCmd(c)) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></li>`).join('')}</ol>
           ${r.start ? `<p class="small">Start: x ${r.start.x.toFixed(1)}, y ${r.start.y.toFixed(1)}, ${deg(r.start.h)}° (Pedro 0–144 coordinates${/rr|mixed/.test(r.kind) ? '; Road Runner (0, 0) is the field centre' : ''}).</p>` : ''}</details>` : ''}
         ${ok.length && /rr|mixed/.test(r.kind) ? `<details class="tuck"><summary>Path facing the wrong way?</summary><label>Road Runner axes <select data-pc="rrrot">
@@ -800,7 +810,7 @@ export function boot(season) {
   const cmdPicks = () => store.get('pccmd:' + season.id, {}) || {};
   function chainCmd(c) {
     const v = cmdPicks()[cmdKey(c)];
-    if (v) return { intake: v === 'intake' || v === 'both', shoot: v === 'shoot' || v === 'both', from: 'you' };
+    if (v) return { ...(c.cmd || {}), intake: v === 'intake' || v === 'both', shoot: v === 'shoot' || v === 'both', from: 'you' };
     return c.cmd || { intake: false, shoot: false };
   }
   const cmdValue = m => m.intake && m.shoot ? 'both' : m.intake ? 'intake' : m.shoot ? 'shoot' : 'none';
@@ -810,11 +820,13 @@ export function boot(season) {
   function startCode(list, speed) {
     const steps = [];
     if (list[0] === codeParsed.first && codeOpt('pre', !!codeParsed.preShoot)) steps.push({ shoot: true, chain: list[0], pre: true });
+    if (list[0] === codeParsed.first && codeParsed.preWait) steps.push({ wait: codeParsed.preWait, chain: list[0] });
     for (const c of list) {
       const cmd = chainCmd(c), lastMove = c.run.map(s => !!s.samples).lastIndexOf(true);
       c.run.forEach((st, k) => {
         steps.push({ ...st, chain: c, first: k === 0, intake: cmd.intake });
         if (k === lastMove && cmd.shoot) steps.push({ shoot: true, chain: c, intake: cmd.intake });
+        if (k === lastMove && cmd.wait) steps.push({ wait: cmd.wait, chain: c, intake: cmd.intake });
       });
     }
     const f = list[0].samples[0], held = robot.held.slice();

@@ -10,6 +10,7 @@
 //                    poses from PoseFactory.degrees() / radians(), with mirrorX / mirrorY / rotateAround)
 //   Visualizer .pp  (the JSON file saved by the Pedro Pathing Visualizer, with its waits)
 //   commands        (shoot / intake calls around each follow(...), else the path's name: "Shoot Garden")
+//   easy commands   (comments after a path: // intake on, // intake off, // shoot, // shooting on, // wait 1)
 //   start pose      (follower.setStartingPose(P) or getStartPose() { return P; })
 //   run order       (the order of followPath(NAME) / FollowPathAction(follower, NAME) calls, else build order)
 // Everything else (motors, intake, shooting, waits, callbacks, constraints) is skipped and listed.
@@ -28,7 +29,8 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 function stripComments(src) {
   // remove /* */ and // comments but keep strings intact enough for our purposes
-  return src.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, '');
+  const blank = m => m.replace(/[^\n]/g, ' ');
+  return src.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/\/\/[^\n]*/g, blank);
 }
 
 // index of the bracket matching the one at `open`
@@ -139,7 +141,9 @@ class Expr {
 export function parsePedro(source, opts = {}) {
   const viz = visualizerFile(String(source || ''));
   if (viz) return parseVisualizer(viz);
-  const code = dropRepeatedClasses(stripComments(String(source || '')));
+  const dropped = [];
+  const code = dropRepeatedClasses(stripComments(String(source || '')).replace(/^[ \t]*(?:intake|shoot|shooting|shooter|fire|launch|wait|sleep)\b[^\n;{}()=]*;?[ \t]*$/gim, m => easyCommands(m).length ? m.replace(/[^\n]/g, ' ') : m), dropped);
+  const notes = easyCommands(String(source || '')).filter(n => !dropped.some(d => n.at >= d[0] && n.at <= d[1]));
   const scopes = classRanges(code);
   const clsAt = i => { let b = null; for (const c of scopes) if (i > c.from && i < c.to && (!b || c.from > b.from)) b = c; return b ? b.name : ''; };
   // "RedPaths paths" -> { paths: 'RedPaths' }, so paths.x() is looked up in the right class
@@ -461,7 +465,7 @@ export function parsePedro(source, opts = {}) {
     res.orderFrom = 'followPath';
   } else res.orderFrom = 'code';
   res.chains.forEach(c => { c.used = !order.length || order.includes(c); });
-  readCommands(code, hits, res);
+  readCommands(code, hits, res, notes);
 
   // start pose
   const first = res.chains.find(c => c.used && !c.error);
@@ -497,12 +501,43 @@ function callKind(full) {
   return null;
 }
 
+// easy commands written as comments: "// intake on", "// shoot", "// wait 1.5" (several on one line
+// with commas). They count where they are written: after a path = at the end of that path.
+function easyCommands(src) {
+  const out = [];
+  // "// shoot" comments, or a command typed on a line of its own: "intake on"
+  for (const m of src.matchAll(/\/\/([^\n]*)|^[ \t]*((?:intake|shoot|shooting|shooter|fire|launch|wait|sleep)\b[^\n;{}()=]*?);?[ \t]*$/gim)) {
+    if (m[2] != null) m[1] = m[2];
+    const parts = m[1].replace(/^\s*(sim|cmd|do)\s*:/i, '').split(/[,;]|\band\b|\bthen\b/i).map(s => s.trim().toLowerCase()).filter(Boolean);
+    const found = [];
+    for (const p of parts) {
+      let k = null, t;
+      if (/^intake\s+(on|start)$/.test(p)) k = 'intakeOn';
+      else if (/^intake\s+(off|stop)$/.test(p)) k = 'intakeOff';
+      else if (/^(shoot|shoot all|fire|launch)$/.test(p)) k = 'shoot';
+      else if (/^(shooting|shooter|shoot)\s+(on|start)$/.test(p)) k = 'shootOn';
+      else if (/^(shooting|shooter|shoot)\s+(off|stop)$/.test(p)) k = 'shootOff';
+      else if ((t = /^(?:wait|sleep)\s+(\d*\.?\d+)\s*(ms|s|sec|seconds?)?$/.exec(p))) { k = 'wait'; t = +t[1] / (t[2] === 'ms' ? 1000 : 1); }
+      if (!k) { found.length = 0; break; } // an ordinary comment, not a command line
+      found.push({ at: m.index, kind: k, t });
+    }
+    out.push(...found);
+  }
+  return out;
+}
+
 // shoot / intake from the commands around each follow(...): a shot after a path counts for that
 // path; the intake stays on from where it is started until it is stopped
-function readCommands(code, hits, res) {
+function readCommands(code, hits, res, notes = []) {
   res.chains.forEach(c => { c.cmd = nameCommands(c.name); });
   const names = new Set(res.chains.map(c => c.name));
   const events = [];
+  // easy comment commands win over everything else; without follow(...) calls the paths count in
+  // the order they are written in the file
+  if (notes.length) {
+    events.push(...notes);
+    if (!hits.length) hits = res.chains.filter(c => c.used && c.at != null).map(c => ({ c, at: c.at }));
+  } else {
   // commands run next to a path in parallel(...) count from the start of that path
   const groups = [...code.matchAll(/\b(parallel|race|deadline|Parallel\w*)\s*\(/g)].map(m => { const o = m.index + m[0].length - 1; return { from: m.index, to: matchParen(code, o) }; });
   for (const m of code.matchAll(/\b([A-Za-z_][\w.]*)\s*\(/g)) {
@@ -513,24 +548,32 @@ function readCommands(code, hits, res) {
     const g = groups.filter(x => x.from < m.index && m.index < x.to && hits.some(h => h.at > x.from && h.at < x.to)).sort((a, b) => b.from - a.from)[0];
     events.push({ at: g ? g.from : m.index, kind });
   }
+  }
   if (!hits.length || !events.length) return;
-  res.cmdFrom = 'code';
+  res.cmdFrom = notes.length ? 'comments' : 'code';
   const sorted = hits.slice().sort((a, b) => a.at - b.at);
-  let intake = false, e = 0;
+  let intake = false, shooting = false, e = 0;
   events.sort((a, b) => a.at - b.at);
   const seen = new Set();
   sorted.forEach((h, k) => {
     const next = sorted[k + 1] ? sorted[k + 1].at : Infinity;
     for (; e < events.length && events[e].at <= h.at; e++) {
-      if (events[e].kind === 'shoot' && k === 0) res.preShoot = true;
-      if (events[e].kind === 'intakeOn') intake = true;
-      if (events[e].kind === 'intakeOff') intake = false;
+      const ev = events[e];
+      if (k === 0 && ev.kind === 'shoot') res.preShoot = true;
+      if (k === 0 && ev.kind === 'wait') res.preWait = (res.preWait || 0) + ev.t;
+      if (ev.kind === 'intakeOn') intake = true;
+      if (ev.kind === 'intakeOff') intake = false;
+      if (ev.kind === 'shootOn') shooting = true;
+      if (ev.kind === 'shootOff') shooting = false;
     }
-    let shoot = false;
-    for (let j = e; j < events.length && events[j].at < next; j++) if (events[j].kind === 'shoot') shoot = true;
+    let shoot = shooting, wait = 0;
+    for (let j = e; j < events.length && events[j].at < next; j++) {
+      if (events[j].kind === 'shoot') shoot = true;
+      if (events[j].kind === 'wait') wait += events[j].t;
+    }
     if (seen.has(h.c)) return;
     seen.add(h.c);
-    h.c.cmd = { intake, shoot, from: 'code' };
+    h.c.cmd = { intake, shoot, wait, from: res.cmdFrom };
   });
 }
 
@@ -556,12 +599,12 @@ function classRanges(code) {
 }
 
 // the same file pasted twice counts once (blanked, so line numbers stay right)
-function dropRepeatedClasses(code) {
+function dropRepeatedClasses(code, dropped = []) {
   const seen = new Set();
   for (const c of classRanges(code)) {
     const body = code.slice(c.start, c.to + 1), key = body.replace(/\s+/g, '');
     if (!key) continue;
-    if (seen.has(key)) code = code.slice(0, c.start) + body.replace(/[^\n]/g, ' ') + code.slice(c.to + 1);
+    if (seen.has(key)) { code = code.slice(0, c.start) + body.replace(/[^\n]/g, ' ') + code.slice(c.to + 1); dropped.push([c.start, c.to]); }
     else seen.add(key);
   }
   return code;
