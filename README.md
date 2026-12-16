@@ -68,7 +68,7 @@ Full results for every event are linked from the site's Awards and Calendar page
 
 ## The website
 
-No frameworks and no build step. `index.html` is the whole website in one file: its styles, scripts, pictures and blog articles are all inside it. GitHub Pages serves it as-is.
+No frameworks and no build step. `index.html` is the whole website in one file: its styles, scripts and blog articles are all inside it. Its pictures are in `assets/img/` and load only when you scroll to them. Cloudflare serves it as-is.
 
 What's in it:
 
@@ -397,7 +397,7 @@ Field layouts and scoring come from the official manuals. Each season page links
 
 ### Simulator: for developers
 
-Plain HTML, CSS and JavaScript (ES modules), with no build step and no backend. GitHub Pages serves it as-is. The 3D is [Three.js](https://threejs.org/) 0.170, loaded from the jsDelivr CDN, and each season page loads only its own field and rules file.
+Plain HTML, CSS and JavaScript (ES modules), with no build step and no backend. Cloudflare serves it as-is. The 3D is [Three.js](https://threejs.org/) 0.170, loaded from the jsDelivr CDN, and each season page loads only its own field and rules file.
 
 #### Adding a future season to the simulator
 
