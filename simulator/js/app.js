@@ -13,7 +13,7 @@ import { parsePedro, visualizerFile, chainRunSteps, toSim, headingToSim } from '
 import { PieceSet, Match, fmtTime, takeHeld, dropPiece } from './scoring.js';
 import { takeScreenshot, loadLogo } from './screenshot.js';
 import { Recorder, recordingSupport } from './recording.js';
-import { sfx, setSound } from './sound.js';
+import { sfx, setSound, clip, loadMatchSounds, stopClips } from './sound.js';
 import { loadSettings, saveSettings, loadPaths, savePaths, addBoardEntry, markProgress, loadBoard, loadProgress } from './storage.js';
 import { $, el, esc, toast, modal, openSettings, openPadTest, toggleFullscreen } from './ui.js';
 import { CHALLENGES, challengeById } from './challenges.js';
@@ -987,6 +987,7 @@ export function boot(season) {
       <button class="primary big" data-go>START MATCH</button>
       <div class="breakdown"></div>`;
     bindAutoPicker();
+    window.addEventListener('pointerdown', loadMatchSounds, { once: true }); // so the first 3-2-1 is already the real sound
     bindAlliance(panel, () => setMode('match')); // a new alliance starts over, so no old clock keeps running
     panel.querySelector('[data-go]').onclick = () => startMatch(panel.querySelector('[data-auto]').value);
   }
@@ -998,13 +999,16 @@ export function boot(season) {
     match.reset('match'); state.firedCues = null;
     state.matchPath = pathId === 'code' ? 'code' : pathId ? paths.find(p => p.id === pathId) : null;
     match.period = 'COUNTDOWN'; match.countdown = 3; match.running = true;
+    stopClips();
+    // the first "3" waits (at most 0.4 s) for the sounds to be ready
+    Promise.race([loadMatchSounds(), new Promise(ok => setTimeout(ok, 400))]).then(() => { if (match.period === 'COUNTDOWN') clip('cd3', sfx.countdown); });
     ranked.start('match', state.alliance);
     panel.querySelector('[data-go]').disabled = true;
     robot.frozen = true; setPanel(false);
   }
 
   function beginAuto() {
-    match.period = 'AUTO'; match.t = 0; robot.frozen = false; sfx.start();
+    match.period = 'AUTO'; match.t = 0; robot.frozen = false; clip('start', sfx.start);
     state.autoByPath = false;
     if (state.matchPath === 'code') {
       const list = runnable();
@@ -1025,7 +1029,7 @@ export function boot(season) {
 
   function endMatch() {
     ranked.finish();
-    match.period = 'END'; match.running = false; robot.frozen = true; sfx.end();
+    match.period = 'END'; match.running = false; robot.frozen = true; clip('matchend', sfx.end);
     const go = panel.querySelector('[data-go]'); if (go) go.disabled = false;
     showResults();
   }
@@ -1292,7 +1296,7 @@ export function boot(season) {
     if (match.period === 'COUNTDOWN') {
       const before = Math.ceil(match.countdown);
       match.countdown -= dt;
-      if (Math.ceil(match.countdown) !== before && match.countdown > 0) sfx.countdown();
+      if (Math.ceil(match.countdown) !== before && match.countdown > 0) clip('cd' + Math.ceil(match.countdown), sfx.countdown);
       if (match.countdown <= 0) beginAuto();
       return;
     }
@@ -1302,17 +1306,22 @@ export function boot(season) {
       stopFollower();
       rules.periodEnd('AUTO', robot);
       layer.periodEnd('AUTO');
-      sfx.periodEnd();
+      clip('autoend', sfx.periodEnd);
       if (match.autoOnly) { robot.frozen = true; match.running = false; finishChallenge({ points: match.total }); return; }
-      match.period = 'TRANSITION'; match.t -= T.auto; robot.frozen = true;
+      match.period = 'TRANSITION'; match.t -= T.auto; robot.frozen = true; state.transCue = 0;
+    } else if (match.period === 'TRANSITION' && match.t < T.transition) {
+      // like the scorer: "drivers pick up" 2 s in, then 3-2-1 before TeleOp
+      const marks = [[1.95, 'pickup'], [T.transition - 3.05, 'cd3'], [T.transition - 2.05, 'cd2'], [T.transition - 1.05, 'cd1']];
+      while (state.transCue < marks.length && match.t >= marks[state.transCue][0]) { const [at, k] = marks[state.transCue++]; if (match.t < at + 1) clip(k, k === 'pickup' ? null : sfx.countdown); }
     } else if (match.period === 'TRANSITION' && match.t >= T.transition) {
-      match.period = 'TELEOP'; match.t -= T.transition; robot.frozen = false; sfx.teleop();
+      match.period = 'TELEOP'; match.t -= T.transition; robot.frozen = false; clip('telestart', sfx.teleop);
       state.firedCues = new Set();
     } else if (match.period === 'TELEOP') {
       const left = T.teleop - match.t;
       state.firedCues ||= new Set();
       for (const cue of cues) if (left <= cue.at && !state.firedCues.has(cue.at)) {
-        state.firedCues.add(cue.at); toast(cue.label, 'ok', 3000); sfx.unlock();
+        state.firedCues.add(cue.at); toast(cue.label, 'ok', 3000);
+        if (cue.at === 20) clip('endgame', sfx.unlock); else if (cue.at === 60 && season.id === 'biobuzz') clip('flowers', sfx.unlock); else sfx.unlock();
         const b = $('.hud-banner', app); b.textContent = cue.label; b.hidden = false; setTimeout(() => { b.hidden = true; }, 3000);
       }
       if (match.t >= T.teleop) {
