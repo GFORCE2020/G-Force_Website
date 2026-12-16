@@ -767,6 +767,7 @@ export function boot(season) {
         ${ok.length ? `<details class="tuck" open><summary>Paths and commands</summary>
           <p class="small">Order: ${r.orderFrom === 'followPath' ? 'as your code follows them' : r.orderFrom === 'viz' ? 'as in the Visualizer file' : 'as they are written in the code'}. ${r.cmdFrom === 'comments' ? 'Shoot and intake are read from your <code>//</code> command comments.' : r.cmdFrom === 'code' ? 'Shoot and intake are read from the commands in your code.' : 'Shoot and intake are guessed from each path’s name.'} Change any of them here.</p>
           <label class="chk"><input type="checkbox" data-pc="pre" ${codeOpt('pre', !!r.preShoot) ? 'checked' : ''}> Shoot the preload at the start</label>
+          <label class="chk"><input type="checkbox" data-pc="outline" ${codeOpt('outline', true) ? 'checked' : ''}> Show the robot's outline (${robot.config.length} × ${robot.config.width} in, from Robot setup)</label>
           ${rules.aimPoint ? `<label class="chk"><input type="checkbox" data-pc="turret" ${codeOpt('turret', !!r.turret || !!robot.config.turret) ? 'checked' : ''}> Turret aims for me${r.turret ? ' <span class="small">(your code has a turret)</span>' : ''}</label>` : ''}
           <ol class="pc-chains">${r.chains.map((c, i) => c.error ? '' : `<li><label class="chk"><input type="checkbox" data-ci="${i}" ${c.used ? 'checked' : ''}> <b>${esc(c.name)}</b> <span class="small">· ${c.len.toFixed(0)} in${c.waits ? ` · waits ${+c.waits.toFixed(2)} s` : ''}${c.cmd && c.cmd.wait ? ` · then waits ${+c.cmd.wait.toFixed(2)} s` : ''}</span></label>
             <select data-cmd="${i}" class="cmd-sel" aria-label="What ${esc(c.name)} does">${CMDS.map(([v, t]) => `<option value="${v}" ${cmdValue(chainCmd(c)) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></li>`).join('')}</ol>
@@ -781,7 +782,7 @@ export function boot(season) {
         if (s.value === cmdValue(c.cmd || {})) delete picks[k]; else picks[k] = s.value;
         store.set('pccmd:' + season.id, picks);
       });
-      for (const k of ['pre', 'turret']) { const cb = q(k); if (cb) cb.onchange = () => setCodeOpt(k, cb.checked); }
+      for (const k of ['pre', 'turret', 'outline']) { const cb = q(k); if (cb) cb.onchange = () => { setCodeOpt(k, cb.checked); if (k === 'outline') drawCode(); }; }
       const rr = q('rrrot');
       if (rr) { rr.value = String(rot()); rr.onchange = () => { store.set('rrrot:' + season.id, +rr.value); read(); }; }
       if (ok.length && !state.codeRun) {
@@ -802,7 +803,26 @@ export function boot(season) {
       const e = c.samples[c.samples.length - 1];
       const dot = new THREE.Mesh(new THREE.CircleGeometry(1.2, 16), new THREE.MeshBasicMaterial({ color: c.used ? 0xc8ff00 : 0x666666 }));
       dot.rotation.x = -Math.PI / 2; dot.position.set(e.x, 0.75, e.z); codeGroup.add(dot);
+      if (c.used && codeOpt('outline', true)) drawOutlines(c.samples);
     }
+    if (codeParsed.chains[0] && codeParsed.chains[0].samples && codeOpt('outline', true)) { const s = codeParsed.chains[0].samples[0]; codeGroup.add(outline(s, 0xffffff, 0.9)); }
+  }
+  // the robot's real footprint (length x width from Robot setup) along the path, like the Pedro Visualizer
+  const outlineMat = {};
+  function outline(p, color, opacity) {
+    const W = robot.config.width / 2, L = robot.config.length / 2, s = Math.sin(p.h || 0), c = Math.cos(p.h || 0);
+    // forward is (-sin h, -cos h), right is (cos h, -sin h)
+    const pt = (f, rt) => new THREE.Vector3(p.x - s * f + c * rt, 0.8, p.z - c * f - s * rt);
+    const g = new THREE.BufferGeometry().setFromPoints([pt(L, -W), pt(L, W), pt(-L, W), pt(-L, -W), pt(L, -W), pt(L + 3, 0), pt(L, W)]);
+    const k = color + ':' + opacity;
+    outlineMat[k] = outlineMat[k] || new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+    return new THREE.Line(g, outlineMat[k]);
+  }
+  function drawOutlines(S) {
+    const step = Math.max(robot.config.length, 10);
+    let next = 0;
+    for (const p of S) if (p.d >= next) { codeGroup.add(outline(p, 0xc8ff00, 0.35)); next = p.d + step; }
+    codeGroup.add(outline(S[S.length - 1], 0xc8ff00, 0.95));
   }
   // shoot / intake per path: what you picked, else what the code or the path's name says
   const CMDS = [['none', 'Just drive'], ['intake', 'Intake on'], ['shoot', 'Shoot at end'], ['both', 'Intake + shoot']];
