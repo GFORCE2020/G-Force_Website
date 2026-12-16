@@ -20,7 +20,7 @@ import { CHALLENGES, challengeById } from './challenges.js';
 import { createRanked } from './ranked.js';
 import { SEASONS } from './season-list.js';
 import { store } from './storage.js';
-import { activeRobot, openRobotEditor, downloadJSON, pickJSON } from './robot-config.js';
+import { activeRobot, openRobotEditor, downloadJSON, pickJSON, setRobotSize } from './robot-config.js';
 import { CustomLayer } from './custom/layer.js';
 import { FieldBuilder } from './custom/builder.js';
 import { footprint } from './custom/objects.js';
@@ -767,7 +767,8 @@ export function boot(season) {
         ${ok.length ? `<details class="tuck" open><summary>Paths and commands</summary>
           <p class="small">Order: ${r.orderFrom === 'followPath' ? 'as your code follows them' : r.orderFrom === 'viz' ? 'as in the Visualizer file' : 'as they are written in the code'}. ${r.cmdFrom === 'comments' ? 'Shoot and intake are read from your <code>//</code> command comments.' : r.cmdFrom === 'code' ? 'Shoot and intake are read from the commands in your code.' : 'Shoot and intake are guessed from each path’s name.'} Change any of them here.</p>
           <label class="chk"><input type="checkbox" data-pc="pre" ${codeOpt('pre', !!r.preShoot) ? 'checked' : ''}> Shoot the preload at the start</label>
-          <label class="chk"><input type="checkbox" data-pc="outline" ${codeOpt('outline', true) ? 'checked' : ''}> Show the robot's outline (${robot.config.length} × ${robot.config.width} in, from Robot setup)</label>
+          <div class="grid3 pc-size"><label>Robot length <small>(in)</small><input type="number" data-pc="len" min="8" max="30" step="0.5" value="${robot.config.length}"></label><label>Robot width <small>(in)</small><input type="number" data-pc="wid" min="8" max="30" step="0.5" value="${robot.config.width}"></label><label class="chk"><input type="checkbox" data-pc="outline" ${codeOpt('outline', true) ? 'checked' : ''}> Outline</label></div>
+          <p class="small">Same as the robot size in the Pedro Visualizer: front to back and side to side, in inches (1 Pedro unit = 1 in). It is saved to your robot in Robot setup.</p>
           ${rules.aimPoint ? `<label class="chk"><input type="checkbox" data-pc="turret" ${codeOpt('turret', !!r.turret || !!robot.config.turret) ? 'checked' : ''}> Turret aims for me${r.turret ? ' <span class="small">(your code has a turret)</span>' : ''}</label>` : ''}
           <ol class="pc-chains">${r.chains.map((c, i) => c.error ? '' : `<li><label class="chk"><input type="checkbox" data-ci="${i}" ${c.used ? 'checked' : ''}> <b>${esc(c.name)}</b> <span class="small">· ${c.len.toFixed(0)} in${c.waits ? ` · waits ${+c.waits.toFixed(2)} s` : ''}${c.cmd && c.cmd.wait ? ` · then waits ${+c.cmd.wait.toFixed(2)} s` : ''}</span></label>
             <select data-cmd="${i}" class="cmd-sel" aria-label="What ${esc(c.name)} does">${CMDS.map(([v, t]) => `<option value="${v}" ${cmdValue(chainCmd(c)) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></li>`).join('')}</ol>
@@ -782,6 +783,12 @@ export function boot(season) {
         if (s.value === cmdValue(c.cmd || {})) delete picks[k]; else picks[k] = s.value;
         store.set('pccmd:' + season.id, picks);
       });
+      const len = q('len'), wid = q('wid');
+      if (len && wid) len.onchange = wid.onchange = () => {
+        const L = +len.value, W = +wid.value;
+        if (!(L >= 8 && L <= 30 && W >= 8 && W <= 30)) { toast('Use 8 to 30 inches for the length and the width.', 'warn'); len.value = robot.config.length; wid.value = robot.config.width; return; }
+        setRobotSize(L, W); drawCode(); toast(`Robot is now ${L} × ${W} in.`, 'ok', 1500);
+      };
       for (const k of ['pre', 'turret', 'outline']) { const cb = q(k); if (cb) cb.onchange = () => { setCodeOpt(k, cb.checked); if (k === 'outline') drawCode(); }; }
       const rr = q('rrrot');
       if (rr) { rr.value = String(rot()); rr.onchange = () => { store.set('rrrot:' + season.id, +rr.value); read(); }; }

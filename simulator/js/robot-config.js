@@ -68,6 +68,15 @@ export function activeRobot() {
   const list = loadRobots();
   return list.find(r => r.id === activeRobotId()) || list[0];
 }
+// Sets the length and width of the robot in use. The built-in robot cannot change, so it gets a copy first.
+export function setRobotSize(length, width) {
+  let list = loadRobots(), cur = list.find(r => r.id === activeRobotId()) || list[0];
+  if (cur.id === 'default') { cur = normalizeRobot({ ...JSON.parse(JSON.stringify(cur)), id: 'r' + Date.now().toString(36), name: 'My robot' }); list.push(cur); }
+  cur.length = length; cur.width = width;
+  list = list.map(r => r.id === cur.id ? normalizeRobot(cur) : r);
+  saveRobots(list); setActiveRobot(cur.id);
+  return activeRobot();
+}
 export function setActiveRobot(id) {
   store.set('robotActive', id);
   window.dispatchEvent(new CustomEvent('sim-robot', { detail: activeRobot() }));
