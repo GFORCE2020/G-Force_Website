@@ -17,6 +17,7 @@ export const DEFAULT_ROBOT = {
   weight: 30,                                   // lb (used when pushing objects)
   intake: { on: true, capacity: 2 },            // custom objects the robot can hold
   outtake: true,
+  turret: false,                                // the launcher turns to the goal by itself
   arm: { on: false, length: 12 },
   lift: { on: false, maxHeight: 30, speed: 24 },
   claw: { on: false },
@@ -46,6 +47,7 @@ export function normalizeRobot(c = {}) {
     weight: num(c.weight, 5, 60, D.weight),
     intake: { on: !!intake.on, capacity: Math.round(num(intake.capacity, 1, 6, 2)) },
     outtake: c.outtake !== false,
+    turret: !!c.turret,
     arm: { on: !!arm.on, length: num(arm.length, 4, 30, 12) },
     lift: { on: !!lift.on, maxHeight: num(lift.maxHeight, 4, 50, 30), speed: num(lift.speed, 6, 60, 24) },
     claw: { on: !!(c.claw && c.claw.on) },
@@ -133,7 +135,7 @@ export function openRobotEditor({ season, onApply } = {}) {
       <h3>Mechanisms</h3>
       <div class="mech-grid">
         <div>${chk('Intake (picks up objects)', 'intake.on')}${field('Capacity', 'intake.capacity', 'min="1" max="6" step="1"', 'objects')}</div>
-        <div>${chk('Outtake (scores / releases)', 'outtake')}</div>
+        <div>${chk('Outtake (scores / releases)', 'outtake')}${chk('Turret (the launcher aims at your goal by itself)', 'turret')}</div>
         <div>${chk('Arm', 'arm.on')}${field('Arm length', 'arm.length', 'min="4" max="30"', 'in')}</div>
         <div>${chk('Lift', 'lift.on')}${field('Max extension', 'lift.maxHeight', 'min="4" max="50"', 'in')}${field('Lift speed', 'lift.speed', 'min="6" max="60"', 'in/s')}</div>
         <div>${chk('Claw (grab / release one object)', 'claw.on')}</div>

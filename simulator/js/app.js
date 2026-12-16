@@ -205,7 +205,7 @@ export function boot(season) {
     let m = layer.score();
     if (m === undefined) {
       if (!robot.has('outtake') && !robot.has('claw')) return toast('This robot has no outtake. Turn it on in Robot setup.', 'warn');
-      m = rules.score(robot, alt);
+      m = alt ? rules.score(robot, alt) : turretDo(() => rules.score(robot, false));
     }
     report(m, () => sfx.score());
   }
@@ -767,7 +767,7 @@ export function boot(season) {
         ${ok.length ? `<details class="tuck" open><summary>Paths and commands</summary>
           <p class="small">Order: ${r.orderFrom === 'followPath' ? 'as your code follows them' : r.orderFrom === 'viz' ? 'as in the Visualizer file' : 'as they are written in the code'}. ${r.cmdFrom === 'comments' ? 'Shoot and intake are read from your <code>//</code> command comments.' : r.cmdFrom === 'code' ? 'Shoot and intake are read from the commands in your code.' : 'Shoot and intake are guessed from each path’s name.'} Change any of them here.</p>
           <label class="chk"><input type="checkbox" data-pc="pre" ${codeOpt('pre', !!r.preShoot) ? 'checked' : ''}> Shoot the preload at the start</label>
-          ${rules.aimPoint ? `<label class="chk"><input type="checkbox" data-pc="turret" ${codeOpt('turret', !!r.turret) ? 'checked' : ''}> Turret aims for me${r.turret ? ' <span class="small">(your code has a turret)</span>' : ''}</label>` : ''}
+          ${rules.aimPoint ? `<label class="chk"><input type="checkbox" data-pc="turret" ${codeOpt('turret', !!r.turret || !!robot.config.turret) ? 'checked' : ''}> Turret aims for me${r.turret ? ' <span class="small">(your code has a turret)</span>' : ''}</label>` : ''}
           <ol class="pc-chains">${r.chains.map((c, i) => c.error ? '' : `<li><label class="chk"><input type="checkbox" data-ci="${i}" ${c.used ? 'checked' : ''}> <b>${esc(c.name)}</b> <span class="small">· ${c.len.toFixed(0)} in${c.waits ? ` · waits ${+c.waits.toFixed(2)} s` : ''}${c.cmd && c.cmd.wait ? ` · then waits ${+c.cmd.wait.toFixed(2)} s` : ''}</span></label>
             <select data-cmd="${i}" class="cmd-sel" aria-label="What ${esc(c.name)} does">${CMDS.map(([v, t]) => `<option value="${v}" ${cmdValue(chainCmd(c)) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></li>`).join('')}</ol>
           ${r.start ? `<p class="small">Start: x ${r.start.x.toFixed(1)}, y ${r.start.y.toFixed(1)}, ${deg(r.start.h)}° (Pedro 0–144 coordinates${/rr|mixed/.test(r.kind) ? '; Road Runner (0, 0) is the field centre' : ''}).</p>` : ''}</details>` : ''}
@@ -833,7 +833,7 @@ export function boot(season) {
     if (f && list[0] !== codeParsed.first) robot.setPose(f.x, f.z, f.h);
     else { const st = codeParsed.start, p = toSim(st.x, st.y); robot.setPose(p.x, p.z, headingToSim(st.h)); }
     robot.held = held;
-    state.codeRun = { list, steps, i: -1, speed, clock: 0, collisions: 0, wait: 0, paused: false, turret: codeOpt('turret', !!codeParsed.turret), shotsFired: 0 };
+    state.codeRun = { list, steps, i: -1, speed, clock: 0, collisions: 0, wait: 0, paused: false, turret: codeOpt('turret', !!codeParsed.turret || !!robot.config.turret), shotsFired: 0 };
     nextCodeChain();
   }
   function runCode(speed) {
@@ -885,6 +885,19 @@ export function boot(season) {
       if (run.shotT <= 0) { run.shotT = 0.4; codeShot(run); }
     }
   }
+  // With a turret the launcher turns to the goal: aim and shoot as if the robot faced it.
+  const hasTurret = () => !!robot.config.turret && !!rules.aimPoint && robot.has('outtake');
+  function turretDo(fn, force) {
+    if (!(force || hasTurret())) return fn();
+    const h = robot.h; robot.h = headingTo(rules.aimPoint(robot));
+    try { return fn(); } finally { robot.h = h; }
+  }
+  function turnTurret(dt) {
+    let want = 0;
+    if (hasTurret() && !robot.frozen) { want = headingTo(rules.aimPoint(robot)) - robot.h; want = Math.atan2(Math.sin(want), Math.cos(want)); }
+    const d = Math.atan2(Math.sin(want - robot.turretYaw), Math.cos(want - robot.turretYaw));
+    robot.turretYaw += Math.sign(d) * Math.min(Math.abs(d), dt * 6);
+  }
   // the heading that points the robot's front at a field point (for a turret)
   function headingTo([x, z]) {
     const h0 = robot.h; let best = h0, bd = -2;
@@ -902,10 +915,7 @@ export function boot(season) {
       toast(n ? `${run.shotPre ? 'Shooting the preload' : `${run.shotChain.name}: shooting`} (${n})` : `${run.shotChain.name}: nothing to shoot, the robot is empty.`, n ? 'info' : 'warn', 1300);
     }
     if (!robot.held.length) { run.shots = 0; run.wait = 0.3; return; }
-    const h = robot.h;
-    if (run.turret && rules.aimPoint) robot.h = headingTo(rules.aimPoint(robot));
-    let m;
-    try { m = rules.score(robot, false); } finally { robot.h = h; }
+    const m = turretDo(() => rules.score(robot, false), run.turret && !!rules.aimPoint);
     if (m) { toast(`${run.shotChain.name}: ${m}${run.turret || !rules.aimPoint || !/face|aim|turn/i.test(m) ? '' : ' (tick “Turret aims for me” if your robot has one)'}`, 'warn', 3500); run.shots = 0; run.wait = Math.min(run.wait, 0.3); return; }
     run.shots--; run.shotsFired++;
     if (!robot.held.length || !run.shots) { run.shots = 0; run.wait = 0.5; }
@@ -1188,7 +1198,7 @@ export function boot(season) {
   function updateAim() {
     const can = !!rules.aim && (robot.has('outtake') || robot.has('claw')) && !['path', 'build'].includes(state.mode) && !robot.frozen && !robot.estop
       && match.canDrive && match.period !== 'COUNTDOWN' && !state.autoByPath && !(state.challenge && state.challenge.done);
-    const a = can ? rules.aim(robot) : null;
+    const a = can ? turretDo(() => rules.aim(robot)) : null;
     touch.setReady(!!a && a.state === 'ready');
     touch.show('gate', !!rules.gateHint && rules.gateHint(robot) === undefined);
     aimBox.hidden = !a; aimDots.visible = false;
@@ -1303,7 +1313,7 @@ export function boot(season) {
     // a path that is blocked (e.g. pushing into the GATE or a wall) moves on after the stuck
     // time-out, like Pedro's path end timeout does on the real robot
     if (state.codeRun && !state.codeRun.paused && !(state.follower && state.follower.state === 'paused')) state.codeRun.clock += dt;
-    runCodeCommands(dt);
+    runCodeCommands(dt); turnTurret(dt);
     if (state.codeRun && !state.follower && !state.codeRun.paused) {
       state.codeRun.wait -= dt;
       if (state.codeRun.wait <= 0) {

@@ -34,6 +34,7 @@ export default {
   timing: { auto: 30, transition: 8, teleop: 120 },
   cues: [{ at: 60, label: 'FLOWER ownership unlocked — last 60 s' }, { at: 20, label: 'Final 20 seconds' }],
   capacity: 4,
+  shooter: true,
   facts: [
     'Field ~144 × 144 in, tiles ~24 in; red ALLIANCE AREA on the left from the audience; columns A–C are red\'s side, D–F blue\'s (9.2, 9.5, G304).',
     'HIVE Structure in the field centre: frame 49.46 in wide × 38.95 in deep, pivot axis 43.95 in above the tiles; a red and a blue HIVE, each with 2 CELLS ~18.8 in apart; CELL opening ~20 × 14 × 12 in (9.6).',
@@ -49,7 +50,8 @@ export default {
     'How many elements make a HIVE tip is NOT a number in the manual (it is a physical tip). The simulator tips a HIVE when its upward CELL holds 6 elements.',
     'FLOWER, LOADING ZONE and GARDEN positions were measured off the manual figures (Figure 9-2, 10-2), not from written coordinates.',
     'HIVE geometry (frame legs, cell shape, tilt angle) is simplified; the frame plane is treated as solid for driving.',
-    'The manual defines no launch zone; the simulator lets you launch from within 80 in of your HIVE while facing its upward CELL.',
+    'The manual defines no launch zone. The simulator lets you launch only from your own half of the field (red: the left half, blue: the right half), within 80 in of your HIVE and facing its upward CELL, because a shot from the far side would have to pass the other HIVE.',
+    'A shot that lands while the HIVE is still swinging bounces off and does not count (the manual warns that launching at a tipping HIVE may stop the TIP, 10.5.1).',
     'Start positions are practice positions that follow G304 (own side, touching the wall, outside the LOADING ZONE).',
   ],
   notSimulated: [
@@ -58,7 +60,7 @@ export default {
   ],
   controls: [
     'Intake (F): pick up POLLEN/NECTAR in front of the robot (max 4). Facing a FLOWER\'s bottom, take POLLEN out of the retrieval opening. In your LOADING ZONE the human player gives you NECTAR when it is unlocked.',
-    'Score (G): within 80 in of your HIVE and facing its upward CELL → launch one element into the CELL. In the last 60 s, close to a FLOWER and facing it → drop an element in from the top.',
+    'Score (G): on your own half, within 80 in of your HIVE and facing its upward CELL (a Turret does the facing) → launch one element into the CELL. In the last 60 s, close to a FLOWER and facing it → drop an element in from the top.',
     'Alt (H): drop an element on the floor (e.g. into your GARDEN).',
   ],
 
@@ -133,7 +135,8 @@ export default {
       const beam = new THREE.Mesh(new THREE.BoxGeometry(3, 2, CELL_SPACING + 12), kit.mat(0x333333));
       beam.position.y = -1; g.add(beam);
       kit.root.add(g);
-      hives[a] = { group: g, cells, up: a === 'red' ? 1 : 0, contents: [[], []], angle: 0 };
+      hives[a] = { group: g, cells, up: a === 'red' ? 1 : 0, contents: [[], []], angle: a === 'red' ? -0.38 : 0.38, vel: 0, swing: 0, spillIdx: null };
+      g.rotation.x = hives[a].angle;
     }
 
     function cellMouth(a, idx) {
@@ -153,7 +156,18 @@ export default {
       const hv = hives[a];
       const spillIdx = hv.up;
       hv.up = 1 - hv.up;
-      // contents of the cell that turns downward fall onto the field below it
+      hv.swing = 1.2;                         // seconds the HIVE is moving: shots that land now bounce off
+      hv.vel = (hv.up === 1 ? -1 : 1) * 1.5;  // a push to start the swing
+      hv.spillIdx = spillIdx;                 // that CELL empties when the HIVE passes the middle
+      st.tips[a]++;
+      st.nectarUnlocked[a]++;
+      ctx.pop(`HIVE TIP +20`);
+      ctx.sfx.unlock();
+    }
+
+    function spill(a) {
+      const hv = hives[a], spillIdx = hv.spillIdx; hv.spillIdx = null;
+      // contents of the cell that turned downward fall onto the field below it
       const spill = hv.contents[spillIdx].splice(0);
       const sz = spillIdx === 0 ? -1 : 1;
       for (const p of spill) {
@@ -162,11 +176,16 @@ export default {
         p.x = HIVE_X[a] + (Math.random() - 0.5) * 14; p.z = sz * (CELL_SPACING / 2 + 2 + Math.random() * 6); p.y = p.r;
         p.vx = (Math.random() - 0.5) * 20; p.vz = sz * (10 + Math.random() * 20);
       }
-      st.tips[a]++;
-      st.nectarUnlocked[a]++;
-      ctx.pop(`HIVE TIP +20`);
-      ctx.sfx.unlock();
     }
+
+    // a shot that cannot stay in the CELL drops to the field under the HIVE
+    function bounce(a, p) {
+      pieces.group.attach(p.mesh); p.locked = false; p.held = false;
+      p.x = HIVE_X[a] + (Math.random() - 0.5) * 10; p.z = (Math.random() - 0.5) * 30; p.y = p.r;
+      p.vx = (Math.random() - 0.5) * 30; p.vz = (Math.random() - 0.5) * 30;
+      p.mesh.position.set(p.x, p.y, p.z);
+    }
+    const ownHalf = (robot, a) => (a === 'red' ? robot.x < 0 : robot.x > 0);
 
     return {
       setup() {
@@ -192,10 +211,30 @@ export default {
       tick(dt) {
         for (const a of ['red', 'blue']) {
           const hv = hives[a]; if (!hv) continue;
+          // a damped swing that overshoots a little and settles on the damper, like a real tip
           const target = hv.up === 1 ? -0.38 : 0.38; // up cell rises
-          hv.angle += (target - hv.angle) * Math.min(1, dt * 4);
+          const h = Math.min(dt, 0.05);
+          hv.vel += ((target - hv.angle) * 38 - hv.vel * 5.5) * h;
+          hv.angle += hv.vel * h;
+          if (hv.spillIdx != null && Math.sign(hv.angle) === Math.sign(target)) spill(a);
+          hv.swing = Math.max(0, hv.swing - dt);
           hv.group.rotation.x = hv.angle;
         }
+      },
+
+      // for the SHOOT button, the status text and the dotted flight line
+      aim(robot) {
+        const a = own(), hv = hives[a], name = a.toUpperCase() + ' HIVE';
+        if (!robot.held.length) return { state: 'empty', text: 'Nothing to launch: pick up POLLEN or NECTAR' };
+        if (!ownHalf(robot, a)) return { state: 'zone', text: `Go to your own half (${a === 'red' ? 'left' : 'right'} of the centre line)` };
+        const [mx, my, mz] = cellMouth(a, hv.up), d = dist(robot, mx, mz);
+        if (d > 80) return { state: 'zone', text: `Get within 80 in of the ${name} (${Math.round(d)} in now)` };
+        const from = [robot.x, 16, robot.z], to = [mx, my + 4, mz];
+        const arc = t => [0, 1, 2].map(i => from[i] + (to[i] - from[i]) * t + (i === 1 ? Math.sin(Math.PI * t) * 22 : 0));
+        const e = angleTo(robot, mx, mz);
+        if (e > 0.3) return { state: 'aim', text: `Face the ${name}'s upward CELL (${Math.round(e * 180 / Math.PI)}° off)`, arc };
+        if (hv.swing > 0) return { state: 'aim', text: `Wait: the ${name} is still swinging`, arc };
+        return { state: 'ready', text: `Ready · ${Math.round(d)} in to the ${name}`, arc };
       },
 
       // where a turret would point (used by Run my code)
@@ -248,12 +287,14 @@ export default {
         }
         const hv = hives[a];
         const [mx, , mz] = cellMouth(a, hv.up);
+        if (!ownHalf(robot, a)) return `Launch from your own half (${a === 'red' ? 'left' : 'right'} of the centre line): from the far side the shot would hit the other HIVE.`;
         if (dist(robot, mx, mz) > 80) return 'Get within 80 in of your HIVE to launch (simulator rule).';
         if (angleTo(robot, mx, mz) > 0.3) return `Face your ${a.toUpperCase()} HIVE's upward CELL to launch.`;
         const p = takeHeld(robot);
         const period = match.scorePeriod;
         const cellIdx = hv.up;
         pieces.flyTo(p, [mx, PIVOT_Y + 8, mz], { dur: 0.5 + dist(robot, mx, mz) / 250, arc: 22, done: () => {
+          if (hv.up !== cellIdx || hv.swing > 0) { bounce(a, p); ctx.pop('Bounced off the moving HIVE'); return; }
           p.locked = true;
           hv.contents[cellIdx].push(p); layoutCell(a, cellIdx);
           if (hv.up === cellIdx && hv.contents[cellIdx].length >= TIP_AT) { tip(a); match.add('HIVE TIP', 20, period); }

@@ -238,10 +238,10 @@ export class Robot {
       body.add(m); this.attachMesh = m;
     }
     // launcher: lime flywheel and a raised barrel on top of the towers
-    this.muzzle = this.barrel = this.flywheel = null;
+    this.muzzle = this.barrel = this.flywheel = this.turretBase = null; this.turretYaw = 0;
     if (this.shooter && c.outtake) {
       const sh = new THREE.Group();
-      sh.position.set(0, Math.max(deckY + 8, deckY + towerH - 1), L * 0.2 - 2); body.add(sh);
+      sh.position.set(0, Math.max(deckY + 8, deckY + towerH - 1), L * 0.2 - 2); body.add(sh); this.turretBase = sh;
       const fly = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 1.6, 14), acc);
       fly.rotation.z = Math.PI / 2; fly.position.set(0, -0.6, 2.4); sh.add(fly); this.flywheel = fly;
       for (const sx of [-1, 1]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.5, 4.5, 6), metal); s.position.set(sx * 3.3, 0, 0.8); sh.add(s); }
@@ -357,6 +357,7 @@ export class Robot {
     this.group.rotation.y = this.h;
     if (this.wheels) this.wheels.forEach((w, i) => { w.rotation.x = this.wheelAngles[i]; });
     if (this.intakeRoller && this.intakeOn) this.intakeRoller.rotation.x += dt * 20;
+    if (this.turretBase) this.turretBase.rotation.y = this.turretYaw;
     if (this.barrel) {
       this.fireT = Math.max(0, this.fireT - dt);
       this.barrel.position.set(0, -this.fireT * 2, this.fireT * 5); // recoil
