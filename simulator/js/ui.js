@@ -38,17 +38,23 @@ export function modal(title, bodyEl, { onClose, wide = false } = {}) {
 
 /* ---------------- Settings ---------------- */
 
-export function openSettings({ keyboard, gamepads, onChange } = {}) {
+// section 'general' (default): graphics, sound and the rest. section 'controls': keyboard, controller,
+// turning and (when given) a help tab. help() returns the help tab's content.
+export function openSettings({ keyboard, gamepads, onChange, section = 'general', onControls, help } = {}) {
   let s = loadSettings();
-  const body = el('<div class="settings"></div>');
+  const ctl = section === 'controls';
+  const body = el(`<div class="settings${ctl ? ' controls-edit' : ''}"></div>`);
+  const first = ctl ? 'keys' : 'general';
+  // after a change, render again and stay on the same tab
+  const again = tab => { render(); body.querySelector(`[data-tab="${tab}"]`).click(); };
   const save = () => { saveSettings(s); onChange && onChange(s); };
 
   const render = () => {
     body.innerHTML = `
       <div class="tabs" role="tablist">
-        <button data-tab="general" class="on">General</button><button data-tab="keys">Keyboard</button><button data-tab="pad">Gamepad</button>
+        ${ctl ? `<button data-tab="keys" class="on">Keyboard</button><button data-tab="pad">Controller</button><button data-tab="turn">Turning</button>${help ? '<button data-tab="help">Help</button>' : ''}` : '<button data-tab="general" class="on">General</button>'}
       </div>
-      <section data-pane="general">
+      <section data-pane="general"${ctl ? ' hidden' : ''}>
         <label>Graphics quality <select name="graphics"><option value="low">Low (phones: no shadows or effects)</option><option value="medium">Medium</option><option value="high">High (soft shadows, reflections)</option></select></label>
         <label class="chk"><input type="checkbox" name="shadows"> Shadows</label>
         <label class="chk"><input type="checkbox" name="performance"> Performance mode <small>(lower resolution, no shadows, 30 fps cap)</small></label>
@@ -59,10 +65,11 @@ export function openSettings({ keyboard, gamepads, onChange } = {}) {
         <label>Touch joysticks <select name="touch"><option value="auto">Automatic</option><option value="on">Always show</option><option value="off">Hide</option></select></label>
         <label class="chk"><input type="checkbox" name="sound"> Sound</label>
         <label>Volume <input type="range" name="volume" min="0" max="1" step="0.05"><output></output></label>
+        <div class="row"><button type="button" data-act="controls" class="primary">Change controls (keys, controller, turning)</button></div>
         <div class="row"><button type="button" data-act="fullscreen">Toggle fullscreen</button><button type="button" data-act="reset-all" class="ghost">Reset all settings</button></div>
         <p class="hint">Settings are saved in this browser only (LocalStorage).</p>
       </section>
-      <section data-pane="keys" hidden>
+      <section data-pane="keys"${ctl ? '' : ' hidden'}>
         <p class="hint">Click a key box, then press the new key. Esc cancels. Each action can have two keys.</p>
         <table class="map">${Object.keys(DEFAULT_KEYS).map(a => `<tr><th>${KEY_LABELS[a]}</th>${[0, 1].map(i => `<td><button type="button" class="keycap" data-key="${a}" data-i="${i}">${keyName(s.keys[a][i])}</button></td>`).join('')}</tr>`).join('')}</table>
         <button type="button" data-act="reset-keys" class="ghost">Reset keyboard to defaults</button>
@@ -80,7 +87,7 @@ export function openSettings({ keyboard, gamepads, onChange } = {}) {
         <div class="row wrap"><button type="button" data-act="calib">Calibrate sticks</button><span class="small calib-info">${(s.pad.calib || []).some(v => v) ? 'Calibrated: ' + s.pad.calib.map(v => (+v).toFixed(2)).join(' / ') : 'Not calibrated (no stick drift correction).'}</span></div>
         <h3>Axes</h3>
         <table class="map">
-          ${['moveX', 'moveY', 'rot'].map(a => `<tr><th>${{ moveX: 'Left stick X · strafe', moveY: 'Left stick Y · drive', rot: 'Right stick X · rotate' }[a]}</th><td><select data-axis="${a}">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<option value="${i}">Axis ${i}</option>`).join('')}</select></td></tr>`).join('')}
+          ${['moveX', 'moveY', 'rot'].map(a => `<tr><th>${{ moveX: 'Left stick X · strafe', moveY: 'Left stick Y · drive', rot: 'Right stick X · rotate' }[a]}</th><td><select data-axis="${a}"><option value="-1">None</option>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<option value="${i}">Axis ${i}</option>`).join('')}</select></td></tr>`).join('')}
         </table>
         <h3>Buttons</h3>
         <p class="small">Click a box, then press the button on the controller. Mechanism controls only act if your robot (Robot setup) has that mechanism. Menus are always navigated with the D-pad / left stick, A to confirm and B to go back.</p>
@@ -88,14 +95,34 @@ export function openSettings({ keyboard, gamepads, onChange } = {}) {
           ${Object.keys(DEFAULT_PAD.buttons).map(b => `<tr><th>${PAD_BUTTON_LABELS[b]}</th><td><button type="button" class="keycap" data-pad="${b}">${buttonName(currentKind(gamepads), s.pad.buttons[b])}</button></td><td><button type="button" class="ghost sm" data-unpad="${b}" title="Unassign">✕</button></td></tr>`).join('')}
         </table>
         <div class="row"><button type="button" data-act="pad-test">Open controller test screen</button><button type="button" data-act="reset-pad" class="ghost">Reset gamepad to defaults</button></div>
-      </section>`;
+      </section>
+      <section data-pane="turn" hidden>
+        <p class="hint">How the robot turns, for the keyboard, the controller and the phone joystick.</p>
+        <label>Turn with (controller) <select data-turnwith>
+          <option value="right">Right stick (default)</option>
+          <option value="left">Left stick turns, right strafes</option>
+          <option value="buttons">Only the turn buttons below</option>
+          <option value="custom">Custom axis (set in Controller)</option></select></label>
+        <table class="map">
+          ${['turnLeft', 'turnRight'].map(b => `<tr><th>${b === 'turnLeft' ? 'Turn left (hold)' : 'Turn right (hold)'}</th><td><button type="button" class="keycap" data-pad="${b}" data-back-tab="turn">${buttonName(currentKind(gamepads), s.pad.buttons[b])}</button></td><td><button type="button" class="ghost sm" data-unpad="${b}" data-back-tab="turn" title="Unassign">✕</button></td></tr>`).join('')}
+          <tr><th>Keyboard turn left</th><td colspan="2">${keyName(s.keys.rotL[0])}${s.keys.rotL[1] ? ' / ' + keyName(s.keys.rotL[1]) : ''} <small>(change in Keyboard)</small></td></tr>
+          <tr><th>Keyboard turn right</th><td colspan="2">${keyName(s.keys.rotR[0])}${s.keys.rotR[1] ? ' / ' + keyName(s.keys.rotR[1]) : ''} <small>(change in Keyboard)</small></td></tr>
+        </table>
+        <p class="small">Turn buttons work with any controller button, for example LB and RB. A button used for turning stops doing its old job.</p>
+        <label>Turn speed <input type="range" name="turnSpeed" min="0.3" max="1" step="0.05"><output></output></label>
+        <label>Turn response <select name="turnCurve"><option value="linear">Straight (stick position = turn speed)</option><option value="smooth">Smooth (slow small turns, for aiming)</option></select></label>
+        <label class="chk"><input type="checkbox" name="pad.invertR"> Invert turning (controller)</label>
+        <button type="button" data-act="reset-turn" class="ghost">Reset turning to defaults</button>
+      </section>
+      ${help ? '<section data-pane="help" hidden></section>' : ''}`;
+    if (help) body.querySelector('[data-pane="help"]').appendChild(help());
     // values
     body.querySelectorAll('[name]').forEach(inp => {
       const path = inp.name.split('.');
       const v = path.length === 2 ? s[path[0]][path[1]] : s[path[0]];
       if (inp.type === 'checkbox') inp.checked = !!v; else inp.value = v;
       const out = inp.parentElement.querySelector('output');
-      const show = () => { if (out) out.textContent = inp.name === 'volume' ? Math.round(inp.value * 100) + '%' : (+inp.value).toFixed(2); };
+      const show = () => { if (out) out.textContent = inp.name === 'volume' || inp.name === 'turnSpeed' ? Math.round(inp.value * 100) + '%' : (+inp.value).toFixed(2); };
       show();
       inp.addEventListener('input', () => {
         const val = inp.type === 'checkbox' ? inp.checked : inp.type === 'range' ? +inp.value : inp.value;
@@ -107,6 +134,22 @@ export function openSettings({ keyboard, gamepads, onChange } = {}) {
       sel.value = s.pad.axes[sel.dataset.axis];
       sel.onchange = () => { s.pad.axes[sel.dataset.axis] = +sel.value; save(); };
     });
+    // "Turn with" sets the stick axes; anything else shows as custom
+    const tw = body.querySelector('[data-turnwith]'), ax = s.pad.axes;
+    tw.value = ax.rot === 2 && ax.moveX === 0 ? 'right' : ax.rot === 0 && ax.moveX === 2 ? 'left' : ax.rot < 0 ? 'buttons' : 'custom';
+    tw.onchange = () => {
+      if (tw.value === 'right') Object.assign(ax, { moveX: 0, rot: 2 });
+      else if (tw.value === 'left') Object.assign(ax, { moveX: 2, rot: 0 });
+      else if (tw.value === 'buttons') { ax.rot = -1; if (ax.moveX < 0) ax.moveX = 0; }
+      save(); again('turn');
+    };
+    body.querySelector('[data-act="reset-turn"]').onclick = () => {
+      Object.assign(s.pad.axes, { moveX: DEFAULT_PAD.axes.moveX, rot: DEFAULT_PAD.axes.rot });
+      s.pad.buttons.turnLeft = -1; s.pad.buttons.turnRight = -1; s.pad.invertR = false; s.turnSpeed = 1; s.turnCurve = 'linear';
+      save(); again('turn');
+    };
+    const ctlBtn = body.querySelector('[data-act="controls"]');
+    ctlBtn.onclick = () => { if (onControls) { body.closest('.modal-back').querySelector('.x').click(); onControls(); } else openSettings({ keyboard, gamepads, onChange, section: 'controls' }); };
     body.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
       body.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
       body.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
@@ -134,18 +177,18 @@ export function openSettings({ keyboard, gamepads, onChange } = {}) {
       gamepads.captureNextButton(i => {
         // one button = one action: unassign it from any other action
         for (const a of Object.keys(s.pad.buttons)) if (s.pad.buttons[a] === i) s.pad.buttons[a] = -1;
-        s.pad.buttons[btn.dataset.pad] = i; save(); render(); body.querySelector('[data-tab="pad"]').click();
+        s.pad.buttons[btn.dataset.pad] = i; save(); again(btn.dataset.backTab || 'pad');
       });
     });
-    body.querySelectorAll('[data-unpad]').forEach(btn => btn.onclick = () => { s.pad.buttons[btn.dataset.unpad] = -1; save(); render(); body.querySelector('[data-tab="pad"]').click(); });
+    body.querySelectorAll('[data-unpad]').forEach(btn => btn.onclick = () => { s.pad.buttons[btn.dataset.unpad] = -1; save(); again(btn.dataset.backTab || 'pad'); });
     body.querySelector('[data-act="calib"]').onclick = () => {
       if (!gamepads || !gamepads.active()) { toast('Connect a gamepad and press any button on it first.', 'warn'); return; }
       toast('Hands off the sticks…', 'info', 1200);
       setTimeout(() => { const c = gamepads.calibrate(); if (!c) return; s.pad.calib = c; save(); render(); body.querySelector('[data-tab="pad"]').click(); toast('Sticks calibrated.', 'ok'); }, 1200);
     };
-    body.querySelector('[data-act="reset-keys"]').onclick = () => { s.keys = JSON.parse(JSON.stringify(DEFAULT_KEYS)); save(); render(); body.querySelector('[data-tab="keys"]').click(); };
-    body.querySelector('[data-act="reset-pad"]').onclick = () => { s.pad = JSON.parse(JSON.stringify(DEFAULT_PAD)); save(); render(); body.querySelector('[data-tab="pad"]').click(); };
-    body.querySelector('[data-act="reset-all"]').onclick = () => { if (confirm('Reset all simulator settings to defaults?')) { const name = s.playerName; s = loadSettingsDefaults(); s.playerName = name; save(); render(); } };
+    body.querySelector('[data-act="reset-keys"]').onclick = () => { s.keys = JSON.parse(JSON.stringify(DEFAULT_KEYS)); save(); again('keys'); };
+    body.querySelector('[data-act="reset-pad"]').onclick = () => { s.pad = JSON.parse(JSON.stringify(DEFAULT_PAD)); save(); again('pad'); };
+    body.querySelector('[data-act="reset-all"]').onclick = () => { if (confirm('Reset all simulator settings to defaults?')) { const name = s.playerName; s = loadSettingsDefaults(); s.playerName = name; save(); again(first); } };
     body.querySelector('[data-act="fullscreen"]').onclick = toggleFullscreen;
     body.querySelector('[data-act="pad-test"]').onclick = () => openPadTest(gamepads);
     const ps = body.querySelector('.pad-status');
@@ -161,7 +204,7 @@ export function openSettings({ keyboard, gamepads, onChange } = {}) {
     bindPadPicture(body, () => s, save, gamepads);
   };
   render();
-  return modal('Settings', body, { wide: true });
+  return modal(ctl ? 'Controls' : 'Settings', body, { wide: true });
 }
 
 /* ---------------- Controller picture (Gamepad tab) ---------------- */
@@ -170,7 +213,7 @@ const PAD_SHORT = {
   interact: 'Interact', back: 'Back', mechanism: 'Use mechanism', camera: 'Camera', prevMech: 'Prev. mechanism',
   nextMech: 'Next mechanism', boost: 'Boost', reverse: 'Reverse / brake', accel: 'Accelerate', estop: 'Emergency stop',
   pause: 'Pause menu', reset: 'Reset robot', mechUp: 'Mechanism up', mechDown: 'Mechanism down', gate: 'Open GATE',
-  intake: 'Intake', score: 'Score', scoreAlt: 'Score (alt)', claw: 'Claw', attachment: 'Attachment', stop: 'Stop / brake',
+  turnLeft: 'Turn left', turnRight: 'Turn right', intake: 'Intake', score: 'Score', scoreAlt: 'Score (alt)', claw: 'Claw', attachment: 'Attachment', stop: 'Stop / brake',
 };
 // standard-mapping button positions on the drawing (x, y, shape)
 const PAD_SPOTS = {

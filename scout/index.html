@@ -130,10 +130,11 @@
         <div class="f">Alliance<div class="chips" id="aAll"><button type="button" data-v="red" class="red">Red</button><button type="button" data-v="blue" class="blue">Blue</button></div></div>
       </div>
       <div id="aCode" hidden>
-        <label class="f">Pedro Pathing or Road Runner code (Java)<textarea class="in code" id="aSrc" rows="7" spellcheck="false" placeholder="Paste the auto's path code here"></textarea></label>
+        <label class="f">Pedro Pathing or Road Runner code (Java)<textarea class="in code" id="aSrc" rows="7" spellcheck="false" placeholder="Paste the auto's path code here, or a Pedro Visualizer .pp file"></textarea></label>
         <div class="row wrap">
           <button class="pri" id="aRead">Read code</button>
-          <label class="ghost file">Add .java files<input type="file" id="aFile" accept=".java,.kt,.txt" multiple hidden></label>
+          <button class="ghost" id="aSim">Run in the simulator</button>
+          <label class="ghost file">Add .java files<input type="file" id="aFile" accept=".java,.kt,.txt,.pp" multiple hidden></label>
           <label class="f inline" id="aRotRow" hidden>Road Runner axes<select class="in" id="aRot"><option value="0">0° (same as Pedro)</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
         </div>
       </div>
@@ -199,14 +200,14 @@
       <h3><i>⬢</i>Our autos</h3>
       <div class="chips wrap" id="uAutos"></div>
       <div class="fieldwrap"><canvas id="uField" aria-label="Our auto on the BIOBUZZ field"></canvas></div>
-      <div class="row wrap"><button class="pri" id="uPlay">▶ Run our auto</button><span class="mut" id="uTime"></span></div>
+      <div class="row wrap"><button class="pri" id="uPlay">▶ Run our auto</button><button class="ghost" id="uSim">Run in the simulator</button><span class="mut" id="uTime"></span></div>
       <p class="mut" id="uNote"></p>
       <div id="uSlot" class="slotbox" hidden>
         <h4>Code for <span id="uSlotName"></span></h4>
         <textarea class="in code" id="uSrc" rows="7" spellcheck="false" placeholder="Paste the Pedro Pathing or Road Runner code for this auto"></textarea>
         <div class="row wrap">
           <button class="pri" id="uSlotSave">Save this auto</button>
-          <label class="ghost filebtn">Load .java file<input type="file" id="uFile" accept=".java,.kt,.txt" multiple hidden></label>
+          <label class="ghost filebtn">Load .java file<input type="file" id="uFile" accept=".java,.kt,.txt,.pp" multiple hidden></label>
           <label class="f inline">Road Runner axes<select class="in" id="uRot"></select></label>
           <button class="ghost bad" id="uSlotDel">Remove</button>
         </div>

@@ -394,12 +394,12 @@ export function boot(season) {
   app.querySelector('[data-act="reset"]').onclick = () => resetRobotOnly();
   app.querySelector('[data-act="pause"]').onclick = () => togglePause();
 
-  function openSettingsModal() {
+  function openSettingsModal(opts = {}) {
     keyboard.enabled = false;
-    const m = openSettings({ keyboard, gamepads });
+    const m = openSettings({ keyboard, gamepads, onControls: () => openControls(), ...opts });
     const old = m.root.querySelector('.x').onclick;
     m.root.querySelector('.x').onclick = () => { keyboard.enabled = true; old(); };
-    const obs = new MutationObserver(() => { if (!document.body.contains(m.root)) { keyboard.enabled = true; obs.disconnect(); } });
+    const obs = new MutationObserver(() => { if (!document.body.contains(m.root)) { if (!document.querySelector('.modal-back .settings')) keyboard.enabled = true; obs.disconnect(); } });
     obs.observe(document.body, { childList: true });
   }
 
@@ -474,12 +474,14 @@ export function boot(season) {
     location.href = `${id}.html?mode=${encodeURIComponent(state.view)}&alliance=${encodeURIComponent(state.alliance)}`;
   }
 
+  // Controls: change keys, controller buttons and turning here; the Help tab is the cheat sheet
   function openControls() {
-    const k = settings.keys;
-    const caps = a => (k[a] || []).map(c => `<kbd>${esc(keyName(c))}</kbd>`).join('') || '<span class="small">not set</span>';
-    const row = (label, ...acts) => `<div class="ctl-row"><span>${label}</span><span>${acts.map(caps).join('<i>/</i>')}</span></div>`;
-    const group = (title, rows) => `<section class="ctl-card"><h3>${title}</h3>${rows.join('')}</section>`;
-    modal('Controls', el(`<div class="ctl">
+    const help = () => {
+      const k = settings.keys;
+      const caps = a => (k[a] || []).map(c => `<kbd>${esc(keyName(c))}</kbd>`).join('') || '<span class="small">not set</span>';
+      const row = (label, ...acts) => `<div class="ctl-row"><span>${label}</span><span>${acts.map(caps).join('<i>/</i>')}</span></div>`;
+      const group = (title, rows) => `<section class="ctl-card"><h3>${title}</h3>${rows.join('')}</section>`;
+      return el(`<div class="ctl">
       <div class="ctl-grid">
         ${group('Drive', [row('Forward / back', 'forward', 'back'), row('Strafe', 'left', 'right'), row('Turn', 'rotL', 'rotR'), row('Boost (hold)', 'boost'), row('Stop', 'stop')])}
         ${group('Play', [row('Intake', 'intake'), row('Score / shoot', 'score'), row('Second score', 'scoreAlt'), row('Interact', 'interact'), ...(rules.openGate ? [row('Open GATE', 'gate')] : [])])}
@@ -487,11 +489,12 @@ export function boot(season) {
         ${group('Game', [row('Camera', 'camera'), row('Reset robot', 'reset'), row('Pause menu', 'pause'), row('Emergency stop', 'estop')])}
       </div>
       <div class="ctl-grid two">
-        <section class="ctl-card"><h3>Controller</h3><p class="small">Left stick move · right stick turn · RT faster · LT slow / reverse · A interact · B back · X use mechanism · Y camera · LB previous mechanism · RB boost · D-pad moves the selected mechanism · View emergency stop.</p></section>
+        <section class="ctl-card"><h3>Controller (default)</h3><p class="small">Left stick move · right stick turn · RT faster · LT slow / reverse · A interact · B back · X use mechanism · Y camera · LB previous mechanism · RB boost · D-pad moves the selected mechanism · View emergency stop.</p></section>
         <section class="ctl-card"><h3>Phone</h3><p class="small">Left joystick moves, right joystick turns. The buttons on the screen intake, score and shoot. Turn the phone sideways for the biggest field.</p></section>
       </div>
-      <section class="ctl-card"><h3>${esc(season.name)}</h3><ul class="small">${season.controls.map(c => `<li>${esc(c)}</li>`).join('')}</ul></section>
-      <p class="small">Change keys and buttons in Settings.</p></div>`), { wide: true });
+      <section class="ctl-card"><h3>${esc(season.name)}</h3><ul class="small">${season.controls.map(c => `<li>${esc(c)}</li>`).join('')}</ul></section></div>`);
+    };
+    openSettingsModal({ section: 'controls', help });
   }
 
   /* ---------- modes ---------- */
@@ -1285,6 +1288,12 @@ export function boot(season) {
     return gamepads.poll({ menu: !!top && !top.classList.contains('padtest-back') });
   }
 
+  // Turning settings (Controls > Turning): a curve for fine aiming, then a top turn speed
+  function shapeTurn(v) {
+    if (settings.turnCurve === 'smooth') v = Math.sign(v) * v * v;
+    return v * Math.max(0.3, Math.min(1, settings.turnSpeed ?? 1));
+  }
+
   function mergeInput() {
     const blocked = menuOpen();
     const k = blocked ? { fwd: 0, strafe: 0, turn: 0, boost: false, brake: false } : keyboard.axes(settings.sensitivity);
@@ -1305,7 +1314,7 @@ export function boot(season) {
     return {
       fwd: sum(k.fwd, g ? g.fwd : 0, t.fwd * settings.sensitivity),
       strafe: sum(k.strafe, g ? g.strafe : 0, t.strafe * settings.sensitivity),
-      turn: sum(k.turn, g ? g.turn : 0, t.turn * settings.sensitivity),
+      turn: shapeTurn(sum(k.turn, g ? g.turn : 0, t.turn * settings.sensitivity)),
       boost: k.boost || !!(g && g.boost),
       brake: k.brake || !!(g && g.brake) || t.brake,
     };

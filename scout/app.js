@@ -384,6 +384,19 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     pd = { ...blankPit(), quick: pd.quick }; selAuto = 0; savePDraft(); renderPit(); scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  /* Run any auto code in the 3D simulator: it opens BIOBUZZ "Run my code" with this code.
+     The simulator keeps one code box per season on this device, so it asks before replacing it. */
+  function runInSim(code, rrRot, alliance) {
+    code = String(code || '').trim();
+    if (!code) { toast('Paste the auto code first', true); return; }
+    const K = 'gforce-sim:pathcode:biobuzz';
+    let old = ''; try { old = JSON.parse(localStorage.getItem(K) || '""') || ''; } catch { }
+    if (old.trim() && old.trim() !== code && !confirm('This replaces the code in the simulator\'s Run my code box on this device. Go on?')) return;
+    try { localStorage.setItem(K, JSON.stringify(code)); localStorage.setItem('gforce-sim:rrrot:biobuzz', JSON.stringify(rrRot || 0)); }
+    catch { toast('Could not hand the code to the simulator (storage is full or blocked)', true); return; }
+    window.open(`../simulator/seasons/biobuzz.html?mode=code&alliance=${alliance === 'blue' ? 'blue' : 'red'}`, '_blank');
+  }
+
   /* ---------- auto map ---------- */
   pitView = fieldView($('#pField'), { editable: true });
   pitView.onChange = () => { savePDraft(); autoInfo(); };
@@ -435,6 +448,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   $('#aWipe').onclick = () => { const a = cur(); if (a.pts && a.pts.length && confirm('Remove all points of this auto?')) { a.pts = []; savePDraft(); pitView.refresh(); autoInfo(); } };
   $('#aRead').onclick = () => { const a = cur(); a.code = $('#aSrc').value; a.rrRot = +$('#aRot').value; savePDraft(); pitView.refresh(); autoInfo(); };
   $('#aRot').onchange = () => $('#aRead').click();
+  $('#aSim').onclick = () => runInSim($('#aSrc').value, +$('#aRot').value, cur().alliance);
   $('#aFile').onchange = async e => {
     const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return;
     const txt = (await Promise.all(fs.map(f => f.text()))).join('\n\n');
@@ -620,6 +634,12 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     $('#uSrc').blur(); renderUs();
   }
   $('#uSlotSave').onclick = () => saveSlot(false);
+  $('#uSim').onclick = () => {
+    const it = uItems[uSel] || {}, typed = !$('#uSlot').hidden && $('#uSrc').value.trim();
+    const code = typed || (it.auto && it.auto.kind === 'code' ? it.auto.code : '');
+    if (!code) { toast(it.auto ? 'This auto was drawn, not pasted as code' : 'Paste the auto code first', true); return; }
+    runInSim(code, typed ? +$('#uRot').value : it.auto.rrRot || 0, (it.slot && it.slot.al) || (it.auto && it.auto.alliance) || 'red');
+  };
   $('#uSlotDel').onclick = () => saveSlot(true);
   $('#uFile').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; $('#uSrc').value = (await Promise.all(fs.map(f => f.text()))).join('\n\n'); $('#uSrc').oninput(); };
 

@@ -138,6 +138,7 @@ const DIALOGS = {
   // the robot select screen needs three.js: loaded only when it is opened (the plain editor if that fails)
   robot: () => import('./robot-select.js').then(m => m.openRobotSelect({ shooter: ['biobuzz', 'decode'].includes(current) })).catch(() => openRobotEditor({ season: seasonById(current), onApply: () => {} })),
   settings: () => openSettings({ keyboard, gamepads }),
+  controls: () => openSettings({ keyboard, gamepads, section: 'controls' }),
 };
 function show(name) {
   if (DIALOGS[name]) return DIALOGS[name]();

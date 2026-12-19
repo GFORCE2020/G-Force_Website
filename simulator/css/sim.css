@@ -493,3 +493,5 @@ body:not(.menu-page) .toasts { bottom: auto; top: 170px; width: max-content; max
 .ctl-row > span:last-child { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; align-items: center; }
 .ctl-row i { color: var(--mute); font-style: normal; }
 .ctl kbd { display: inline-block; min-width: 24px; padding: 2px 7px; border-radius: 7px; background: #0d0d0c; border: 1px solid #3a3a36; border-bottom-width: 3px; font: 600 .74rem ui-monospace, Consolas, monospace; text-align: center; color: var(--text); }
+/* controls screen */
+.controls-edit .tabs { flex-wrap: wrap; }

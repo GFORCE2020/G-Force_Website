@@ -25,7 +25,7 @@ export function buttonName(kind, i) {
 }
 
 // Actions that are held (read every frame) rather than fired once on press.
-const HELD = ['boost', 'stop', 'accel', 'reverse', 'mechUp', 'mechDown'];
+const HELD = ['boost', 'stop', 'accel', 'reverse', 'mechUp', 'mechDown', 'turnLeft', 'turnRight'];
 const NEUTRAL_STICK = 0.3, NEUTRAL_TRIGGER = 0.15;
 
 export class GamepadManager {
@@ -110,6 +110,8 @@ export class GamepadManager {
     const val = i => (i != null && i >= 0 && bt[i] ? bt[i].value || (bt[i].pressed ? 1 : 0) : 0);
     const pressed = i => (i != null && i >= 0 && bt[i] ? !!(bt[i].pressed || bt[i].value > 0.5) : false);
     const trig = i => GamepadManager.shape1(val(i), cfg.triggerDeadzone ?? 0.06, cfg.triggerSensitivity ?? 1);
+    // custom turn buttons (hold), added to the turn stick
+    rot = Math.max(-1, Math.min(1, rot + trig(cfg.buttons.turnRight) - trig(cfg.buttons.turnLeft)));
     return { mx, my, rot, accel: trig(cfg.buttons.accel), reverse: trig(cfg.buttons.reverse), pressed, val, rawAxes: Array.from(ax), rawButtons: bt.map(b => b.value) };
   }
 
