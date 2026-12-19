@@ -188,6 +188,15 @@ export class FieldKit {
       const foot = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 1, d + 0.6), railMat);
       foot.position.set(x, 0.2, z); this.root.add(foot);
     }
+    // aluminium posts every 24 in along the walls, and a dark venue mat round the field
+    const posts = [];
+    for (let i = -3; i <= 3; i++) { const v = i * 24; posts.push([v, -H - T / 2], [v, H + T / 2], [-H - T / 2, v], [H + T / 2, v]); }
+    const postMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, 12, 1.4), railMat, posts.length);
+    const mtx = new THREE.Matrix4();
+    posts.forEach(([x, z], i) => postMesh.setMatrixAt(i, mtx.makeTranslation(x, 6, z)));
+    postMesh.castShadow = true; this.root.add(postMesh);
+    const mat = new THREE.Mesh(new THREE.RingGeometry(H * 1.45, H * 2.1, 4, 1), new THREE.MeshStandardMaterial({ color: 0x151516, roughness: 1 }));
+    mat.rotation.x = -Math.PI / 2; mat.rotation.z = Math.PI / 4; mat.position.y = -0.58; mat.receiveShadow = true; this.root.add(mat);
     // alliance areas outside the left/right walls
     const area = (side, color) => {
       const sx = side === 'left' ? -1 : 1;
@@ -301,6 +310,19 @@ export class FieldKit {
 /* ---------------- Game piece meshes ---------------- */
 
 const pieceGeoCache = new Map();
+const pieceMatCache = new Map();
+let seamTex = null;
+// a light ball texture: a moulding seam and a few dimples, tinted by the material colour
+function seamTexture() {
+  if (seamTex) return seamTex;
+  const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 64);
+  x.fillStyle = 'rgba(0,0,0,0.18)'; x.fillRect(0, 30, 128, 4);
+  for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(0,0,0,0.07)'; x.beginPath(); x.arc((i * 37) % 128, 6 + ((i * 53) % 52), 2.2, 0, Math.PI * 2); x.fill(); }
+  seamTex = new THREE.CanvasTexture(c); seamTex.colorSpace = THREE.SRGBColorSpace;
+  return seamTex;
+}
 export function pieceMesh(kind, color) {
   let geo;
   const key = kind;
@@ -311,7 +333,11 @@ export function pieceMesh(kind, color) {
     pieceGeoCache.set(key, geo);
   }
   geo = pieceGeoCache.get(key);
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.55 }));
+  const mk = kind + ':' + color;
+  if (!pieceMatCache.has(mk)) pieceMatCache.set(mk, kind.startsWith('ball')
+    ? new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.02, map: seamTexture() })
+    : new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.05 }));
+  const m = new THREE.Mesh(geo, pieceMatCache.get(mk));
   m.castShadow = true;
   return m;
 }

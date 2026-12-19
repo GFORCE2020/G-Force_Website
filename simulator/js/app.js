@@ -70,7 +70,8 @@ export function boot(season) {
     <main class="stage">
       <div class="view"></div>
       <div class="hud">
-        <div class="hud-top"><div class="period"></div><div class="clock"></div><div class="score"></div></div>
+        <div class="hud-top"><div class="score"></div><div class="hud-mid"><div class="clock"></div><div class="period"></div><i class="hud-prog" hidden><b></b></i></div><div class="hud-team"></div></div>
+        <div class="hud-count" hidden aria-live="assertive"></div>
         <div class="hud-left"></div>
         <div class="pops"></div>
         <div class="hud-banner" hidden></div>
@@ -422,12 +423,16 @@ export function boot(season) {
     state.paused = want;
     if (want) {
       robot.cmd = { fwd: 0, strafe: 0, turn: 0, brake: true };
+      const status = match.kind === 'match' && match.running ? `${match.period === 'COUNTDOWN' ? 'Starting' : match.period} · ${match.total} pts` : state.challenge ? state.challenge.def.name : { drive: 'Free drive', path: 'Paths', code: 'Run my code', build: 'Build field', challenges: 'Challenges', match: 'Match' }[state.view] || '';
       const b = el(`<div class="pause-menu">
-        <button data-p="resume" class="primary">Resume</button>
-        <button data-p="restart">Restart ${match.kind === 'match' ? 'match' : state.challenge ? 'challenge' : 'field'}</button>
-        <button data-p="robot">Robot setup</button>
-        <button data-p="controls">Controls</button>
-        <button data-p="settings">Settings</button>
+        <p class="pause-status">${esc(season.name)} · ${esc(status)} · ${esc(robot.config.name.replace(' (default)', ''))}</p>
+        <button data-p="resume" class="primary pause-resume">Resume</button>
+        <div class="pause-tiles">
+          <button data-p="restart"><b>Restart</b><small>${match.kind === 'match' ? 'Start the match again' : state.challenge ? 'Try the challenge again' : 'Reset the field'}</small></button>
+          <button data-p="robot"><b>Robot</b><small>Choose or change your robot</small></button>
+          <button data-p="controls"><b>Controls</b><small>Keys, controller and phone</small></button>
+          <button data-p="settings"><b>Settings</b><small>Graphics, sound, keys</small></button>
+        </div>
         <div class="pause-season"><label for="pause-season-sel">Season</label> <select id="pause-season-sel" data-p="season">${SEASONS.map(x => `<option value="${x.id}" ${x.id === season.id ? 'selected' : ''}>${esc(x.name)} · ${esc(x.year)}</option>`).join('')}</select>
           <button data-p="go-season" disabled>Switch</button></div>
         <details class="tuck"><summary>More</summary><div class="pause-more">
@@ -471,17 +476,22 @@ export function boot(season) {
 
   function openControls() {
     const k = settings.keys;
-    const kn = a => (k[a] || []).map(c => c.replace('Key', '').replace('Arrow', '')).join(' / ') || 'not set';
-    modal('Controls', el(`<div class="info"><table class="map">
-      <tr><th>Drive</th><td>${kn('forward')} · ${kn('back')}</td></tr><tr><th>Strafe</th><td>${kn('left')} · ${kn('right')}</td></tr>
-      <tr><th>Rotate</th><td>${kn('rotL')} · ${kn('rotR')}</td></tr><tr><th>Stop</th><td>${kn('stop')}</td></tr><tr><th>Boost</th><td>${kn('boost')} (hold)</td></tr>
-      <tr><th>Intake</th><td>${kn('intake')}</td></tr><tr><th>Score</th><td>${kn('score')}</td></tr><tr><th>Score (alternate)</th><td>${kn('scoreAlt')}</td></tr>
-      <tr><th>Reset</th><td>${kn('reset')}</td></tr><tr><th>Camera</th><td>${kn('camera')}</td></tr><tr><th>Pause</th><td>${kn('pause')}</td></tr>
-      <tr><th>Interact</th><td>${kn('interact')}</td></tr>${rules.openGate ? `<tr><th>Open GATE</th><td>${kn('gate')}</td>` : ''}</tr><tr><th>Mechanism</th><td>${kn('mechanism')} activate · ${kn('nextMech')} next · ${kn('prevMech')} previous</td></tr>
-      <tr><th>Lift</th><td>${kn('liftUp')} / ${kn('liftDown')}</td></tr><tr><th>Arm</th><td>${kn('armUp')} / ${kn('armDown')}</td></tr>
-      <tr><th>Claw</th><td>${kn('claw')}</td></tr><tr><th>Attachment</th><td>${kn('attachment')}</td></tr><tr><th>Emergency stop</th><td>${kn('estop')}</td></tr></table>
-      <p>Controller: left stick move · right stick rotate · RT accelerate · LT reverse/brake · A interact · B back · X activate mechanism · Y camera · LB previous mechanism · RB boost · D-pad up/down move the selected mechanism · View emergency stop · Start pause. Remap everything in Settings.</p>
-      <h3>${esc(season.name)}</h3><ul>${season.controls.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>`));
+    const caps = a => (k[a] || []).map(c => `<kbd>${esc(keyName(c))}</kbd>`).join('') || '<span class="small">not set</span>';
+    const row = (label, ...acts) => `<div class="ctl-row"><span>${label}</span><span>${acts.map(caps).join('<i>/</i>')}</span></div>`;
+    const group = (title, rows) => `<section class="ctl-card"><h3>${title}</h3>${rows.join('')}</section>`;
+    modal('Controls', el(`<div class="ctl">
+      <div class="ctl-grid">
+        ${group('Drive', [row('Forward / back', 'forward', 'back'), row('Strafe', 'left', 'right'), row('Turn', 'rotL', 'rotR'), row('Boost (hold)', 'boost'), row('Stop', 'stop')])}
+        ${group('Play', [row('Intake', 'intake'), row('Score / shoot', 'score'), row('Second score', 'scoreAlt'), row('Interact', 'interact'), ...(rules.openGate ? [row('Open GATE', 'gate')] : [])])}
+        ${group('Mechanisms', [row('Use / next / previous', 'mechanism', 'nextMech', 'prevMech'), row('Lift up / down', 'liftUp', 'liftDown'), row('Arm up / down', 'armUp', 'armDown'), row('Claw', 'claw'), row('Attachment', 'attachment')])}
+        ${group('Game', [row('Camera', 'camera'), row('Reset robot', 'reset'), row('Pause menu', 'pause'), row('Emergency stop', 'estop')])}
+      </div>
+      <div class="ctl-grid two">
+        <section class="ctl-card"><h3>Controller</h3><p class="small">Left stick move · right stick turn · RT faster · LT slow / reverse · A interact · B back · X use mechanism · Y camera · LB previous mechanism · RB boost · D-pad moves the selected mechanism · View emergency stop.</p></section>
+        <section class="ctl-card"><h3>Phone</h3><p class="small">Left joystick moves, right joystick turns. The buttons on the screen intake, score and shoot. Turn the phone sideways for the biggest field.</p></section>
+      </div>
+      <section class="ctl-card"><h3>${esc(season.name)}</h3><ul class="small">${season.controls.map(c => `<li>${esc(c)}</li>`).join('')}</ul></section>
+      <p class="small">Change keys and buttons in Settings.</p></div>`), { wide: true });
   }
 
   /* ---------- modes ---------- */
@@ -1190,6 +1200,16 @@ export function boot(season) {
   function updateHUD() {
     const per = $('.period', app), clock = $('.clock', app), sc = $('.score', app);
     const c = state.challenge;
+    // scoreboard extras: alliance and robot, the period's progress bar, and the big 3-2-1-GO
+    const team = $('.hud-team', app), prog = $('.hud-prog', app), big = $('.hud-count', app);
+    const teamTxt = state.mode === 'build' ? '' : `${state.alliance.toUpperCase()} · ${robot.config.name.replace(' (default)', '')}`;
+    if (team.textContent !== teamTxt) team.textContent = teamTxt;
+    team.dataset.a = state.alliance; sc.dataset.a = state.alliance;
+    const inMatch = match.kind === 'match' && !state.challenge, T = season.timing;
+    const frac = !inMatch ? null : match.period === 'AUTO' ? match.t / T.auto : match.period === 'TRANSITION' ? match.t / T.transition : match.period === 'TELEOP' ? match.t / T.teleop : null;
+    prog.hidden = frac == null; if (frac != null) prog.firstChild.style.width = (Math.min(1, frac) * 100).toFixed(1) + '%';
+    const bigTxt = match.period === 'COUNTDOWN' ? String(Math.max(1, Math.ceil(match.countdown))) : match.period === 'AUTO' && match.running && match.t < 0.9 ? 'GO!' : '';
+    if (big.textContent !== bigTxt) { big.textContent = bigTxt; big.hidden = !bigTxt; big.classList.remove('pulse'); void big.offsetWidth; big.classList.add('pulse'); }
     if (c && c.def.id === 'custom') {
       per.textContent = 'SCENARIO';
       clock.textContent = c.scenario.type === 'free' ? c.t.toFixed(1) + ' s' : c.scenario.type === 'timed' ? fmtTime(c.scenario.timeLimit - c.t) : `${c.t.toFixed(1)} s / ${c.scenario.timeLimit}`;
