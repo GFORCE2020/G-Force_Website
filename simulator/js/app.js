@@ -203,7 +203,29 @@ export function boot(season) {
     report(m, () => sfx.pick());
     robot.intakeOn = true; setTimeout(() => { robot.intakeOn = false; }, 400);
   }
+  // Auto intake: while you drive, picks up whatever the Intake button would. After a piece is put
+  // down it waits until the robot has moved 10 in, so it does not grab the same piece again.
+  const AUTO_CAP = { biobuzz: 4, decode: 3, 'into-the-deep': 1, centerstage: 2 };
+  let autoT = 0, autoFrom = null, autoSpin = false;
+  function toggleAutoIntake() {
+    if (!settings.autoIntake && !robot.has('intake')) return toast('This robot has no intake. Turn one on in Robot setup.', 'warn');
+    settings.autoIntake = !settings.autoIntake; saveSettings(settings);
+    toast(`Auto intake ${settings.autoIntake ? 'on' : 'off'}.`, 'info', 1200);
+  }
+  function runAutoIntake(dt, driving) {
+    if (autoFrom && Math.hypot(robot.x - autoFrom.x, robot.z - autoFrom.z) > 10) autoFrom = null;
+    const on = driving && settings.autoIntake && robot.has('intake') && !robot.estop && !autoFrom;
+    if (on || autoSpin) robot.intakeOn = on;
+    autoSpin = on;
+    if (!on || (autoT -= dt) > 0) return;
+    autoT = 0.15;
+    const n = robot.held.length + layer.held.length;
+    let m = layer.intake();
+    if (m === undefined && robot.held.length < (AUTO_CAP[season.id] ?? 1)) m = rules.intake(robot);
+    if (robot.held.length + layer.held.length > n) { sfx.pick(); if (m) toast(m, 'info', 1500); }
+  }
   function doScore(alt) {
+    if (alt || !season.shooter || layer.held.length) autoFrom = { x: robot.x, z: robot.z };
     let m = layer.score();
     if (m === undefined) {
       if (!robot.has('outtake') && !robot.has('claw')) return toast('This robot has no outtake. Turn it on in Robot setup.', 'warn');
@@ -294,6 +316,7 @@ export function boot(season) {
     if (robot.estop) { toast('Emergency stop is on. Press it again to release.', 'warn'); return; }
     if (robot.frozen) return;
     if (a === 'intake') doIntake();
+    else if (a === 'autoIntake') toggleAutoIntake();
     else if (a === 'score' || a === 'scoreAlt') doScore(a === 'scoreAlt');
     else if (a === 'interact') doInteract();
     else if (a === 'gate') doGate();
@@ -484,7 +507,7 @@ export function boot(season) {
       return el(`<div class="ctl">
       <div class="ctl-grid">
         ${group('Drive', [row('Forward / back', 'forward', 'back'), row('Strafe', 'left', 'right'), row('Turn', 'rotL', 'rotR'), row('Boost (hold)', 'boost'), row('Stop', 'stop')])}
-        ${group('Play', [row('Intake', 'intake'), row('Score / shoot', 'score'), row('Second score', 'scoreAlt'), row('Interact', 'interact'), ...(rules.openGate ? [row('Open GATE', 'gate')] : [])])}
+        ${group('Play', [row('Intake', 'intake'), row('Auto intake on / off', 'autoIntake'), row('Score / shoot', 'score'), row('Second score', 'scoreAlt'), row('Interact', 'interact'), ...(rules.openGate ? [row('Open GATE', 'gate')] : [])])}
         ${group('Mechanisms', [row('Use / next / previous', 'mechanism', 'nextMech', 'prevMech'), row('Lift up / down', 'liftUp', 'liftDown'), row('Arm up / down', 'armUp', 'armDown'), row('Claw', 'claw'), row('Attachment', 'attachment')])}
         ${group('Game', [row('Camera', 'camera'), row('Reset robot', 'reset'), row('Pause menu', 'pause'), row('Emergency stop', 'estop')])}
       </div>
@@ -1246,6 +1269,8 @@ export function boot(season) {
     }
     const pad = gamepads.lastState;
     lines.push(pad ? `🎮 ${pad.kind}${pad.menu ? ' · menu' : pad.armed ? '' : ' · release the sticks to arm'}` : state.padLost ? '🎮 disconnected — robot stopped' : '');
+    if (settings.autoIntake && robot.has('intake') && state.mode !== 'path' && state.mode !== 'build') lines.push('Auto intake on');
+    touch.setOn('autoIntake', !!settings.autoIntake);
     if (robot.estop) lines.push('⛔ EMERGENCY STOP');
     const mech = selectedMech();
     // only robots with something to choose or raise need the mechanism line
@@ -1412,16 +1437,19 @@ export function boot(season) {
         state.follower.state = 'finished'; state.codeRun = null;
       }
     }
+    let driving = false;
     if (state.follower && state.follower.state === 'running') state.follower.update(dt);
     else if (!state.follower || state.follower.state !== 'running') {
       const inp = mergeInput();
       const drivingAllowed = !robot.frozen && !(match.kind === 'match' && match.period === 'AUTO' && state.autoByPath) && !(state.mode === 'path' && !state.follower) && !(state.challenge && state.challenge.done) && !(state.follower && state.follower.state === 'paused');
+      driving = drivingAllowed && !state.codeRun;
       robot.cmd = drivingAllowed ? inp : { fwd: 0, strafe: 0, turn: 0, brake: true };
       if (state.follower && state.follower.state === 'done' && match.kind === 'free') {
         toast(`Path finished in ${state.follower.elapsed.toFixed(1)} s with ${state.follower.collisions} collision warning${state.follower.collisions === 1 ? '' : 's'}.`, 'ok', 4000);
         state.follower.state = 'finished';
       }
     }
+    runAutoIntake(dt, driving);
     if (robot.frozen) robot.cmd = { fwd: 0, strafe: 0, turn: 0, brake: true };
     const n = 2;
     if (robot.estop) robot.cmd = { fwd: 0, strafe: 0, turn: 0, brake: true };

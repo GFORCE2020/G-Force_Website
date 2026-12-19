@@ -47,12 +47,16 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
   const first = ctl ? 'keys' : 'general';
   // after a change, render again and stay on the same tab
   const again = tab => { render(); body.querySelector(`[data-tab="${tab}"]`).click(); };
-  const save = () => { saveSettings(s); onChange && onChange(s); };
+  // Settings save as you change them. Controls are kept as a draft until Save (or a yes on closing).
+  let dirty = false, bar = null;
+  const commit = () => { const c = JSON.parse(JSON.stringify(s)); saveSettings(c); onChange && onChange(c); mark(false); };
+  const mark = d => { dirty = d; if (bar) { bar.querySelector('span').textContent = d ? 'Changes not saved yet' : 'Saved on this device'; bar.querySelector('button').disabled = !d; } };
+  const save = () => { if (ctl) mark(true); else commit(); };
 
   const render = () => {
     body.innerHTML = `
       <div class="tabs" role="tablist">
-        ${ctl ? `<button data-tab="keys" class="on">Keyboard</button><button data-tab="pad">Controller</button><button data-tab="turn">Turning</button>${help ? '<button data-tab="help">Help</button>' : ''}` : '<button data-tab="general" class="on">General</button>'}
+        ${ctl ? `<button data-tab="keys" class="on">Keyboard</button><button data-tab="pad">Controller</button><button data-tab="turn">Turning</button><button data-tab="auto">Auto intake</button>${help ? '<button data-tab="help">Help</button>' : ''}` : '<button data-tab="general" class="on">General</button>'}
       </div>
       <section data-pane="general"${ctl ? ' hidden' : ''}>
         <label>Graphics quality <select name="graphics"><option value="low">Low (phones: no shadows or effects)</option><option value="medium">Medium</option><option value="high">High (soft shadows, reflections)</option></select></label>
@@ -65,7 +69,7 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
         <label>Touch joysticks <select name="touch"><option value="auto">Automatic</option><option value="on">Always show</option><option value="off">Hide</option></select></label>
         <label class="chk"><input type="checkbox" name="sound"> Sound</label>
         <label>Volume <input type="range" name="volume" min="0" max="1" step="0.05"><output></output></label>
-        <div class="row"><button type="button" data-act="controls" class="primary">Change controls (keys, controller, turning)</button></div>
+        <div class="row"><button type="button" data-act="controls" class="primary">Change controls (keys, controller, turning, auto intake)</button></div>
         <div class="row"><button type="button" data-act="fullscreen">Toggle fullscreen</button><button type="button" data-act="reset-all" class="ghost">Reset all settings</button></div>
         <p class="hint">Settings are saved in this browser only (LocalStorage).</p>
       </section>
@@ -114,6 +118,15 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
         <label class="chk"><input type="checkbox" name="pad.invertR"> Invert turning (controller)</label>
         <button type="button" data-act="reset-turn" class="ghost">Reset turning to defaults</button>
       </section>
+      <section data-pane="auto" hidden>
+        <label class="chk"><input type="checkbox" name="autoIntake"> Auto intake</label>
+        <p class="hint">When it is on, the robot picks up game pieces in front of its intake while you drive. No button press needed. Your robot needs an intake (Robot setup).</p>
+        <table class="map">
+          <tr><th>Key to turn it on / off</th><td><button type="button" class="keycap" data-key="autoIntake" data-i="0" data-back-tab="auto">${keyName(s.keys.autoIntake[0])}</button></td><td></td></tr>
+          <tr><th>Controller button</th><td><button type="button" class="keycap" data-pad="autoIntake" data-back-tab="auto">${buttonName(currentKind(gamepads), s.pad.buttons.autoIntake)}</button></td><td><button type="button" class="ghost sm" data-unpad="autoIntake" data-back-tab="auto" title="Unassign">✕</button></td></tr>
+        </table>
+        <p class="small">On a phone, use the "Auto in" button on the screen.</p>
+      </section>
       ${help ? '<section data-pane="help" hidden></section>' : ''}`;
     if (help) body.querySelector('[data-pane="help"]').appendChild(help());
     // values
@@ -149,7 +162,7 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
       save(); again('turn');
     };
     const ctlBtn = body.querySelector('[data-act="controls"]');
-    ctlBtn.onclick = () => { if (onControls) { body.closest('.modal-back').querySelector('.x').click(); onControls(); } else openSettings({ keyboard, gamepads, onChange, section: 'controls' }); };
+    ctlBtn.onclick = () => { body.closest('.modal-back').querySelector('.x').click(); if (onControls) onControls(); else openSettings({ keyboard, gamepads, onChange, section: 'controls' }); };
     body.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
       body.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
       body.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
@@ -168,7 +181,7 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
           s.keys[btn.dataset.key] = arr.filter(Boolean);
           save();
         }
-        render(); body.querySelector('[data-tab="keys"]').click();
+        again(btn.dataset.backTab || 'keys');
       });
     });
     body.querySelectorAll('[data-pad]').forEach(btn => btn.onclick = () => {
@@ -190,7 +203,7 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
     body.querySelector('[data-act="reset-pad"]').onclick = () => { s.pad = JSON.parse(JSON.stringify(DEFAULT_PAD)); save(); again('pad'); };
     body.querySelector('[data-act="reset-all"]').onclick = () => { if (confirm('Reset all simulator settings to defaults?')) { const name = s.playerName; s = loadSettingsDefaults(); s.playerName = name; save(); again(first); } };
     body.querySelector('[data-act="fullscreen"]').onclick = toggleFullscreen;
-    body.querySelector('[data-act="pad-test"]').onclick = () => openPadTest(gamepads);
+    body.querySelector('[data-act="pad-test"]').onclick = () => { if (ctl && dirty) { commit(); toast('Controls saved.', 'ok', 1500); } openPadTest(gamepads); };
     const ps = body.querySelector('.pad-status');
     const upd = () => {
       if (!document.body.contains(ps)) return;
@@ -204,7 +217,14 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
     bindPadPicture(body, () => s, save, gamepads);
   };
   render();
-  return modal(ctl ? 'Controls' : 'Settings', body, { wide: true });
+  const m = modal(ctl ? 'Controls' : 'Settings', body, { wide: true, onClose: () => { if (ctl && dirty && confirm('Save your control changes?')) commit(); } });
+  if (ctl) {
+    bar = el('<div class="save-bar"><span role="status"></span><button type="button" class="primary">Save controls</button></div>');
+    bar.querySelector('button').onclick = () => { commit(); toast('Controls saved.', 'ok', 1500); m.close(); };
+    m.root.querySelector('.modal').appendChild(bar);
+    mark(false);
+  }
+  return m;
 }
 
 /* ---------------- Controller picture (Gamepad tab) ---------------- */
@@ -213,7 +233,7 @@ const PAD_SHORT = {
   interact: 'Interact', back: 'Back', mechanism: 'Use mechanism', camera: 'Camera', prevMech: 'Prev. mechanism',
   nextMech: 'Next mechanism', boost: 'Boost', reverse: 'Reverse / brake', accel: 'Accelerate', estop: 'Emergency stop',
   pause: 'Pause menu', reset: 'Reset robot', mechUp: 'Mechanism up', mechDown: 'Mechanism down', gate: 'Open GATE',
-  turnLeft: 'Turn left', turnRight: 'Turn right', intake: 'Intake', score: 'Score', scoreAlt: 'Score (alt)', claw: 'Claw', attachment: 'Attachment', stop: 'Stop / brake',
+  turnLeft: 'Turn left', turnRight: 'Turn right', autoIntake: 'Auto intake', intake: 'Intake', score: 'Score', scoreAlt: 'Score (alt)', claw: 'Claw', attachment: 'Attachment', stop: 'Stop / brake',
 };
 // standard-mapping button positions on the drawing (x, y, shape)
 const PAD_SPOTS = {

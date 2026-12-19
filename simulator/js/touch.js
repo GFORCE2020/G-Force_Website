@@ -14,6 +14,7 @@ export class TouchControls {
       <button type="button" class="t-in" data-b="intake">${L.intake}</button>
       <div class="touch-btns">
         ${L.gate ? `<button type="button" class="t-gate" data-b="gate" hidden>${L.gate}</button>` : ''}
+        <button type="button" data-b="autoIntake" aria-pressed="false">Auto in</button>
         <button type="button" data-b="scoreAlt">${L.scoreAlt}</button>
         <button type="button" data-b="stop">Stop</button>
       </div>`;
@@ -60,6 +61,7 @@ export class TouchControls {
   }
 
   setReady(v) { this.el.querySelector('.t-main').classList.toggle('ready', v); }
+  setOn(b, v) { const x = this.el.querySelector(`[data-b="${b}"]`); if (x) { x.classList.toggle('on', v); x.setAttribute('aria-pressed', String(v)); } }
   show(b, v) { const x = this.el.querySelector(`[data-b="${b}"]`); if (x) x.hidden = !v; }
 
   setVisible(v) { this.el.style.display = v ? '' : 'none'; if (!v) Object.assign(this.state, { fwd: 0, strafe: 0, turn: 0, brake: false, active: false }); }

@@ -35,6 +35,7 @@ export const DEFAULT_KEYS = {
   boost: ['ShiftLeft', 'ShiftRight'],
   reset: ['KeyR'],
   intake: ['KeyF'],
+  autoIntake: ['KeyZ'],
   score: ['KeyG'],
   scoreAlt: ['KeyH'],
   camera: ['KeyC'],
@@ -56,7 +57,7 @@ export const DEFAULT_KEYS = {
 export const KEY_LABELS = {
   forward: 'Drive forward', back: 'Drive back', left: 'Strafe left', right: 'Strafe right',
   rotL: 'Rotate left', rotR: 'Rotate right', stop: 'Stop (brake)', boost: 'Boost',
-  reset: 'Reset robot', intake: 'Intake / pick up', score: 'Score / release', scoreAlt: 'Score (alternate, e.g. low basket / low chamber)',
+  reset: 'Reset robot', intake: 'Intake / pick up', autoIntake: 'Auto intake on / off', score: 'Score / release', scoreAlt: 'Score (alternate, e.g. low basket / low chamber)',
   camera: 'Next camera', pause: 'Pause menu',
   interact: 'Interact (smart: pick up / score / open gate)', mechanism: 'Activate selected mechanism', nextMech: 'Select next mechanism', prevMech: 'Select previous mechanism', gate: 'Open GATE (DECODE, in your GATE ZONE)',
   liftUp: 'Lift up (hold)', liftDown: 'Lift down (hold)', armUp: 'Arm up (hold)', armDown: 'Arm down (hold)',
@@ -81,7 +82,7 @@ export const DEFAULT_PAD = {
   buttons: {
     interact: 0, back: 1, mechanism: 2, camera: 3, prevMech: 4, boost: 5, reverse: 6, accel: 7,
     estop: 8, pause: 9, reset: 11, mechUp: 12, mechDown: 13, nextMech: 15,
-    gate: 14, turnLeft: -1, turnRight: -1, intake: -1, score: -1, scoreAlt: -1, claw: -1, attachment: -1, stop: -1,
+    gate: 14, turnLeft: -1, turnRight: -1, autoIntake: 10, intake: -1, score: -1, scoreAlt: -1, claw: -1, attachment: -1, stop: -1,
   },
 };
 
@@ -90,7 +91,7 @@ export const PAD_BUTTON_LABELS = {
   camera: 'Next camera (default Y)', prevMech: 'Previous mechanism (default LB)', nextMech: 'Next mechanism (default D-pad right)', boost: 'Boost (hold) (default RB)',
   reverse: 'Reverse / brake (analog) (default LT)', accel: 'Accelerate (analog) (default RT)', estop: 'Emergency stop (toggle) (default View / Share)', pause: 'Pause menu (default Start)',
   reset: 'Reset robot (default R-stick click)', mechUp: 'Selected mechanism up (hold) (default D-pad up)', mechDown: 'Selected mechanism down (hold) (default D-pad down)',
-  gate: 'Open GATE (DECODE) (default D-pad left)', turnLeft: 'Turn left (hold)', turnRight: 'Turn right (hold)', intake: 'Intake (direct)', score: 'Score / release (direct)', scoreAlt: 'Score alternate (direct)', claw: 'Claw (direct)', attachment: 'Attachment (direct)', stop: 'Stop / brake (hold)',
+  gate: 'Open GATE (DECODE) (default D-pad left)', turnLeft: 'Turn left (hold)', turnRight: 'Turn right (hold)', autoIntake: 'Auto intake on / off (default L-stick click)', intake: 'Intake (direct)', score: 'Score / release (direct)', scoreAlt: 'Score alternate (direct)', claw: 'Claw (direct)', attachment: 'Attachment (direct)', stop: 'Stop / brake (hold)',
 };
 
 export const DEFAULT_SETTINGS = {
@@ -98,6 +99,7 @@ export const DEFAULT_SETTINGS = {
   shadows: true,
   performance: false,      // lower resolution, no shadows, 30 fps cap
   sensitivity: 1,          // keyboard/touch turn + drive sensitivity
+  autoIntake: false,       // pick up game pieces without pressing Intake
   turnSpeed: 1,            // share of the robot's top turn rate used by every control (0.3-1)
   turnCurve: 'linear',     // linear | smooth (small stick moves turn slowly, for aiming)
   speed: 1,                // robot top-speed multiplier
