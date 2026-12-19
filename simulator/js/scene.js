@@ -33,6 +33,25 @@ export function createRenderer(container, settings) {
   fill.position.set(-120, 90, -80);
   scene.add(fill);
 
+  // soft venue reflections for metal parts (medium and high): a tiny made-up room, blurred by PMREM
+  let envTex = null;
+  function venueEnv() {
+    if (envTex) return envTex;
+    const room = new THREE.Scene();
+    const geo = new THREE.SphereGeometry(100, 24, 12), col = [];
+    for (let i = 0; i < geo.attributes.position.count; i++) { const y = geo.attributes.position.getY(i) / 100; const v = 0.05 + Math.max(0, y) * 0.35; col.push(v, v, v * 0.95); }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    room.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+    // a few ceiling light panels
+    for (const [x, z] of [[-40, -30], [40, -30], [-40, 30], [40, 30], [0, 0]]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(26, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      p.position.set(x, 80, z); p.rotation.x = Math.PI / 2; room.add(p);
+    }
+    const pm = new THREE.PMREMGenerator(renderer);
+    envTex = pm.fromScene(room, 0.04).texture; pm.dispose();
+    return envTex;
+  }
+
   // venue floor
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshStandardMaterial({ color: 0x1a1a19, roughness: 1 }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -0.62; floor.receiveShadow = true;
@@ -44,7 +63,16 @@ export function createRenderer(container, settings) {
       : s.graphics === 'low' ? Math.min(1, window.devicePixelRatio)
       : s.graphics === 'medium' ? Math.min(1.5, window.devicePixelRatio) : Math.min(2, window.devicePixelRatio);
     renderer.setPixelRatio(pr);
-    const shadows = s.shadows && !perf;
+    // Low: no shadows, no reflections, no tone mapping, so mid-range phones stay smooth.
+    const low = perf || s.graphics === 'low';
+    const shadows = s.shadows && !low;
+    renderer.toneMapping = low ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    scene.environment = low ? null : venueEnv();
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.55;
+    hemi.intensity = low ? 1.1 : 0.8;
+    sun.intensity = low ? 1.6 : 2.1;
+    renderer.shadowMap.type = s.graphics === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     sun.castShadow = shadows;
     renderer.shadowMap.enabled = shadows;
     const size = s.graphics === 'high' && !perf ? 2048 : 1024;

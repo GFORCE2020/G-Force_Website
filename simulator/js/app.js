@@ -20,6 +20,7 @@ import { CHALLENGES, challengeById } from './challenges.js';
 import { createRanked } from './ranked.js';
 import { SEASONS } from './season-list.js';
 import { store } from './storage.js';
+import { openRobotSelect } from './robot-select.js';
 import { activeRobot, openRobotEditor, downloadJSON, pickJSON, setRobotSize, useVizRobot } from './robot-config.js';
 import { CustomLayer } from './custom/layer.js';
 import { FieldBuilder } from './custom/builder.js';
@@ -443,7 +444,7 @@ export function boot(season) {
       b.querySelector('[data-p="info"]').onclick = () => openInfo();
       b.querySelector('[data-p="pad"]').onclick = () => openPadTest(gamepads);
       b.querySelector('[data-p="controls"]').onclick = () => openControls();
-      b.querySelector('[data-p="robot"]').onclick = () => openRobotEditor({ season, onApply: () => {} });
+      b.querySelector('[data-p="robot"]').onclick = () => openRobotSelect({ shooter: !!season.shooter && !blank });
       b.querySelector('[data-p="full"]').onclick = () => toggleFullscreen();
       // choosing a season and switching are separate steps, so arrow keys / D-pad can browse the list
       const seasonSel = b.querySelector('[data-p="season"]'), goSeason = b.querySelector('[data-p="go-season"]');

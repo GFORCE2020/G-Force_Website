@@ -49,7 +49,7 @@ export function openSettings({ keyboard, gamepads, onChange } = {}) {
         <button data-tab="general" class="on">General</button><button data-tab="keys">Keyboard</button><button data-tab="pad">Gamepad</button>
       </div>
       <section data-pane="general">
-        <label>Graphics quality <select name="graphics"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+        <label>Graphics quality <select name="graphics"><option value="low">Low (phones: no shadows or effects)</option><option value="medium">Medium</option><option value="high">High (soft shadows, reflections)</option></select></label>
         <label class="chk"><input type="checkbox" name="shadows"> Shadows</label>
         <label class="chk"><input type="checkbox" name="performance"> Performance mode <small>(lower resolution, no shadows, 30 fps cap)</small></label>
         <label>Drive sensitivity <input type="range" name="sensitivity" min="0.4" max="1.6" step="0.05"><output></output></label>

@@ -122,6 +122,8 @@ export function loadSettings() {
   // gamepad mapping v1 used different button meanings: start from the new defaults
   if (raw.pad && raw.pad.version !== PAD_VERSION) delete raw.pad;
   const s = deepMerge(DEFAULT_SETTINGS, raw);
+  // first visit on a phone or tablet: start on Low graphics (it can be changed in Settings)
+  if (raw.graphics === undefined && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900) s.graphics = 'low';
   // actions added later get their default key/button only if nothing else already uses it
   for (const [a, def] of Object.entries(DEFAULT_PAD.buttons)) {
     if (raw.pad && raw.pad.buttons && !(a in raw.pad.buttons) && def >= 0 && Object.entries(s.pad.buttons).some(([b, i]) => b !== a && i === def)) s.pad.buttons[a] = -1;

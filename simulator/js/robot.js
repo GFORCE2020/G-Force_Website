@@ -253,11 +253,52 @@ export class Robot {
       this.barrel = barrel;
       sh.traverse(o => { if (o.isMesh) o.castShadow = true; });
     }
+    this.buildStyle(body, { W, L, deckY, towerH, metal, plate, acc });
     // held-piece anchor
     this.holdAnchor = new THREE.Group();
     this.holdAnchor.position.set(0, deckY + 2.7, -1);
     body.add(this.holdAnchor);
     this.syncMesh();
+  }
+
+  // Extra parts that give each built-in robot its own look (style in Robot setup). Looks only:
+  // the collision footprint stays width x length.
+  buildStyle(body, { W, L, deckY, towerH, metal, plate, acc }) {
+    const st = this.config.style || 'classic';
+    if (st === 'classic') return;
+    const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; body.add(m); return m; };
+    const poly = new THREE.MeshStandardMaterial({ color: 0x9fb4c8, transparent: true, opacity: 0.28, roughness: 0.15, metalness: 0.1, depthWrite: false });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x24262a, metalness: 0.35, roughness: 0.55 });
+    // clear side plates on every built-in robot
+    for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.25, Math.max(3, towerH * 0.7), L - 3), poly, sx * (W / 2 - 2.6), deckY + Math.max(3, towerH * 0.7) / 2, 0);
+    if (st === 'dart') {
+      // low, angled skirts and a front wedge
+      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.5, 2.2, L - 2), acc, sx * (W / 2 - 0.2), deckY - 0.6, 0, 0, 0, sx * 0.35);
+      add(new THREE.BoxGeometry(W - 5, 0.4, 4), acc, 0, deckY + 0.8, -L / 2 + 2.2, -0.45, 0, 0);
+      add(new THREE.BoxGeometry(W - 6, 0.5, 1.6), dark, 0, deckY + towerH * 0.55 + 1.5, L / 2 - 1.5, 0.3, 0, 0);
+    } else if (st === 'anvil') {
+      // a heavy guard frame all round, with an accent stripe
+      for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(1.4, 2.6, L + 0.6), dark, sx * (W / 2 + 0.1), 2.6, 0); add(new THREE.BoxGeometry(1.45, 0.5, L + 0.7), acc, sx * (W / 2 + 0.1), 3.4, 0); }
+      add(new THREE.BoxGeometry(W + 1.6, 2.6, 1.4), dark, 0, 2.6, L / 2 + 0.1);
+      add(new THREE.BoxGeometry(W + 1.6, 0.5, 1.45), acc, 0, 3.4, L / 2 + 0.1);
+      for (let i = -1; i <= 1; i++) add(new THREE.BoxGeometry(2.2, 0.35, L * 0.6), dark, i * 3.2, deckY + 0.35, 0);
+    } else if (st === 'swivel') {
+      // a turntable; without a launcher (seasons with no shooting) a small turret head turns on it
+      const y = deckY + 0.6, z = L * 0.2 - 2;
+      add(new THREE.CylinderGeometry(4.2, 4.6, 1, 28), dark, 0, y, z);
+      add(new THREE.TorusGeometry(4.4, 0.35, 8, 32), acc, 0, y + 0.55, z, Math.PI / 2);
+      if (!this.turretBase) {
+        const head = new THREE.Group(); head.position.set(0, y + 1, z); body.add(head);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(3, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), metal); dome.castShadow = true; head.add(dome);
+        const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 4, 12), acc); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.4, -3.2); head.add(nose);
+        this.turretBase = head;
+      }
+    } else if (st === 'reach') {
+      // a cable carrier beside the slides and a second stage
+      const lh = Math.max(6, this.config.height - deckY);
+      for (let i = 0; i < Math.floor(lh / 1.6); i++) add(new THREE.BoxGeometry(1.2, 1.2, 1.4), dark, W / 2 - 4.2, deckY + 0.8 + i * 1.6, -L / 2 + 6);
+      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.5, lh * 0.9, 0.5), acc, sx * Math.min(3.6, W / 2 - 4), deckY + lh * 0.45, -L / 2 + 4.6);
+    }
   }
 
   fire() { this.fireT = 0.35; }

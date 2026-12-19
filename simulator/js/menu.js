@@ -135,7 +135,8 @@ gamepads.loopOwned = true;
 
 // robot setup and settings are dialogs; the rest open in place of the home screen
 const DIALOGS = {
-  robot: () => openRobotEditor({ season: seasonById(current), onApply: () => {} }),
+  // the robot select screen needs three.js: loaded only when it is opened (the plain editor if that fails)
+  robot: () => import('./robot-select.js').then(m => m.openRobotSelect({ shooter: ['biobuzz', 'decode'].includes(current) })).catch(() => openRobotEditor({ season: seasonById(current), onApply: () => {} })),
   settings: () => openSettings({ keyboard, gamepads }),
 };
 function show(name) {

@@ -23,7 +23,33 @@ export const DEFAULT_ROBOT = {
   lift: { on: false, maxHeight: 30, speed: 24 },
   claw: { on: false },
   attachment: { on: false, width: 12, length: 3, height: 3, reach: 6, color: '#ffffff' },
+  style: 'classic',                             // how the robot is drawn: classic, dart, anvil, swivel, reach
 };
+
+/* Built-in robots to pick from. They are made up for this simulator: not models of any team's robot,
+   and the numbers are simulator stats, not real-world measurements. All of them fit the global
+   leaderboard limits (12 to 18 in, at most 70 in/s and 250 in/s²). */
+export const PRESETS = [
+  { id: 'p-dart', name: 'Dart', type: 'Fast mecanum scorer', style: 'dart', color: '#d4ff1a',
+    about: 'Small and light. The quickest across the field and it turns fast, but it gets pushed around easily.',
+    width: 14, length: 15, height: 12, drivetrain: 'mecanum', wheelDiameter: 3.8, maxSpeed: 70, turnSpeed: 260, strafe: 0.85, accel: 240, weight: 24,
+    intake: { on: true, capacity: 2 }, outtake: true },
+  { id: 'p-anvil', name: 'Anvil', type: 'Tank-drive defender', style: 'anvil', color: '#ff7a1a',
+    about: 'Tank drive with a wide front plow. Slow to turn and it cannot strafe, but it is heavy, so it pushes game pieces and holds its spot.',
+    width: 18, length: 18, height: 13, drivetrain: 'tank', wheelDiameter: 4.1, maxSpeed: 50, turnSpeed: 160, strafe: 0.85, accel: 170, weight: 42,
+    intake: { on: true, capacity: 2 }, outtake: true, attachment: { on: true, width: 18, length: 2, height: 4, reach: 4, color: '#3a3d42' } },
+  { id: 'p-swivel', name: 'Swivel', type: 'Turret shooter', style: 'swivel', color: '#38d8ff',
+    about: 'Its launcher turns to the goal by itself, so it can shoot while facing any way. Average speed and weight.',
+    width: 16, length: 17, height: 16, drivetrain: 'mecanum', wheelDiameter: 4.1, maxSpeed: 60, turnSpeed: 200, strafe: 0.85, accel: 190, weight: 32,
+    intake: { on: true, capacity: 2 }, outtake: true, turret: true },
+  { id: 'p-reach', name: 'Reach', type: 'Slides, arm and claw', style: 'reach', color: '#c58bff',
+    about: 'Linear slides with an arm and a claw for high goals. Slower and top-heavy, but it reaches the highest.',
+    width: 17, length: 17, height: 16, drivetrain: 'mecanum', wheelDiameter: 4.1, maxSpeed: 52, turnSpeed: 180, strafe: 0.85, accel: 170, weight: 34,
+    intake: { on: true, capacity: 2 }, outtake: true, lift: { on: true, maxHeight: 34, speed: 30 }, arm: { on: true, length: 14 }, claw: { on: true } },
+];
+export const STYLES = ['classic', 'dart', 'anvil', 'swivel', 'reach'];
+export const isBuiltIn = id => id === 'default' || PRESETS.some(p => p.id === id);
+export const presetInfo = id => PRESETS.find(p => p.id === id) || null;
 
 const num = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(String(v)) ? String(v) : d);
@@ -53,6 +79,7 @@ export function normalizeRobot(c = {}) {
     arm: { on: !!arm.on, length: num(arm.length, 4, 30, 12) },
     lift: { on: !!lift.on, maxHeight: num(lift.maxHeight, 4, 50, 30), speed: num(lift.speed, 6, 60, 24) },
     claw: { on: !!(c.claw && c.claw.on) },
+    style: STYLES.includes(c.style) ? c.style : 'classic',
     attachment: { on: !!att.on, width: num(att.width, 2, 30, 12), length: num(att.length, 1, 12, 3), height: num(att.height, 1, 12, 3), reach: num(att.reach, 0, 18, 6), color: hex(att.color, '#ffffff') },
   };
 }
@@ -62,9 +89,10 @@ export function normalizeRobot(c = {}) {
 export function loadRobots() {
   const list = store.get('robots', []).map(normalizeRobot);
   if (!list.some(r => r.id === 'default')) list.unshift(normalizeRobot(DEFAULT_ROBOT));
+  PRESETS.forEach((p, i) => { if (!list.some(r => r.id === p.id)) list.splice(1 + i, 0, normalizeRobot({ ...DEFAULT_ROBOT, ...p })); });
   return list;
 }
-export function saveRobots(list) { return store.set('robots', list.filter(r => r.id !== 'default')); }
+export function saveRobots(list) { return store.set('robots', list.filter(r => !isBuiltIn(r.id))); }
 export function activeRobotId() { return store.get('robotActive', 'default'); }
 export function activeRobot() {
   const list = loadRobots();
@@ -73,7 +101,7 @@ export function activeRobot() {
 // Sets the length and width of the robot in use. The built-in robot cannot change, so it gets a copy first.
 export function setRobotSize(length, width) {
   let list = loadRobots(), cur = list.find(r => r.id === activeRobotId()) || list[0];
-  if (cur.id === 'default') { cur = normalizeRobot({ ...JSON.parse(JSON.stringify(cur)), id: 'r' + Date.now().toString(36), name: 'My robot' }); list.push(cur); }
+  if (isBuiltIn(cur.id)) { cur = normalizeRobot({ ...JSON.parse(JSON.stringify(cur)), id: 'r' + Date.now().toString(36), name: 'My ' + cur.name.replace(' (default)', '').toLowerCase() }); list.push(cur); }
   cur.length = length; cur.width = width;
   list = list.map(r => r.id === cur.id ? normalizeRobot(cur) : r);
   saveRobots(list); setActiveRobot(cur.id);
@@ -116,9 +144,9 @@ export function seasonWarnings(cfg, season) {
 
 /* ---------------- editor ---------------- */
 
-export function openRobotEditor({ season, onApply } = {}) {
+export function openRobotEditor({ season, onApply, id } = {}) {
   let list = loadRobots();
-  let cur = JSON.parse(JSON.stringify(list.find(r => r.id === activeRobotId()) || list[0]));
+  let cur = JSON.parse(JSON.stringify(list.find(r => r.id === (id || activeRobotId())) || list[0]));
   const body = el('<div class="robot-editor"></div>');
   const persist = () => { const i = list.findIndex(r => r.id === cur.id); if (i >= 0) list[i] = normalizeRobot(cur); else list.push(normalizeRobot(cur)); saveRobots(list); };
 
@@ -132,14 +160,14 @@ export function openRobotEditor({ season, onApply } = {}) {
   };
 
   const render = () => {
-    const isDefault = cur.id === 'default';
+    const isDefault = isBuiltIn(cur.id);
     const warns = seasonWarnings(cur, season);
     body.innerHTML = `
       <div class="row wrap">
         <select data-x="list" aria-label="Saved robots">${list.map(r => `<option value="${esc(r.id)}" ${r.id === cur.id ? 'selected' : ''}>${esc(r.name)}${r.id === activeRobotId() ? ' (in use)' : ''}</option>`).join('')}</select>
         <button data-x="new">New</button><button data-x="dup">Duplicate</button><button data-x="del" class="danger" ${isDefault ? 'disabled' : ''}>Delete</button>
       </div>
-      ${isDefault ? '<p class="hint">The default robot cannot be changed. Press <b>Duplicate</b> to make your own copy to edit.</p>' : ''}
+      ${isDefault ? '<p class="hint">Built-in robots cannot be changed. Press <b>Duplicate</b> to make your own copy to edit.</p>' : ''}
       <fieldset ${isDefault ? 'disabled' : ''}>
       <label>Name <input data-p="name" value="${esc(cur.name)}" maxlength="48"></label>
       <div class="grid3">
@@ -207,7 +235,7 @@ export function openRobotEditor({ season, onApply } = {}) {
     q('new').onclick = () => { cur = normalizeRobot({ ...DEFAULT_ROBOT, id: 'r' + Date.now().toString(36), name: `My robot ${list.length}` }); list.push(cur); saveRobots(list); render(); };
     q('dup').onclick = () => { cur = normalizeRobot({ ...JSON.parse(JSON.stringify(cur)), id: 'r' + Date.now().toString(36), name: (cur.name.replace(' (default)', '') + ' copy').slice(0, 48) }); list.push(cur); saveRobots(list); render(); toast('Robot duplicated — you can edit this copy.'); };
     q('del').onclick = () => {
-      if (cur.id === 'default' || !confirm(`Delete the robot "${cur.name}"? This cannot be undone.`)) return;
+      if (isBuiltIn(cur.id) || !confirm(`Delete the robot "${cur.name}"? This cannot be undone.`)) return;
       list = list.filter(r => r.id !== cur.id); saveRobots(list);
       if (activeRobotId() === cur.id) setActiveRobot('default');
       cur = list[0]; render();
