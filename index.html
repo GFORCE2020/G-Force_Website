@@ -1530,7 +1530,7 @@ function navH(){const h=nav.getBoundingClientRect().height;H.style.setProperty("
 function setNavOn(k){nav.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));const p=pg(k);if(!p||!p.nav)return;const a=nav.querySelector('a[href="'+p.nav+'"]');if(a)(a.closest(".dd")||a).classList.add("on")}
 function build(p){
  if(false){}
- else{sub.hidden=false;sub.innerHTML='<a class="gh" href="#home" aria-label="Home">⌂</a><span class="gt">'+p.t+'</span>'+p.els.filter(e=>e.id&&e.id!=="h").map(e=>'<a class="gb" href="#'+e.id+'">'+(LBL[e.id]||e.id)+'</a>').join("");
+ else{sub.hidden=true;sub.innerHTML='<a class="gh" href="#home" aria-label="Home">⌂</a><span class="gt">'+p.t+'</span>'+p.els.filter(e=>e.id&&e.id!=="h").map(e=>'<a class="gb" href="#'+e.id+'">'+(LBL[e.id]||e.id)+'</a>').join("");
   if(!RM){sub.style.animation="none";sub.offsetWidth;sub.style.animation=""}
   const i=PAGES.indexOf(p),pv=PAGES[i-1],ne=PAGES[i+1];
   nx.innerHTML=(pv?'<a class="pv" href="#'+(pv.k==="home"?"home":pv.ids[0])+'"><small>← Previous</small><b>'+pv.t+'</b></a>':'')+(ne?'<a class="nx" href="#'+ne.ids[0]+'"><small>Next →</small><b>'+ne.t+'</b></a>':'<a class="nx" href="#home"><small>Back to →</small><b>Home</b></a>');nx.hidden=false}
