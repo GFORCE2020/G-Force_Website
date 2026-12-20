@@ -74,7 +74,7 @@ export function createRenderer(container, settings) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   function draw(camera) { if (glow) { post = post || createPost(renderer); post(scene, camera); } else renderer.render(scene, camera); }
 
-  // the show round the game: crowd, stage lights, big screen, sparks. Returns a camera kick (0 to 1).
+  // the show round the game: crowd, stage lights, big screen, end confetti. Returns a camera kick (0 to 1).
   function show(dt, game) {
     if (!venue || !venue.visible) return 0;
     const hall = venue.userData.show, calm = still.matches;

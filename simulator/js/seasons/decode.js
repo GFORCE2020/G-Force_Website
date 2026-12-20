@@ -288,14 +288,14 @@ export default {
         const dur = 0.7 + dist(robot, s.to[0], s.to[2]) / 200;
         if (!s.hit) {
           const [fx, fz] = robot.forward();
-          pieces.flyTo(p, s.to, { dur, arc: s.arc, trail: true, done: () => {
+          pieces.flyTo(p, s.to, { dur, arc: s.arc, done: () => {
             st.shots.miss++; p.locked = false; p.vx = fx * 20; p.vz = fz * 20;
             ctx.pop('MISSED', 'bad'); ctx.sfx.bump();
           } });
           return null;
         }
         pieces.flyTo(p, s.to, {
-          dur, arc: s.arc, trail: true,
+          dur, arc: s.arc,
           done: () => {
             st.scored++; st.shots.hit++;
             flashGoal(a); ctx.sfx.score();

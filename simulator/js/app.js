@@ -1316,7 +1316,7 @@ export function boot(season) {
 
   /* ---------- shooting help (seasons with rules.aim): button, status and flight line ---------- */
   const aimBox = $('.aim', app), aimBtn = $('button', aimBox), aimText = $('span', aimBox);
-  const aimDots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.8, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85 }), 18);
+  const aimDots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.35, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.6 }), 18);
   aimDots.frustumCulled = false; aimDots.visible = false; scene.add(aimDots);
   const dotM = new THREE.Matrix4();
   function updateAim() {

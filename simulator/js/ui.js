@@ -62,7 +62,7 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
       </div>
       <section data-pane="general"${ctl ? ' hidden' : ''}>
         <label>Graphics quality <select name="graphics"><option value="low">Low (phones: no shadows or effects)</option><option value="medium">Medium</option><option value="high">High (glow, contact shadows)</option></select></label>
-        <label class="chk"><input type="checkbox" name="effects"> Sparks, confetti and camera movement <small>(Medium and High)</small></label>
+        <label class="chk"><input type="checkbox" name="effects"> End-of-match confetti, crowd cheers and camera movement <small>(Medium and High)</small></label>
         <label class="chk"><input type="checkbox" name="shadows"> Shadows</label>
         <label class="chk"><input type="checkbox" name="performance"> Performance mode <small>(lower resolution, no shadows, 30 fps cap)</small></label>
         <label>Drive sensitivity <input type="range" name="sensitivity" min="0.4" max="1.6" step="0.05"><output></output></label>
