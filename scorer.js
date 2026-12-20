@@ -439,9 +439,9 @@
   var RULES = [
     ['G405', 'Deliberately ejects an element from the field (per element)', 'major'],
     ['G410', 'NECTAR into a FLOWER before 1:00 is left (per NECTAR)', 'major'],
-    ['G421', 'Pins an opponent robot longer than 3 seconds', 'major'],
+    ['G421', 'Pins an opponent robot longer than 3 seconds (and again every 3 seconds it goes on)', 'major'],
     ['G402', 'Disrupts the opponent during AUTO', 'major'],
-    ['G417/18', 'Strategic meddling with the HIVE or a FLOWER', 'major'],
+    ['G417/18', 'Strategic meddling with the HIVE or a FLOWER (also a Yellow card)', 'major'],
     ['G426', 'Human enters NECTAR early (per NECTAR)', 'minor'],
     ['G427', 'Human enters NECTAR outside the loading zone or with a tool (per NECTAR)', 'minor'],
     ['G428', 'Human removes an element from the field (per element)', 'minor']
@@ -463,7 +463,7 @@
       '<details data-details="rules"' + (app.ui.rules ? ' open' : '') + '><summary>Quick add by rule <span>tap to add 1</span></summary><div class="dbody" style="gap:0">' +
       RULES.map(function (r) {
         return '<div class="rule"><div><b>' + r[0] + '</b>' + r[1] + '</div><button class="' + (r[2] === 'major' ? 'maj' : '') + '" data-act="rule" data-k="' + r[2] + '" data-r="' + esc(r[0]) + '"' + fk('rule', r[0]) + '>+ ' + r[2] + '</button></div>';
-      }).join('') + '<p class="note" style="padding-top:10px">Rules that start with a verbal warning in the manual are left out. The Head REFEREE makes the call.</p></div></details>' +
+      }).join('') + '<p class="note" style="padding-top:10px">Most rules that start with a verbal warning in the manual are left out. The Head REFEREE makes the call.</p></div></details>' +
       '<button class="btn primary" data-act="tab" data-v="total"' + fk('review') + '>Review match</button>' + foot();
   }
   function viewField() {
@@ -474,7 +474,7 @@
       return '<div class="fcard"><div class="fhead">' + ICON.flower + '<b>Flower ' + (i + 1) + '</b>' +
         '<span class="chip ' + (f.owner || '') + '">' + (f.owner ? cap(f.owner) + ' owns' : 'Unclaimed') + '</span></div>' +
         '<div><div class="lab">Owner \u00b7 top-most NECTAR</div>' + seg(p + '.owner', own, '') + '</div>' +
-        '<div class="group" style="padding-block:0;background:var(--surface-2)">' + st('Elements inside', '2 points each to the owner', p + '.count', { max: 30 }) + '</div>' +
+        '<div class="group" style="padding-block:0;background:var(--surface-2)">' + st('Elements that count', '2 points each to the owner \u00b7 between the top and middle rings', p + '.count', { max: 30 }) + '</div>' +
         '<div><div class="lab">Bottom NECTAR bonus \u00b7 5 points</div>' + seg(p + '.bottom', own, '') + '</div></div>';
     }).join('');
     return '<div class="stack"><div><p class="eyebrow">Shared field</p><p class="status">Flowers and gardens</p></div>' +
@@ -483,7 +483,7 @@
       '<h3 class="gt">Gardens</h3><div class="group">' +
       st('Red Garden', '1 point each to Red, whoever placed them', 'm.garden.red', { max: 56 }) +
       st('Blue Garden', '1 point each to Blue, whoever placed them', 'm.garden.blue', { max: 56 }) + '</div>' +
-      '<p class="note">The match has 40 POLLEN, 8 red NECTAR and 8 blue NECTAR. The FLOWER owner scores every POLLEN and NECTAR inside it, even ones the other alliance placed.</p>' + foot();
+      '<p class="note">The match has 40 POLLEN, 8 red NECTAR and 8 blue NECTAR. The FLOWER owner scores every POLLEN and NECTAR at least partly between the top and middle rings, even ones the other alliance placed. A ball fully below the middle ring, like the lowest POLLEN at the start, does not count. Points follow manual TU13.</p>' + foot();
   }
 
   function viewAbout() {

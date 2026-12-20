@@ -1,5 +1,5 @@
 // BIOBUZZ (2026–27) — field, staging and scoring.
-// Source: 2026–2027 FIRST Tech Challenge BIOBUZZ Competition Manual (HTML, Team Update 12 build),
+// Source: 2026–2027 FIRST Tech Challenge BIOBUZZ Competition Manual (Team Update 13),
 // sections 9 (ARENA) and 10 (Game Details), including Figure 9-2 and Figure 10-2.
 import * as THREE from 'three';
 import { COLORS } from '../scene.js';
@@ -13,6 +13,7 @@ const FRAME_W = 49.46, FRAME_D = 38.95; // HIVE frame (9.6.1)
 const CELL_SPACING = 18.8;             // CELLS ~18.8 in apart (9.6.2)
 const HIVE_X = { red: -12.5, blue: 12.5 };
 const TIP_AT = 6;                      // SIMULATOR ASSUMPTION: elements in the upward CELL that make the HIVE tip
+const FLOWER_MID = 3.55, FLOWER_TOP = 21.5; // middle ring and top ring heights (Figure 9-12)
 // FLOWER positions on the wall (measured from Figure 10-2; approximate)
 const FLOWERS = [
   { id: 'rear', x: -24, z: -H + 3.5, face: 0 },
@@ -20,6 +21,16 @@ const FLOWERS = [
   { id: 'aud', x: 24, z: H - 3.5, face: Math.PI },
   { id: 'left', x: -H + 3.5, z: 24, face: Math.PI / 2 },
 ];
+
+// Only elements at least partly between the middle and top rings score (10.5.2).
+// The lowest POLLEN sits below the middle ring, so it does not count.
+function scoringInFlower(list) {
+  let y = 0;
+  return list.filter(p => {
+    const low = y; y += p.r * 2;
+    return y > FLOWER_MID && low < FLOWER_TOP;
+  });
+}
 
 export default {
   id: 'biobuzz',
@@ -42,7 +53,7 @@ export default {
     'LOADING ZONE ~23 × 11 in against the wall next to each ALLIANCE AREA; GARDEN ~23 × 2 in in opposite corners (9.3).',
     'POLLEN: 40 yellow ~2.8 in balls (4 per FLOWER, 4 per GARDEN, 4 preloaded per robot). NECTAR: 8 red + 8 blue ~3.6 in balls (3 in each upward CELL, 5 per ALLIANCE AREA) (9.8, 10.3.1).',
     'Timing: AUTO 0:30, 8 s transition, TELEOP 2:00; FLOWER ownership unlocked at 1:00 (10.4, Table 9-1).',
-    'Points: LEAVE 3 (AUTO); PARK in LOADING ZONE 5 / 5; HIVE TIP 20 / 20; element left in an upward CELL 2; FLOWER bottom-NECTAR bonus 5; element in an owned FLOWER 2; element in your GARDEN 1 (Table 10-2).',
+    'Points: LEAVE 3 (AUTO); PARK in LOADING ZONE 5 / 5; HIVE TIP 20 / 20; element left in an upward CELL 2; FLOWER bottom-NECTAR bonus 5; element in an owned FLOWER 2 (only between the top and middle rings, 10.5.2); element in your GARDEN 1 (Table 10-2).',
     'RP: SWARM (LEAVE + PARK ≥ 16), POLLINATOR 1 (4 TIPS), POLLINATOR 2 (7 TIPS) for regional/other events (Table 10-3). Fouls: MINOR 5, MAJOR 20 (Table 10-4).',
     'NECTAR from the human player: one per HIVE TIP of that colour, or all remaining once 60 s or less are left (G426).',
   ],
@@ -315,7 +326,8 @@ export default {
           const hv = hives[a];
           const inCell = hv.contents[hv.up].length;
           if (inCell) match.add(`Elements left in upward CELL (${inCell})`, inCell * 2, 'TELEOP');
-          st.flowers.forEach((list, i) => {
+          st.flowers.forEach((all, i) => {
+            const list = scoringInFlower(all);
             const nect = list.filter(p => p.type.startsWith('nectar'));
             if (!nect.length) return;
             const top = nect[nect.length - 1], bottom = nect[0];
