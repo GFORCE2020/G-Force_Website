@@ -5,12 +5,17 @@ import { Robot } from './robot.js';
 import { loadRobots, activeRobotId, setActiveRobot, presetInfo, openRobotEditor, isBuiltIn } from './robot-config.js';
 import { el, esc, modal, toast } from './ui.js';
 import { loadSettings } from './storage.js';
+import { CHALLENGES } from './challenges.js';
 
 const LOGO = new URL('../assets/gforce-logo.png', import.meta.url).href;
 const bar = (label, v, max, unit) => `<div class="rs-stat"><span>${label}</span><i><b style="width:${Math.max(6, Math.min(100, v / max * 100)).toFixed(0)}%"></b></i><em>${Math.round(v)} ${unit}</em></div>`;
 const mechs = r => [r.drivetrain === 'tank' ? 'Tank drive' : 'Mecanum', r.intake.on && 'Intake', r.outtake && 'Outtake', r.turret && 'Turret', r.lift.on && 'Slides', r.arm.on && 'Arm', r.claw.on && 'Claw', r.attachment.on && 'Plow / attachment'].filter(Boolean);
 
-export function openRobotSelect({ shooter = false } = {}) {
+const DRILLS = [['drive', 'Free drive, no clock'], ['practice', 'Practice match with other robots'], ...CHALLENGES.map(c => ['challenge:' + c.id, c.name])];
+
+// practise(what): opened from "Practise your bot"; the main button then goes to the field
+export function openRobotSelect({ shooter = false, practise = null } = {}) {
+  let drill = 'drive';
   let list = loadRobots(), pick = activeRobotId();
   const body = el(`<div class="rs">
     <div class="rs-view"><canvas aria-label="3D preview of the robot. Drag to turn it."></canvas><p class="small rs-hint">Drag to turn</p></div>
@@ -71,14 +76,16 @@ export function openRobotSelect({ shooter = false } = {}) {
       ${bar('Top speed', r.maxSpeed, 80, 'in/s')}${bar('Acceleration', r.accel, 260, 'in/s²')}${bar('Turning', r.turnSpeed, 300, '°/s')}${bar('Weight', r.weight, 45, 'lb')}
       <p class="small">${r.width} × ${r.length} in, ${r.height} in tall · ${mechs(r).join(' · ')}</p>
       ${isBuiltIn(r.id) && r.id !== 'default' ? '<p class="small" style="color:var(--mute)">Made up for this simulator. It is not a model of any team’s robot, and the numbers are simulator stats, not real measurements.</p>' : ''}
-      <div class="row wrap" style="gap:8px"><button type="button" class="primary" data-rs="use" ${inUse ? 'disabled' : ''}>${inUse ? '✓ Driving this robot' : 'Drive this robot'}</button><button type="button" data-rs="edit">${isBuiltIn(r.id) ? 'Make my own version…' : 'Edit…'}</button></div>`;
-    info.querySelector('[data-rs="use"]').onclick = () => { setActiveRobot(r.id); toast(`Now driving: ${r.name}`, 'ok'); show(); };
+      ${practise ? `<label class="rs-drill">What to practise <select data-rs="drill">${DRILLS.map(([v, t]) => `<option value="${v}" ${v === drill ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}
+      <div class="row wrap" style="gap:8px">${practise ? '<button type="button" class="primary" data-rs="use">Practise with this bot</button>' : `<button type="button" class="primary" data-rs="use" ${inUse ? 'disabled' : ''}>${inUse ? '✓ Driving this robot' : 'Drive this robot'}</button>`}<button type="button" data-rs="edit">${isBuiltIn(r.id) ? 'Make my own version…' : 'Edit…'}</button></div>`;
+    info.querySelector('[data-rs="use"]').onclick = () => { setActiveRobot(r.id); if (practise) return practise(drill); toast(`Now driving: ${r.name}`, 'ok'); show(); };
+    if (practise) info.querySelector('[data-rs="drill"]').onchange = e => { drill = e.target.value; };
     info.querySelector('[data-rs="edit"]').onclick = () => { m.close(); openRobotEditor({ id: r.id }); };
     listBox.innerHTML = list.map(x => { const q = presetInfo(x.id); return `<button type="button" role="option" class="rs-card ${x.id === pick ? 'on' : ''}" aria-selected="${x.id === pick}" data-id="${esc(x.id)}" style="--c:${esc(x.color)}">
       <b>${esc(x.name.replace(' (default)', ''))}</b><small>${esc(q ? q.type : x.id === 'default' ? 'Practice robot' : 'Your robot')}${x.id === activeRobotId() ? ' · in use' : ''}</small></button>`; }).join('');
     listBox.querySelectorAll('.rs-card').forEach(b => b.onclick = () => { pick = b.dataset.id; show(); });
   };
-  const m = modal('Choose your robot', body, { wide: true, onClose: stop });
+  const m = modal(practise ? 'Practise your bot' : 'Choose your robot', body, { wide: true, onClose: stop });
   m.root.querySelector('.modal').classList.add('rs-modal');
   window.addEventListener('sim-robot', () => { list = loadRobots(); }, { once: true });
   show();

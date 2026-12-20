@@ -137,10 +137,18 @@ gamepads.on('connect', () => toast('Controller connected.', 'ok'));
 gamepads.loopOwned = true;
 (function pollLoop() { if (!document.getElementById('intro').hidden) return requestAnimationFrame(pollLoop); const top = [...document.querySelectorAll('.modal-back')].pop(); gamepads.poll({ menu: !(top && top.classList.contains('padtest-back')) }); requestAnimationFrame(pollLoop); })();
 
+// a short fade, then the field. what: a mode, or 'challenge:<id>'
+function leave(what) {
+  const [mode, id] = what.split(':'), go = () => { location.href = href(current, mode, id ? '&challenge=' + id : ''); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+  sfx.click(); document.body.classList.add('leaving'); setTimeout(go, 280);
+}
 // robot setup and settings are dialogs; the rest open in place of the home screen
 const DIALOGS = {
   // the robot select screen needs three.js: loaded only when it is opened (the plain editor if that fails)
   robot: () => import('./robot-select.js').then(m => m.openRobotSelect({ shooter: ['biobuzz', 'decode'].includes(current) })).catch(() => openRobotEditor({ season: seasonById(current), onApply: () => {} })),
+  // pick a robot and what to practise, then go to the field with it
+  practise: () => import('./robot-select.js').then(m => m.openRobotSelect({ shooter: ['biobuzz', 'decode'].includes(current), practise: leave })).catch(() => leave('drive')),
   settings: () => openSettings({ keyboard, gamepads }),
   controls: () => openSettings({ keyboard, gamepads, section: 'controls' }),
 };
@@ -152,7 +160,7 @@ function show(name) {
   if (open) { PANES[open](); window.scrollTo(0, 0); }
 }
 pane.addEventListener('click', e => { if (e.target.closest('[data-back]')) show(null); });
-document.querySelectorAll('[data-pane]').forEach(b => b.onclick = () => show(b.dataset.pane));
+document.querySelectorAll('[data-pane]').forEach(b => b.onclick = e => { e.preventDefault(); show(b.dataset.pane); });
 
 setSeason(current);
 // links from other pages: ?pane=play, drive, path, code, seasons, challenges, build, robot, board, settings
@@ -176,6 +184,7 @@ const sound = { cut() { if (heard()) sfx.whoosh(); }, hit() { if (heard()) sfx.b
 const heard = () => navigator.userActivation ? navigator.userActivation.hasBeenActive : false;
 const runIntro = () => playIntro({ root: intro, arena, sound, onDone: () => sessionStorage.setItem('gforce-sim:intro', '1') });
 if (!sessionStorage.getItem('gforce-sim:intro') && !want) runIntro();
+document.getElementById('introBot').onclick = () => show('practise'); // the same click also closes the intro
 document.getElementById('replayIntro').onclick = () => { window.scrollTo(0, 0); runIntro(); };
 
 // a short fade into the field

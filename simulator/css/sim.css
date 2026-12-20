@@ -558,3 +558,10 @@ html:has(body.in-intro), body.in-intro { overflow: hidden !important; }
 .seg.kind button.on { background: var(--acc); color: #000; }
 /* four big buttons fit a laptop screen */
 @media (min-width: 901px) { .m-big { gap: 8px; } .m-big a { min-height: 68px; padding: 9px 22px; gap: 3px; } .m-big b { font-size: 28px; } }
+/* Drive and Practise your bot share the first row on wide screens */
+@media (min-width: 901px) { .m-big { grid-template-columns: 1fr 1fr; } .m-big a:nth-child(n+3) { grid-column: 1 / -1; } .m-big a:nth-child(-n+2) { padding-right: 12px; } .m-big a:nth-child(-n+2) b { font-size: 26px; } }
+.intro #introGo, .intro #introBot { display: block; margin-left: auto; margin-right: auto; }
+.intro #introBot { margin-top: 12px; background: #0b0b0bb3; }
+.intro.title #introBot { animation: introUp .5s .75s both; }
+.intro.loading #introBot { display: none; }
+.rs-drill { display: block; margin: 10px 0; } .rs-drill select { width: 100%; margin-top: 4px; }

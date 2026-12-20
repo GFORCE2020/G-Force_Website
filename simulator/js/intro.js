@@ -37,7 +37,9 @@ export function playIntro({ root, arena, sound, onDone }) {
     root.classList.add('hide'); document.body.classList.remove('in-intro');
     setTimeout(() => { root.hidden = true; onDone && onDone(); }, calm ? 0 : 600);
   }
-  const onKey = e => { if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab' || e.key === 'Shift') return; e.preventDefault(); e.stopPropagation(); finish(); };
+  const onKey = e => { if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab' || e.key === 'Shift') return;
+    if (document.activeElement && document.activeElement.id === 'introBot' && (e.key === 'Enter' || e.key === ' ')) return; // its own click does the job
+    e.preventDefault(); e.stopPropagation(); finish(); };
   addEventListener('keydown', onKey, true); root.addEventListener('click', finish);
   // controller: acts when the button is let go, so the press does not also choose a menu item
   (function pad() {
