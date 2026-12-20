@@ -36,7 +36,7 @@ export default {
   shooter: true,
   thirdView: { back: 58, up: 36, ahead: 40, y: 17 }, // high enough to see the GOAL opening
   touch: { score: 'Shoot', scoreAlt: 'Drop', gate: 'Gate' },
-  tip: 'To shoot: stand in a LAUNCH ZONE, turn until the dots reach your GOAL, then press SHOOT.',
+  tip: 'To shoot: stand in a LAUNCH ZONE and press SHOOT. The turret aims at your GOAL by itself (if you turned it off, turn the robot until the dots reach the GOAL).',
   facts: [
     'Field ~144 × 144 in, 36 tiles of ~24 in; red ALLIANCE AREA on the left from the audience (9.2, 9.5).',
     'GOAL ~27 × 27 × 54 in tall; top lip 38.75 in above the tiles; AprilTags: blue GOAL 20, red GOAL 24 (9.7, 9.10).',

@@ -10,7 +10,9 @@ const H = 72;
 const POLLEN = 2.8, NECTAR = 3.6;
 const PIVOT_Y = 43.95;                 // pivot axis height (9.6.1)
 const FRAME_W = 49.46, FRAME_D = 38.95; // HIVE frame (9.6.1)
-const CELL_SPACING = 18.8;             // CELLS ~18.8 in apart (9.6.2)
+const CELL_SPACING = 18.8, CELL_D = 12; // gap between the CELLS, and CELL depth (9.6.2, Figure 9-9)
+const CELL_Z = (CELL_SPACING + CELL_D) / 2; // CELL centre from the pivot
+const TILT = 0.4;                      // rad, measured by eye from Figure 9-7
 const HIVE_X = { red: -12.5, blue: 12.5 };
 const TIP_AT = 6;                      // SIMULATOR ASSUMPTION: elements in the upward CELL that make the HIVE tip
 const FLOWER_MID = 3.55, FLOWER_TOP = 21.5; // middle ring and top ring heights (Figure 9-12)
@@ -31,6 +33,9 @@ function scoringInFlower(list) {
     return y > FLOWER_MID && low < FLOWER_TOP;
   });
 }
+
+// the CELL outline seen from its open end, from the pivot height
+const HOUSE = [[-10, -2], [10, -2], [10, 6.5], [0, 12], [-10, 6.5]];
 
 export default {
   id: 'biobuzz',
@@ -60,8 +65,8 @@ export default {
   approximations: [
     'How many elements make a HIVE tip is NOT a number in the manual (it is a physical tip). The simulator tips a HIVE when its upward CELL holds 6 elements.',
     'FLOWER, LOADING ZONE and GARDEN positions were measured off the manual figures (Figure 9-2, 10-2), not from written coordinates.',
-    'HIVE geometry (frame legs, cell shape, tilt angle) is simplified; the frame plane is treated as solid for driving.',
-    'The manual defines no launch zone. The simulator lets you launch only from your own half of the field (red: the left half, blue: the right half), within 80 in of your HIVE and facing its upward CELL, because a shot from the far side would have to pass the other HIVE.',
+    'HIVE geometry is simplified: CELLS are the manual\'s shape and spacing, the tilt angle is read off a figure; the frame plane is treated as solid for driving.',
+    'The manual defines no launch zone. The simulator lets you launch only from your own half of the field (red: the left half, blue: the right half), within 80 in of your HIVE and from the side its raised CELL opens to. A CELL is open only at its outer end (Figures 9-7, 9-9), so after a HIVE TIP you shoot from the other end of the field.',
     'A shot that lands while the HIVE is still swinging bounces off and does not count (the manual warns that launching at a tipping HIVE may stop the TIP, 10.5.1).',
     'Start positions are practice positions that follow G304 (own side, touching the wall, outside the LOADING ZONE).',
   ],
@@ -71,8 +76,8 @@ export default {
   ],
   controls: [
     'Intake (F): pick up POLLEN/NECTAR in front of the robot (max 4). Facing a FLOWER\'s bottom, take POLLEN out of the retrieval opening. In your LOADING ZONE the human player gives you NECTAR when it is unlocked.',
-    'Score (G): on your own half, within 80 in of your HIVE and facing its upward CELL (a Turret does the facing) → launch one element into the CELL. In the last 60 s, close to a FLOWER and facing it → drop an element in from the top.',
-    'Alt (H): drop an element on the floor (e.g. into your GARDEN).',
+    'Score (G): on your own half, within 80 in of your HIVE, on the side its raised CELL opens to → launch one element into the CELL (the turret does the aiming). After a HIVE TIP, go to the other end. Facing a FLOWER in the last 60 s → drop an element in.',
+    'Drop (H): into the FLOWER you are facing (last 60 s), or on the floor (e.g. into your GARDEN).',
   ],
 
   build(kit) {
@@ -135,31 +140,45 @@ export default {
     function buildHive(a) {
       if (hives[a]) kit.root.remove(hives[a].group);
       const g = new THREE.Group(); g.position.set(HIVE_X[a], PIVOT_Y, 0);
-      const mat = new THREE.MeshStandardMaterial({ color: COLORS[a], transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+      const solid = kit.mat(COLORS[a], { roughness: 0.4 }), pane = new THREE.MeshStandardMaterial({ color: COLORS[a], transparent: true, opacity: 0.3, roughness: 0.2, side: THREE.DoubleSide, depthWrite: false });
+      // A CELL is a house-shaped tube (20 wide, 14 tall, 12 deep). Its back is towards the pivot and it
+      // is open at the outer end, so the raised CELL opens up and outwards (Figures 9-7, 9-9).
       const cells = [-1, 1].map(sz => {
-        const c = new THREE.Group(); c.position.set(0, -6, sz * CELL_SPACING / 2);
-        // open box: 20 wide × 14 tall × 12 deep, opening on top
-        const parts = [[20, 0.6, 12, 0, -7, 0], [0.6, 14, 12, -10, 0, 0], [0.6, 14, 12, 10, 0, 0], [20, 14, 0.6, 0, 0, -6], [20, 14, 0.6, 0, 0, 6]];
-        for (const [w, h, d, x, y, z] of parts) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; c.add(m); }
+        const c = new THREE.Group(); c.position.set(0, 0, sz * CELL_Z);
+        const out = sz * CELL_D / 2, v = (p, z) => new THREE.Vector3(p[0], p[1], z), tri = [];
+        HOUSE.forEach((p, i) => {
+          const q = HOUSE[(i + 1) % 5];
+          tri.push(v(p, -out), v(q, -out), v(q, out), v(p, -out), v(q, out), v(p, out)); // side
+          if (i > 0 && i < 4) tri.push(v(HOUSE[0], -out), v(p, -out), v(q, -out));      // back wall
+        });
+        const shell = new THREE.BufferGeometry().setFromPoints(tri); shell.computeVertexNormals();
+        c.add(new THREE.Mesh(shell, pane));
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(20, 0.5, CELL_D), solid); floor.position.y = HOUSE[0][1] - 0.2; floor.castShadow = true; c.add(floor);
+        const edges = []; for (const z of [-out, out]) HOUSE.forEach((p, i) => edges.push([v(p, z), v(HOUSE[(i + 1) % 5], z)])); HOUSE.forEach(p => edges.push([v(p, -out), v(p, out)]));
+        const bars = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.55, 1, 8), solid, edges.length), m = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
+        edges.forEach(([p, q], i) => { const d = q.clone().sub(p), l = d.length(); bars.setMatrixAt(i, m.compose(p.clone().add(q).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(up, d.normalize()), new THREE.Vector3(1, l + 0.6, 1))); });
+        bars.castShadow = true; c.add(bars);
         g.add(c); return c;
       });
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(3, 2, CELL_SPACING + 12), kit.mat(0x333333));
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(3, 1.6, CELL_SPACING + 1), kit.mat(0x333333));
       beam.position.y = -1; g.add(beam);
       kit.root.add(g);
-      hives[a] = { group: g, cells, up: a === 'red' ? 1 : 0, contents: [[], []], angle: a === 'red' ? -0.38 : 0.38, vel: 0, swing: 0, spillIdx: null };
+      hives[a] = { group: g, cells, up: a === 'red' ? 1 : 0, contents: [[], []], angle: a === 'red' ? -TILT : TILT, vel: 0, swing: 0, spillIdx: null };
       g.rotation.x = hives[a].angle;
     }
 
+    // the middle of a CELL's opening, at its outer end
     function cellMouth(a, idx) {
-      const hv = hives[a]; const c = hv.cells[idx];
-      const v = new THREE.Vector3(0, 4, 0); c.localToWorld(v); return [v.x, v.y, v.z];
+      hives[a].group.updateMatrixWorld();
+      const v = hives[a].cells[idx].localToWorld(new THREE.Vector3(0, 4, (idx ? 1 : -1) * CELL_D / 2)); return [v.x, v.y, v.z];
     }
 
+    // elements rest in rows against the back wall, starting at the ALLIANCE side (10.3.1)
     function layoutCell(a, idx) {
-      const hv = hives[a];
+      const hv = hives[a], sz = idx ? 1 : -1, side = a === 'red' ? -1 : 1;
       hv.contents[idx].forEach((p, i) => {
         hv.cells[idx].add(p.mesh);
-        p.mesh.position.set(-7 + (i % 5) * 3.5, -5 + Math.floor(i / 5) * 3.5, 3 - (a === 'red' ? 1 : -1) * 0);
+        p.mesh.position.set(side * (7.8 - (i % 5) * 3.7), HOUSE[0][1] + p.r, sz * (-CELL_D / 2 + 2 + Math.floor(i / 5) * 3.7));
       });
     }
 
@@ -184,7 +203,7 @@ export default {
       for (const p of spill) {
         pieces.group.attach(p.mesh);
         p.locked = false; p.held = false;
-        p.x = HIVE_X[a] + (Math.random() - 0.5) * 14; p.z = sz * (CELL_SPACING / 2 + 2 + Math.random() * 6); p.y = p.r;
+        p.x = HIVE_X[a] + (Math.random() - 0.5) * 14; p.z = sz * (CELL_Z + 6 + Math.random() * 6); p.y = p.r;
         p.vx = (Math.random() - 0.5) * 20; p.vz = sz * (10 + Math.random() * 20);
       }
     }
@@ -195,6 +214,37 @@ export default {
       p.x = HIVE_X[a] + (Math.random() - 0.5) * 10; p.z = (Math.random() - 0.5) * 30; p.y = p.r;
       p.vx = (Math.random() - 0.5) * 30; p.vz = (Math.random() - 0.5) * 30;
       p.mesh.position.set(p.x, p.y, p.z);
+    }
+    // the FLOWER the robot's front is at (its real front, also while a turret aims elsewhere)
+    function flowerAt(robot) {
+      const h = robot.bodyH ?? robot.h, d = robot.size / 2 + 5, fx = robot.x - Math.sin(h) * d, fz = robot.z - Math.cos(h) * d;
+      return FLOWERS.findIndex(f => Math.hypot(f.x - fx, f.z - fz) < 9);
+    }
+    const flowerOpen = () => match.kind !== 'match' || match.teleopLeft <= 60;
+    // Only a robot on the raised CELL's open side can score. From the tipped-down side, or from
+    // beside the HIVE, the shot would hit the back or the side of the CELL.
+    const inFront = (robot, idx, mx, mz) => { const out = (robot.z - mz) * (idx ? 1 : -1); return out > 4 && Math.abs(robot.x - mx) < out * 2.75; };
+    function hiveAim(robot) {
+      const a = own(), hv = hives[a], name = a.toUpperCase() + ' HIVE';
+      const [mx, my, mz] = cellMouth(a, hv.up), d = dist(robot, mx, mz), end = hv.up ? 'audience' : 'rear';
+      if (!ownHalf(robot, a)) return { state: 'zone', text: `Go to your own half (${a === 'red' ? 'left' : 'right'} of the centre line)` };
+      if (!inFront(robot, hv.up, mx, mz)) return { state: 'zone', text: `The ${name}'s raised CELL opens to the ${end} side: go to that side` };
+      if (d > 80) return { state: 'zone', text: `Get within 80 in of the ${name} (${Math.round(d)} in now)` };
+      const from = [robot.x, 16, robot.z], to = [mx, my, mz];
+      const arc = t => [0, 1, 2].map(i => from[i] + (to[i] - from[i]) * t + (i === 1 ? Math.sin(Math.PI * t) * 22 : 0));
+      const e = angleTo(robot, mx, mz);
+      if (e > 0.3) return { state: 'aim', text: `Face the ${name}'s raised CELL (${Math.round(e * 180 / Math.PI)}° off)`, arc };
+      if (hv.swing > 0) return { state: 'aim', text: `Wait: the ${name} is still swinging`, arc };
+      return { state: 'ready', text: `Ready · ${Math.round(d)} in to the ${name}`, arc };
+    }
+    function toFlower(robot, fi) {
+      const f = FLOWERS[fi];
+      const p = robot.held.find(q => q.type.startsWith('nectar')) ? takeHeld(robot, q => q.type.startsWith('nectar')) : takeHeld(robot);
+      pieces.flyTo(p, [f.x, 23, f.z], { dur: 0.3, arc: 3, done: () => {
+        p.locked = true; st.flowers[fi].push(p);
+        const n = st.flowers[fi].length; p.x = f.x; p.z = f.z; p.y = Math.min(21, 1.4 + (n - 1) * 2.8); p.mesh.position.set(p.x, p.y, p.z);
+      } });
+      return null;
     }
     const ownHalf = (robot, a) => (a === 'red' ? robot.x < 0 : robot.x > 0);
 
@@ -223,7 +273,7 @@ export default {
         for (const a of ['red', 'blue']) {
           const hv = hives[a]; if (!hv) continue;
           // a damped swing that overshoots a little and settles on the damper, like a real tip
-          const target = hv.up === 1 ? -0.38 : 0.38; // up cell rises
+          const target = hv.up === 1 ? -TILT : TILT; // up cell rises
           const h = Math.min(dt, 0.05);
           hv.vel += ((target - hv.angle) * 38 - hv.vel * 5.5) * h;
           hv.angle += hv.vel * h;
@@ -235,17 +285,9 @@ export default {
 
       // for the SHOOT button, the status text and the dotted flight line
       aim(robot) {
-        const a = own(), hv = hives[a], name = a.toUpperCase() + ' HIVE';
         if (!robot.held.length) return { state: 'empty', text: 'Nothing to launch: pick up POLLEN or NECTAR' };
-        if (!ownHalf(robot, a)) return { state: 'zone', text: `Go to your own half (${a === 'red' ? 'left' : 'right'} of the centre line)` };
-        const [mx, my, mz] = cellMouth(a, hv.up), d = dist(robot, mx, mz);
-        if (d > 80) return { state: 'zone', text: `Get within 80 in of the ${name} (${Math.round(d)} in now)` };
-        const from = [robot.x, 16, robot.z], to = [mx, my + 4, mz];
-        const arc = t => [0, 1, 2].map(i => from[i] + (to[i] - from[i]) * t + (i === 1 ? Math.sin(Math.PI * t) * 22 : 0));
-        const e = angleTo(robot, mx, mz);
-        if (e > 0.3) return { state: 'aim', text: `Face the ${name}'s upward CELL (${Math.round(e * 180 / Math.PI)}° off)`, arc };
-        if (hv.swing > 0) return { state: 'aim', text: `Wait: the ${name} is still swinging`, arc };
-        return { state: 'ready', text: `Ready · ${Math.round(d)} in to the ${name}`, arc };
+        const s = hiveAim(robot);
+        return s.state !== 'ready' && flowerOpen() && flowerAt(robot) >= 0 ? { state: 'ready', text: 'Ready · drop into the FLOWER' } : s;
       },
 
       // where a turret would point (used by Run my code)
@@ -282,29 +324,18 @@ export default {
       score(robot, alt) {
         const a = own();
         if (!robot.held.length) return 'Not holding POLLEN or NECTAR.';
+        // the HIVE comes first when it is lined up; Drop (H) always means the FLOWER you are facing
+        const fi = flowerAt(robot), s = hiveAim(robot);
+        if (fi >= 0 && flowerOpen() && (alt || s.state !== 'ready')) return toFlower(robot, fi);
         if (alt) { const p = takeHeld(robot); dropPiece(robot, pieces, p); return null; }
-        // FLOWER (last 60 s)
-        const [fx, fz] = robot.frontPoint(robot.size / 2 + 5);
-        const fi = FLOWERS.findIndex(f => Math.hypot(f.x - fx, f.z - fz) < 9);
-        if (fi >= 0) {
-          if (match.kind === 'match' && match.teleopLeft > 60) return 'FLOWER scoring starts when 1:00 remains.';
-          const f = FLOWERS[fi];
-          const p = robot.held.find(q => q.type.startsWith('nectar')) ? takeHeld(robot, q => q.type.startsWith('nectar')) : takeHeld(robot);
-          pieces.flyTo(p, [f.x, 23, f.z], { dur: 0.3, arc: 3, done: () => {
-            p.locked = true; st.flowers[fi].push(p);
-            const n = st.flowers[fi].length; p.x = f.x; p.z = f.z; p.y = Math.min(21, 1.4 + (n - 1) * 2.8); p.mesh.position.set(p.x, p.y, p.z);
-          } });
-          return null;
-        }
+        if (fi >= 0 && s.state !== 'ready') return 'FLOWER scoring starts when 1:00 remains.';
         const hv = hives[a];
-        const [mx, , mz] = cellMouth(a, hv.up);
-        if (!ownHalf(robot, a)) return `Launch from your own half (${a === 'red' ? 'left' : 'right'} of the centre line): from the far side the shot would hit the other HIVE.`;
-        if (dist(robot, mx, mz) > 80) return 'Get within 80 in of your HIVE to launch (simulator rule).';
-        if (angleTo(robot, mx, mz) > 0.3) return `Face your ${a.toUpperCase()} HIVE's upward CELL to launch.`;
+        if (s.state !== 'ready' && !(s.state === 'aim' && hv.swing > 0 && s.text.startsWith('Wait'))) return s.text + '.';
+        const [mx, my, mz] = cellMouth(a, hv.up);
         const p = takeHeld(robot);
         const period = match.scorePeriod;
         const cellIdx = hv.up;
-        pieces.flyTo(p, [mx, PIVOT_Y + 8, mz], { dur: 0.5 + dist(robot, mx, mz) / 250, arc: 22, done: () => {
+        pieces.flyTo(p, [mx, my, mz], { dur: 0.5 + dist(robot, mx, mz) / 250, arc: 22, done: () => {
           if (hv.up !== cellIdx || hv.swing > 0) { bounce(a, p); ctx.pop('Bounced off the moving HIVE'); return; }
           p.locked = true;
           hv.contents[cellIdx].push(p); layoutCell(a, cellIdx);

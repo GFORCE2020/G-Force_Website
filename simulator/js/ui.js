@@ -56,7 +56,7 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
   const render = () => {
     body.innerHTML = `
       <div class="tabs" role="tablist">
-        ${ctl ? `<button data-tab="keys" class="on">Keyboard</button><button data-tab="pad">Controller</button><button data-tab="turn">Turning</button><button data-tab="auto">Intake</button>${help ? '<button data-tab="help">Help</button>' : ''}` : '<button data-tab="general" class="on">General</button>'}
+        ${ctl ? `<button data-tab="keys" class="on">Keyboard</button><button data-tab="pad">Controller</button><button data-tab="turn">Turning</button><button data-tab="auto">Intake &amp; turret</button>${help ? '<button data-tab="help">Help</button>' : ''}` : '<button data-tab="general" class="on">General</button>'}
       </div>
       <section data-pane="general"${ctl ? ' hidden' : ''}>
         <label>Graphics quality <select name="graphics"><option value="low">Low (phones: no shadows or effects)</option><option value="medium">Medium</option><option value="high">High (soft shadows, reflections)</option></select></label>
@@ -69,7 +69,7 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
         <label>Touch joysticks <select name="touch"><option value="auto">Automatic</option><option value="on">Always show</option><option value="off">Hide</option></select></label>
         <label class="chk"><input type="checkbox" name="sound"> Sound</label>
         <label>Volume <input type="range" name="volume" min="0" max="1" step="0.05"><output></output></label>
-        <div class="row"><button type="button" data-act="controls" class="primary">Change controls (keys, controller, turning, intake)</button></div>
+        <div class="row"><button type="button" data-act="controls" class="primary">Change controls (keys, controller, turning, intake, turret)</button></div>
         <div class="row"><button type="button" data-act="fullscreen">Toggle fullscreen</button><button type="button" data-act="reset-all" class="ghost">Reset all settings</button></div>
         <p class="hint">Settings are saved in this browser only (LocalStorage).</p>
       </section>
@@ -130,6 +130,8 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
           <tr><th>Key to turn it on / off</th><td><button type="button" class="keycap" data-key="autoIntake" data-i="0" data-back-tab="auto">${keyName(s.keys.autoIntake[0])}</button></td><td></td></tr>
           <tr><th>Controller button</th><td><button type="button" class="keycap" data-pad="autoIntake" data-back-tab="auto">${buttonName(currentKind(gamepads), s.pad.buttons.autoIntake)}</button></td><td><button type="button" class="ghost sm" data-unpad="autoIntake" data-back-tab="auto" title="Unassign">✕</button></td></tr>
         </table>
+        <label class="chk"><input type="checkbox" name="autoAim"> Auto-aligning turret</label>
+        <p class="hint">In BIOBUZZ and DECODE the launcher turns to your goal by itself, whichever way the robot faces. Turn it off to aim with the whole robot (a robot with its own Turret still aims).</p>
         <p class="small">On a phone, use the "Auto in" button on the screen.</p>
       </section>
       ${help ? '<section data-pane="help" hidden></section>' : ''}`;

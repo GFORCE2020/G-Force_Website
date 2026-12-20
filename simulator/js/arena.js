@@ -12,7 +12,7 @@ import { loadSettings } from './storage.js';
 const LOGO = new URL('../assets/gforce-logo.png', import.meta.url).href;
 // where the robots drive, per season: ellipses [centre x, centre z, radius x, radius z, direction]
 const LOOPS = {
-  biobuzz: [[-46, -4, 7, 34, 1], [46, 4, 7, 34, -1]],
+  biobuzz: [[-44, 2, 7, 42, 1], [46, 4, 7, 34, -1]],
   decode: [[0, 40, 38, 14, 1], [0, -12, 26, 14, -1]],
   'into-the-deep': [[0, 49, 34, 9, 1], [0, -49, 34, 9, 1]],
   centerstage: [[0, 51, 38, 7, 1], [0, -24, 34, 9, -1]],

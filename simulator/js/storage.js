@@ -100,6 +100,7 @@ export const DEFAULT_SETTINGS = {
   performance: false,      // lower resolution, no shadows, 30 fps cap
   sensitivity: 1,          // keyboard/touch turn + drive sensitivity
   autoIntake: false,       // pick up game pieces without pressing Intake
+  autoAim: true,           // the launcher turns to the goal by itself (seasons with shooting)
   intakeMode: 'toggle',    // toggle (press = on, press again = off) | tap (one grab per press)
   turnSpeed: 1,            // share of the robot's top turn rate used by every control (0.3-1)
   turnCurve: 'linear',     // linear | smooth (small stick moves turn slowly, for aiming)

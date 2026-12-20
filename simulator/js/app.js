@@ -823,7 +823,7 @@ export function boot(season) {
           <label class="chk"><input type="checkbox" data-pc="pre" ${codeOpt('pre', !!r.preShoot) ? 'checked' : ''}> Shoot the preload at the start</label>
           <div class="grid3 pc-size"><label>Robot length <small>(in)</small><input type="number" data-pc="len" min="8" max="30" step="0.5" value="${robot.config.length}"></label><label>Robot width <small>(in)</small><input type="number" data-pc="wid" min="8" max="30" step="0.5" value="${robot.config.width}"></label><label class="chk"><input type="checkbox" data-pc="outline" ${codeOpt('outline', true) ? 'checked' : ''}> Outline</label></div>
           <p class="small">Same as the robot size in the Pedro Visualizer: front to back and side to side, in inches (1 Pedro unit = 1 in). It is saved to your robot in Robot setup.</p>
-          ${rules.aimPoint ? `<label class="chk"><input type="checkbox" data-pc="turret" ${codeOpt('turret', !!r.turret || !!robot.config.turret) ? 'checked' : ''}> Turret aims for me${r.turret ? ' <span class="small">(your code has a turret)</span>' : ''}</label>` : ''}
+          ${rules.aimPoint ? `<label class="chk"><input type="checkbox" data-pc="turret" ${codeOpt('turret', !!r.turret || !!robot.config.turret || settings.autoAim) ? 'checked' : ''}> Turret aims for me${r.turret ? ' <span class="small">(your code has a turret)</span>' : ''}</label>` : ''}
           <ol class="pc-chains">${r.chains.map((c, i) => c.error ? '' : `<li><label class="chk"><input type="checkbox" data-ci="${i}" ${c.used ? 'checked' : ''}> <b>${esc(c.name)}</b> <span class="small">· ${c.len.toFixed(0)} in${c.waits ? ` · waits ${+c.waits.toFixed(2)} s` : ''}${c.cmd && c.cmd.wait ? ` · then waits ${+c.cmd.wait.toFixed(2)} s` : ''}</span></label>
             <select data-cmd="${i}" class="cmd-sel" aria-label="What ${esc(c.name)} does">${CMDS.map(([v, t]) => `<option value="${v}" ${cmdValue(chainCmd(c)) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></li>`).join('')}</ol>
           ${r.start ? `<p class="small">Start: x ${r.start.x.toFixed(1)}, y ${r.start.y.toFixed(1)}, ${deg(r.start.h)}° (Pedro 0–144 coordinates${/rr|mixed/.test(r.kind) ? '; Road Runner (0, 0) is the field centre' : ''}).</p>` : ''}</details>` : ''}
@@ -920,7 +920,7 @@ export function boot(season) {
     if (f && list[0] !== codeParsed.first) robot.setPose(f.x, f.z, f.h);
     else { const st = codeParsed.start, p = toSim(st.x, st.y); robot.setPose(p.x, p.z, headingToSim(st.h)); }
     robot.held = held;
-    state.codeRun = { list, steps, i: -1, speed, clock: 0, collisions: 0, wait: 0, paused: false, turret: codeOpt('turret', !!codeParsed.turret || !!robot.config.turret), shotsFired: 0 };
+    state.codeRun = { list, steps, i: -1, speed, clock: 0, collisions: 0, wait: 0, paused: false, turret: codeOpt('turret', !!codeParsed.turret || !!robot.config.turret || settings.autoAim), shotsFired: 0 };
     nextCodeChain();
   }
   function runCode(speed) {
@@ -973,11 +973,11 @@ export function boot(season) {
     }
   }
   // With a turret the launcher turns to the goal: aim and shoot as if the robot faced it.
-  const hasTurret = () => !!robot.config.turret && !!rules.aimPoint && robot.has('outtake');
+  const hasTurret = () => (!!robot.config.turret || settings.autoAim) && !!rules.aimPoint && robot.has('outtake');
   function turretDo(fn, force) {
-    if (!(force || hasTurret())) return fn();
-    const h = robot.h; robot.h = headingTo(rules.aimPoint(robot));
-    try { return fn(); } finally { robot.h = h; }
+    if (!(force ?? hasTurret())) return fn();
+    const h = robot.h; robot.bodyH = h; robot.h = headingTo(rules.aimPoint(robot));
+    try { return fn(); } finally { robot.h = h; robot.bodyH = undefined; }
   }
   function turnTurret(dt) {
     let want = 0;
