@@ -1,7 +1,13 @@
-// intro.js — the opening: three short camera shots in the 3D arena, then the title screen.
+// intro.js — the opening: five short camera shots in the 3D arena, then the title screen.
 // Any key, click, tap or controller button goes on to the menu at any time.
-const CARDS = [['track', 'FTC TEAM', '19013'], ['chase', 'FROM', 'MUMBAI, INDIA'], ['rise', 'YOUR ROBOT', 'YOUR CODE']];
-const SHOT_MS = 2300;
+// camera shot (arena.js), small line, big words, milliseconds
+const CARDS = [
+  ['track', 'FTC TEAM', '19013', 2100],
+  ['chase', 'FROM', 'MUMBAI, INDIA', 2000],
+  ['around', '', 'PRACTISE YOUR <em>BOT</em>', 2000],
+  ['behind', '', 'PRACTISE YOUR <em>CODE</em>', 2000],
+  ['rise', '', 'PRACTISE YOUR <em>MATCH</em>', 2400],
+];
 
 export function playIntro({ root, arena, sound, onDone }) {
   const card = root.querySelector('.intro-card'), timers = [];
@@ -20,13 +26,13 @@ export function playIntro({ root, arena, sound, onDone }) {
   function shots(i) {
     if (over) return;
     if (i >= CARDS.length) return title();
-    const [shot, small, big] = CARDS[i];
+    const [shot, small, big, ms] = CARDS[i];
     scene.setShot(shot);
     root.className = 'intro shots has-3d';
-    card.innerHTML = `<small>${small}</small><b>${big}</b>`;
+    card.innerHTML = `${small ? `<small>${small}</small>` : ''}<b>${big}</b>`;
     card.classList.remove('go'); void card.offsetWidth; card.classList.add('go');
     sound.cut();
-    later(() => shots(i + 1), SHOT_MS);
+    later(() => shots(i + 1), ms);
   }
   function finish() {
     if (over) return; over = true;
@@ -37,9 +43,7 @@ export function playIntro({ root, arena, sound, onDone }) {
     root.classList.add('hide'); document.body.classList.remove('in-intro');
     setTimeout(() => { root.hidden = true; onDone && onDone(); }, calm ? 0 : 600);
   }
-  const onKey = e => { if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab' || e.key === 'Shift') return;
-    if (document.activeElement && document.activeElement.id === 'introBot' && (e.key === 'Enter' || e.key === ' ')) return; // its own click does the job
-    e.preventDefault(); e.stopPropagation(); finish(); };
+  const onKey = e => { if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab' || e.key === 'Shift') return; e.preventDefault(); e.stopPropagation(); finish(); };
   addEventListener('keydown', onKey, true); root.addEventListener('click', finish);
   // controller: acts when the button is let go, so the press does not also choose a menu item
   (function pad() {

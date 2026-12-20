@@ -108,6 +108,7 @@ export async function createArena(box, seasonId) {
 
   /* ---------- camera shots ---------- */
   const look = new THREE.Vector3();
+  let out = 0;
   function frameShot() {
     const t = time - t0, r = stage.robots[0], q = stage.robots[1] || r, w = cam.aspect < 0.8 ? 1.45 : 1;
     const fx = -Math.sin(r.h), fz = -Math.cos(r.h), gx = -Math.sin(q.h), gz = -Math.cos(q.h);
@@ -117,6 +118,12 @@ export async function createArena(box, seasonId) {
       cam.position.set(r.x + fx * 34 * w + side * 15, 9 + t * 1.5, r.z + fz * 34 * w); look.set(r.x, 9, r.z);
     } else if (shot === 'chase') { // just ahead of the other robot, looking back at it
       cam.fov = 50; cam.position.set(q.x + gx * 38 * w + 5, 13, q.z + gz * 38 * w); look.set(q.x, 8, q.z);
+    } else if (shot === 'around') { // close, circling the first robot
+      if (!out) out = Math.cos(r.h) * r.x - Math.sin(r.h) * r.z > 0 ? -1 : 1; // the side away from the middle, so nothing stands in front
+      const a = r.h + Math.PI + out * (0.25 + t * 0.4), d = 36 * w;
+      cam.position.set(r.x + Math.sin(a) * d, 17, r.z + Math.cos(a) * d); look.set(r.x, 9, r.z);
+    } else if (shot === 'behind') { // over the first robot's shoulder, the way it is driving
+      cam.fov = 50; cam.position.set(r.x - fx * 42 * w, 30, r.z - fz * 42 * w); look.set(r.x + fx * 26, 6, r.z + fz * 26);
     } else if (shot === 'rise') { // from the audience wall up to the whole field
       const k = ease(Math.min(1, t / 2.4));
       cam.position.set(-60 + k * 70, 22 + k * 62, 100 + k * 92 * w); look.set(0, 22 - k * 10, 0);
@@ -158,7 +165,7 @@ export async function createArena(box, seasonId) {
   await setSeason(seasonId);
   raf = requestAnimationFrame(loop);
   return {
-    setSeason, setShot(s) { shot = s; t0 = time; still = 0; },
+    setSeason, setShot(s) { shot = s; t0 = time; out = 0; still = 0; },
     stop() { dead = true; cancelAnimationFrame(raf); clear(); renderer.dispose(); },
     tick(dt) { time += dt; step(dt); }, draw() { frameShot(); paint(); return renderer.info.render; },
     get info() { return { shot, season: stage?.season.id, still, robots: stage?.robots.map(r => ({ x: r.x, z: r.z, blocked: stage.kit.world.poseBlocked(r.poly()) })) }; },

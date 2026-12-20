@@ -208,7 +208,15 @@ export function boot(season) {
   // Auto intake: while you drive, picks up whatever the Intake button would. After a piece is put
   // down it waits until the robot has moved 10 in, so it does not grab the same piece again.
   const AUTO_CAP = { biobuzz: 4, decode: 3, 'into-the-deep': 1, centerstage: 2 };
-  let autoT = 0, autoFrom = null, autoSpin = false;
+  let autoT = 0, autoFrom = null, autoSpin = false, intakeRun = false;
+  // The Intake button: press for on, press again for off (or one grab per press, in Controls).
+  // With a one-piece robot that is already holding, it does the season's hand-over action instead.
+  function pressIntake() {
+    if (settings.intakeMode !== 'toggle' || settings.autoIntake || !robot.has('intake')) return doIntake();
+    if (!intakeRun && (AUTO_CAP[season.id] ?? 1) === 1 && robot.held.length) return doIntake();
+    intakeRun = !intakeRun; autoT = 0; if (intakeRun) autoFrom = null;
+    toast(`Intake ${intakeRun ? 'on' : 'off'}.`, 'info', 1000);
+  }
   function toggleAutoIntake() {
     if (!settings.autoIntake && !robot.has('intake')) return toast('This robot has no intake. Turn one on in Robot setup.', 'warn');
     settings.autoIntake = !settings.autoIntake; saveSettings(settings);
@@ -216,7 +224,7 @@ export function boot(season) {
   }
   function runAutoIntake(dt, driving) {
     if (autoFrom && Math.hypot(robot.x - autoFrom.x, robot.z - autoFrom.z) > 10) autoFrom = null;
-    const on = driving && settings.autoIntake && robot.has('intake') && !robot.estop && !autoFrom;
+    const on = driving && (settings.autoIntake || intakeRun) && robot.has('intake') && !robot.estop && !autoFrom;
     if (on || autoSpin) robot.intakeOn = on;
     autoSpin = on;
     if (!on || (autoT -= dt) > 0) return;
@@ -287,14 +295,14 @@ export function boot(season) {
     const m = selectedMech();
     if (!m) return toast('This robot has no mechanisms. Add them in Robot setup.', 'warn');
     if (m === 'outtake') return doScore(false);
-    if (m === 'intake') return doIntake();
+    if (m === 'intake') return pressIntake();
     if (m === 'claw') return doClaw();
     if (m === 'attachment') return doAttachment();
     if (m === 'lift') { const max = robot.config.lift.maxHeight; state.mechAuto = { lift: robot.liftExt > max / 2 ? 0 : max }; return; }
     if (m === 'arm') { state.mechAuto = { arm: robot.armAngle > 0.6 ? 0 : 1.2 }; }
   }
   function toggleEstop(force) {
-    robot.estop = force ?? !robot.estop;
+    robot.estop = force ?? !robot.estop; intakeRun = false;
     robot.cmd = { fwd: 0, strafe: 0, turn: 0, brake: true };
     if (robot.estop) { robot.vx = robot.vz = robot.w = 0; robot.mech = { lift: 0, arm: 0 }; state.mechAuto = null; stopFollower(); sfx.warn(); }
     else gamepads.disarm(); // nothing moves until the sticks are released
@@ -317,7 +325,7 @@ export function boot(season) {
     if (match.kind === 'match' && match.period === 'AUTO' && state.autoByPath) return;
     if (robot.estop) { toast('Emergency stop is on. Press it again to release.', 'warn'); return; }
     if (robot.frozen) return;
-    if (a === 'intake') doIntake();
+    if (a === 'intake') pressIntake();
     else if (a === 'autoIntake') toggleAutoIntake();
     else if (a === 'score' || a === 'scoreAlt') doScore(a === 'scoreAlt');
     else if (a === 'interact') doInteract();
@@ -532,7 +540,7 @@ export function boot(season) {
     // a practice match is a match with state.practice on
     if (name === 'practice') { state.practice = true; name = 'match'; } else if (name !== 'match') state.practice = false;
     const mode = name === 'code' ? 'path' : name;
-    bots.clear();
+    bots.clear(); intakeRun = false;
     state.view = name;
     stopFollower();
     state.challenge = null;
@@ -1048,7 +1056,7 @@ export function boot(season) {
     stopFollower();
     resetField();
     if (state.practice) bots.spawn(practice.bots, state.alliance);
-    match.reset('match'); state.firedCues = null;
+    match.reset('match'); intakeRun = false; state.firedCues = null;
     state.matchPath = pathId === 'code' ? 'code' : pathId ? paths.find(p => p.id === pathId) : null;
     match.period = 'COUNTDOWN'; match.countdown = 3; match.running = true;
     stopClips();
@@ -1160,7 +1168,7 @@ export function boot(season) {
     }
     if (id === 'blitz') { match.reset('match'); match.period = 'TELEOP'; match.t = season.timing.teleop - 60; match.running = true; match.blitz = true; }
     if (id === 'auto') {
-      match.reset('match'); match.period = 'AUTO'; match.t = 0; match.running = true; match.autoOnly = true;
+      match.reset('match'); intakeRun = false; match.period = 'AUTO'; match.t = 0; match.running = true; match.autoOnly = true;
       state.matchPath = pathId === 'code' ? 'code' : pathId ? paths.find(p => p.id === pathId) : null;
       beginAuto();
     }
@@ -1293,7 +1301,8 @@ export function boot(season) {
     lines.push(pad ? `🎮 ${pad.kind}${pad.menu ? ' · menu' : pad.armed ? '' : ' · release the sticks to arm'}` : state.padLost ? '🎮 disconnected — robot stopped' : '');
     if (state.practice && state.mode === 'match') lines.push('Practice match');
     if (settings.autoIntake && robot.has('intake') && state.mode !== 'path' && state.mode !== 'build') lines.push('Auto intake on');
-    touch.setOn('autoIntake', !!settings.autoIntake);
+    else if (intakeRun && robot.has('intake')) lines.push('Intake on');
+    touch.setOn('autoIntake', !!settings.autoIntake); touch.setOn('intake', intakeRun && !settings.autoIntake);
     if (robot.estop) lines.push('⛔ EMERGENCY STOP');
     const mech = selectedMech();
     // only robots with something to choose or raise need the mechanism line

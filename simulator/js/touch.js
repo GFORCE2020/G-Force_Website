@@ -11,7 +11,7 @@ export class TouchControls {
       <div class="stick left" data-stick="move"><div class="knob"></div><span>DRIVE</span></div>
       <div class="stick right" data-stick="turn"><div class="knob"></div><span>TURN</span></div>
       <button type="button" class="t-main" data-b="score">${L.score}</button>
-      <button type="button" class="t-in" data-b="intake">${L.intake}</button>
+      <button type="button" class="t-in" data-b="intake" aria-pressed="false">${L.intake}</button>
       <div class="touch-btns">
         ${L.gate ? `<button type="button" class="t-gate" data-b="gate" hidden>${L.gate}</button>` : ''}
         <button type="button" data-b="autoIntake" aria-pressed="false">Auto in</button>

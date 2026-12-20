@@ -184,7 +184,6 @@ const sound = { cut() { if (heard()) sfx.whoosh(); }, hit() { if (heard()) sfx.b
 const heard = () => navigator.userActivation ? navigator.userActivation.hasBeenActive : false;
 const runIntro = () => playIntro({ root: intro, arena, sound, onDone: () => sessionStorage.setItem('gforce-sim:intro', '1') });
 if (!sessionStorage.getItem('gforce-sim:intro') && !want) runIntro();
-document.getElementById('introBot').onclick = () => show('practise'); // the same click also closes the intro
 document.getElementById('replayIntro').onclick = () => { window.scrollTo(0, 0); runIntro(); };
 
 // a short fade into the field
