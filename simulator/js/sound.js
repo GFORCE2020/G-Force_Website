@@ -61,6 +61,8 @@ export const sfx = {
   score() { tone(740, 0.07, { type: 'triangle', gain: 0.1 }); tone(1110, 0.1, { at: 0.07, type: 'triangle', gain: 0.1 }); },
   pick() { tone(520, 0.05, { type: 'triangle', gain: 0.08, slide: 200 }); },
   bump() { tone(110, 0.08, { type: 'sine', gain: 0.2 }); },
+  whoosh() { tone(160, 0.35, { type: 'sine', gain: 0.12, slide: 380 }); },
+  boom() { tone(92, 0.7, { type: 'sine', gain: 0.4, slide: -48 }); tone(392, 0.5, { type: 'triangle', gain: 0.07, at: 0.04 }); tone(587, 0.7, { type: 'triangle', gain: 0.06, at: 0.12 }); },
   click() { tone(1200, 0.03, { type: 'triangle', gain: 0.05 }); },
   countdown() { tone(880, 0.08, { type: 'triangle', gain: 0.1 }); },
   unlock() { tone(1046, 0.25, { type: 'sine', gain: 0.15 }); tone(1318, 0.3, { at: 0.12, type: 'sine', gain: 0.12 }); },

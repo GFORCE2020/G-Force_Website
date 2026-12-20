@@ -12,20 +12,24 @@
 <link rel="stylesheet" href="css/sim.css">
 </head>
 <body class="menu-page">
+<div class="arena" id="arena" aria-hidden="true"></div>
 <div class="intro" id="intro" hidden>
+  <div class="intro-card" aria-hidden="true"></div>
   <div class="intro-inner">
     <img src="assets/gforce-logo.png" alt="G-Force logo">
-    <h1>G-FORCE 19013</h1>
+    <h1>G-FORCE <em>19013</em></h1>
     <p>FTC SIMULATOR</p>
-    <button class="primary" id="introGo">PRESS START</button>
+    <button class="primary" id="introGo">PRESS ANY BUTTON</button>
   </div>
+  <span class="intro-skip">Press any button to skip</span>
 </div>
 
 <div class="menu-wrap">
   <header class="menu-head">
     <img src="assets/gforce-logo.png" alt="G-Force logo">
     <div>
-      <h1>G-FORCE 19013 · FTC SIMULATOR</h1>
+      <h1>G-FORCE <em>19013</em></h1>
+      <p>FTC SIMULATOR</p>
     </div>
   </header>
 
@@ -39,14 +43,17 @@
         <a class="btn" data-go="match"><b>Play a match</b><span>AUTO, then TELEOP, with scoring</span></a>
         <a class="btn code" data-go="code"><b>Run my code</b><span>Pedro Pathing or Road Runner</span></a>
       </nav>
+      <div class="m-quick">
+        <button data-pane="robot">Robot</button>
+        <button data-pane="board">Leaderboard</button>
+        <button data-pane="settings">Settings</button>
+      </div>
       <details class="tuck m-more" id="more"><summary>More</summary>
         <div class="m-grid">
           <a class="btn" data-go="path">Draw a path</a>
           <button data-pane="challenges">Challenges</button>
           <button data-pane="build">Build a field</button>
-          <button data-pane="robot">Robot setup</button>
-          <button data-pane="board">Leaderboard</button>
-          <button data-pane="settings">Settings</button>
+          <button id="replayIntro">Watch the intro</button>
         </div>
       </details>
       <details class="tuck" id="controls"><summary>Controls</summary>

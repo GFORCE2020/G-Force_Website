@@ -1,5 +1,5 @@
-// menu.js — the simulator's main menu (index.html). It loads no 3D code:
-// season previews are small pre-rendered top-down images of each real field.
+// menu.js — the simulator's main menu (index.html). The 3D arena behind it (arena.js) loads on its own
+// afterwards; the menu works without it. Season previews are small pre-rendered top-down images.
 import { store, loadBoard, clearBoard, loadProgress } from './storage.js';
 import { CHALLENGES } from './challenges.js';
 import { openSettings, toast, esc, modal, el } from './ui.js';
@@ -8,6 +8,8 @@ import { GamepadManager } from './gamepad.js';
 import { loadSettings } from './storage.js';
 import { loadFields } from './custom/fields.js';
 import { openRobotEditor } from './robot-config.js';
+import { playIntro } from './intro.js';
+import { sfx, setSound } from './sound.js';
 
 import { SEASONS } from './season-list.js';
 import { watch, removeMine, player, EVENT_NAMES, periodKey } from './global.js';
@@ -19,11 +21,13 @@ const pane = document.getElementById('pane');
 const home = document.getElementById('home');
 const seasonBox = document.getElementById('seasons');
 const href = (id, mode, extra = '') => `seasons/${id}.html?mode=${mode}${extra}`;
+let arena = null; // the 3D arena behind the menu (a promise; null result when there is no 3D)
 let open = null; // the pane on show, or null for the home screen
 
 // one season picker for the whole menu
 function setSeason(id) {
   current = id; store.set('season', id);
+  if (arena) arena.then(a => a && a.setSeason(current)).catch(() => { });
   seasonBox.innerHTML = SEASONS.map(s => `<button data-pick="${s.id}" class="${s.id === current ? 'on' : ''}" aria-pressed="${s.id === current}">
     <img src="assets/previews/${s.id}.jpg" alt="" width="48" height="48"><span>${esc(s.name)}<small>${esc(s.year)}</small></span></button>`).join('');
   seasonBox.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { setSeason(b.dataset.pick); seasonBox.querySelector('.on').focus(); });
@@ -131,7 +135,7 @@ const gamepads = new GamepadManager(() => settings.pad);
 gamepads.on('connect', () => toast('Controller connected.', 'ok'));
 // The menu owns the polling loop so gamepad remapping and the test screen work here too.
 gamepads.loopOwned = true;
-(function pollLoop() { const top = [...document.querySelectorAll('.modal-back')].pop(); gamepads.poll({ menu: !(top && top.classList.contains('padtest-back')) }); requestAnimationFrame(pollLoop); })();
+(function pollLoop() { if (!document.getElementById('intro').hidden) return requestAnimationFrame(pollLoop); const top = [...document.querySelectorAll('.modal-back')].pop(); gamepads.poll({ menu: !(top && top.classList.contains('padtest-back')) }); requestAnimationFrame(pollLoop); })();
 
 // robot setup and settings are dialogs; the rest open in place of the home screen
 const DIALOGS = {
@@ -159,13 +163,24 @@ const tile = document.querySelector(`[data-go="${{ play: 'match' }[want] || CSS.
 if (tile) tile.classList.add('focus');
 if (want === 'path') document.getElementById('more').open = true;
 
-// Intro: shown once per browser tab session.
+// The 3D arena: the menu and the intro go on without it when WebGL or three.js is missing.
+arena = import('./arena.js').then(m => m.createArena(document.getElementById('arena'), current))
+  .then(a => { document.body.classList.add('has-arena'); return a; }).catch(() => null);
+
+// Intro: shown once per browser tab session, and not when a link opens one part of the menu.
+setSound(settings.sound, settings.volume);
+window.addEventListener('sim-settings', () => setSound(settings.sound, settings.volume));
 const intro = document.getElementById('intro');
-if (!sessionStorage.getItem('gforce-sim:intro')) {
-  intro.hidden = false;
-  const go = () => { sessionStorage.setItem('gforce-sim:intro', '1'); intro.classList.add('hide'); setTimeout(() => { intro.hidden = true; }, 650); window.removeEventListener('keydown', onKey); };
-  const onKey = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
-  document.getElementById('introGo').onclick = go;
-  window.addEventListener('keydown', onKey);
-  document.getElementById('introGo').focus();
-}
+// browsers allow sound only after the first press, so the first opening is silent until then
+const sound = { cut() { if (heard()) sfx.whoosh(); }, hit() { if (heard()) sfx.boom(); }, start() { sfx.boom(); } };
+const heard = () => navigator.userActivation ? navigator.userActivation.hasBeenActive : false;
+const runIntro = () => playIntro({ root: intro, arena, sound, onDone: () => sessionStorage.setItem('gforce-sim:intro', '1') });
+if (!sessionStorage.getItem('gforce-sim:intro') && !want) runIntro();
+document.getElementById('replayIntro').onclick = () => { window.scrollTo(0, 0); runIntro(); };
+
+// a short fade into the field
+document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  e.preventDefault(); sfx.click(); document.body.classList.add('leaving'); setTimeout(() => { location.href = a.href; }, 280);
+}));
+window.addEventListener('pageshow', () => document.body.classList.remove('leaving'));
