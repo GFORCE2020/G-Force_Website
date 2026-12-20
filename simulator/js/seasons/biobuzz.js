@@ -221,14 +221,14 @@ export default {
       return FLOWERS.findIndex(f => Math.hypot(f.x - fx, f.z - fz) < 9);
     }
     const flowerOpen = () => match.kind !== 'match' || match.teleopLeft <= 60;
-    // Only a robot on the raised CELL's open side can score. From the tipped-down side, or from
-    // beside the HIVE, the shot would hit the back or the side of the CELL.
-    const inFront = (robot, idx, mx, mz) => { const out = (robot.z - mz) * (idx ? 1 : -1); return out > 4 && Math.abs(robot.x - mx) < out * 2.75; };
+    // Only a robot past the raised CELL's open end can score: a lob drops into the tilted opening.
+    // From the tipped-down side the shot would hit the back of the CELL.
+    const inFront = (robot, idx, mz) => (robot.z - mz) * (idx ? 1 : -1) > 0;
     function hiveAim(robot) {
       const a = own(), hv = hives[a], name = a.toUpperCase() + ' HIVE';
       const [mx, my, mz] = cellMouth(a, hv.up), d = dist(robot, mx, mz), end = hv.up ? 'audience' : 'rear';
       if (!ownHalf(robot, a)) return { state: 'zone', text: `Go to your own half (${a === 'red' ? 'left' : 'right'} of the centre line)` };
-      if (!inFront(robot, hv.up, mx, mz)) return { state: 'zone', text: `The ${name}'s raised CELL opens to the ${end} side: go to that side` };
+      if (!inFront(robot, hv.up, mz)) return { state: 'zone', text: `Go to the ${end} side: the raised CELL opens there` };
       if (d > 80) return { state: 'zone', text: `Get within 80 in of the ${name} (${Math.round(d)} in now)` };
       const from = [robot.x, 16, robot.z], to = [mx, my, mz];
       const arc = t => [0, 1, 2].map(i => from[i] + (to[i] - from[i]) * t + (i === 1 ? Math.sin(Math.PI * t) * 22 : 0));
@@ -328,7 +328,7 @@ export default {
         const fi = flowerAt(robot), s = hiveAim(robot);
         if (fi >= 0 && flowerOpen() && (alt || s.state !== 'ready')) return toFlower(robot, fi);
         if (alt) { const p = takeHeld(robot); dropPiece(robot, pieces, p); return null; }
-        if (fi >= 0 && s.state !== 'ready') return 'FLOWER scoring starts when 1:00 remains.';
+        if (fi >= 0 && s.state !== 'ready') return `FLOWER scoring starts when 1:00 remains. For the HIVE: ${s.text}.`;
         const hv = hives[a];
         if (s.state !== 'ready' && !(s.state === 'aim' && hv.swing > 0 && s.text.startsWith('Wait'))) return s.text + '.';
         const [mx, my, mz] = cellMouth(a, hv.up);
