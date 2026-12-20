@@ -17,6 +17,7 @@ import { sfx, setSound, clip, loadMatchSounds, stopClips } from './sound.js';
 import { loadSettings, saveSettings, loadPaths, savePaths, addBoardEntry, markProgress, loadBoard, loadProgress } from './storage.js';
 import { $, el, esc, toast, modal, openSettings, openPadTest, toggleFullscreen } from './ui.js';
 import { CHALLENGES, challengeById } from './challenges.js';
+import { nice } from './text.js';
 import { Bots } from './bots.js';
 import { createRanked } from './ranked.js';
 import { SEASONS } from './season-list.js';
@@ -53,7 +54,7 @@ export function boot(season) {
   const app = $('#app');
   app.innerHTML = `
     <header class="topbar">
-      <a class="brand" href="../index.html" title="Back to the simulator menu"><img src="${LOGO}" alt="G-Force logo" width="34" height="34"><span><b>G-FORCE 19013</b><small>FTC SIMULATOR</small></span></a>
+      <a class="brand" href="../index.html" title="Back to the simulator menu"><img src="${LOGO}" alt="G-Force logo" width="34" height="34"><span><b>G-FORCE 19013</b><small>FTC Simulator</small></span></a>
       <div class="season-name"><b>${esc(season.name)}</b><small>${esc(season.year)}</small></div>
       <nav class="modes" aria-label="Mode">
         <button data-mode="drive">Drive</button><button data-mode="match">Match</button>
@@ -64,7 +65,7 @@ export function boot(season) {
       </nav>
       <div class="top-actions">
         <select data-field aria-label="Field" title="Official field (read-only), your custom copies, or blank fields" hidden></select>
-        <button data-act="save" class="primary" title="Save this custom field (Ctrl+S)" hidden>SAVE</button>
+        <button data-act="save" class="primary" title="Save this custom field (Ctrl+S)" hidden>Save</button>
         <button data-act="pause" title="Menu: settings, robot, controls, season (Esc)" aria-label="Menu">☰<span class="wide-only"> Menu</span></button>
       </div>
     </header>
@@ -307,7 +308,7 @@ export function boot(season) {
     if (robot.estop) { robot.vx = robot.vz = robot.w = 0; robot.mech = { lift: 0, arm: 0 }; state.mechAuto = null; stopFollower(); sfx.warn(); }
     else gamepads.disarm(); // nothing moves until the sticks are released
     const b = $('.hud-banner', app);
-    b.textContent = 'EMERGENCY STOP — press it again (B key / View button) to release'; b.hidden = !robot.estop; b.classList.toggle('estop', robot.estop);
+    b.textContent = 'Emergency stop — press it again (B key / View button) to release'; b.hidden = !robot.estop; b.classList.toggle('estop', robot.estop);
   }
 
   function action(a) {
@@ -439,13 +440,13 @@ export function boot(season) {
   function openInfo() {
     const b = el(`<div class="info">
       <p>Built from the <a href="${season.manual.url}" target="_blank" rel="noopener">${esc(season.manual.label)}</a>. The manual always wins over this simulator.</p>
-      <h3>Taken from the official manual</h3><ul>${season.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-      <h3>Approximated in this simulator</h3><ul>${season.approximations.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-      <h3>Not simulated</h3><ul>${season.notSimulated.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      <h3>Taken from the official manual</h3><ul>${season.facts.map(f => `<li>${esc(nice(f))}</li>`).join('')}</ul>
+      <h3>Approximated in this simulator</h3><ul>${season.approximations.map(f => `<li>${esc(nice(f))}</li>`).join('')}</ul>
+      <h3>Not simulated</h3><ul>${season.notSimulated.map(f => `<li>${esc(nice(f))}</li>`).join('')}</ul>
       <h3>Robot</h3><ul><li>${esc(robot.config.name)}: ${robot.width} × ${robot.length} × ${robot.height} in, ${robot.drivetrain}, top speed ${robot.baseSpeed} in/s${robot.mechanisms().length ? ', ' + robot.mechanisms().map(mechName).join(', ') : ''}. A virtual practice robot, not a model of any real G-Force robot. Robot height limits under official structures are not enforced.</li></ul>
       <h3>Field</h3><ul><li>${doc ? `Custom field "${esc(doc.name)}" (${doc.base === 'blank' ? 'blank field — no official structures, pieces or scoring' : 'official field plus your custom objects'}), ${doc.objects.length} custom object${doc.objects.length === 1 ? '' : 's'}.` : 'Official field (read-only). Use Build field to make an editable copy.'}</li>
       <li>Custom objects use the simulator's 2D floor physics: they slide, get pushed and block, but do not tip, stack physically or bounce. Heights are used for reach checks, ramps and driving under raised objects.</li></ul>
-      <h3>Season controls</h3><ul>${season.controls.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>`);
+      <h3>Season controls</h3><ul>${season.controls.map(f => `<li>${esc(nice(f))}</li>`).join('')}</ul></div>`);
     modal(`${season.name} · field info & sources`, b, { wide: true });
   }
 
@@ -456,7 +457,7 @@ export function boot(season) {
     state.paused = want;
     if (want) {
       robot.cmd = { fwd: 0, strafe: 0, turn: 0, brake: true };
-      const status = match.kind === 'match' && match.running ? `${match.period === 'COUNTDOWN' ? 'Starting' : match.period} · ${match.total} pts` : state.challenge ? state.challenge.def.name : { drive: 'Free drive', path: 'Paths', code: 'Run my code', build: 'Build field', challenges: 'Challenges', match: 'Match' }[state.view] || '';
+      const status = match.kind === 'match' && match.running ? `${match.period === 'COUNTDOWN' ? 'Starting' : nice(match.period)} · ${match.total} pts` : state.challenge ? state.challenge.def.name : { drive: 'Free drive', path: 'Paths', code: 'Run my code', build: 'Build field', challenges: 'Challenges', match: 'Match' }[state.view] || '';
       const b = el(`<div class="pause-menu">
         <p class="pause-status">${esc(season.name)} · ${esc(status)} · ${esc(robot.config.name.replace(' (default)', ''))}</p>
         <button data-p="resume" class="primary pause-resume">Resume</button>
@@ -517,7 +518,7 @@ export function boot(season) {
       return el(`<div class="ctl">
       <div class="ctl-grid">
         ${group('Drive', [row('Forward / back', 'forward', 'back'), row('Strafe', 'left', 'right'), row('Turn', 'rotL', 'rotR'), row('Boost (hold)', 'boost'), row('Stop', 'stop')])}
-        ${group('Play', [row('Intake', 'intake'), row('Auto intake on / off', 'autoIntake'), row('Score / shoot', 'score'), row('Second score', 'scoreAlt'), row('Interact', 'interact'), ...(rules.openGate ? [row('Open GATE', 'gate')] : [])])}
+        ${group('Play', [row('Intake', 'intake'), row('Auto intake on / off', 'autoIntake'), row('Score / shoot', 'score'), row('Second score', 'scoreAlt'), row('Interact', 'interact'), ...(rules.openGate ? [row('Open gate', 'gate')] : [])])}
         ${group('Mechanisms', [row('Use / next / previous', 'mechanism', 'nextMech', 'prevMech'), row('Lift up / down', 'liftUp', 'liftDown'), row('Arm up / down', 'armUp', 'armDown'), row('Claw', 'claw'), row('Attachment', 'attachment')])}
         ${group('Game', [row('Camera', 'camera'), row('Reset robot', 'reset'), row('Pause menu', 'pause'), row('Emergency stop', 'estop')])}
       </div>
@@ -525,7 +526,7 @@ export function boot(season) {
         <section class="ctl-card"><h3>Controller (default)</h3><p class="small">Left stick move · right stick turn · RT faster · LT slow / reverse · A interact · B back · X use mechanism · Y camera · LB previous mechanism · RB boost · D-pad moves the selected mechanism · View emergency stop.</p></section>
         <section class="ctl-card"><h3>Phone</h3><p class="small">Left joystick moves, right joystick turns. The buttons on the screen intake, score and shoot. Turn the phone sideways for the biggest field.</p></section>
       </div>
-      <section class="ctl-card"><h3>${esc(season.name)}</h3><ul class="small">${season.controls.map(c => `<li>${esc(c)}</li>`).join('')}</ul></section></div>`);
+      <section class="ctl-card"><h3>${esc(season.name)}</h3><ul class="small">${season.controls.map(c => `<li>${esc(nice(c))}</li>`).join('')}</ul></section></div>`);
     };
     openSettingsModal({ section: 'controls', help });
   }
@@ -575,7 +576,7 @@ export function boot(season) {
     return `<div class="seg" role="group" aria-label="Alliance">
       <button data-all="red" class="${state.alliance === 'red' ? 'on red' : ''}">Red</button>
       <button data-all="blue" class="${state.alliance === 'blue' ? 'on blue' : ''}">Blue</button></div>
-      <label>Start position <select data-start>${startPoses().map((p, i) => `<option value="${i}" ${i === state.startIdx ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select></label>`;
+      <label>Start position <select data-start>${startPoses().map((p, i) => `<option value="${i}" ${i === state.startIdx ? 'selected' : ''}>${esc(nice(p.label))}</option>`).join('')}</select></label>`;
   }
   function bindAlliance(root, after) {
     root.querySelectorAll('[data-all]').forEach(b => b.onclick = () => { state.alliance = b.dataset.all; state.startIdx = 0; after(); });
@@ -585,10 +586,10 @@ export function boot(season) {
   function renderDrivePanel() {
     panel.innerHTML = `<h2>Free drive</h2>
       <p class="hint">No clock. Points are for practice only.</p>
-      ${season.tip && !blank ? `<p class="tip">${esc(season.tip)}</p>` : ''}
+      ${season.tip && !blank ? `<p class="tip">${esc(nice(season.tip))}</p>` : ''}
       ${allianceSelect()}
       <div class="row"><button data-x="refield">Reset field</button></div>
-      <details class="tuck"><summary>Controls</summary><ul class="small">${season.controls.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+      <details class="tuck"><summary>Controls</summary><ul class="small">${season.controls.map(c => `<li>${esc(nice(c))}</li>`).join('')}</ul>
       <p class="small">WASD / arrows drive, Q/E rotate, Space stops, Shift boosts, R resets, C changes camera. X interacts, M / N use and pick mechanisms, U/J lift, I/K arm, V claw, T attachment, B emergency stop.</p></details>
       ${doc ? `<p class="small">Custom field: <b>${esc(doc.name)}</b> · ${doc.objects.length} object${doc.objects.length === 1 ? '' : 's'}. Edit it in <b>Build field</b>.</p>` : ''}`;
     bindAlliance(panel, () => { resetField(); renderDrivePanel(); });
@@ -628,7 +629,7 @@ export function boot(season) {
         <button data-pp="new">New</button><button data-pp="rename">Rename</button><button data-pp="dup">Duplicate</button><button data-pp="del" class="ghost">Delete</button></div></details>
       <details class="tuck"><summary>Start, shape and speed</summary>
         ${allianceSelect()}
-        <button data-pp="snap">Move START to this position</button>
+        <button data-pp="snap">Move the start to this position</button>
         <label class="chk"><input type="checkbox" data-pp="curved"> Curved path</label>
         <button data-pp="clearh">Free heading</button>
         ${speedControls()}</details>
@@ -696,7 +697,7 @@ export function boot(season) {
     const issues = editor.issues || [];
     box.innerHTML = `<p class="small">${W.length} waypoint${W.length === 1 ? '' : 's'} · length ${editor.length().toFixed(0)} in (${(editor.length() * 0.0254).toFixed(2)} m)</p>
       ${issues.length ? `<div class="warnbox">⚠ The robot footprint would hit: ${[...new Set(issues.map(i => esc(i.what)))].join(', ')} (red parts of the path).</div>` : W.length > 1 ? '<div class="okbox">✓ No collisions predicted along this path.</div>' : ''}
-      <ol class="wps">${W.map((w, i) => `<li class="${i === editor.sel ? 'sel' : ''}" data-i="${i}">${i === 0 ? 'START' : i === W.length - 1 ? 'END' : 'Point ' + i}: x ${w.x.toFixed(1)}, z ${w.z.toFixed(1)}${w.h != null ? `, ${Math.round(w.h * 180 / Math.PI)}°` : ''}</li>`).join('')}</ol>`;
+      <ol class="wps">${W.map((w, i) => `<li class="${i === editor.sel ? 'sel' : ''}" data-i="${i}">${i === 0 ? 'Start' : i === W.length - 1 ? 'End' : 'Point ' + i}: x ${w.x.toFixed(1)}, z ${w.z.toFixed(1)}${w.h != null ? `, ${Math.round(w.h * 180 / Math.PI)}°` : ''}</li>`).join('')}</ol>`;
     box.querySelectorAll('.wps li').forEach(li => li.onclick = () => { editor.sel = +li.dataset.i; editor.redraw(); renderPathDetails(); });
   }
 
@@ -726,9 +727,9 @@ export function boot(season) {
   const autoChoice = () => state.autoChoice ?? (runnable().length ? 'code' : '');
   function autoPicker() {
     const v = autoChoice();
-    return `<select data-auto aria-label="What runs in AUTO">
+    return `<select data-auto aria-label="What runs in auto">
         <option value="">Drive it myself (practice)</option>
-        <option value="code" ${v === 'code' ? 'selected' : ''}>Run my code (Pedro / Road Runner)</option>
+        <option value="code" ${v === 'code' ? 'selected' : ''}>Run my code</option>
         ${paths.map(p => `<option value="${p.id}" ${v === p.id ? 'selected' : ''}>Run saved path: ${esc(p.name)}</option>`).join('')}
       </select>
       <div class="auto-code" ${v === 'code' ? '' : 'hidden'}><p class="small" data-ac="msg"></p><button data-ac="edit"></button></div>`;
@@ -736,7 +737,7 @@ export function boot(season) {
   function bindAutoPicker() {
     const sel = panel.querySelector('[data-auto]'), box = panel.querySelector('.auto-code'); if (!sel) return;
     const n = runnable().length;
-    box.querySelector('[data-ac="msg"]').textContent = n ? `✓ ${n} path${n === 1 ? '' : 's'} ready. It follows paths only, not intake or shooter commands.` : 'No code added yet.';
+    box.querySelector('[data-ac="msg"]').textContent = n ? `✓ ${n} path${n === 1 ? '' : 's'} ready. It follows paths only, not intake or shooter commands.` : 'Pedro Pathing or Road Runner. No code added yet.';
     const edit = box.querySelector('[data-ac="edit"]');
     edit.textContent = n ? 'Change my code' : '+ Add my code';
     edit.onclick = () => setMode('code');
@@ -756,7 +757,7 @@ export function boot(season) {
       <div class="pc-result"></div>
       <button data-pc="run" class="primary big" hidden>▶ Run code</button>
       <div class="pc-run" hidden>
-        <div class="row wrap"><button data-pp="pause">❚❚ Pause</button><button data-pp="stop">■ Stop</button><button data-x="auto">Run in a 30 s AUTO</button></div>
+        <div class="row wrap"><button data-pp="pause">❚❚ Pause</button><button data-pp="stop">■ Stop</button><button data-x="auto">Run in a 30 s auto</button></div>
         <div class="progress"><div></div></div><div class="play-status small"></div>
         <details class="tuck"><summary>Speed</summary>${speedControls()}</details>
       </div>
@@ -828,7 +829,7 @@ export function boot(season) {
             <select data-cmd="${i}" class="cmd-sel" aria-label="What ${esc(c.name)} does">${CMDS.map(([v, t]) => `<option value="${v}" ${cmdValue(chainCmd(c)) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></li>`).join('')}</ol>
           ${r.start ? `<p class="small">Start: x ${r.start.x.toFixed(1)}, y ${r.start.y.toFixed(1)}, ${deg(r.start.h)}° (Pedro 0–144 coordinates${/rr|mixed/.test(r.kind) ? '; Road Runner (0, 0) is the field centre' : ''}).</p>` : ''}</details>` : ''}
         ${ok.length && /rr|mixed/.test(r.kind) ? `<details class="tuck"><summary>Path facing the wrong way?</summary><label>Road Runner axes <select data-pc="rrrot">
-          <option value="0">x → red side, y → GOAL wall (assumed)</option><option value="90">turned 90° left</option><option value="180">turned 180°</option><option value="270">turned 90° right</option></select></label></details>` : ''}
+          <option value="0">x → red side, y → goal wall (assumed)</option><option value="90">turned 90° left</option><option value="180">turned 180°</option><option value="270">turned 90° right</option></select></label></details>` : ''}
         ${r.warnings.length || r.skipped.length ? `<details class="tuck"><summary>Notes (${r.warnings.length + (r.skipped.length ? 1 : 0)})</summary>${r.warnings.map(w => `<p class="small">⚠ ${esc(w)}</p>`).join('')}
           ${r.skipped.length ? `<p class="small">Skipped: ${r.skipped.map(x => `<code>${esc(x)}</code>`).join(', ')}</p>` : ''}</details>` : ''}`;
       out.querySelectorAll('[data-ci]').forEach(cb => cb.onchange = () => { r.chains[+cb.dataset.ci].used = cb.checked; drawCode(); });
@@ -1033,14 +1034,14 @@ export function boot(season) {
     const P = !!state.practice, opt = (k, v, t) => `<option value="${v}" ${String(practice[k]) === String(v) ? 'selected' : ''}>${t}</option>`;
     panel.innerHTML = `<h2>${P ? 'Practice match' : 'Match'}</h2>
       <div class="seg kind" role="group" aria-label="Kind of match"><button data-kind="match" class="${P ? '' : 'on'}" aria-pressed="${!P}">Scored</button><button data-kind="practice" class="${P ? 'on' : ''}" aria-pressed="${P}">Practice</button></div>
-      <p class="hint">${P ? 'Other robots drive around and bump you. They do not pick up or shoot, but a piece they push into a zone still counts. Practice is not saved or ranked.' : `AUTO ${season.timing.auto} s, then TELEOP ${fmtTime(season.timing.teleop)}.`}</p>
-      ${P ? `<label>Start at <select data-pr="from">${opt('from', 'full', 'The beginning (AUTO)')}${opt('from', 'teleop', `TELEOP (${fmtTime(season.timing.teleop)})`)}${opt('from', 'end', 'The last 30 seconds')}</select></label>
-      <label>Other robots <select data-pr="bots">${opt('bots', 3, 'Partner and 2 opponents')}${opt('bots', 1, 'Partner only')}${opt('bots', 0, 'None')}</select></label>` : ''}
-      ${season.tip && !blank ? `<p class="tip">${esc(season.tip)}</p>` : ''}
-      ${allianceSelect()}
-      <div ${P && practice.from !== 'full' ? 'hidden' : ''}><label>AUTO period</label>
-      ${autoPicker()}</div>
-      <button class="primary big" data-go>${P ? 'START PRACTICE' : 'START MATCH'}</button>
+      ${P ? '<p class="hint">Other robots drive around and bump you. They do not pick up or shoot, but a piece they push into a zone still counts. Practice is not saved or ranked.</p>'
+    : `<div class="times"><div><b>${fmtTime(season.timing.auto)}</b><span>Auto</span></div><div><b>${fmtTime(season.timing.teleop)}</b><span>Teleop</span></div></div>`}
+      ${P ? `<section class="pcard"><h3>Practice</h3><label>Start at <select data-pr="from">${opt('from', 'full', 'The beginning (auto)')}${opt('from', 'teleop', `Teleop (${fmtTime(season.timing.teleop)})`)}${opt('from', 'end', 'The last 30 seconds')}</select></label>
+      <label>Other robots <select data-pr="bots">${opt('bots', 3, 'Partner and 2 opponents')}${opt('bots', 1, 'Partner only')}${opt('bots', 0, 'None')}</select></label></section>` : ''}
+      <section class="pcard"><h3>Alliance and start</h3>${allianceSelect()}</section>
+      <section class="pcard" ${P && practice.from !== 'full' ? 'hidden' : ''}><h3>Auto period</h3>${autoPicker()}</section>
+      ${season.tip && !blank ? `<details class="tuck how"><summary>How to score</summary><p class="small">${esc(nice(season.tip))}</p></details>` : ''}
+      <button class="primary big" data-go>${P ? 'Start practice' : 'Start match'}</button>
       <div class="breakdown"></div>`;
     bindAutoPicker();
     window.addEventListener('pointerdown', loadMatchSounds, { once: true }); // so the first 3-2-1 is already the real sound
@@ -1101,19 +1102,19 @@ export function boot(season) {
   }
 
   function breakdownHTML() {
-    const rows = match.log.map(e => `<tr><td>${esc(e.period)}</td><td>${esc(e.label)}</td><td class="n">${e.pts}</td></tr>`).join('');
+    const rows = match.log.map(e => `<tr><td>${esc(nice(e.period))}</td><td>${esc(nice(e.label))}</td><td class="n">${e.pts}</td></tr>`).join('');
     return `<table class="bd"><tr><th>Period</th><th>Scored</th><th>Pts</th></tr>${rows || '<tr><td colspan="3">No points yet.</td></tr>'}
-      <tr class="tot"><td></td><td>AUTO</td><td class="n">${match.byPeriod('AUTO')}</td></tr>
-      <tr class="tot"><td></td><td>TELEOP</td><td class="n">${match.byPeriod('TELEOP')}</td></tr>
-      <tr class="tot"><td></td><td><b>TOTAL</b></td><td class="n"><b>${match.total}</b></td></tr></table>`;
+      <tr class="tot"><td></td><td>Auto</td><td class="n">${match.byPeriod('AUTO')}</td></tr>
+      <tr class="tot"><td></td><td>Teleop</td><td class="n">${match.byPeriod('TELEOP')}</td></tr>
+      <tr class="tot"><td></td><td><b>Total</b></td><td class="n"><b>${match.total}</b></td></tr></table>`;
   }
 
   function showResults() {
     const rp = rules.rankingPoints ? rules.rankingPoints() : [];
     const body = el(`<div class="results">
-      <div class="big-score">${match.total}<small>points · ${state.alliance.toUpperCase()} alliance (one robot)</small></div>
+      <div class="big-score">${match.total}<small>points · ${state.alliance} alliance (one robot)</small></div>
       ${breakdownHTML()}
-      ${rp.length ? `<h3>Ranking-point thresholds (one robot only, for practice)</h3><ul>${rp.map(r => `<li>${r.got ? '✓' : '✗'} ${esc(r.name)} — ${esc(r.detail)}</li>`).join('')}</ul>` : ''}
+      ${rp.length ? `<h3>Ranking-point thresholds (one robot only, for practice)</h3><ul>${rp.map(r => `<li>${r.got ? '✓' : '✗'} ${esc(nice(r.name))} — ${esc(nice(r.detail))}</li>`).join('')}</ul>` : ''}
       <p class="small">This is a practice estimate for ${state.practice ? 'your robot only, with no fouls' : 'a single robot with no opponents or fouls'}. Official scores come from the referees and the official scoring system.</p>
       <div class="row"><button data-again>Play again</button></div></div>`);
     // ask straight away, under the score: global leaderboard first, this device as well
@@ -1249,7 +1250,7 @@ export function boot(season) {
   /* ---------- HUD ---------- */
   const popBox = $('.pops', app);
   function popText(text, kind = '') {
-    const p = el(`<div class="pop ${kind}">${esc(text)}</div>`);
+    const p = el(`<div class="pop ${kind}">${esc(nice(text))}</div>`);
     popBox.appendChild(p); setTimeout(() => p.remove(), 1300);
   }
 
@@ -1258,7 +1259,7 @@ export function boot(season) {
     const c = state.challenge;
     // scoreboard extras: alliance and robot, the period's progress bar, and the big 3-2-1-GO
     const team = $('.hud-team', app), prog = $('.hud-prog', app), big = $('.hud-count', app);
-    const teamTxt = state.mode === 'build' ? '' : `${state.alliance.toUpperCase()} · ${robot.config.name.replace(' (default)', '')}`;
+    const teamTxt = state.mode === 'build' ? '' : `${state.alliance === 'blue' ? 'Blue' : 'Red'} · ${robot.config.name.replace(' (default)', '')}`;
     if (team.textContent !== teamTxt) team.textContent = teamTxt;
     team.dataset.a = state.alliance; sc.dataset.a = state.alliance;
     const inMatch = match.kind === 'match' && !state.challenge, T = season.timing;
@@ -1267,23 +1268,23 @@ export function boot(season) {
     const bigTxt = match.period === 'COUNTDOWN' ? String(Math.max(1, Math.ceil(match.countdown))) : match.period === 'AUTO' && match.running && match.t < 0.9 ? 'GO!' : '';
     if (big.textContent !== bigTxt) { big.textContent = bigTxt; big.hidden = !bigTxt; big.classList.remove('pulse'); void big.offsetWidth; big.classList.add('pulse'); }
     if (c && c.def.id === 'custom') {
-      per.textContent = 'SCENARIO';
+      per.textContent = 'Scenario';
       clock.textContent = c.scenario.type === 'free' ? c.t.toFixed(1) + ' s' : c.scenario.type === 'timed' ? fmtTime(c.scenario.timeLimit - c.t) : `${c.t.toFixed(1)} s / ${c.scenario.timeLimit}`;
       sc.textContent = c.scenario.type === 'target' ? `${match.total}/${c.scenario.target} pts` : `${match.total} pts`;
     } else if (state.mode === 'build') {
-      per.textContent = 'FIELD BUILDER'; clock.textContent = doc ? `${doc.objects.length} obj` : 'OFFICIAL'; sc.textContent = state.dirty ? 'unsaved' : doc ? 'saved' : '';
+      per.textContent = 'Field builder'; clock.textContent = doc ? `${doc.objects.length} obj` : 'Official'; sc.textContent = state.dirty ? 'unsaved' : doc ? 'saved' : '';
     } else if (c && (match.kind === 'free' || !match.running)) {
-      per.textContent = c.def.name.toUpperCase();
+      per.textContent = c.def.name;
       clock.textContent = c.def.id === 'park' ? fmtTime(20 - c.t) : c.t.toFixed(1) + ' s';
       sc.textContent = c.def.id === 'sprint' ? `${c.idx}/${c.points.length}` : '';
     } else if (match.kind === 'free') {
-      per.textContent = state.mode === 'path' ? (state.follower ? `PATH ${state.follower.state.toUpperCase()}` : state.codeRun ? 'PATH WAITING' : state.view === 'code' ? 'RUN CODE' : 'PATH EDITOR') : 'FREE DRIVE';
+      per.textContent = state.mode === 'path' ? (state.follower ? `Path ${state.follower.state}` : state.codeRun ? 'Path waiting' : state.view === 'code' ? 'Run code' : 'Path editor') : 'Free drive';
       const run = state.codeRun, f = state.follower;
       const pt = state.mode !== 'path' ? null : run ? run.clock : state.pathTime ?? (f ? f.elapsed : null);
       clock.textContent = pt == null ? '—' : pt.toFixed(1) + ' s';
       sc.textContent = state.mode === 'path' ? '' : `${match.total} practice pts`;
     } else {
-      per.textContent = match.period === 'COUNTDOWN' ? 'GET READY' : match.blitz ? 'BLITZ' : match.period;
+      per.textContent = match.period === 'COUNTDOWN' ? 'Get ready' : match.blitz ? 'Blitz' : nice(match.period);
       clock.textContent = match.period === 'COUNTDOWN' ? String(Math.ceil(match.countdown)) : match.period === 'READY' ? fmtTime(season.timing.auto) : match.blitz ? fmtTime(match.timing.teleop - match.t) : fmtTime(match.remaining);
       sc.textContent = `${match.total} pts`;
       per.dataset.p = match.period;
@@ -1303,13 +1304,14 @@ export function boot(season) {
     if (settings.autoIntake && robot.has('intake') && state.mode !== 'path' && state.mode !== 'build') lines.push('Auto intake on');
     else if (intakeRun && robot.has('intake')) lines.push('Intake on');
     touch.setOn('autoIntake', !!settings.autoIntake); touch.setOn('intake', intakeRun && !settings.autoIntake);
-    if (robot.estop) lines.push('⛔ EMERGENCY STOP');
+    if (robot.estop) lines.push('⛔ Emergency stop');
     const mech = selectedMech();
     // only robots with something to choose or raise need the mechanism line
     if (mech && ['lift', 'arm', 'claw', 'attachment'].some(m => robot.has(m))) lines.push(`Mechanism: ${mechName(mech)}${robot.has('lift') ? ` · lift ${robot.liftExt.toFixed(0)} in` : ''}${robot.has('arm') ? ` · arm ${Math.round(robot.armAngle * 180 / Math.PI)}°` : ''} · reach ${robot.reachHeight().toFixed(0)} in`);
-    if (state.recorder?.active) lines.push(`● REC ${fmtTime(state.recorder.seconds)}`);
+    if (state.recorder?.active) lines.push(`● Recording ${fmtTime(state.recorder.seconds)}`);
     updateAim();
-    hudLeft.innerHTML = lines.filter(Boolean).map(l => `<div>${esc(l)}</div>`).join('');
+    hudLeft.innerHTML = lines.filter(Boolean).map(l => `<div>${esc(nice(l))}</div>`).join('');
+    hudLeft.hidden = !hudLeft.firstChild;
   }
 
   /* ---------- shooting help (seasons with rules.aim): button, status and flight line ---------- */
@@ -1326,9 +1328,9 @@ export function boot(season) {
     aimBox.hidden = !a; aimDots.visible = false;
     if (!a) return;
     aimBox.dataset.s = a.state;
-    const label = `SHOOT (${keyName((settings.keys.score || [])[0])})`;
+    const label = `Shoot (${keyName((settings.keys.score || [])[0])})`;
     if (aimBtn.textContent !== label) aimBtn.textContent = label;
-    if (aimText.textContent !== a.text) aimText.textContent = a.text;
+    const say = nice(a.text); if (aimText.textContent !== say) aimText.textContent = say;
     if (!a.arc) return;
     const n = aimDots.count;
     for (let i = 0; i < n; i++) { const p = a.arc((i + 1) / n); aimDots.setMatrixAt(i, dotM.makeTranslation(p[0], p[1], p[2])); }
@@ -1409,7 +1411,7 @@ export function boot(season) {
       for (const cue of cues) if (left <= cue.at && !state.firedCues.has(cue.at)) {
         state.firedCues.add(cue.at); toast(cue.label, 'ok', 3000);
         if (cue.at === 20) clip('endgame', sfx.unlock); else if (cue.at === 60 && season.id === 'biobuzz') clip('flowers', sfx.unlock); else sfx.unlock();
-        const b = $('.hud-banner', app); b.textContent = cue.label; b.hidden = false; setTimeout(() => { b.hidden = true; }, 3000);
+        const b = $('.hud-banner', app); b.textContent = nice(cue.label); b.hidden = false; setTimeout(() => { b.hidden = true; }, 3000);
       }
       if (match.t >= T.teleop) {
         if (match.blitz) { match.running = false; robot.frozen = true; sfx.end(); finishChallenge({ points: match.total }); return; }
@@ -1443,6 +1445,7 @@ export function boot(season) {
   let bumpAt = 0;
   function step(dt) {
     if (dbg) drawDebug();
+    editor.group.visible = state.mode === 'path' || !!(state.autoByPath && !state.codeRun);
     codeGroup.visible = state.view === 'code' || !!(state.autoByPath && state.codeRun);
     // a path that is blocked (e.g. pushing into the GATE or a wall) moves on after the stuck
     // time-out, like Pedro's path end timeout does on the real robot
@@ -1452,7 +1455,7 @@ export function boot(season) {
       state.codeRun.wait -= dt;
       if (state.codeRun.wait <= 0) {
         if (state.codeRun.i < state.codeRun.steps.length - 1) nextCodeChain();
-        else { state.pathTime = state.codeRun.clock; toast(`Code paths finished: ${state.codeRun.list.length} chain${state.codeRun.list.length === 1 ? '' : 's'} in ${state.codeRun.clock.toFixed(1)} s${state.codeRun.clock > season.timing.auto ? `, longer than the ${season.timing.auto} s AUTO` : ''}.`, 'ok', 4000); state.codeRun = null; }
+        else { state.pathTime = state.codeRun.clock; toast(`Code paths finished: ${state.codeRun.list.length} chain${state.codeRun.list.length === 1 ? '' : 's'} in ${state.codeRun.clock.toFixed(1)} s${state.codeRun.clock > season.timing.auto ? `, longer than the ${season.timing.auto} s auto` : ''}.`, 'ok', 4000); state.codeRun = null; }
       }
     }
     if (state.codeRun && state.follower && state.follower.state === 'stopped' && state.follower.stuck) {
@@ -1466,7 +1469,7 @@ export function boot(season) {
       if (run.i < run.steps.length - 1) nextCodeChain();
       else {
         run.collisions += state.follower.collisions; state.pathTime = run.clock;
-        toast(`Code paths finished: ${run.list.length} chain${run.list.length === 1 ? '' : 's'} in ${run.clock.toFixed(1)} s${run.clock > season.timing.auto ? ` (longer than the ${season.timing.auto} s AUTO)` : ''} with ${run.collisions} collision warning${run.collisions === 1 ? '' : 's'}${run.blocked ? ` and ${run.blocked} blocked path${run.blocked === 1 ? '' : 's'}` : ''}.`, 'ok', 4000);
+        toast(`Code paths finished: ${run.list.length} chain${run.list.length === 1 ? '' : 's'} in ${run.clock.toFixed(1)} s${run.clock > season.timing.auto ? ` (longer than the ${season.timing.auto} s auto)` : ''} with ${run.collisions} collision warning${run.collisions === 1 ? '' : 's'}${run.blocked ? ` and ${run.blocked} blocked path${run.blocked === 1 ? '' : 's'}` : ''}.`, 'ok', 4000);
         state.follower.state = 'finished'; state.codeRun = null;
       }
     }
@@ -1504,11 +1507,19 @@ export function boot(season) {
 
   /* ---------- loop ---------- */
   let last = performance.now();
-  let slowT = 0;
+  let slowT = 0, blocksAt = 0, labelBlocks = null;
+  // the parts of the view the field labels must stay clear of: scoreboard, status, buttons
+  function hudBlocks() {
+    const v = view.getBoundingClientRect(), list = [];
+    for (const q of app.querySelectorAll('.hud-top, .hud-left, .aim, .hud-banner, .touch-ui .stick, .touch-ui button')) {
+      const r = q.getBoundingClientRect(); if (r.width) list.push([r.left - v.left, r.top - v.top, r.right - v.left, r.bottom - v.top]);
+    }
+    return { w: v.width, h: v.height, list };
+  }
   const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
   // what the big screen in the hall shows during a match: the real score and clock
   const hallBoard = () => match.kind !== 'match' || match.period === 'READY' ? null
-    : { side: state.alliance, score: String(match.total), clock: match.period === 'END' ? 'END' : match.period === 'COUNTDOWN' ? String(Math.max(1, Math.ceil(match.countdown))) : fmtTime(match.remaining), period: match.period === 'COUNTDOWN' ? 'GET READY' : match.period === 'END' ? 'FINAL' : match.period };
+    : { side: state.alliance, score: String(match.total), clock: match.period === 'END' ? 'End' : match.period === 'COUNTDOWN' ? String(Math.max(1, Math.ceil(match.countdown))) : fmtTime(match.remaining), period: match.period === 'COUNTDOWN' ? 'Get ready' : match.period === 'END' ? 'Final' : nice(match.period) };
   function frame(now) {
     requestAnimationFrame(frame);
     const real = Math.max(0, (now - last) / 1000);
@@ -1521,6 +1532,9 @@ export function boot(season) {
     if (!state.paused) rig.kick(gfx.show(dt, { match, pieces, robot, alliance: state.alliance, board: hallBoard() }));
     rig.lively = settings.effects && !settings.performance && settings.graphics !== 'low' && !calmQuery.matches;
     rig.update(dt, robot);
+    kit.fadeWalls(rig.camera, rig.mode === 'third' || rig.mode === 'follow');
+    if (now > blocksAt) { blocksAt = now + 300; labelBlocks = hudBlocks(); }
+    kit.layoutLabels(rig.camera, labelBlocks, robot, dt);
     gfx.draw(rig.camera);
     // High graphics this device cannot keep up with: drop the glow pass and say so
     if (gfx.glow && !state.paused && !document.hidden) {
@@ -1537,7 +1551,7 @@ export function boot(season) {
   const saveBtn = app.querySelector('[data-act="save"]');
   function markDirty() {
     state.dirty = true;
-    saveBtn.textContent = 'SAVE •'; saveBtn.title = 'Unsaved changes — save this field (Ctrl+S). A local draft is kept automatically.';
+    saveBtn.textContent = 'Save •'; saveBtn.title = 'Unsaved changes — save this field (Ctrl+S). A local draft is kept automatically.';
     clearTimeout(draftTimer);
     draftTimer = setTimeout(() => { if (doc && state.dirty) saveDraft(season.id, doc); }, 400);
     const st = panel.querySelector('.save-state'); if (st) st.textContent = 'Unsaved changes (draft kept in this browser)';
@@ -1548,7 +1562,7 @@ export function boot(season) {
     if (!d) { toast('Could not save — LocalStorage is full or blocked. Export the field as JSON to keep it.', 'bad', 5000); return false; }
     doc.updated = d.updated;
     clearTimeout(draftTimer); clearDraft(season.id, doc.id);
-    state.dirty = false; saveBtn.textContent = 'SAVE'; saveBtn.title = 'Saved';
+    state.dirty = false; saveBtn.textContent = 'Save'; saveBtn.title = 'Saved';
     const st = panel.querySelector('.save-state'); if (st) st.textContent = `Saved ${new Date().toLocaleTimeString()}`;
     fillFieldSelect();
     toast(`Saved "${doc.name}".`, 'ok', 1500);
@@ -1585,7 +1599,7 @@ export function boot(season) {
     normalizeScenario,
     fieldTools: () => `<div class="fieldbar"><div><b>${esc(doc.name)}</b> <small>${doc.base === 'blank' ? 'Blank field' : `Copy of the official ${esc(season.name)} field`} · the official field itself is never changed</small></div>
       <div class="small save-state">${state.dirty ? 'Unsaved changes (draft kept in this browser)' : 'Saved'}</div>
-      <div class="row wrap"><button class="primary" data-ft="save">SAVE</button><button data-ft="rename">Rename</button><button data-ft="dup">Duplicate</button><button data-ft="export">Export JSON</button><button data-ft="import">Import JSON</button><button data-ft="del" class="danger">Delete</button></div></div>`,
+      <div class="row wrap"><button class="primary" data-ft="save">Save</button><button data-ft="rename">Rename</button><button data-ft="dup">Duplicate</button><button data-ft="export">Export JSON</button><button data-ft="import">Import JSON</button><button data-ft="del" class="danger">Delete</button></div></div>`,
     bindFieldTools: root => {
       const q = s => root.querySelector(`[data-ft="${s}"]`);
       q('save').onclick = () => saveField();
@@ -1675,7 +1689,7 @@ export function boot(season) {
           doc.objects.splice(0, doc.objects.length, ...dr.doc.objects); doc.scenario = dr.doc.scenario; doc.name = dr.doc.name;
           layer.load(doc.objects); resetField({ preload: state.mode !== 'build' && state.mode !== 'path' }); markDirty(); m.close();
           if (state.mode === 'build') { robot.frozen = true; builder.setActive(true); builder.renderPanel(); }
-          toast('Draft recovered. Press SAVE to keep it.', 'ok');
+          toast('Draft recovered. Press Save to keep it.', 'ok');
         };
         body.querySelector('[data-d]').onclick = () => { clearDraft(season.id, doc.id); m.close(); toast('Draft discarded.'); };
       }, 300);

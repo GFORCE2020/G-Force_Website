@@ -81,7 +81,7 @@ export function buildVenue(logoUrl) {
   const lc = document.createElement('canvas'); lc.width = 1024; lc.height = 96; const led = new THREE.CanvasTexture(lc); led.wrapS = THREE.RepeatWrapping; led.colorSpace = THREE.SRGBColorSpace; led.anisotropy = 8;
   const paintLed = () => {
     const q = lc.getContext('2d'); q.fillStyle = '#07090a'; q.fillRect(0, 0, 1024, 96); q.textBaseline = 'middle'; q.font = '400 70px Anton, Impact, sans-serif';
-    q.fillStyle = '#d4ff1a'; q.fillText('G-FORCE', 40, 52); q.fillStyle = '#f4f4ee'; q.fillText('19013', 300, 52); q.fillText('MUMBAI', 600, 52);
+    q.fillStyle = '#d4ff1a'; q.fillText('G-FORCE', 40, 52); q.fillStyle = '#f4f4ee'; q.fillText('19013', 300, 52); q.fillText('Mumbai', 600, 52);
     q.fillStyle = '#d4ff1a'; for (const s of [490, 830, 890]) for (let i = 0; i < 2; i++) { q.beginPath(); q.moveTo(s + i * 26, 78); q.lineTo(s + 12 + i * 26, 78); q.lineTo(s + 36 + i * 26, 18); q.lineTo(s + 24 + i * 26, 18); q.fill(); }
     q.fillStyle = 'rgba(0,0,0,.28)'; for (let y = 0; y < 96; y += 4) q.fillRect(0, y, 1024, 1.4); // LED rows
     led.needsUpdate = true;

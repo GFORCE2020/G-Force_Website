@@ -8,8 +8,8 @@ export class TouchControls {
     this.el = document.createElement('div');
     this.el.className = 'touch-ui';
     this.el.innerHTML = `
-      <div class="stick left" data-stick="move"><div class="knob"></div><span>DRIVE</span></div>
-      <div class="stick right" data-stick="turn"><div class="knob"></div><span>TURN</span></div>
+      <div class="stick left" data-stick="move"><div class="knob"></div><span>Drive</span></div>
+      <div class="stick right" data-stick="turn"><div class="knob"></div><span>Turn</span></div>
       <button type="button" class="t-main" data-b="score">${L.score}</button>
       <button type="button" class="t-in" data-b="intake" aria-pressed="false">${L.intake}</button>
       <div class="touch-btns">

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { World, boxPoly, FIELD_HALF } from './physics.js';
 import { buildVenue, floorTexture } from './venue.js';
 import { createPost } from './post.js';
+import { nice } from './text.js';
 import { createFx, createWatcher, SIDE } from './fx.js';
 
 export const COLORS = {
@@ -222,25 +223,20 @@ export class FieldKit {
         this.mat(0x5f6366), this.mat(0x5f6366), this.mat(0x5f6366)]);
     tiles.userData.relief = top; tiles.position.y = -0.3; tiles.receiveShadow = true;
     this.root.add(tiles);
-    // walls: clear panels on an aluminium frame, ~12 in tall
-    const wallMat = new THREE.MeshPhysicalMaterial({ color: 0xcfe6ff, transparent: true, opacity: 0.18, roughness: 0.1, metalness: 0, depthWrite: false });
-    const railMat = this.mat(0xb9bec4, { metalness: 0.8, roughness: 0.35 });
-    const T = 1.2;
-    for (const [x, z, w, d] of [[0, -H - T / 2, 2 * H + 2 * T, T], [0, H + T / 2, 2 * H + 2 * T, T], [-H - T / 2, 0, T, 2 * H], [H + T / 2, 0, T, 2 * H]]) {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(w, 11, d), wallMat);
-      panel.position.set(x, 5.5, z); this.root.add(panel);
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 1, d + 0.6), railMat);
-      rail.position.set(x, 11.5, z); rail.castShadow = true; this.root.add(rail);
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 1, d + 0.6), railMat);
-      foot.position.set(x, 0.2, z); this.root.add(foot);
-    }
-    // aluminium posts every 24 in along the walls, and a dark venue mat round the field
-    const posts = [];
-    for (let i = -3; i <= 3; i++) { const v = i * 24; posts.push([v, -H - T / 2], [v, H + T / 2], [-H - T / 2, v], [H + T / 2, v]); }
-    const postMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, 12, 1.4), railMat, posts.length);
-    const mtx = new THREE.Matrix4();
-    posts.forEach(([x, z], i) => postMesh.setMatrixAt(i, mtx.makeTranslation(x, 6, z)));
-    postMesh.castShadow = true; this.root.add(postMesh);
+    // walls: clear panels on an aluminium frame, ~12 in tall, with a post every 24 in.
+    // Each wall has its own materials, so the one between the camera and the robot can fade (fadeWalls).
+    const T = 1.2, mtx = new THREE.Matrix4();
+    this.walls = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([nx, nz]) => {
+      const panelMat = new THREE.MeshPhysicalMaterial({ color: 0xcfe6ff, transparent: true, opacity: 0.18, roughness: 0.1, metalness: 0, depthWrite: false });
+      const railMat = new THREE.MeshStandardMaterial({ color: 0xb9bec4, metalness: 0.8, roughness: 0.35 });
+      const x = nx * (H + T / 2), z = nz * (H + T / 2), w = nz ? 2 * H + 2 * T : T, d = nz ? T : 2 * H;
+      const box = (bw, bh, bd, y, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat); m.position.set(x, y, z); this.root.add(m); return m; };
+      box(w, 11, d, 5.5, panelMat); box(w + 0.4, 1, d + 0.6, 11.5, railMat).castShadow = true; box(w + 0.4, 1, d + 0.6, 0.2, railMat);
+      const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, 12, 1.4), railMat, 7);
+      for (let i = 0; i < 7; i++) posts.setMatrixAt(i, mtx.makeTranslation(nz ? (i - 3) * 24 : x, 6, nz ? z : (i - 3) * 24));
+      posts.castShadow = true; posts.frustumCulled = false; this.root.add(posts);
+      return { nx, nz, panelMat, railMat, faded: false };
+    });
     const mat = new THREE.Mesh(new THREE.RingGeometry(H * 1.45, H * 2.1, 4, 1), new THREE.MeshStandardMaterial({ color: 0x151516, roughness: 1 }));
     mat.rotation.x = -Math.PI / 2; mat.rotation.z = Math.PI / 4; mat.position.y = -0.58; mat.receiveShadow = true; this.root.add(mat);
     // alliance areas outside the left/right walls
@@ -325,7 +321,7 @@ export class FieldKit {
   collidePoly(pts, name) { this.world.addPoly(pts, name); }
 
   label(text, x, y, z, opts) {
-    const s = textSprite(text, opts);
+    const s = textSprite(nice(text), opts);
     s.position.set(x, y, z);
     this.labels.add(s);
     return s;
@@ -346,6 +342,39 @@ export class FieldKit {
     m.position.set(x, y, z); m.rotation.y = rotY;
     this.root.add(m);
     return m;
+  }
+
+  // see through the wall the camera is standing behind
+  fadeWalls(cam, on) {
+    for (const w of this.walls || []) {
+      const hide = on && cam.position.x * w.nx + cam.position.z * w.nz > FIELD_HALF - 3;
+      if (hide === w.faded) continue;
+      w.faded = hide; w.panelMat.opacity = hide ? 0.04 : 0.18;
+      w.railMat.transparent = hide; w.railMat.opacity = hide ? 0.14 : 1; w.railMat.depthWrite = !hide; w.railMat.needsUpdate = true;
+    }
+  }
+
+  // Field labels: one readable size on the screen, never cut off, never on top of each other,
+  // the scoreboard or the robot. The nearest label wins.
+  layoutLabels(cam, view, robot, dt) {
+    if (!this.labels.visible || !view || !view.h) return;
+    const { w, h, list } = view, v = this.tmpV || (this.tmpV = new THREE.Vector3()), flat = !!cam.isOrthographicCamera, taken = list.slice();
+    cam.updateMatrixWorld();
+    const unit = flat ? (cam.top - cam.bottom) / cam.zoom / h : 2 * Math.tan(cam.fov * Math.PI / 360) / h; // world size of a pixel (at distance 1)
+    const place = (x, y, z) => { v.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); const d = -v.z; v.applyMatrix4(cam.projectionMatrix); return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h, d]; };
+    if (robot && !flat) { const [x, y, d] = place(robot.x, 7, robot.z); if (d > 1) { const r = 10 / (unit * d); taken.push([x - r, y - r, x + r, y + r]); } }
+    const small = w < 600, all = this.labels.children.map(s => ({ s, p: place(s.position.x, s.position.y, s.position.z) })).sort((a, b) => a.p[2] - b.p[2]);
+    for (const { s, p: [x, y, d] } of all) {
+      const tall = flat ? (small ? 15 : 18) : Math.max(small ? 17 : 20, Math.min(small ? 21 : 26, 2600 / Math.max(1, d))), wide = tall * (s.userData.ratio || (s.userData.ratio = s.scale.x / s.scale.y));
+      const box = [x - wide / 2, y - tall / 2, x + wide / 2, y + tall / 2];
+      const ok = d > 1 && box[0] > 4 && box[1] > 4 && box[2] < w - 4 && box[3] < h - 4 && !taken.some(t => box[0] < t[2] + 4 && box[2] > t[0] - 4 && box[1] < t[3] + 3 && box[3] > t[1] - 3);
+      if (ok) taken.push(box);
+      const size = tall * unit * (flat ? 1 : Math.max(1, d)); s.scale.set(size * s.userData.ratio, size, 1);
+      // gone at once when it would clash, back with a short fade once there has been room for a moment
+      const u = s.userData, first = u.free === undefined; u.free = ok ? (first ? 1 : u.free + (dt || 1)) : 0;
+      s.material.opacity = Math.max(0, Math.min(1, (u.free - 0.2) * 6));
+      s.visible = s.material.opacity > 0.01;
+    }
   }
 
   target(t) { this.targets.push(t); return t; }

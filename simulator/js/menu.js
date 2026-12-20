@@ -39,7 +39,7 @@ const BACK = '<button class="back" data-back>← Back</button>';
 const PANES = {
   challenges() {
     const prog = loadProgress();
-    pane.innerHTML = `${BACK}<h2>CHALLENGES</h2>
+    pane.innerHTML = `${BACK}<h2>Challenges</h2>
       ${CHALLENGES.map(c => {
         const p = prog[`${current}:${c.id}`];
         return `<div class="chal"><b>${esc(c.name)}</b>${p && p.done ? ' <span class="ok small">✓ completed</span>' : ''}
@@ -51,11 +51,11 @@ const PANES = {
   build() {
     const s = seasonById(current);
     const fields = loadFields(current);
-    pane.innerHTML = `${BACK}<h2>BUILD A FIELD</h2>
+    pane.innerHTML = `${BACK}<h2>Build a field</h2>
       <p class="hint">Make your own copy of the field, or start blank. Saved in this browser.</p>
       <div class="row wrap" style="gap:8px">
-        <a class="btn primary" href="${href(current, 'build', '&field=new-official')}">COPY THE OFFICIAL ${esc(s.name)} FIELD</a>
-        <a class="btn" href="${href(current, 'build', '&field=new-blank')}">START A BLANK FIELD</a>
+        <a class="btn primary" href="${href(current, 'build', '&field=new-official')}">Copy the official ${esc(s.name)} field</a>
+        <a class="btn" href="${href(current, 'build', '&field=new-blank')}">Start a blank field</a>
       </div>
       <h3>Saved ${esc(s.name)} fields</h3>
       ${fields.length ? `<div class="chal-list">${fields.map(f => `<div class="chal"><b>${esc(f.name)}</b> <span class="small">${f.base === 'blank' ? 'Blank' : 'Official copy'} · ${f.objects.length} object${f.objects.length === 1 ? '' : 's'} · ${esc(f.updated.slice(0, 10))}</span>
@@ -68,7 +68,7 @@ const PANES = {
     const filter = store.get('boardFilter', 'all');
     const rows = loadBoard().filter(r => filter === 'all' || r.season === filter);
     const label = id => (seasonById(id) || { name: id }).name;
-    pane.innerHTML = `${BACK}<h2>LEADERBOARD</h2>${TABS('local')}
+    pane.innerHTML = `${BACK}<h2>Leaderboard</h2>${TABS('local')}
       <p class="hint">Saved in this browser only. Time challenges score 1000 − 10 × seconds.</p>
       <label class="row" style="gap:10px;align-items:center;margin:10px 0">Show
         <select data-filter><option value="all">All seasons</option>${SEASONS.map(s => `<option value="${s.id}"${s.id === filter ? ' selected' : ''}>${s.name}</option>`).join('')}</select></label>
@@ -98,7 +98,7 @@ const tabs = () => pane.querySelectorAll('[data-tab]').forEach(b => b.onclick = 
 function globalBoard() {
   const f = { season: 'overall', event: 'match', period: 'all', ...store.get('globalFilter', {}) }, me = player();
   const timed = f.season !== 'overall' && (f.event === 'sprint' || f.event === 'park');
-  pane.innerHTML = `${BACK}<h2>LEADERBOARD</h2>${TABS('global')}
+  pane.innerHTML = `${BACK}<h2>Leaderboard</h2>${TABS('global')}
     <p class="hint">The best drivers from every team. Scores travel through three free public relays, with no accounts. Every device counts each score again from its run log and robot path, and hides the ones that do not add up.</p>
     <div class="row wrap" style="gap:8px;margin:10px 0">
       <select data-f="season" aria-label="Season"><option value="overall">Overall: best full match of each season, added</option>${SEASONS.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select>

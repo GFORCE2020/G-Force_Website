@@ -355,7 +355,7 @@ export class FieldBuilder {
     panel.innerHTML = `<h2>Field builder</h2>
       ${this.ctl.fieldTools()}
       <div class="row wrap">
-        <button class="primary" data-b="lib">+ ADD CUSTOM ELEMENT</button><button data-b="goal">+ ADD GOAL</button>
+        <button class="primary" data-b="lib">+ Add custom element</button><button data-b="goal">+ Add goal</button>
       </div>
       <div class="row wrap">
         <button data-b="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button data-b="redo" title="Redo (Ctrl+Y)">↷ Redo</button>
@@ -369,7 +369,7 @@ export class FieldBuilder {
       <div class="coll"></div>
       ${o ? this.propsHTML(o) : '<p class="small">No object selected.</p>'}
       <h3>Objects (${this.objects.length})</h3>
-      <ol class="objlist">${this.objects.map(x => `<li data-id="${esc(x.id)}" class="${x.id === this.sel ? 'sel' : ''}">${esc(x.name)} <small>${esc(SHAPES[x.shape])}${x.visible ? '' : ' · hidden'}</small></li>`).join('') || '<li class="small">Empty — press + ADD CUSTOM ELEMENT.</li>'}</ol>
+      <ol class="objlist">${this.objects.map(x => `<li data-id="${esc(x.id)}" class="${x.id === this.sel ? 'sel' : ''}">${esc(x.name)} <small>${esc(SHAPES[x.shape])}${x.visible ? '' : ' · hidden'}</small></li>`).join('') || '<li class="small">Empty — press + Add custom element.</li>'}</ol>
       <h3>Scenario / challenge</h3>
       <label>Type <select data-s="type">${Object.entries(SCENARIO_TYPES).map(([k, v]) => `<option value="${k}" ${sc.type === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
       <div class="grid3"><label>Time limit <small>(s)</small><input type="number" data-s="timeLimit" value="${sc.timeLimit}" min="10" max="600"></label>

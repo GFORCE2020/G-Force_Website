@@ -2,6 +2,7 @@
 // gamepad remapping) and the live gamepad test screen. Used by the menu and season pages.
 import { loadSettings, saveSettings, DEFAULT_KEYS, DEFAULT_PAD, KEY_LABELS, PAD_BUTTON_LABELS } from './storage.js';
 import { keyName } from './keyboard.js';
+import { nice } from './text.js';
 import { buttonName, padKind } from './gamepad.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -16,7 +17,8 @@ export function el(html) {
 let toastBox = null;
 export function toast(msg, kind = 'info', ms = 2600) {
   if (!toastBox) { toastBox = el('<div class="toasts" role="status" aria-live="polite"></div>'); document.body.appendChild(toastBox); }
-  const t = el(`<div class="toast ${kind}">${esc(msg)}</div>`);
+  const t = el(`<div class="toast ${kind}">${esc(nice(msg))}</div>`);
+  if (toastBox.lastChild && toastBox.lastChild.textContent === t.textContent) toastBox.lastChild.remove(); // the same message again replaces the old one
   toastBox.appendChild(t);
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, ms);
 }
@@ -65,7 +67,7 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
         <label class="chk"><input type="checkbox" name="performance"> Performance mode <small>(lower resolution, no shadows, 30 fps cap)</small></label>
         <label>Drive sensitivity <input type="range" name="sensitivity" min="0.4" max="1.6" step="0.05"><output></output></label>
         <label>Robot top speed <input type="range" name="speed" min="0.4" max="1.5" step="0.05"><output></output></label>
-        <p class="small">Drivetrain, robot size, weight and mechanisms are in <b>Robot setup</b> (Robot button on a season page, or ROBOT SETUP in the main menu).</p>
+        <p class="small">Drivetrain, robot size, weight and mechanisms are in <b>Robot setup</b> (Robot button on a season page, or Robot in the main menu).</p>
         <label>Default camera <select name="camera"><option value="top">Top-down</option><option value="third">Third-person</option><option value="follow">Follow</option><option value="free">Free</option><option value="cinematic">Cinematic</option></select></label>
         <label>Touch joysticks <select name="touch"><option value="auto">Automatic</option><option value="on">Always show</option><option value="off">Hide</option></select></label>
         <label class="chk"><input type="checkbox" name="sound"> Sound</label>
@@ -240,7 +242,7 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
 const PAD_SHORT = {
   interact: 'Interact', back: 'Back', mechanism: 'Use mechanism', camera: 'Camera', prevMech: 'Prev. mechanism',
   nextMech: 'Next mechanism', boost: 'Boost', reverse: 'Reverse / brake', accel: 'Accelerate', estop: 'Emergency stop',
-  pause: 'Pause menu', reset: 'Reset robot', mechUp: 'Mechanism up', mechDown: 'Mechanism down', gate: 'Open GATE',
+  pause: 'Pause menu', reset: 'Reset robot', mechUp: 'Mechanism up', mechDown: 'Mechanism down', gate: 'Open gate',
   turnLeft: 'Turn left', turnRight: 'Turn right', autoIntake: 'Auto intake', intake: 'Intake', score: 'Score', scoreAlt: 'Score (alt)', claw: 'Claw', attachment: 'Attachment', stop: 'Stop / brake',
 };
 // standard-mapping button positions on the drawing (x, y, shape)
@@ -371,13 +373,13 @@ export function openPadTest(gamepads) {
       const s = loadSettings();
       live.innerHTML = pads.map(p => {
         const kind = padKind(p.id);
-        return `<div class="pt-pad"><h3>${esc(p.id)}</h3><small>${kind} · mapping: ${p.mapping || 'non-standard'} · index ${p.index}${p.index === gamepads.index ? ' · <b class="ok">ACTIVE</b>' : ''}</small>
+        return `<div class="pt-pad"><h3>${esc(p.id)}</h3><small>${kind} · mapping: ${p.mapping || 'non-standard'} · index ${p.index}${p.index === gamepads.index ? ' · <b class="ok">Active</b>' : ''}</small>
           <div class="pt-axes">${p.axes.map((v, i) => `<div><span>Axis ${i}</span><meter min="-1" max="1" value="${v.toFixed(2)}"></meter><code>${v.toFixed(2)}</code>${Math.abs(v) < s.pad.deadzone ? '<em>dead</em>' : ''}</div>`).join('')}</div>
           <div class="pt-btns">${p.buttons.map((b, i) => `<span class="${b.pressed || b.value > 0.5 ? 'on' : ''}" title="${esc(buttonName(kind, i))}">${esc(buttonName(kind, i))}${b.value > 0 && b.value < 1 ? ' ' + b.value.toFixed(2) : ''}</span>`).join('')}</div></div>`;
       }).join('');
       const st = gamepads.lastState;
       if (st) live.insertAdjacentHTML('beforeend', st.menu ? '<p class="small">Driving output is paused while a menu is open (this screen is a menu). Close it to drive; the pad re-arms once every control is released.</p>'
-        : `<p><b>Processed output:</b> ${st.armed ? '<b class="ok">armed</b>' : '<b class="warn">not armed — release every control</b>'} · drive ${st.fwd.toFixed(2)} · strafe ${st.strafe.toFixed(2)} · turn ${st.turn.toFixed(2)} · RT ${(st.accel || 0).toFixed(2)} · LT ${(st.reverse || 0).toFixed(2)}${st.mech ? ' · mechanism ' + (st.mech > 0 ? 'up' : 'down') : ''}${st.boost ? ' · BOOST' : ''}</p>`);
+        : `<p><b>Processed output:</b> ${st.armed ? '<b class="ok">armed</b>' : '<b class="warn">not armed — release every control</b>'} · drive ${st.fwd.toFixed(2)} · strafe ${st.strafe.toFixed(2)} · turn ${st.turn.toFixed(2)} · RT ${(st.accel || 0).toFixed(2)} · LT ${(st.reverse || 0).toFixed(2)}${st.mech ? ' · mechanism ' + (st.mech > 0 ? 'up' : 'down') : ''}${st.boost ? ' · boost' : ''}</p>`);
       const s2 = loadSettings();
       live.insertAdjacentHTML('beforeend', `<p class="small"><b>Live actions:</b> ${Object.entries(s2.pad.buttons).filter(([, i]) => i >= 0 && pads[0].buttons[i] && (pads[0].buttons[i].pressed || pads[0].buttons[i].value > 0.5)).map(([a]) => esc(PAD_BUTTON_LABELS[a] || a)).join(', ') || 'none pressed'}</p>`);
     }

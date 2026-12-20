@@ -59,7 +59,7 @@ export const KEY_LABELS = {
   rotL: 'Rotate left', rotR: 'Rotate right', stop: 'Stop (brake)', boost: 'Boost',
   reset: 'Reset robot', intake: 'Intake on / off', autoIntake: 'Auto intake on / off', score: 'Score / release', scoreAlt: 'Score (alternate, e.g. low basket / low chamber)',
   camera: 'Next camera', pause: 'Pause menu',
-  interact: 'Interact (smart: pick up / score / open gate)', mechanism: 'Activate selected mechanism', nextMech: 'Select next mechanism', prevMech: 'Select previous mechanism', gate: 'Open GATE (DECODE, in your GATE ZONE)',
+  interact: 'Interact (smart: pick up / score / open gate)', mechanism: 'Activate selected mechanism', nextMech: 'Select next mechanism', prevMech: 'Select previous mechanism', gate: 'Open gate (DECODE, in your gate zone)',
   liftUp: 'Lift up (hold)', liftDown: 'Lift down (hold)', armUp: 'Arm up (hold)', armDown: 'Arm down (hold)',
   claw: 'Claw grab / release', attachment: 'Deploy / retract attachment', estop: 'Emergency stop (toggle)',
 };
@@ -91,7 +91,7 @@ export const PAD_BUTTON_LABELS = {
   camera: 'Next camera (default Y)', prevMech: 'Previous mechanism (default LB)', nextMech: 'Next mechanism (default D-pad right)', boost: 'Boost (hold) (default RB)',
   reverse: 'Reverse / brake (analog) (default LT)', accel: 'Accelerate (analog) (default RT)', estop: 'Emergency stop (toggle) (default View / Share)', pause: 'Pause menu (default Start)',
   reset: 'Reset robot (default R-stick click)', mechUp: 'Selected mechanism up (hold) (default D-pad up)', mechDown: 'Selected mechanism down (hold) (default D-pad down)',
-  gate: 'Open GATE (DECODE) (default D-pad left)', turnLeft: 'Turn left (hold)', turnRight: 'Turn right (hold)', autoIntake: 'Auto intake on / off (default L-stick click)', intake: 'Intake on / off (direct)', score: 'Score / release (direct)', scoreAlt: 'Score alternate (direct)', claw: 'Claw (direct)', attachment: 'Attachment (direct)', stop: 'Stop / brake (hold)',
+  gate: 'Open gate (DECODE) (default D-pad left)', turnLeft: 'Turn left (hold)', turnRight: 'Turn right (hold)', autoIntake: 'Auto intake on / off (default L-stick click)', intake: 'Intake on / off (direct)', score: 'Score / release (direct)', scoreAlt: 'Score alternate (direct)', claw: 'Claw (direct)', attachment: 'Attachment (direct)', stop: 'Stop / brake (hold)',
 };
 
 export const DEFAULT_SETTINGS = {

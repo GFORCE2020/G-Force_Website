@@ -2,11 +2,11 @@
 // Any key, click, tap or controller button goes on to the menu at any time.
 // camera shot (arena.js), small line, big words, milliseconds
 const CARDS = [
-  ['track', 'FTC TEAM', '19013', 2100],
-  ['chase', 'FROM', 'MUMBAI, INDIA', 2000],
-  ['around', '', 'PRACTISE YOUR <em>BOT</em>', 2000],
-  ['behind', '', 'PRACTISE YOUR <em>CODE</em>', 2000],
-  ['rise', '', 'PRACTISE YOUR <em>MATCH</em>', 2400],
+  ['track', 'FTC team', '19013', 2100],
+  ['chase', 'From', 'Mumbai, India', 2000],
+  ['around', '', 'Practise your <em>bot</em>', 2000],
+  ['behind', '', 'Practise your <em>code</em>', 2000],
+  ['rise', '', 'Practise your <em>match</em>', 2400],
 ];
 
 export function playIntro({ root, arena, sound, onDone }) {

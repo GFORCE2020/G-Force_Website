@@ -12,7 +12,7 @@ export const CHALLENGES = [
   },
   {
     id: 'auto', name: '30-second autonomous', metric: 'points',
-    desc: 'A real 30-second AUTO period with end-of-AUTO scoring (LEAVE, park, etc.). Run one of your saved paths, or drive it yourself for practice.',
+    desc: 'A real 30-second auto period with end-of-auto scoring (leaving, parking and so on). Run one of your saved paths, or drive it yourself for practice.',
   },
   {
     id: 'park', name: 'Precision park', metric: 'time',

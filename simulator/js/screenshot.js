@@ -25,7 +25,7 @@ export function drawBranding(ctx, w, h, seasonTitle, extra = '') {
   ctx.fillStyle = '#fff';
   ctx.font = `${30 * s}px Anton, Impact, sans-serif`;
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText('G-FORCE #19013 · FTC SIMULATOR', pad + ls + 14 * s, h - pad - 30 * s);
+  ctx.fillText('G-FORCE #19013 · FTC Simulator', pad + ls + 14 * s, h - pad - 30 * s);
   ctx.fillStyle = '#d4ff1a';
   ctx.font = `600 ${20 * s}px "Space Grotesk", system-ui, sans-serif`;
   ctx.fillText(seasonTitle + (extra ? '  ·  ' + extra : ''), pad + ls + 14 * s, h - pad - 4 * s);

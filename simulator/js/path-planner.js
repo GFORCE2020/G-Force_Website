@@ -259,7 +259,7 @@ export class PathEditor {
       const disc = new THREE.Mesh(new THREE.CylinderGeometry(isEnd ? 3.2 : 2.6, isEnd ? 3.2 : 2.6, 0.4, 24),
         new THREE.MeshBasicMaterial({ color, depthTest: false }));
       disc.position.set(w.x, y + 0.3, w.z); disc.renderOrder = 7; g.add(disc);
-      const lbl = textSprite(i === 0 ? 'START' : i === W.length - 1 ? 'END' : String(i), { size: 3.2, bg: 'rgba(0,0,0,0.7)' });
+      const lbl = textSprite(i === 0 ? 'Start' : i === W.length - 1 ? 'End' : String(i), { size: 3.2, bg: 'rgba(0,0,0,0.7)' });
       lbl.position.set(w.x + 5, 2, w.z - 5); g.add(lbl);
       if (w.h != null) {
         const len = i === this.sel ? 14 : 9;
