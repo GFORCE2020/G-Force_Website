@@ -68,7 +68,7 @@ export class PieceSet {
       pos.y += Math.sin(Math.PI * k) * f.arc;
       f.p.mesh.position.copy(pos);
       f.p.x = pos.x; f.p.y = pos.y; f.p.z = pos.z;
-      if (f.trail) {
+      if (f.trail && this.group.visible && !this.scene.userData.fine) { // Low graphics; otherwise fx.js draws the trail
         const m = new THREE.Mesh(PUFF, new THREE.MeshBasicMaterial({ color: f.p.color, transparent: true, opacity: 0.6 }));
         m.position.copy(pos); this.group.add(m); this.puffs.push({ m, t: 0.6 });
       }

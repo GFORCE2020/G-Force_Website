@@ -139,6 +139,8 @@ export async function createArena(box, seasonId) {
     cam.updateProjectionMatrix();
   }
 
+  const live = dt => stage && view.show(dt, { match: stage.match, pieces: stage.pieces, robot: stage.robots[0], alliance: 'red' });
+
   function loop(now) {
     raf = requestAnimationFrame(loop);
     const gap = now - last;
@@ -153,7 +155,7 @@ export async function createArena(box, seasonId) {
     // a device that cannot keep up gets a still picture behind the menu instead
     if (shot === 'menu' && gap < 2000) { slow = Math.max(0, slow + (gap > 70 ? 1 : -1)); if (slow > 25) resting = true; }
     const dt = Math.min(0.05, gap / 1000);
-    if (!calm) { time += dt; step(dt); }
+    if (!calm) { time += dt; step(dt); live(dt); }
     frameShot();
     paint();
   }
@@ -167,7 +169,7 @@ export async function createArena(box, seasonId) {
   return {
     setSeason, setShot(s) { shot = s; t0 = time; out = 0; still = 0; },
     stop() { dead = true; cancelAnimationFrame(raf); clear(); renderer.dispose(); },
-    tick(dt) { time += dt; step(dt); }, draw() { frameShot(); paint(); return renderer.info.render; },
+    tick(dt) { time += dt; step(dt); live(dt); }, draw() { frameShot(); paint(); return renderer.info.render; },
     get info() { return { shot, season: stage?.season.id, still, robots: stage?.robots.map(r => ({ x: r.x, z: r.z, blocked: stage.kit.world.poseBlocked(r.poly()) })) }; },
   };
 }

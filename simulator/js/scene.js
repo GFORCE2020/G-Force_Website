@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { World, boxPoly, FIELD_HALF } from './physics.js';
 import { buildVenue, floorTexture } from './venue.js';
 import { createPost } from './post.js';
+import { createFx, createWatcher, SIDE } from './fx.js';
 
 export const COLORS = {
   red: 0xe02424, blue: 0x1f5fe0, white: 0xf2f2f2, yellow: 0xffd21a,
@@ -35,19 +36,27 @@ export function createRenderer(container, settings) {
   fill.position.set(-120, 90, -80);
   scene.add(fill);
 
+  // coloured light from the two alliance sides, low, so it catches edges and not the floor
+  const rims = [[0xff4a38, -160], [0x3f7dff, 160]].map(([c, x]) => { const l = new THREE.DirectionalLight(c, 1.1); l.position.set(x, 26, -50); scene.add(l); return l; });
+
   // soft venue reflections for metal parts (medium and high): a tiny made-up room, blurred by PMREM
   let envTex = null;
   function venueEnv() {
     if (envTex) return envTex;
     const room = new THREE.Scene();
     const geo = new THREE.SphereGeometry(100, 24, 12), col = [];
-    for (let i = 0; i < geo.attributes.position.count; i++) { const y = geo.attributes.position.getY(i) / 100; const v = 0.05 + Math.max(0, y) * 0.35; col.push(v, v, v * 0.95); }
+    for (let i = 0; i < geo.attributes.position.count; i++) { const y = geo.attributes.position.getY(i) / 100; const v = 0.03 + Math.max(0, y) * 0.22; col.push(v, v, v * 1.15); }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     room.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
     // a few ceiling light panels
     for (const [x, z] of [[-40, -30], [40, -30], [-40, 30], [40, 30], [0, 0]]) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(26, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(26, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5, 5.2) }));
       p.position.set(x, 80, z); p.rotation.x = Math.PI / 2; room.add(p);
+    }
+    // the hall's coloured lights, so metal picks up red, blue and lime edges
+    for (const [x, z, c] of [[-85, 0, 0xff3a2a], [85, 0, 0x2f6bff], [0, -85, 0xd4ff1a]]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(120, 9), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.2), side: THREE.DoubleSide }));
+      p.position.set(x, 14, z); p.lookAt(0, 14, 0); room.add(p);
     }
     const pm = new THREE.PMREMGenerator(renderer);
     envTex = pm.fromScene(room, 0.04).texture; pm.dispose();
@@ -60,8 +69,22 @@ export function createRenderer(container, settings) {
   scene.add(floor);
 
   // the hall (Medium and High) and the finishing pass (High), made when first needed
-  let venue = null, post = null, glow = false;
+  let venue = null, post = null, glow = false, fx = null, watch = null, lively = true;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
   function draw(camera) { if (glow) { post = post || createPost(renderer); post(scene, camera); } else renderer.render(scene, camera); }
+
+  // the show round the game: crowd, stage lights, big screen, sparks. Returns a camera kick (0 to 1).
+  function show(dt, game) {
+    if (!venue || !venue.visible) return 0;
+    const hall = venue.userData.show, calm = still.matches;
+    hall.board(game.board || null); hall.tick(dt, calm);
+    if (!lively || calm) { if (fx) fx.visible = false; return 0; }
+    if (!fx) { fx = createFx(scene); watch = createWatcher(fx); }
+    fx.visible = true; fx.tick(dt);
+    const r = watch(game);
+    if (r.hype) hall.cheer(r.hype, SIDE[game.alliance]);
+    return r.kick;
+  }
 
   function applySettings(s) {
     const perf = s.performance;
@@ -78,13 +101,15 @@ export function createRenderer(container, settings) {
     if (venue) venue.visible = !low;
     floor.material.color.setHex(low ? 0x1a1a19 : 0x3a3d43); floor.material.roughness = low ? 1 : 0.6;
     scene.background.setHex(low ? 0x0d0d0c : 0x0b0d12); scene.fog.color.copy(scene.background);
-    glow = !low && s.graphics === 'high';
+    glow = !low && s.graphics === 'high'; lively = s.effects !== false;
+    rims.forEach(l => { l.visible = !low; }); if (low && fx) fx.visible = false;
     scene.userData.fine = !low; // small robot parts
-    scene.traverse(o => { if (o.userData.fine) o.visible = !low; const t = o.userData.relief; if (t) t.bumpMap = low ? null : t.map; });
+    scene.traverse(o => { if (o.userData.fine) o.visible = !low; const t = o.userData.relief; if (t) { t.bumpMap = low ? null : t.map; t.color.setHex(low ? 0xffffff : 0xb4b9c4); } });
     scene.environment = low ? null : venueEnv();
     if ('environmentIntensity' in scene) scene.environmentIntensity = 0.75;
-    hemi.intensity = low ? 1.1 : 0.6;
-    sun.intensity = low ? 1.6 : 2.4;
+    fill.intensity = low ? 0.35 : 0.8; fill.position.set(low ? -120 : -40, 90, low ? -80 : 160);
+    hemi.intensity = low ? 1.1 : 0.42; hemi.color.setHex(low ? 0xffffff : 0xc9d8ff);
+    sun.intensity = low ? 1.6 : 2.5; sun.color.setHex(low ? 0xffffff : 0xfff2e0);
     renderer.shadowMap.type = s.graphics === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     sun.castShadow = shadows;
     renderer.shadowMap.enabled = shadows;
@@ -102,7 +127,7 @@ export function createRenderer(container, settings) {
   }
 
   applySettings(settings);
-  return { renderer, scene, applySettings, resize, sun, draw, get fancy() { return !!(venue && venue.visible); }, get glow() { return glow; }, set glow(v) { glow = v; } };
+  return { renderer, scene, applySettings, resize, sun, draw, show, get fancy() { return !!(venue && venue.visible); }, get glow() { return glow; }, set glow(v) { glow = v; } };
 }
 
 /* ---------------- Text + texture helpers ---------------- */
@@ -191,7 +216,7 @@ export class FieldKit {
   base({ left = 'red', right = 'blue', allianceArea = { w: 96, d: 54 }, allianceZ = 0 } = {}) {
     const H = FIELD_HALF;
     const top = new THREE.MeshStandardMaterial({ map: tileTexture(), roughness: 0.9, bumpScale: 1.8 });
-    if (this.scene.userData.fine) top.bumpMap = top.map;
+    if (this.scene.userData.fine) { top.bumpMap = top.map; top.color.setHex(0xb4b9c4); }
     const tiles = new THREE.Mesh(new THREE.BoxGeometry(2 * H, 0.6, 2 * H),
       [this.mat(0x5f6366), this.mat(0x5f6366), top,
         this.mat(0x5f6366), this.mat(0x5f6366), this.mat(0x5f6366)]);

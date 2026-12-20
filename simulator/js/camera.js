@@ -25,6 +25,7 @@ export class CameraRig {
     this.topZoom = 1;
     this.third = { back: 42, up: 30, ahead: 30, y: 6 }; // a season can raise the view to keep its GOAL in sight
     this.lockFreeInput = false;
+    this.shake = 0; this.fov = 50;
     this.bindFree();
     this.persp.position.set(0, 160, 220);
     this.persp.lookAt(0, 0, 0);
@@ -102,7 +103,19 @@ export class CameraRig {
     }, { passive: false });
   }
 
+  // a short jolt after a shot, a score or a hit (0 to 1)
+  kick(v) { if (v) this.shake = Math.min(1, Math.max(this.shake, v)); }
+
   update(dt, robot) {
+    this.place(dt, robot);
+    const cam = this.persp, fast = this.mode === 'third' && this.lively ? Math.min(1, Math.hypot(robot.vx, robot.vz) / 70) : 0;
+    this.fov += (50 + fast * 9 - this.fov) * Math.min(1, dt * 4); // the view widens with speed
+    if (Math.abs(cam.fov - this.fov) > 0.02) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
+    this.shake = Math.max(0, this.shake - dt * 2.6);
+    if (this.shake > 0 && this.lively && this.mode !== 'free') { const s = this.shake ** 2, t = this.t; cam.rotateX(Math.sin(t * 47) * s * 0.011); cam.rotateZ(Math.sin(t * 39 + 1) * s * 0.013); }
+  }
+
+  place(dt, robot) {
     this.t += dt;
     const cam = this.persp;
     const rx = robot.x, rz = robot.z;

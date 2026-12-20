@@ -1505,6 +1505,10 @@ export function boot(season) {
   /* ---------- loop ---------- */
   let last = performance.now();
   let slowT = 0;
+  const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  // what the big screen in the hall shows during a match: the real score and clock
+  const hallBoard = () => match.kind !== 'match' || match.period === 'READY' ? null
+    : { side: state.alliance, score: String(match.total), clock: match.period === 'END' ? 'END' : match.period === 'COUNTDOWN' ? String(Math.max(1, Math.ceil(match.countdown))) : fmtTime(match.remaining), period: match.period === 'COUNTDOWN' ? 'GET READY' : match.period === 'END' ? 'FINAL' : match.period };
   function frame(now) {
     requestAnimationFrame(frame);
     const real = Math.max(0, (now - last) / 1000);
@@ -1514,6 +1518,8 @@ export function boot(season) {
     // the match clock follows real time: a slow frame is simulated in several small steps
     if (!state.paused) for (let left = Math.min(1.5, real) * (state.mode === 'path' ? state.timeScale : 1); left > 1e-4 && !state.paused; left -= 0.05) step(Math.min(0.05, left));
     else { pollPad(); robot.mech = { lift: 0, arm: 0 }; } // keep detecting the pause/start button
+    if (!state.paused) rig.kick(gfx.show(dt, { match, pieces, robot, alliance: state.alliance, board: hallBoard() }));
+    rig.lively = settings.effects && !settings.performance && settings.graphics !== 'low' && !calmQuery.matches;
     rig.update(dt, robot);
     gfx.draw(rig.camera);
     // High graphics this device cannot keep up with: drop the glow pass and say so

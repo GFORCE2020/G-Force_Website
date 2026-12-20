@@ -2,6 +2,7 @@
 // mechanisms: intake, outtake, arm, lift, claw and a custom attachment.
 // The default is a generic 17.5 in practice robot. It is NOT a model of Orbitron or Cheetah.
 import * as THREE from 'three';
+import { spotTexture } from './venue.js';
 import { boxPoly } from './physics.js';
 import { DEFAULT_ROBOT, normalizeRobot } from './robot-config.js';
 
@@ -69,6 +70,9 @@ function rollerWheel(mecanum, side, front, R, accent) {
   g.add(mark);
   return g;
 }
+
+let spotTex = null;
+const spot = () => spotTex || (spotTex = spotTexture());
 
 export class Robot {
   constructor(scene, { logoUrl, shooter = false, drivetrain, allianceColor = 0xd4ff1a, config } = {}) {
@@ -289,6 +293,9 @@ export class Robot {
     const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; fine.add(m); return m; };
     const under = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.35, L * 1.35), new THREE.MeshBasicMaterial({ map: blob(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
     under.rotation.x = -Math.PI / 2; under.position.y = 0.06; fine.add(under);
+    // alliance-coloured light under the robot
+    this.underMat = new THREE.MeshBasicMaterial({ map: spot(), color: this.allianceColor, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+    const lit = new THREE.Mesh(new THREE.PlaneGeometry(W * 2.1, L * 2), this.underMat); lit.rotation.x = -Math.PI / 2; lit.position.y = 0.09; fine.add(lit);
     if (L < 10 || W < 11) return;
     const dark = new THREE.MeshStandardMaterial({ color: 0x1d1f23, roughness: 0.5, metalness: 0.2 });
     const motor = new THREE.CylinderGeometry(0.75, 0.75, 3, 14), cap = new THREE.CylinderGeometry(0.55, 0.55, 0.7, 12);
@@ -353,7 +360,7 @@ export class Robot {
   fire() { this.fireT = 0.35; }
 
   setDrivetrain(type) { if (type !== this.drivetrain) this.applyConfig({ ...this.config, drivetrain: type }); }
-  setAlliance(color) { this.allianceColor = color; this.flagMat.color.setHex(color); this.flagMat.emissive.setHex(color); }
+  setAlliance(color) { this.allianceColor = color; this.flagMat.color.setHex(color); this.flagMat.emissive.setHex(color); if (this.underMat) this.underMat.color.setHex(color); }
 
   forward() { return [-Math.sin(this.h), -Math.cos(this.h)]; }
   right() { return [Math.cos(this.h), -Math.sin(this.h)]; }
