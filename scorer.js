@@ -509,6 +509,7 @@
       '<p>In the 2025-26 season we won the <b>Inspire Award (1st Place)</b> and were part of the <b>Finalist Alliance</b> at the C. V. Raman West India Regional Qualifying Tournament.</p>' +
       '<h3 class="gt">Our achievements</h3>' +
       '<p><b>World Championship</b><br>Finalist Alliance Captain and 2nd Place Reach Award in the Jackson Division, 2025\u201326.</p>' +
+      '<p><b>MTI</b><br>Qualified for the Multinational Tech Invitational in the USA with our solo match video, 2025\u201326.</p>' +
       '<p><b>Nationals</b><br>Inspire Award at the India Championship: 1st Place 2025\u201326, 2nd Place 2024\u201325 and 3rd Place 2022\u201323. Winning Alliance, 3rd Place Connect Award and Compass Award, 2023\u201324. 2nd Place Motivate Award, 2022\u201323.</p>' +
       '<p><b>Regionals</b><br>1st Place Inspire Award and Finalist Alliance at the C. V. Raman West India Regional, 2025\u201326.</p>' +
       '<p><b>International</b><br>Think Award in Kazakhstan, 2024\u201325. Finalist Alliance, Judges\u2019 Choice Award and Promote Award at APOC, 2023\u201324. Judges\u2019 Choice Award at APOC, 2022\u201323.</p>' +
