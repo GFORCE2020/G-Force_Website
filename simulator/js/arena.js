@@ -21,9 +21,10 @@ const ease = k => k * k * (3 - 2 * k);
 
 export async function createArena(box, seasonId) {
   let settings = loadSettings();
-  const { renderer, scene, applySettings } = createRenderer(box, settings);
-  const cam = new THREE.PerspectiveCamera(42, 1, 1, 1600);
-  // venue lights behind the field: rows of glowing panels that fade into the dark
+  const view = createRenderer(box, settings), { renderer, scene, applySettings } = view;
+  const cam = new THREE.PerspectiveCamera(42, 1, 1, 1600); cam.layers.enable(1);
+  const paint = () => { rig.visible = !view.fancy; view.draw(cam); };
+  // Low graphics has no hall (venue.js): just rows of glowing panels that fade into the dark
   const rig = new THREE.Group();
   const panelMat = new THREE.MeshBasicMaterial({ color: 0xeaf2ff, fog: false });
   const trussMat = new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.7 });
@@ -147,7 +148,7 @@ export async function createArena(box, seasonId) {
     const dt = Math.min(0.05, gap / 1000);
     if (!calm) { time += dt; step(dt); }
     frameShot();
-    renderer.render(scene, cam);
+    paint();
   }
   function size() { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; still = 0; }
   renderer.domElement.style.cssText = 'width:100%;height:100%;display:block';
@@ -159,7 +160,7 @@ export async function createArena(box, seasonId) {
   return {
     setSeason, setShot(s) { shot = s; t0 = time; still = 0; },
     stop() { dead = true; cancelAnimationFrame(raf); clear(); renderer.dispose(); },
-    tick(dt) { time += dt; step(dt); }, draw() { frameShot(); renderer.render(scene, cam); return renderer.info.render; },
+    tick(dt) { time += dt; step(dt); }, draw() { frameShot(); paint(); return renderer.info.render; },
     get info() { return { shot, season: stage?.season.id, still, robots: stage?.robots.map(r => ({ x: r.x, z: r.z, blocked: stage.kit.world.poseBlocked(r.poly()) })) }; },
   };
 }

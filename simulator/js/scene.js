@@ -3,6 +3,8 @@
 // +x = right and +z = toward the audience, as seen from the audience.
 import * as THREE from 'three';
 import { World, boxPoly, FIELD_HALF } from './physics.js';
+import { buildVenue, floorTexture } from './venue.js';
+import { createPost } from './post.js';
 
 export const COLORS = {
   red: 0xe02424, blue: 0x1f5fe0, white: 0xf2f2f2, yellow: 0xffd21a,
@@ -57,6 +59,10 @@ export function createRenderer(container, settings) {
   floor.rotation.x = -Math.PI / 2; floor.position.y = -0.62; floor.receiveShadow = true;
   scene.add(floor);
 
+  // the hall (Medium and High) and the finishing pass (High), made when first needed
+  let venue = null, post = null, glow = false;
+  function draw(camera) { if (glow) { post = post || createPost(renderer); post(scene, camera); } else renderer.render(scene, camera); }
+
   function applySettings(s) {
     const perf = s.performance;
     const pr = perf ? Math.min(1, window.devicePixelRatio) * 0.75
@@ -67,11 +73,18 @@ export function createRenderer(container, settings) {
     const low = perf || s.graphics === 'low';
     const shadows = s.shadows && !low;
     renderer.toneMapping = low ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.12;
+    if (!low && !venue) { venue = buildVenue(new URL('../assets/gforce-logo.png', import.meta.url).href); scene.add(venue); floor.material.map = floorTexture(); }
+    if (venue) venue.visible = !low;
+    floor.material.color.setHex(low ? 0x1a1a19 : 0x3a3d43); floor.material.roughness = low ? 1 : 0.6;
+    scene.background.setHex(low ? 0x0d0d0c : 0x0b0d12); scene.fog.color.copy(scene.background);
+    glow = !low && s.graphics === 'high';
+    scene.userData.fine = !low; // small robot parts
+    scene.traverse(o => { if (o.userData.fine) o.visible = !low; const t = o.userData.relief; if (t) t.bumpMap = low ? null : t.map; });
     scene.environment = low ? null : venueEnv();
-    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.55;
-    hemi.intensity = low ? 1.1 : 0.8;
-    sun.intensity = low ? 1.6 : 2.1;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.75;
+    hemi.intensity = low ? 1.1 : 0.6;
+    sun.intensity = low ? 1.6 : 2.4;
     renderer.shadowMap.type = s.graphics === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     sun.castShadow = shadows;
     renderer.shadowMap.enabled = shadows;
@@ -89,7 +102,7 @@ export function createRenderer(container, settings) {
   }
 
   applySettings(settings);
-  return { renderer, scene, applySettings, resize, sun };
+  return { renderer, scene, applySettings, resize, sun, draw, get fancy() { return !!(venue && venue.visible); }, get glow() { return glow; }, set glow(v) { glow = v; } };
 }
 
 /* ---------------- Text + texture helpers ---------------- */
@@ -141,6 +154,12 @@ function tileTexture() {
       ctx.stroke();
     }
   }
+  // every tile a slightly different shade, like used mats
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { ctx.fillStyle = `rgba(${(i * 7 + j * 5) % 3 ? '0,0,0' : '255,255,255'},${0.015 + ((i * 5 + j * 3) % 4) * 0.012})`; ctx.fillRect(i * t, j * t, t, t); }
+  // pool of stage light in the middle, and soft shade along the walls
+  const pool = ctx.createRadialGradient(512, 512, 120, 512, 512, 720); pool.addColorStop(0, 'rgba(255,255,255,.10)'); pool.addColorStop(0.55, 'rgba(255,255,255,0)'); pool.addColorStop(1, 'rgba(0,0,0,.28)');
+  ctx.fillStyle = pool; ctx.fillRect(0, 0, 1024, 1024);
+  for (const [x0, y0, x1, y1] of [[0, 0, 34, 0], [1024, 0, 990, 0], [0, 0, 0, 34], [0, 1024, 0, 990]]) { const e = ctx.createLinearGradient(x0, y0, x1, y1); e.addColorStop(0, 'rgba(0,0,0,.42)'); e.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = e; ctx.fillRect(0, 0, 1024, 1024); }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -171,10 +190,12 @@ export class FieldKit {
   // Common base: 6x6 tiles, 12 in walls, alliance areas.
   base({ left = 'red', right = 'blue', allianceArea = { w: 96, d: 54 }, allianceZ = 0 } = {}) {
     const H = FIELD_HALF;
+    const top = new THREE.MeshStandardMaterial({ map: tileTexture(), roughness: 0.9, bumpScale: 1.8 });
+    if (this.scene.userData.fine) top.bumpMap = top.map;
     const tiles = new THREE.Mesh(new THREE.BoxGeometry(2 * H, 0.6, 2 * H),
-      [this.mat(0x5f6366), this.mat(0x5f6366), new THREE.MeshStandardMaterial({ map: tileTexture(), roughness: 0.95 }),
+      [this.mat(0x5f6366), this.mat(0x5f6366), top,
         this.mat(0x5f6366), this.mat(0x5f6366), this.mat(0x5f6366)]);
-    tiles.position.y = -0.3; tiles.receiveShadow = true;
+    tiles.userData.relief = top; tiles.position.y = -0.3; tiles.receiveShadow = true;
     this.root.add(tiles);
     // walls: clear panels on an aluminium frame, ~12 in tall
     const wallMat = new THREE.MeshPhysicalMaterial({ color: 0xcfe6ff, transparent: true, opacity: 0.18, roughness: 0.1, metalness: 0, depthWrite: false });
@@ -204,8 +225,8 @@ export class FieldKit {
       const pts = boxPoly(cx, allianceZ, allianceArea.d, allianceArea.w);
       this.tape([...pts, pts[0]], COLORS[color], 2, -0.55);
       const fill = new THREE.Mesh(new THREE.PlaneGeometry(allianceArea.d, allianceArea.w),
-        new THREE.MeshBasicMaterial({ color: COLORS[color], transparent: true, opacity: 0.12 }));
-      fill.rotation.x = -Math.PI / 2; fill.position.set(cx, -0.58, allianceZ); this.root.add(fill);
+        new THREE.MeshBasicMaterial({ color: COLORS[color], transparent: true, opacity: 0.12, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+      fill.rotation.x = -Math.PI / 2; fill.position.set(cx, -0.5, allianceZ); this.root.add(fill);
       this.label(`${color.toUpperCase()} ALLIANCE AREA`, cx, 4, allianceZ, { size: 4 });
     };
     area('left', left); area('right', right);

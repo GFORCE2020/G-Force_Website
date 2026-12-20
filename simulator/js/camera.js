@@ -13,6 +13,7 @@ export class CameraRig {
   constructor(dom) {
     this.dom = dom;
     this.persp = new THREE.PerspectiveCamera(50, 1, 1, 3000);
+    this.persp.layers.enable(1); // the overhead truss and lights (venue.js); the top-down camera does not see them
     this.ortho = new THREE.OrthographicCamera(-100, 100, 100, -100, 1, 2000);
     this.mode = 'third';
     this.aspect = 1;

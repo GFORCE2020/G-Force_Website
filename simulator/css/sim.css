@@ -552,3 +552,9 @@ body.leaving::after { content: ""; position: fixed; inset: 0; background: #000; 
 html:has(body.in-intro), body.in-intro { overflow: hidden !important; }
 .m-quick button, .m-more > summary, .menu-page #controls { background: #141413d9; }
 .menu-page #controls { border: 1px solid var(--line); border-radius: 20px; padding-left: 18px; padding-right: 18px; margin-top: 12px; }
+
+/* practice match */
+.seg.kind { margin-bottom: 10px; }
+.seg.kind button.on { background: var(--acc); color: #000; }
+/* four big buttons fit a laptop screen */
+@media (min-width: 901px) { .m-big { gap: 8px; } .m-big a { min-height: 68px; padding: 9px 22px; gap: 3px; } .m-big b { font-size: 28px; } }
