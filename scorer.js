@@ -508,10 +508,11 @@
       '<p>We are G-FORCE, FIRST&reg; Tech Challenge team 19013 from Mumbai, India. We are a team of young students who design, build, program and drive a robot from scratch, and we love every messy, loud, exciting minute of it.</p>' +
       '<p>In the 2025-26 season we won the <b>Inspire Award (1st Place)</b> and were part of the <b>Finalist Alliance</b> at the C. V. Raman West India Regional Qualifying Tournament.</p>' +
       '<h3 class="gt">Our achievements</h3>' +
-      '<p><b>World Championship</b><br>Competed in the Jackson Division.</p>' +
-      '<p><b>Nationals</b><br>Finalist at the India FIRST Tech Challenge Championship.</p>' +
-      '<p><b>Regionals</b><br>2 Inspire Awards.</p>' +
-      '<p><b>Community</b><br>We have mentored Team Dharavi Dynamites for 5 years with coding and AI training, and raised funds to help set up STEM labs.</p>' +
+      '<p><b>World Championship</b><br>Finalist Alliance Captain and 2nd Place Reach Award in the Jackson Division, 2025\u201326.</p>' +
+      '<p><b>Nationals</b><br>Inspire Award at the India Championship: 1st Place 2025\u201326, 2nd Place 2024\u201325 and 3rd Place 2022\u201323. Winning Alliance, 3rd Place Connect Award and Compass Award, 2023\u201324. 2nd Place Motivate Award, 2022\u201323.</p>' +
+      '<p><b>Regionals</b><br>1st Place Inspire Award and Finalist Alliance at the C. V. Raman West India Regional, 2025\u201326.</p>' +
+      '<p><b>International</b><br>Think Award in Kazakhstan, 2024\u201325. Finalist Alliance, Judges\u2019 Choice Award and Promote Award at APOC, 2023\u201324. Judges\u2019 Choice Award at APOC, 2022\u201323.</p>' +
+      '<p><b>Community</b><br>Started and mentored Team Dharavi Dynamites #23009, with 5 years of coding and AI training, and built 6 STEM labs.</p>' +
       '<p>Behind every robot is a crowd of mentors, parents, volunteers and organisers, and we are grateful to all of them. This scorer is our small way of giving something back to the FTC community: quick, honest scoring for every match.</p>' +
       '<p>Gracious Professionalism&reg; is how we compete. See you on the field!</p>' +
       '<p><b>Made by Claude and G-FORCE 19013.</b></p></div>' +
