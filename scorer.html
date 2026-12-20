@@ -371,12 +371,12 @@ nav.tabs button[aria-current="page"] svg{animation:nbump .45s cubic-bezier(.2,1.
 #tv .tv-tools{position:static;display:flex;gap:.6vw;flex-wrap:wrap}
 #tv .tv-tools button{border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:.7vh 1.1vw;text-decoration:none;opacity:.85;font-size:min(1.3vw,2.3vh);background:rgba(255,255,255,.05);color:#fff}
 #tv .tv-tools button:hover{opacity:1;border-color:#d4ff1a}
-.tvmain{flex:1;min-height:0;display:grid;grid-template-columns:1fr minmax(30vw,auto) 1fr;gap:1.6vw}
+.tvmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(20vw,1fr) minmax(30vw,auto) minmax(20vw,1fr);gap:1.6vw}
 .tvs{border-radius:2.4vh;padding:2.6vh 2vw;display:flex;flex-direction:column;justify-content:center;gap:.8vh;overflow:hidden;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.14)}
 .tvs.red{background:linear-gradient(150deg,#ff4d4d,#a5141f)}.tvs.blue{background:linear-gradient(210deg,#4d8dff,#1440b0);text-align:right;align-items:flex-end}
 .tvs .al{font-weight:800;letter-spacing:.22em;font-size:min(1.8vw,3.1vh)}
 .tvs .tn{font:400 min(2.5vw,4.3vh) var(--font-display);letter-spacing:.05em;opacity:.92}
-.tvs>b{font:400 min(13vw,25vh)/.95 var(--font-display);font-variant-numeric:tabular-nums;text-shadow:0 .6vh 3vh rgba(0,0,0,.3)}
+.tvs>b{font:400 min(11.5vw,25vh)/.95 var(--font-display);font-variant-numeric:tabular-nums;text-shadow:0 .6vh 3vh rgba(0,0,0,.3)}
 .tvs .bd{display:grid;grid-template-columns:auto auto;gap:.4vh 1.4vw;font-size:min(1.5vw,2.6vh);margin-top:.6vh}
 .tvs .bd span{opacity:.82}.tvs .bd b{font:400 min(1.9vw,3.3vh)/1 var(--font-display);text-align:right}
 .tvs .bd{align-self:flex-start;min-width:40%}.tvs.blue .bd{align-self:flex-end}
@@ -395,7 +395,7 @@ nav.tabs button[aria-current="page"] svg{animation:nbump .45s cubic-bezier(.2,1.
 .tvjoin{flex:none;display:flex;align-items:baseline;gap:1vw;padding:1vh 1.4vw;border-radius:1.6vh;background:rgba(212,255,26,.1);border:1px solid rgba(212,255,26,.45);font-size:min(1.3vw,2.3vh);cursor:default}
 .tvjoin b{font:400 min(3.4vw,5.4vh)/1 var(--font-display);letter-spacing:.18em;color:#d4ff1a}.tvjoin span{opacity:.78}.tvjoin[hidden]{display:none}
 @media (orientation:portrait){
- #tv{padding:2vh 4vw}.tvmain{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}.tvc{grid-column:1/-1}
+ #tv{padding:2vh 4vw}.tvmain{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}.tvc{grid-column:1/-1;order:-1}
  .tvs>b{font-size:min(19vw,15vh)}#tv .tv-tm{font-size:min(28vw,17vh)}#tv .tv-ph{font-size:4vw}#tv .tv-hint{font-size:3.4vw}
  .tvbrand{font-size:3.2vw}.tvbrand img{height:8vw}#tv .tv-tools button{font-size:3vw;padding:.6vh 2.4vw}
  .tvs .al{font-size:2.8vw}.tvs .tn{font-size:4vw}.tvs .bd,.tvs .bd b,.tvs .rpx{font-size:3.2vw}

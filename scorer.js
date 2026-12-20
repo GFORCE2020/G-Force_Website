@@ -398,7 +398,7 @@
   }
   function sub(label, n) { return '<div class="sub"><span>' + label + '</span><b>' + n + '</b></div>'; }
   function foot() {
-    return '<p class="foot">Scoring follows the BIOBUZZ&trade; presented by RTX Competition Manual V1. FIRST&reg; and BIOBUZZ are trademarks of FIRST. <button data-act="tab" data-v="about"' + fk('howto') + '>How to use it</button> \u00b7 <button data-act="about"' + fk('about') + '>About and credits</button></p><p class="keys">Shortcuts: <kbd>1</kbd>–<kbd>6</kbd> tabs · <kbd>R</kbd> / <kbd>B</kbd> alliance · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</p>';
+    return '<p class="foot">Scoring follows the BIOBUZZ&trade; presented by RTX Competition Manual TU13. FIRST&reg; and BIOBUZZ are trademarks of FIRST. <button data-act="tab" data-v="about"' + fk('howto') + '>How to use it</button> \u00b7 <button data-act="about"' + fk('about') + '>About and credits</button></p><p class="keys">Shortcuts: <kbd>1</kbd>–<kbd>6</kbd> tabs · <kbd>R</kbd> / <kbd>B</kbd> alliance · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</p>';
   }
 
   /* ---------- views ---------- */
@@ -602,7 +602,7 @@
       '<div class="marks"><img src="' + IMG.gforce + '" alt="G-FORCE team logo"><img src="' + IMG.lotus + '" alt="Lotus logo"><img class="robot" src="' + IMG.robot + '" alt="CAD render of the G-FORCE robot, number 19013"></div>' +
       '<p>This scorer is outreach for the <strong>FIRST&reg; Tech Challenge</strong> community, made by G-FORCE. Thank you to FIRST and to RTX, the 2026\u20132027 season presenting sponsor, for BIOBUZZ&trade; and the Competition Manual it follows.</p>' +
       '<p>Gracious Professionalism&reg; is the point: compete hard, score honestly, and celebrate the other alliance.</p>' +
-      '<p class="note">FIRST&reg;, FIRST&reg; Tech Challenge, FIRST&reg; CANOPY&trade;, BIOBUZZ&trade; and Gracious Professionalism&reg; are trademarks of FIRST. This tool is an unofficial scoring aid and is not affiliated with or endorsed by FIRST. Scoring follows Competition Manual V1; the manual, Team Updates and the Head REFEREE are final.</p>' +
+      '<p class="note">FIRST&reg;, FIRST&reg; Tech Challenge, FIRST&reg; CANOPY&trade;, BIOBUZZ&trade; and Gracious Professionalism&reg; are trademarks of FIRST. This tool is an unofficial scoring aid and is not affiliated with or endorsed by FIRST. Scoring follows Competition Manual TU13; the manual, Team Updates and the Head REFEREE are final.</p>' +
       '<p><a href="https://www.firstinspires.org/first-canopy" target="_blank" rel="noopener">FIRST CANOPY season</a> \u00b7 <a href="https://www.firstinspires.org" target="_blank" rel="noopener">firstinspires.org</a></p></section>';
     return '<div class="stack"><div><p class="eyebrow">Match ' + m.matchNo + ' \u00b7 ' + (q ? 'Qualification' : 'Playoff') + '</p><p class="status">Match score</p></div>' + banner + '</div>' +
       (warns.length ? '<div class="warnbox">' + warns.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div>' : '') +
