@@ -16,14 +16,14 @@ export const DEFAULT_ROBOT = {
   strafe: 0.85,                                 // sideways speed as a share of the top speed (mecanum)
   accel: 180,                                   // in/s²
   weight: 30,                                   // lb (used when pushing objects)
-  intake: { on: true, capacity: 2 },            // custom objects the robot can hold
+  intake: { on: true, capacity: 2, back: false }, // custom objects the robot can hold; back: a second intake at the back
   outtake: true,
   turret: false,                                // the launcher turns to the goal by itself
   arm: { on: false, length: 12 },
   lift: { on: false, maxHeight: 30, speed: 24 },
   claw: { on: false },
   attachment: { on: false, width: 12, length: 3, height: 3, reach: 6, color: '#ffffff' },
-  style: 'classic',                             // how the robot is drawn: classic, dart, anvil, swivel, reach
+  style: 'classic',                             // how the robot is drawn: classic, dart, anvil, swivel, reach, twin
 };
 
 /* Built-in robots to pick from. They are made up for this simulator: not models of any team's robot,
@@ -46,8 +46,12 @@ export const PRESETS = [
     about: 'Linear slides with an arm and a claw for high goals. Slower and top-heavy, but it reaches the highest.',
     width: 17, length: 17, height: 16, drivetrain: 'mecanum', wheelDiameter: 4.1, maxSpeed: 52, turnSpeed: 180, strafe: 0.85, accel: 170, weight: 34,
     intake: { on: true, capacity: 2 }, outtake: true, lift: { on: true, maxHeight: 34, speed: 30 }, arm: { on: true, length: 14 }, claw: { on: true } },
+  { id: 'p-twin', name: 'Twin', type: 'Dual intake, front and back', style: 'twin', color: '#ffc61a',
+    about: 'An intake at the front and another at the back, so it picks up game pieces driving either way and never has to turn round to collect. Average speed and weight.',
+    width: 17, length: 18, height: 13, drivetrain: 'mecanum', wheelDiameter: 4.1, maxSpeed: 58, turnSpeed: 200, strafe: 0.85, accel: 190, weight: 33,
+    intake: { on: true, capacity: 2, back: true }, outtake: true },
 ];
-export const STYLES = ['classic', 'dart', 'anvil', 'swivel', 'reach'];
+export const STYLES = ['classic', 'dart', 'anvil', 'swivel', 'reach', 'twin'];
 export const isBuiltIn = id => id === 'default' || PRESETS.some(p => p.id === id);
 export const presetInfo = id => PRESETS.find(p => p.id === id) || null;
 
@@ -73,7 +77,7 @@ export function normalizeRobot(c = {}) {
     strafe: num(c.strafe, 0.3, 1, D.strafe),
     accel: num(c.accel, 40, 600, D.accel),
     weight: num(c.weight, 5, 60, D.weight),
-    intake: { on: !!intake.on, capacity: Math.round(num(intake.capacity, 1, 6, 2)) },
+    intake: { on: !!intake.on, capacity: Math.round(num(intake.capacity, 1, 6, 2)), back: !!intake.back },
     outtake: c.outtake !== false,
     turret: !!c.turret,
     arm: { on: !!arm.on, length: num(arm.length, 4, 30, 12) },
@@ -193,7 +197,7 @@ export function openRobotEditor({ season, onApply, id } = {}) {
       ${field('Weight', 'weight', 'min="5" max="60"', 'lb — heavier robots push objects more easily')}
       <h3>Mechanisms</h3>
       <div class="mech-grid">
-        <div>${chk('Intake (picks up objects)', 'intake.on')}${field('Capacity', 'intake.capacity', 'min="1" max="6" step="1"', 'objects')}</div>
+        <div>${chk('Intake (picks up objects)', 'intake.on')}${chk('Second intake at the back', 'intake.back')}${field('Capacity', 'intake.capacity', 'min="1" max="6" step="1"', 'objects')}</div>
         <div>${chk('Outtake (scores / releases)', 'outtake')}${chk('Turret (the launcher aims at your goal by itself)', 'turret')}</div>
         <div>${chk('Arm', 'arm.on')}${field('Arm length', 'arm.length', 'min="4" max="30"', 'in')}</div>
         <div>${chk('Lift', 'lift.on')}${field('Max extension', 'lift.maxHeight', 'min="4" max="50"', 'in')}${field('Lift speed', 'lift.speed', 'min="6" max="60"', 'in/s')}</div>

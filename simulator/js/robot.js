@@ -191,7 +191,11 @@ export class Robot {
       const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, W - 5, 12), acc);
       roller.rotation.z = Math.PI / 2; roller.position.set(0, 1.4, -L / 2 - 0.4);
       this.intakeRoller = roller; body.add(roller);
-    }
+      if (c.intake.back) { // the same intake again at the back (+z)
+        const back = intake.clone(); back.position.z = L / 2 - 0.6; body.add(back);
+        const r2 = roller.clone(); r2.position.z = L / 2 + 0.4; this.backRoller = r2; body.add(r2);
+      } else this.backRoller = null;
+    } else this.backRoller = null;
     // front arrow so heading is obvious from the top view
     const arrowShape = new THREE.Shape();
     arrowShape.moveTo(0, -3); arrowShape.lineTo(2.4, 1); arrowShape.lineTo(-2.4, 1); arrowShape.closePath();
@@ -349,6 +353,14 @@ export class Robot {
         const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 4, 12), acc); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.4, -3.2); head.add(nose);
         this.turretBase = head;
       }
+    } else if (st === 'twin') {
+      // two hoppers, one behind each intake, and a centre spine with an accent stripe
+      for (const sz of [-1, 1]) {
+        add(bevelBox(W - 6, 0.4, 4.6), dark, 0, deckY + 0.5, sz * (L / 2 - 4.2), -sz * 0.28, 0, 0);
+        for (const sx of [-1, 1]) add(bevelBox(0.4, 2.6, 4.2), acc, sx * (W / 2 - 3.4), deckY + 1.6, sz * (L / 2 - 4.2));
+      }
+      add(bevelBox(2.4, 1.2, L - 9), dark, 0, deckY + 0.9, 0);
+      add(bevelBox(2.45, 0.3, L - 9.2), acc, 0, deckY + 1.6, 0);
     } else if (st === 'reach') {
       // a cable carrier beside the slides and a second stage
       const lh = Math.max(6, this.config.height - deckY);
@@ -454,6 +466,7 @@ export class Robot {
     this.group.rotation.y = this.h;
     if (this.wheels) this.wheels.forEach((w, i) => { w.rotation.x = this.wheelAngles[i]; });
     if (this.intakeRoller && this.intakeOn) this.intakeRoller.rotation.x += dt * 20;
+    if (this.backRoller && this.intakeOn) this.backRoller.rotation.x -= dt * 20;
     if (this.turretBase) this.turretBase.rotation.y = this.turretYaw;
     if (this.barrel) {
       this.fireT = Math.max(0, this.fireT - dt);

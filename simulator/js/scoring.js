@@ -72,15 +72,16 @@ export class PieceSet {
 
 /* ---------------- Robot <-> piece actions ---------------- */
 
-// Pieces in front of the intake, within reach.
+// Pieces in front of the intake (or behind it too, for a robot with a back intake), within reach.
 export function piecesInReach(robot, pieces, reach = 9, filter = () => true) {
+  const both = !!(robot.config && robot.config.intake && robot.config.intake.back);
   const [fx, fz] = robot.forward(), [rx, rz] = robot.right();
   const half = robot.size / 2;
   const out = [];
   for (const p of pieces.free()) {
     if (!filter(p)) continue;
     const dx = p.x - robot.x, dz = p.z - robot.z;
-    const along = dx * fx + dz * fz, side = dx * rx + dz * rz;
+    const ahead = dx * fx + dz * fz, side = dx * rx + dz * rz, along = both ? Math.abs(ahead) : ahead;
     if (along > half - 3 && along < half + reach + p.r && Math.abs(side) < half - 1 + p.r * 0.6) out.push({ p, d: along });
   }
   return out.sort((a, b) => a.d - b.d).map(o => o.p);

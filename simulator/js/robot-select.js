@@ -9,7 +9,7 @@ import { CHALLENGES } from './challenges.js';
 
 const LOGO = new URL('../assets/gforce-logo.png', import.meta.url).href;
 const bar = (label, v, max, unit) => `<div class="rs-stat"><span>${label}</span><i><b style="width:${Math.max(6, Math.min(100, v / max * 100)).toFixed(0)}%"></b></i><em>${Math.round(v)} ${unit}</em></div>`;
-const mechs = r => [r.drivetrain === 'tank' ? 'Tank drive' : 'Mecanum', r.intake.on && 'Intake', r.outtake && 'Outtake', r.turret && 'Turret', r.lift.on && 'Slides', r.arm.on && 'Arm', r.claw.on && 'Claw', r.attachment.on && 'Plow / attachment'].filter(Boolean);
+const mechs = r => [r.drivetrain === 'tank' ? 'Tank drive' : 'Mecanum', r.intake.on && (r.intake.back ? 'Front and back intakes' : 'Intake'), r.outtake && 'Outtake', r.turret && 'Turret', r.lift.on && 'Slides', r.arm.on && 'Arm', r.claw.on && 'Claw', r.attachment.on && 'Plow / attachment'].filter(Boolean);
 
 const DRILLS = [['drive', 'Free drive, no clock'], ['practice', 'Practice match with other robots'], ...CHALLENGES.map(c => ['challenge:' + c.id, c.name])];
 
