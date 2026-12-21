@@ -1701,6 +1701,8 @@ export function boot(season) {
   const startMode = ['drive', 'path', 'code', 'match', 'practice', 'challenge', 'build'].includes(params.get('mode')) ? params.get('mode') : 'drive';
 
   setMode(startMode, { challenge: params.get('challenge') });
+  // ?run=1 (from the scout): start the saved code at once
+  if (startMode === 'code' && params.get('run') === '1') { if (runnable().length) runCode(state.codeSpeed || 0.7); else toast('Could not read a path in this code.', 'warn'); }
   if (startMode === 'challenge' && params.get('challenge') && challengeById(params.get('challenge'))) startChallenge(params.get('challenge'));
   requestAnimationFrame(frame);
   // expose for debugging in the console

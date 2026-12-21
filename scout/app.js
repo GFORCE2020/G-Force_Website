@@ -394,8 +394,14 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     if (old.trim() && old.trim() !== code && !confirm('This replaces the code in the simulator\'s Run my code box on this device. Go on?')) return;
     try { localStorage.setItem(K, JSON.stringify(code)); localStorage.setItem('gforce-sim:rrrot:biobuzz', JSON.stringify(rrRot || 0)); }
     catch { toast('Could not hand the code to the simulator (storage is full or blocked)', true); return; }
-    window.open(`../simulator/seasons/biobuzz.html?mode=code&alliance=${alliance === 'blue' ? 'blue' : 'red'}`, '_blank');
+    const url = `../simulator/seasons/biobuzz.html?mode=code&run=1&alliance=${alliance === 'blue' ? 'blue' : 'red'}`;
+    // the simulator opens right here, on top of the scout, and drives the code straight away
+    $('#simFrame').src = url; $('#simNew').href = url; $('#simBox').hidden = false; document.body.classList.add('noscroll');
   }
+  function closeSim() { $('#simBox').hidden = true; $('#simFrame').src = 'about:blank'; document.body.classList.remove('noscroll'); }
+  $('#simClose').onclick = closeSim;
+  $('#simNew').onclick = () => closeSim();
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#simBox').hidden) closeSim(); });
 
   /* ---------- auto map ---------- */
   pitView = fieldView($('#pField'), { editable: true });
