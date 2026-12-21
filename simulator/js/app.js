@@ -23,7 +23,8 @@ import { createRanked } from './ranked.js';
 import { SEASONS } from './season-list.js';
 import { store } from './storage.js';
 import { openRobotSelect } from './robot-select.js';
-import { activeRobot, openRobotEditor, downloadJSON, pickJSON, setRobotSize, useVizRobot } from './robot-config.js';
+import { PartnerRun, readPartnerCode } from './partner.js';
+import { loadRobots, activeRobot, openRobotEditor, downloadJSON, pickJSON, setRobotSize, useVizRobot } from './robot-config.js';
 import { CustomLayer } from './custom/layer.js';
 import { FieldBuilder } from './custom/builder.js';
 import { footprint } from './custom/objects.js';
@@ -520,7 +521,7 @@ export function boot(season) {
         ${group('Drive', [row('Forward / back', 'forward', 'back'), row('Strafe', 'left', 'right'), row('Turn', 'rotL', 'rotR'), row('Boost (hold)', 'boost'), row('Stop', 'stop')])}
         ${group('Play', [row('Intake', 'intake'), row('Auto intake on / off', 'autoIntake'), row('Score / shoot', 'score'), row('Second score', 'scoreAlt'), row('Interact', 'interact'), ...(rules.openGate ? [row('Open gate', 'gate')] : [])])}
         ${group('Mechanisms', [row('Use / next / previous', 'mechanism', 'nextMech', 'prevMech'), row('Lift up / down', 'liftUp', 'liftDown'), row('Arm up / down', 'armUp', 'armDown'), row('Claw', 'claw'), row('Attachment', 'attachment')])}
-        ${group('Game', [row('Camera', 'camera'), row('Reset robot', 'reset'), row('Pause menu', 'pause'), row('Emergency stop', 'estop')])}
+        ${group('Simulator', [row('Camera', 'camera'), row('Reset robot', 'reset'), row('Pause menu', 'pause'), row('Emergency stop', 'estop')])}
       </div>
       <div class="ctl-grid two">
         <section class="ctl-card"><h3>Controller (default)</h3><p class="small">Left stick move · right stick turn · RT faster · LT slow / reverse · A interact · B back · X use mechanism · Y camera · LB previous mechanism · RB boost · D-pad moves the selected mechanism · View emergency stop.</p></section>
@@ -558,7 +559,7 @@ export function boot(season) {
     history.replaceState(null, '', `?mode=${state.practice ? 'practice' : name}&alliance=${state.alliance}${doc ? '&field=' + encodeURIComponent(doc.id) : ''}`);
     if (mode === 'drive') { resetField(); renderDrivePanel(); setCamera(settings.camera === 'top' ? 'top' : settings.camera); }
     if (mode === 'path') { resetField({ preload: false }); setCamera('top'); if (name === 'code') renderCodePanel(); else renderPathPanel(); }
-    if (mode === 'match') { resetField(); match.reset('ready'); match.period = 'READY'; match.running = false; if (state.practice) bots.spawn(practice.bots, state.alliance); renderMatchPanel(); setCamera(settings.camera); }
+    if (mode === 'match') { resetField(); match.reset('ready'); match.period = 'READY'; match.running = false; spawnBots(); renderMatchPanel(); setCamera(settings.camera); }
     if (mode === 'challenge') { resetField(); renderChallengePanel(opts.challenge); setCamera(settings.camera); }
     if (mode === 'build') { resetField({ preload: false }); robot.frozen = true; renderBuildPanel(); setCamera('top'); }
     setPanel(!['drive', 'path'].includes(name));
@@ -1029,6 +1030,51 @@ export function boot(season) {
 
   /* ---------- match mode ---------- */
   // Practice match: any part of a match, with other robots on the field. Never saved or ranked.
+  // Alliance partner with its own auto code (any kind of match)
+  const partner = { on: false, robot: 'p-twin', code: '', rot: 0, ...(store.get('partner:' + season.id, {}) || {}) };
+  const savePartner = () => store.set('partner:' + season.id, partner);
+  const partnerConfig = () => { const list = loadRobots(); return list.find(r => r.id === partner.robot) || list[0]; };
+  const partnerCode = () => readPartnerCode(partner.code, partner.rot);
+  const partnerOn = () => !blank && partner.on && !!partnerCode();
+  function partnerCard() {
+    if (blank) return '';
+    const p = partnerCode(), robots = loadRobots();
+    return `<section class="pcard"><h3>Alliance partner</h3>
+      <label class="chk"><input type="checkbox" data-pt="on" ${partner.on ? 'checked' : ''}> A second robot on your alliance runs its own auto code</label>
+      <div ${partner.on ? '' : 'hidden'}>
+        <label>Partner robot <select data-pt="robot">${robots.map(r => `<option value="${esc(r.id)}" ${r.id === partnerConfig().id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
+        <label>Partner's auto code <textarea class="code-in" data-pt="code" rows="5" spellcheck="false" placeholder="Paste Pedro Pathing or Road Runner code, or a .pp file">${esc(partner.code)}</textarea></label>
+        <div class="row wrap"><button type="button" data-pt="files">Add files (.java, .pp)</button><input type="file" data-pt="file" accept=".java,.kt,.txt,.pp,.json" multiple hidden></div>
+        <p class="small" data-pt="msg">${!partner.code.trim() ? 'No code yet. Both robots run their code together in auto.' : p ? `✓ ${p.list.length} path${p.list.length === 1 ? '' : 's'} ready. Both robots run their code together in auto; their points add up.` : 'Could not read a path in this code.'}</p>
+        <p class="small">Leave and park points count for your robot only. In teleop the partner stays where its code ended. Two-robot matches are not put on a leaderboard.</p>
+      </div></section>`;
+  }
+  function bindPartner() {
+    const q = s => panel.querySelector(`[data-pt="${s}"]`); if (!q('on')) return;
+    const again = () => { savePartner(); setMode('match'); };
+    q('on').onchange = () => { partner.on = q('on').checked; again(); };
+    q('robot').onchange = () => { partner.robot = q('robot').value; again(); };
+    let t = 0;
+    q('code').oninput = () => { partner.code = q('code').value; savePartner(); clearTimeout(t); t = setTimeout(() => { const p = partnerCode(); q('msg').textContent = !partner.code.trim() ? 'No code yet.' : p ? `✓ ${p.list.length} path${p.list.length === 1 ? '' : 's'} ready. Both robots run their code together in auto; their points add up.` : 'Could not read a path in this code.'; placePartner(); }, 400); };
+    q('files').onclick = () => q('file').click();
+    q('file').onchange = async () => {
+      const texts = await Promise.all([...q('file').files].map(f => f.text()));
+      const pp = texts.find(x => readPartnerCode(x) && /"startPoint"|"lines"/.test(x));
+      partner.code = pp || texts.join('\n\n'); q('file').value = ''; again();
+    };
+  }
+  // the partner robot waits at its code's start
+  function placePartner() {
+    const b = bots.list.find(x => x.coded), p = b && partnerCode();
+    if (!b || !p) return;
+    const run = new PartnerRun(b.r, p, { rules, aim: settings.autoAim });
+    run.place(); b.r.syncMesh(0);
+  }
+  function spawnBots() {
+    if (state.practice) bots.spawn(practice.bots, state.alliance, partnerOn() ? partnerConfig() : null);
+    else if (partnerOn()) bots.spawn(1, state.alliance, partnerConfig());
+    placePartner();
+  }
   const practice = { from: 'full', bots: settings.graphics === 'low' ? 1 : 3, ...(store.get('practice', {}) || {}) };
   function renderMatchPanel() {
     const P = !!state.practice, opt = (k, v, t) => `<option value="${v}" ${String(practice[k]) === String(v) ? 'selected' : ''}>${t}</option>`;
@@ -1040,10 +1086,11 @@ export function boot(season) {
       <label>Other robots <select data-pr="bots">${opt('bots', 3, 'Partner and 2 opponents')}${opt('bots', 1, 'Partner only')}${opt('bots', 0, 'None')}</select></label></section>` : ''}
       <section class="pcard"><h3>Alliance and start</h3>${allianceSelect()}</section>
       <section class="pcard" ${P && practice.from !== 'full' ? 'hidden' : ''}><h3>Auto period</h3>${autoPicker()}</section>
+      ${P && practice.from !== 'full' ? '' : partnerCard()}
       ${season.tip && !blank ? `<details class="tuck how"><summary>How to score</summary><p class="small">${esc(nice(season.tip))}</p></details>` : ''}
       <button class="primary big" data-go>${P ? 'Start practice' : 'Start match'}</button>
       <div class="breakdown"></div>`;
-    bindAutoPicker();
+    bindAutoPicker(); bindPartner();
     window.addEventListener('pointerdown', loadMatchSounds, { once: true }); // so the first 3-2-1 is already the real sound
     panel.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { state.practice = false; setMode(b.dataset.kind); });
     panel.querySelectorAll('[data-pr]').forEach(x => x.onchange = () => { const k = x.dataset.pr; practice[k] = k === 'bots' ? +x.value : x.value; store.set('practice', practice); setMode('match'); });
@@ -1056,14 +1103,14 @@ export function boot(season) {
     if (!autoReady(pathId)) return;
     stopFollower();
     resetField();
-    if (state.practice) bots.spawn(practice.bots, state.alliance);
+    spawnBots(); state.partnerRun = null;
     match.reset('match'); intakeRun = false; state.firedCues = null;
     state.matchPath = pathId === 'code' ? 'code' : pathId ? paths.find(p => p.id === pathId) : null;
     match.period = 'COUNTDOWN'; match.countdown = 3; match.running = true;
     stopClips();
     // the first "3" waits (at most 0.4 s) for the sounds to be ready
     Promise.race([loadMatchSounds(), new Promise(ok => setTimeout(ok, 400))]).then(() => { if (match.period === 'COUNTDOWN') clip('cd3', sfx.countdown); });
-    if (state.practice) ranked.stop(); else ranked.start('match', state.alliance);
+    if (state.practice || partnerOn()) ranked.stop(); else ranked.start('match', state.alliance);
     panel.querySelector('[data-go]').disabled = true;
     robot.frozen = true; setPanel(false);
   }
@@ -1077,6 +1124,12 @@ export function boot(season) {
     }
     match.period = 'AUTO'; match.t = 0; robot.frozen = false; clip('start', sfx.start);
     state.autoByPath = false;
+    const pb = bots.list.find(x => x.coded), pc = pb && partnerCode();
+    if (pc) { // the partner starts its own code at the same time
+      const run = state.partnerRun = new PartnerRun(pb.r, pc, { rules, speed: state.codeSpeed || 0.7, aim: settings.autoAim });
+      for (const p of pb.r.held.splice(0)) p.mesh.removeFromParent();
+      run.place(); if (rules.preload) rules.preload(pb.r, true);
+    }
     if (state.matchPath === 'code') {
       const list = runnable();
       if (list.length) { drawCode(); startCode(list, state.codeSpeed || 0.7); state.autoByPath = true; }
@@ -1112,13 +1165,14 @@ export function boot(season) {
   function showResults() {
     const rp = rules.rankingPoints ? rules.rankingPoints() : [];
     const body = el(`<div class="results">
-      <div class="big-score">${match.total}<small>points · ${state.alliance} alliance (one robot)</small></div>
+      <div class="big-score">${match.total}<small>points · ${state.alliance} alliance (${bots.list.some(b => b.coded) ? 'your robot and your partner' : 'one robot'})</small></div>
       ${breakdownHTML()}
       ${rp.length ? `<h3>Ranking-point thresholds (one robot only, for practice)</h3><ul>${rp.map(r => `<li>${r.got ? '✓' : '✗'} ${esc(nice(r.name))} — ${esc(nice(r.detail))}</li>`).join('')}</ul>` : ''}
       <p class="small">This is a practice estimate for ${state.practice ? 'your robot only, with no fouls' : 'a single robot with no opponents or fouls'}. Official scores come from the referees and the official scoring system.</p>
       <div class="row"><button data-again>Play again</button></div></div>`);
     // ask straight away, under the score: global leaderboard first, this device as well
     if (state.practice) body.querySelector('.big-score').after(el('<p class="hint">Practice match: not saved, not on a leaderboard.</p>'));
+    else if (bots.list.some(b => b.coded)) body.querySelector('.big-score').after(el('<p class="hint">Two-robot match: not saved, not on a leaderboard.</p>'));
     else body.querySelector('.big-score').after(ranked.panel(() => match.total, name => {
       settings.playerName = name; saveSettings(settings);
       addBoardEntry({ season: season.id, kind: 'match', label: 'Full match', name, score: match.total, alliance: state.alliance });
@@ -1393,6 +1447,7 @@ export function boot(season) {
     const T = season.timing;
     if (match.period === 'AUTO' && match.t >= T.auto) {
       stopFollower();
+      if (state.partnerRun) { state.partnerRun.stop(); state.partnerRun = null; }
       rules.periodEnd('AUTO', robot);
       layer.periodEnd('AUTO');
       clip('autoend', sfx.periodEnd);
@@ -1489,6 +1544,7 @@ export function boot(season) {
     if (robot.frozen) robot.cmd = { fwd: 0, strafe: 0, turn: 0, brake: true };
     const n = 2;
     if (robot.estop) robot.cmd = { fwd: 0, strafe: 0, turn: 0, brake: true };
+    if (state.partnerRun && match.period === 'AUTO' && match.running) state.partnerRun.update(dt);
     if (bots.list.length) bots.think(dt, match.running && (match.period === 'AUTO' || match.period === 'TELEOP'), match.period === 'AUTO');
     const bodies = [robot, ...bots.list.map(b => b.r)];
     for (let i = 0; i < n; i++) {
@@ -1539,7 +1595,7 @@ export function boot(season) {
     // High graphics this device cannot keep up with: drop the glow pass and say so
     if (gfx.glow && !state.paused && !document.hidden) {
       slowT = real > 0.04 && real < 0.5 ? slowT + real : Math.max(0, slowT - real * 2);
-      if (slowT > 5) { gfx.glow = false; slowT = 0; toast('Glow effects are off to keep the game smooth. Medium graphics in Settings is faster still.', 'warn', 4500); }
+      if (slowT > 5) { gfx.glow = false; slowT = 0; toast('Glow effects are off to keep the simulator smooth. Medium graphics in Settings is faster still.', 'warn', 4500); }
     }
     if (state.recorder?.active) state.recorder.drawFrame(match.kind === 'match' ? `${match.period} ${fmtTime(match.remaining)} · ${match.total} pts` : '');
     updateHUD();

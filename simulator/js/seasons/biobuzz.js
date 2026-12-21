@@ -267,7 +267,7 @@ export default {
         }
       },
 
-      preload(robot) { for (let k = 0; k < 4; k++) holdPiece(robot, ball('pollen', robot.x, robot.z)); st.start = { x: robot.x, z: robot.z }; },
+      preload(robot, partner) { for (let k = 0; k < 4; k++) holdPiece(robot, ball('pollen', robot.x, robot.z)); if (!partner) st.start = { x: robot.x, z: robot.z }; },
 
       tick(dt) {
         for (const a of ['red', 'blue']) {

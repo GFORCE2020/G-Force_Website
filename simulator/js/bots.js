@@ -1,6 +1,6 @@
 // bots.js — the other robots in a practice match: your partner and two opponents.
 // They drive with the same physics as you, go to game pieces and back to their side, and get in the
-// way. They do NOT pick up or shoot anything. A piece they push into a zone still counts for that zone.
+// way. They do NOT pick up or shoot anything, except a partner that runs its own code (partner.js). A piece they push into a zone still counts for that zone.
 import { Robot } from './robot.js';
 import { PRESETS } from './robot-config.js';
 import { polyPoly, boxPoly, FIELD_HALF } from './physics.js';
@@ -15,19 +15,21 @@ export class Bots {
   }
   clear() { for (const b of this.list) b.r.group.removeFromParent(); this.list = []; }
 
-  // count 3 = partner + 2 opponents, 1 = partner only
-  spawn(count, alliance) {
+  // count 3 = partner + 2 opponents, 1 = partner only. partner: a robot setup for a partner that runs its own code
+  spawn(count, alliance, partner = null) {
     this.clear();
+    if (partner) count = Math.max(1, count);
     const other = alliance === 'red' ? 'blue' : 'red';
     const looks = PRESETS.filter(p => p.id !== this.robot.config.id);
     for (let i = 0; i < count; i++) {
       const side = i === 0 ? alliance : other;
-      const r = new Robot(this.scene, { logoUrl: null, shooter: this.shooter, config: looks[i % looks.length] });
+      const coded = !!partner && i === 0;
+      const r = new Robot(this.scene, { logoUrl: null, shooter: this.shooter, config: coded ? partner : looks[i % looks.length] });
       r.setAlliance(COLORS[side]);
       const p = this.startPoses.filter(q => q.alliance === side).find(q => this.clearAt(r, q.x, q.z, q.h)) || this.spot(r, side);
       if (!p) { r.group.removeFromParent(); continue; }
       r.setPose(p.x, p.z, p.h || 0);
-      this.list.push({ r, side, wait: 0.4 + i * 0.5, goal: null, toPiece: true, stuck: 0 });
+      this.list.push({ r, side, coded, wait: 0.4 + i * 0.5, goal: null, toPiece: true, stuck: 0 });
     }
   }
   others(r) { return [this.robot, ...this.list.map(b => b.r)].filter(x => x !== r); }
@@ -59,6 +61,7 @@ export class Bots {
   // sets every bot's drive command. live = they may move now
   think(dt, live, auto) {
     for (const b of this.list) {
+      if (b.coded) { b.r.frozen = !live; continue; } // driven by its code (partner.js)
       const r = b.r; r.frozen = !live; r.intakeOn = live;
       r.cmd = { fwd: 0, strafe: 0, turn: 0, boost: false, brake: true };
       if (!live || (b.wait -= dt) > 0) continue;

@@ -230,9 +230,9 @@ export default {
         if (ctx.updateObelisk) ctx.updateObelisk();
       },
 
-      preload(robot) {
+      preload(robot, partner) {
         for (const c of 'PPG') { const p = ball(c, robot.x, robot.z); holdPiece(robot, p); }
-        st.start = { x: robot.x, z: robot.z };
+        if (!partner) st.start = { x: robot.x, z: robot.z };
       },
 
       motif() { return st.motifId; },

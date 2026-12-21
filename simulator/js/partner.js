@@ -1,0 +1,75 @@
+// partner.js — your alliance partner running its own auto code (Pedro Pathing, Road Runner or a .pp file),
+// read the same way as Run my code. It follows its paths, uses its intake and shoots through the season's
+// own rules, so whatever it scores counts for the alliance.
+import { parsePedro, chainRunSteps, toSim, headingToSim } from './pedro-import.js';
+import { PathFollower } from './path-simulator.js';
+
+const STOP = { fwd: 0, strafe: 0, turn: 0, boost: false, brake: true };
+
+// the paths in a piece of code that can run, or null when there are none
+export function readPartnerCode(text, rot = 0) {
+  if (!String(text || '').trim()) return null;
+  let r; try { r = parsePedro(text, { rrRot: rot }); } catch { return null; }
+  const list = r.chains.filter(c => c.used && !c.error).map(c => { c.run = chainRunSteps(c); return c; }).filter(c => c.run.some(s => s.samples));
+  return list.length ? { r, list } : null;
+}
+
+export class PartnerRun {
+  constructor(robot, { r, list }, { rules, speed = 0.7, aim = false }) {
+    Object.assign(this, { robot, rules, speed, aim: aim || !!r.turret || !!robot.config.turret });
+    const steps = [];
+    if (r.preShoot) steps.push({ shoot: true });
+    if (r.preWait) steps.push({ wait: r.preWait });
+    for (const c of list) {
+      const cmd = c.cmd || {}, last = c.run.map(s => !!s.samples).lastIndexOf(true);
+      c.run.forEach((st, k) => {
+        steps.push({ ...st, intake: cmd.intake });
+        if (k === last && cmd.shoot) steps.push({ shoot: true, intake: cmd.intake });
+        if (k === last && cmd.wait) steps.push({ wait: cmd.wait, intake: cmd.intake });
+      });
+    }
+    this.steps = steps; this.i = -1; this.f = null; this.shots = 0; this.wait = 0; this.intakeT = 0; this.done = false; this.scored = 0;
+    // where the code starts
+    const st = r.start, first = list[0].run.find(s => s.samples).samples[0];
+    this.start = st ? { ...toSim(st.x, st.y), h: headingToSim(st.h) } : { x: first.x, z: first.z, h: first.h };
+  }
+  place() { this.robot.setPose(this.start.x, this.start.z, this.start.h); }
+
+  update(dt) {
+    const R = this.robot;
+    if (this.done) return;
+    if (this.intake && R.held.length < 6 && this.rules.intake) {
+      R.intakeOn = true;
+      if ((this.intakeT -= dt) <= 0) { this.intakeT = 0.15; this.rules.intake(R); }
+    } else R.intakeOn = false;
+    if (this.f) { this.f.update(dt); if (this.f.state === 'running') return; this.f = null; R.cmd = STOP; return this.next(); }
+    if (this.shots > 0) { if ((this.shotT -= dt) <= 0) { this.shotT = 0.4; this.shoot(); } return; }
+    if (this.wait > 0) { if ((this.wait -= dt) <= 0) this.next(); return; }
+    this.next();
+  }
+  next() {
+    const R = this.robot, st = this.steps[++this.i];
+    R.cmd = STOP;
+    if (!st) { this.stop(); return; }
+    this.intake = !!st.intake && R.has('intake');
+    if (st.shoot) { this.shots = 8; this.shotT = 0.15; return; }
+    if (st.wait != null) { this.wait = Math.max(0.01, st.wait); return; }
+    this.f = new PathFollower(R, st.samples, { speed: this.speed });
+  }
+  shoot() {
+    const R = this.robot;
+    if (!R.held.length || !this.rules.score) { this.shots = 0; return; }
+    const m = this.aimed(() => this.rules.score(R, false));
+    if (m) { this.shots = 0; return; }
+    this.shots--; this.scored++;
+    if (!R.held.length) this.shots = 0;
+  }
+  // a turret (or code that says it has one) points the launcher at the goal
+  aimed(fn) {
+    if (!this.aim || !this.rules.aimPoint) return fn();
+    const R = this.robot, [x, z] = this.rules.aimPoint(R), h = R.h;
+    R.bodyH = h; R.h = Math.atan2(-(x - R.x), -(z - R.z));
+    try { return fn(); } finally { R.h = h; R.bodyH = undefined; }
+  }
+  stop() { this.done = true; this.f = null; this.shots = 0; this.robot.cmd = STOP; this.robot.intakeOn = false; }
+}
