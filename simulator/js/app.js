@@ -542,7 +542,7 @@ export function boot(season) {
     // a practice match is a match with state.practice on
     if (name === 'practice') { state.practice = true; name = 'match'; } else if (name !== 'match') state.practice = false;
     const mode = name === 'code' ? 'path' : name;
-    bots.clear(); intakeRun = false;
+    bots.clear(); intakeRun = false; state.partnerRun = null;
     state.view = name;
     stopFollower();
     state.challenge = null;
@@ -558,6 +558,7 @@ export function boot(season) {
     $('.hud-banner', app).hidden = true;
     history.replaceState(null, '', `?mode=${state.practice ? 'practice' : name}&alliance=${state.alliance}${doc ? '&field=' + encodeURIComponent(doc.id) : ''}`);
     if (mode === 'drive') { resetField(); renderDrivePanel(); setCamera(settings.camera === 'top' ? 'top' : settings.camera); }
+    if (name === 'code' && partnerOn()) { bots.spawn(1, state.alliance, partnerConfig()); placePartner(); }
     if (mode === 'path') { resetField({ preload: false }); setCamera('top'); if (name === 'code') renderCodePanel(); else renderPathPanel(); }
     if (mode === 'match') { resetField(); match.reset('ready'); match.period = 'READY'; match.running = false; spawnBots(); renderMatchPanel(); setCamera(settings.camera); }
     if (mode === 'challenge') { resetField(); renderChallengePanel(opts.challenge); setCamera(settings.camera); }
@@ -688,7 +689,7 @@ export function boot(season) {
       if (f.state === 'running') { f.pause(); state.userPausedPath = true; q('pause').textContent = '▶ Resume'; }
       else if (f.state === 'paused') { f.resume(); state.userPausedPath = false; q('pause').textContent = '❚❚ Pause'; }
     };
-    q('stop').onclick = () => { if (state.follower || state.codeRun) { if (state.follower) state.follower.stop(); state.codeRun = null; toast('Path stopped.'); } };
+    q('stop').onclick = () => { if (state.partnerRun) { state.partnerRun.stop(); state.partnerRun = null; } if (state.follower || state.codeRun) { if (state.follower) state.follower.stop(); state.codeRun = null; toast('Path stopped.'); } };
   }
 
   function renderPathDetails() {
@@ -756,6 +757,7 @@ export function boot(season) {
       <div class="row wrap"><button data-pc="files">+ Add files (.java, .pp)</button><button data-pc="clear" class="ghost">Clear</button></div>
       <input type="file" data-pc="file" accept=".java,.kt,.txt,.pp,.json" multiple hidden>
       <div class="pc-result"></div>
+      ${partnerCard()}
       <button data-pc="run" class="primary big" hidden>▶ Run code</button>
       <div class="pc-run" hidden>
         <div class="row wrap"><button data-pp="pause">❚❚ Pause</button><button data-pp="stop">■ Stop</button><button data-x="auto">Run in a 30 s auto</button></div>
@@ -783,6 +785,7 @@ export function boot(season) {
     panel.querySelector('[data-x="auto"]').onclick = () => { if (!runnable().length) return toast('Tick at least one path.', 'warn'); state.autoChoice = 'code'; setMode('match'); };
     bindPlay();
     bindPathCode();
+    bindPartner();
   }
   function bindPathCode() {
     const q = s => panel.querySelector(`[data-pc="${s}"]`);
@@ -932,6 +935,7 @@ export function boot(season) {
     resetField({ preload: false });
     startCode(list, speed);
     if (rules.preload) rules.preload(robot);
+    startPartner(speed);
     state.userPausedPath = false;
     setPanel(false);
     editor.active = false;
@@ -1045,17 +1049,17 @@ export function boot(season) {
         <label>Partner robot <select data-pt="robot">${robots.map(r => `<option value="${esc(r.id)}" ${r.id === partnerConfig().id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
         <label>Partner's auto code <textarea class="code-in" data-pt="code" rows="5" spellcheck="false" placeholder="Paste Pedro Pathing or Road Runner code, or a .pp file">${esc(partner.code)}</textarea></label>
         <div class="row wrap"><button type="button" data-pt="files">Add files (.java, .pp)</button><input type="file" data-pt="file" accept=".java,.kt,.txt,.pp,.json" multiple hidden></div>
-        <p class="small" data-pt="msg">${!partner.code.trim() ? 'No code yet. Both robots run their code together in auto.' : p ? `✓ ${p.list.length} path${p.list.length === 1 ? '' : 's'} ready. Both robots run their code together in auto; their points add up.` : 'Could not read a path in this code.'}</p>
+        <p class="small" data-pt="msg">${!partner.code.trim() ? 'No code yet. Both robots run their code together in auto.' : p ? `✓ ${p.list.length} path${p.list.length === 1 ? '' : 's'} ready. Both robots run their code at the same time; their points add up.` : 'Could not read a path in this code.'}</p>
         <p class="small">Leave and park points count for your robot only. In teleop the partner stays where its code ended. Two-robot matches are not put on a leaderboard.</p>
       </div></section>`;
   }
   function bindPartner() {
     const q = s => panel.querySelector(`[data-pt="${s}"]`); if (!q('on')) return;
-    const again = () => { savePartner(); setMode('match'); };
+    const again = () => { savePartner(); setMode(state.view === 'code' ? 'code' : 'match'); };
     q('on').onchange = () => { partner.on = q('on').checked; again(); };
     q('robot').onchange = () => { partner.robot = q('robot').value; again(); };
     let t = 0;
-    q('code').oninput = () => { partner.code = q('code').value; savePartner(); clearTimeout(t); t = setTimeout(() => { const p = partnerCode(); q('msg').textContent = !partner.code.trim() ? 'No code yet.' : p ? `✓ ${p.list.length} path${p.list.length === 1 ? '' : 's'} ready. Both robots run their code together in auto; their points add up.` : 'Could not read a path in this code.'; placePartner(); }, 400); };
+    q('code').oninput = () => { partner.code = q('code').value; savePartner(); clearTimeout(t); t = setTimeout(() => { const p = partnerCode(); q('msg').textContent = !partner.code.trim() ? 'No code yet.' : p ? `✓ ${p.list.length} path${p.list.length === 1 ? '' : 's'} ready. Both robots run their code at the same time; their points add up.` : 'Could not read a path in this code.'; placePartner(); }, 400); };
     q('files').onclick = () => q('file').click();
     q('file').onchange = async () => {
       const texts = await Promise.all([...q('file').files].map(f => f.text()));
@@ -1069,6 +1073,14 @@ export function boot(season) {
     if (!b || !p) return;
     const run = new PartnerRun(b.r, p, { rules, aim: settings.autoAim });
     run.place(); b.r.syncMesh(0);
+  }
+  // the partner starts its own code at the same time as yours (auto, or Run code)
+  function startPartner(speed) {
+    const pb = bots.list.find(x => x.coded), pc = pb && partnerCode();
+    if (!pc) return;
+    const run = state.partnerRun = new PartnerRun(pb.r, pc, { rules, speed, aim: settings.autoAim });
+    for (const p of pb.r.held.splice(0)) p.mesh.removeFromParent();
+    run.place(); if (rules.preload) rules.preload(pb.r, true);
   }
   function spawnBots() {
     if (state.practice) bots.spawn(practice.bots, state.alliance, partnerOn() ? partnerConfig() : null);
@@ -1124,12 +1136,7 @@ export function boot(season) {
     }
     match.period = 'AUTO'; match.t = 0; robot.frozen = false; clip('start', sfx.start);
     state.autoByPath = false;
-    const pb = bots.list.find(x => x.coded), pc = pb && partnerCode();
-    if (pc) { // the partner starts its own code at the same time
-      const run = state.partnerRun = new PartnerRun(pb.r, pc, { rules, speed: state.codeSpeed || 0.7, aim: settings.autoAim });
-      for (const p of pb.r.held.splice(0)) p.mesh.removeFromParent();
-      run.place(); if (rules.preload) rules.preload(pb.r, true);
-    }
+    startPartner(state.codeSpeed || 0.7);
     if (state.matchPath === 'code') {
       const list = runnable();
       if (list.length) { drawCode(); startCode(list, state.codeSpeed || 0.7); state.autoByPath = true; }
@@ -1544,8 +1551,10 @@ export function boot(season) {
     if (robot.frozen) robot.cmd = { fwd: 0, strafe: 0, turn: 0, brake: true };
     const n = 2;
     if (robot.estop) robot.cmd = { fwd: 0, strafe: 0, turn: 0, brake: true };
-    if (state.partnerRun && match.period === 'AUTO' && match.running) state.partnerRun.update(dt);
+    const partnerLive = !!state.partnerRun && (state.view === 'code' ? !(state.codeRun && state.codeRun.paused) : match.period === 'AUTO' && match.running);
+    if (partnerLive) state.partnerRun.update(dt);
     if (bots.list.length) bots.think(dt, match.running && (match.period === 'AUTO' || match.period === 'TELEOP'), match.period === 'AUTO');
+    if (partnerLive) state.partnerRun.robot.frozen = false; // in Run code there is no match clock
     const bodies = [robot, ...bots.list.map(b => b.r)];
     for (let i = 0; i < n; i++) {
       robot.update(dt / n, world);
