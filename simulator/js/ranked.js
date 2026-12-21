@@ -58,7 +58,7 @@ export function createRanked({ season, robot, match, isCustom }) {
       const local = () => { if (!saveLocal) return; saveLocal((n && n.value.trim()) || 'Driver'); };
       const done = (msg, link) => {
         const q = document.createElement('p'); q.className = 'small ok'; q.setAttribute('role', 'status'); q.textContent = msg;
-        if (link) { const a = document.createElement('a'); a.href = 'index.html?pane=board' + (link === 'global' ? '&global=1' : ''); a.textContent = 'See the leaderboard'; q.append(' ', a); }
+        if (link) { const a = document.createElement('a'); a.href = new URL('../index.html?pane=board' + (link === 'global' ? '&global=1' : ''), import.meta.url).href; a.textContent = 'See the leaderboard'; q.append(' ', a); }
         box.querySelectorAll('.row').forEach(x => x.remove()); box.append(q); s.remove();
       };
       const lb = box.querySelector('[data-local]');
