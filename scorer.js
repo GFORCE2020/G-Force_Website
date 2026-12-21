@@ -414,7 +414,7 @@
     return setup + head() + robotSeg() + clockCard() +
       '<h3 class="gt">Autonomous points \u00b7 ' + rname(c, r) + '</h3><div class="group">' +
       robSw('Leave perimeter wall', '3 points each \u00b7 no longer touches the wall', c, r, 'leave') +
-      robSw('Park in loading zone', '5 points each \u00b7 at least partly inside', c, r, 'autoPark') + '</div>' +
+      robSw('Park in your loading zone', '5 points each \u00b7 your alliance\u2019s zone, at least partly inside', c, r, 'autoPark') + '</div>' +
       '<h3 class="gt">Alliance \u00b7 ' + cap(c) + '</h3><div class="group">' +
       st('Hive tips', '20 points each \u00b7 every tip unlocks 1 staged NECTAR', 'm.' + c + '.autoTips', { max: 20 }) + '</div>' +
       '<p class="note">POLLEN and NECTAR left in a CELL are counted once, when everything stops at the end of the match (TeleOp tab).</p>' +
@@ -425,7 +425,7 @@
     var base = 'm.' + c + '.robots.' + r;
     return head() + robotSeg() + clockCard() +
       '<h3 class="gt">Endgame \u00b7 ' + rname(c, r) + '</h3><div class="group">' +
-      robSw('Park in loading zone', '5 points each \u00b7 judged when everything stops', c, r, 'telePark') + '</div>' +
+      robSw('Park in your loading zone', '5 points each \u00b7 your alliance\u2019s zone, judged when everything stops', c, r, 'telePark') + '</div>' +
       '<h3 class="gt">Alliance \u00b7 ' + cap(c) + '</h3><div class="group">' +
       st('Hive tips', '20 points each \u00b7 TeleOp tips only', 'm.' + c + '.teleTips', { max: 20 }) +
       st('Left in upward CELL', '2 points each \u00b7 POLLEN or NECTAR', 'm.' + c + '.cell', { max: 30 }) +

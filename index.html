@@ -890,12 +890,64 @@ window.GF_BLOG = {
       version: "TU13 (cover reads “Version: TU13”)", revision: "Not identified",
       teamUpdate: "13",
       published: "Not printed in the document", fileDate: "2026-12-10", uploaded: "2026-12-13", type: "Competition Manual (175 pages)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU12 · 13 Dec 2026", status: "Latest"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU12 · 13 Dec 2026", status: "Previous"
+    },
+    {
+      id: "biobuzz-cm-tu14", name: "2026–2027 FIRST Tech Challenge Competition Manual (BIOBUZZ)", season: "2026–27 BIOBUZZ",
+      version: "TU14 (cover reads “Version: TU14”)", revision: "Not identified",
+      teamUpdate: "14",
+      published: "Not printed in the document", fileDate: "2026-12-17", uploaded: "2026-12-21", type: "Competition Manual (175 pages)",
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU13 · 21 Dec 2026", status: "Latest"
     }
   ],
   POSTS: [
     {
-      id: "a005", slug: "biobuzz-manual-tu13-no-rule-changes", featured: true,
+      id: "a010", slug: "biobuzz-manual-tu14-changes", featured: true,
+      title: "BIOBUZZ manual TU14: PARK, replays and one typo",
+      published: "2026-12-21", modified: "",
+      category: "Game Manual Updates", tags: ["BIOBUZZ", "Competition Manual", "TU14", "PARK", "T201", "R603"],
+      summary: "We compared TU14 with TU13 word by word and picture by picture. PARK now only counts in your own alliance's LOADING ZONE, T201 explains when a field problem is an ARENA FAULT, and R603 fixes a typo. Point values did not change.",
+      sourceDoc: "biobuzz-cm-tu14", compareWith: "biobuzz-cm-tu13", manualVersion: "TU14", teamUpdate: "14",
+      sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"], ["Field Acceptance Checklist", "https://ftc-resources.firstinspires.org/ftc/archive/2027/field/field-check"], ["Field Mitigation Guide", "https://ftc-resources.firstinspires.org/ftc/archive/2027/field/field-mitigation-guide"], ["FIRST Tech Challenge Q&A", "https://ftc-qa.firstinspires.org/"]],
+      related: ["a005", "a006", "a001"],
+      body: [
+        ["p", "The newest BIOBUZZ Competition Manual is labelled “Version: TU14”. We compared it with TU13. Three things changed. For each one below, you first get the rule as FIRST wrote it, then what it means in our words."],
+        ["h", "PARK · Section 10.5.4 and the Glossary"],
+        ["official", "TU14, Section 10.5.4: “To qualify for PARK points, a ROBOT must move so that it is at least partially in its ALLIANCE’S LOADING ZONE.”"],
+        ["note", "TU13 said “the LOADING ZONE”. TU14 makes it clear that only your own alliance's LOADING ZONE counts. A robot parked in the other alliance's LOADING ZONE gets no PARK points. The Glossary entry for PARK says the same. PARK is still worth 5 points per robot in AUTO and 5 in TELEOP, and it still counts towards the SWARM ranking point."],
+        ["ul", [
+          "Drivers: at the end of AUTO and TELEOP, head for your own LOADING ZONE.",
+          "Programmers: make sure every AUTO path ends in your alliance's LOADING ZONE, on both the red and the blue side.",
+          "Scouts and scorers: only count PARK in the robot's own LOADING ZONE."
+        ]],
+        ["h", "T201 · Replays are allowed, but rare"],
+        ["official", "T201: “Replays are allowed, but rare.” TU14 adds a note under item C (field elements moving beyond normal tolerances): field tolerances and accepted behaviour are set by the Field Acceptance Checklist, the Field Mitigation Guide helps fix field problems, some variation is expected in normal play, and unexpected behaviour is not a “broken FIELD element” if it cannot be reproduced during a Field Acceptance Check."],
+        ["note", "If something on the field acts strangely in your match, that alone will not get you a replay. Field staff check it against the Field Acceptance Checklist. If they cannot make it happen again, it does not count as an ARENA FAULT, so there is no replay. Replays are still only for real ARENA FAULTS, or for matches stopped to prevent damage or injury."],
+        ["ul", [
+          "If something looks wrong, go to the Question Box straight after the match (Section 13.3) and describe exactly what happened and when.",
+          "A video from the stands helps you explain it, but the Head Referee decides."
+        ]],
+        ["h", "R603 · Connect the ROBOT battery through the Main Power Switch"],
+        ["official", "R603: “Connect the ROBOT battery through the Main Power Switch.”"],
+        ["note", "Only a spelling fix: TU13 said “though” instead of “through”. The rule itself did not change: one approved main power switch must control all the power from the battery."],
+        ["h", "What stayed the same"],
+        ["ul", [
+          "All point values (Table 10-2) and fouls (Table 10-4).",
+          "Ranking-point thresholds: 16 points, 4 TIPS and 7 TIPS, for Regional Championships and all other events. FIRST Championship: still TBA.",
+          "All other rules, and every picture. The playoff bracket picture (Figure 13-6) was swapped for a sharper copy that shows the same thing."
+        ]],
+        ["h", "Our tools"],
+        ["ul", [
+          "BIOBUZZ Scorer: the PARK switch now says “Park in your loading zone”. Points did not change.",
+          "Simulator: it already counted PARK only in your own LOADING ZONE, so nothing changed.",
+          "Rules: every rule now shows FIRST's rule statement first and then our explanation, from TU14."
+        ]],
+        ["link", ["Read every rule, with FIRST's statement and ours", "#rules"]],
+        ["note", "How we compared: we extracted the text of both PDFs and compared every word, then compared every page as a picture. We did not have the separate Team Update 14 post, so this list comes from the manual itself. The boxes marked “Official · from FIRST” are short quotes or close summaries of the manual. Everything else is our own explanation. The official manual and the Head Referee are final."]
+      ]
+    },
+    {
+      id: "a005", slug: "biobuzz-manual-tu13-no-rule-changes", featured: false,
       title: "BIOBUZZ manual TU13 is out: no rule changes",
       published: "2026-12-13", modified: "",
       category: "Game Manual Updates", tags: ["BIOBUZZ", "Competition Manual", "TU13", "Section 11.4"],
@@ -1353,7 +1405,7 @@ function list(noAnim){const B=data();if(!B){V.innerHTML='<div class="bempty"><b>
  const match=p=>(cat==="All"||p.category===cat)&&(!q||(p.title+" "+p.summary+" "+p.tags.join(" ")+" "+p.category+" "+(p.manualVersion||"")).toLowerCase().includes(q));
  const F=P.filter(match),feat=cat==="All"&&!q?P.find(p=>p.featured):null,rest=F.filter(p=>p!==feat);
  let h='<h2 class="d">FTC <em>news</em> &amp; updates</h2><p class="note">Rule changes, manual versions and G-Force news, explained. Tracking since '+fmt(B.trackingStart)+'. Official text is marked in lime; everything else is our own analysis.</p>';
- h+='<a class="rfind" href="#rules"><div><b>Rule finder</b><br><span>Search all '+(window.GF_RULES_N||171)+' BIOBUZZ rules in your own words, like “pollen out of the field”.</span></div><i>Open the rule finder →</i></a>';
+ h+='<a class="rfind" href="#rules"><div><b>Rules</b><br><span>All '+(window.GF_RULES_N||171)+' BIOBUZZ rules: FIRST’s rule statement, then ours in plain words. Search them in your own words, like “pollen out of the field”.</span></div><i>Open the rules →</i></a>';
  h+='<div class="btools"><input id="bq" type="search" placeholder="Search updates, rules, tags…" aria-label="Search updates" value="'+esc(q)+'"></div>';
  h+='<div class="bcats" role="group" aria-label="Filter by category"><button type="button" data-c="All" aria-pressed="'+(cat==="All")+'">All<i>'+P.length+'</i></button>'+B.CATEGORIES.map(c=>'<button type="button" data-c="'+esc(c)+'" aria-pressed="'+(cat===c)+'"'+(cnt(c)?'':' disabled')+'>'+esc(c)+'<i>'+cnt(c)+'</i></button>').join("")+'</div>';
  if(feat)h+='<a class="bfeat" href="#post-'+esc(feat.slug)+'"><div class="bfl">'+meta(feat)+'<h3>'+esc(feat.title)+'</h3><p>'+esc(feat.summary)+'</p></div><div class="bfr"><small style="text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:11px;color:#9a9a92">Featured · latest manual</small><b>'+esc(feat.manualVersion||"")+'</b><span class="go" style="color:#d4ff1a;font-weight:700;text-transform:uppercase;font-size:13px">Read the full breakdown →</span></div></a>';
@@ -1386,7 +1438,7 @@ function article(slug){const B=data();const p=B&&B.POSTS.find(x=>x.slug===slug);
  if(rel.length)h+='<div class="bh"><h3>Related articles</h3></div><div class="bgrid">'+rel.map(card).join("")+'</div>';
  h+='</article>';V.innerHTML=h;document.title=p.title+" · G-FORCE #19013";
  V.querySelectorAll(".st").forEach((c,i)=>{c.style.animation="stin .55s var(--ez) both";c.style.animationDelay=(i*60)+"ms"})}
-let FL=0;function finder(hash){if(window.GF_FINDER&&window.GF_RULES){window.GF_FINDER(V,hash);return}V.innerHTML='<p class="note">Loading the rule finder…</p>';if(FL)return;FL=1;let n=0;const done=()=>{if(++n===2&&/^#rule/.test(location.hash))window.GF_FINDER(V,location.hash)};["blog/rules.js","blog/finder.js"].forEach(f=>{const s=document.createElement("script");s.src=f;s.onload=done;s.onerror=()=>{FL=0;V.innerHTML='<div class="bempty"><b>The rule finder could not load.</b> Check your connection and reload.</div>'};document.body.appendChild(s)})}
+let FL=0;function finder(hash){if(window.GF_FINDER&&window.GF_RULES){window.GF_FINDER(V,hash);return}V.innerHTML='<p class="note">Loading the rules…</p>';if(FL)return;FL=1;let n=0;const done=()=>{if(++n===2&&/^#rule/.test(location.hash))window.GF_FINDER(V,location.hash)};["blog/rules.js","blog/finder.js"].forEach(f=>{const s=document.createElement("script");s.src=f;s.onload=done;s.onerror=()=>{FL=0;V.innerHTML='<div class="bempty"><b>The rule finder could not load.</b> Check your connection and reload.</div>'};document.body.appendChild(s)})}
 window.renderBlog=function(hash){if(hash.startsWith("#rules")||hash.startsWith("#rule-"))finder(hash);else if(hash.startsWith("#post-"))article(decodeURIComponent(hash.slice(6)));else list()};
 if(location.hash==="#blog"||location.hash.startsWith("#post-")||location.hash.startsWith("#rule"))renderBlog(location.hash);
 })();</script>

@@ -1,4 +1,4 @@
-/* BIOBUZZ rule finder. Search the TU13 rules in plain words ("pollen out of the field")
+/* BIOBUZZ rule finder. Search the TU14 rules in plain words ("pollen out of the field")
    and get the matching rules, each explained. Data: blog/rules.js (window.GF_RULES).
    Routes: #rules, #rules?q=words, #rule-G405 */
 (function () {
@@ -37,8 +37,8 @@
     if (IDX) return IDX;
     const D = window.GF_RULES;
     IDX = D.rules.map(r => ({
-      id: r[0], page: r[1], title: r[2], text: r[3], kw: r[4], sec: r[0][0],
-      tW: new Set(words(r[2])), kW: new Set(words(r[4])), xW: new Set(words(r[3])),
+      id: r[0], page: r[1], title: r[2], text: r[3], kw: r[4], stmt: r[5] || "", sec: r[0][0],
+      tW: new Set(words(r[2])), kW: new Set(words(r[4])), xW: new Set(words(r[3] + " " + (r[5] || ""))),
       kwPhr: r[4].toLowerCase().split(",").map(s => s.trim()),
     }));
     return IDX;
@@ -87,7 +87,8 @@
     return '<article class="rcard" id="r-' + r.id + '"' + (open ? ' data-open="1"' : '') + '>' +
       '<div class="rtop"><a class="rid" href="#rule-' + r.id + '" title="Link to this rule">' + r.id + '</a>' +
       '<span class="rsec">' + esc(sec[0]) + '</span><span class="rpg">Manual ' + esc(D.version) + ' · page ' + r.page + '</span></div>' +
-      '<h3>' + mark(r.title, qs) + '</h3><p>' + mark(r.text, qs) + '</p>' +
+      (r.stmt ? '<div class="rstm"><small>Rule statement · from FIRST</small>' + mark(r.stmt, qs) + '</div>' : '') +
+      '<div class="rours"><small>In our words</small><h3>' + mark(r.title, qs) + '</h3><p>' + mark(r.text, qs) + '</p></div>' +
       '<div class="rkw">' + r.kw.split(",").map(k => '<button type="button" data-q="' + esc(k.trim()) + '">' + esc(k.trim()) + '</button>').join("") + '</div></article>';
   }
 
@@ -102,20 +103,20 @@
 
   function render(V, hash) {
     const D = window.GF_RULES;
-    if (!D) { V.innerHTML = '<div class="bempty"><b>The rule finder could not load.</b> The file blog/rules.js is missing.</div>'; return; }
+    if (!D) { V.innerHTML = '<div class="bempty"><b>The rules could not load.</b> The file blog/rules.js is missing.</div>'; return; }
     let q = "", focus = "";
     if (hash.startsWith("#rule-")) focus = hash.slice(6).toUpperCase();
     const m = hash.match(/^#rules\?q=(.*)$/); if (m) { try { q = decodeURIComponent(m[1]); } catch (_) { q = m[1]; } }
     const S = D.sections;
     let h = '<a class="bback" href="#blog">← All updates</a>';
-    h += '<h2 class="d">Rule <em>finder</em></h2>';
-    h += '<p class="note">Type what happened, in your own words, and the matching BIOBUZZ rules come out, each explained simply. All ' + D.rules.length + ' rules from the ' + esc(D.manual) + ', version ' + esc(D.version) + ' (' + esc(D.season) + ').</p>';
-    h += '<div class="rwarn"><b>Our own summaries, not the official text.</b> We wrote every explanation ourselves to help you find the right rule fast. Before a match or an argument, read the rule in the <a href="' + esc(D.source) + '" target="_blank" rel="noopener">official manual ↗</a> (the page number is on each rule) and check the <a href="' + esc(D.qa) + '" target="_blank" rel="noopener">official Q&amp;A ↗</a>. The Head Referee decides.</div>';
+    h += '<h2 class="d">The <em>rules</em></h2>';
+    h += '<p class="note">Every rule shows FIRST’s rule statement first, then our explanation in plain words. Type what happened, in your own words, to find the right rule. All ' + D.rules.length + ' rules from the ' + esc(D.manual) + ', version ' + esc(D.version) + ' (' + esc(D.season) + ').</p>';
+    h += '<div class="rwarn"><b>Only the rule statement is FIRST’s wording.</b> We wrote every title and explanation ourselves to help you find the right rule fast. Before a match or an argument, read the rule in the <a href="' + esc(D.source) + '" target="_blank" rel="noopener">official manual ↗</a> (the page number is on each rule) and check the <a href="' + esc(D.qa) + '" target="_blank" rel="noopener">official Q&amp;A ↗</a>. The Head Referee decides.</div>';
     h += '<div class="btools"><input id="rq" type="search" placeholder="e.g. pollen out of the field, robot size, G417…" aria-label="Search the rules" value="' + esc(q) + '" autocomplete="off"></div>';
     h += '<div class="rex" aria-label="Example searches">Try: ' + EX.map(e => '<button type="button" data-q="' + esc(e) + '">' + esc(e) + '</button>').join("") + '</div>';
     h += '<div id="rout" aria-live="polite"></div>';
     V.innerHTML = h;
-    document.title = "BIOBUZZ Rule Finder · G-FORCE #19013";
+    document.title = "BIOBUZZ Rules · G-FORCE #19013";
     const out = V.querySelector("#rout"), inp = V.querySelector("#rq");
 
     function show(q) {
@@ -155,7 +156,7 @@
     "#rq{flex:1 1 260px;background:#141413;color:#f4f4ee;border:1px solid #d4ff1a;border-radius:99px;padding:14px 20px;font:500 17px 'Space Grotesk',sans-serif}#rq:focus{outline:2px solid #d4ff1a;outline-offset:2px}" +
     ".rwarn{background:#1a1a12;border:1px solid #3a3a1a;border-left:4px solid #ffc247;border-radius:14px;padding:12px 16px;margin:10px 0 16px;font-size:14px;line-height:1.5}.rwarn b{display:block;color:#ffc247}.rwarn a{color:#d4ff1a}" +
     ".rex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 20px;font-size:13px;color:#a3a39a}.rex button,.rkw button{cursor:pointer;background:#141413;color:#f4f4ee;border:1px solid #2a2a27;border-radius:99px;padding:5px 11px;font:500 12.5px 'Space Grotesk',sans-serif}.rex button:hover,.rkw button:hover{border-color:#d4ff1a}" +
-    ".rcard{background:#141413;border:1px solid #252523;border-radius:20px;padding:18px 20px;margin-bottom:10px}.rcard[data-open]{border-color:#d4ff1a}.rcard h3{margin:8px 0 6px;font:700 19px 'Space Grotesk',sans-serif}.rcard p{margin:0;line-height:1.6;color:#e6e6df}" +
+    ".rcard{background:#141413;border:1px solid #252523;border-radius:20px;padding:18px 20px;margin-bottom:10px}.rcard[data-open]{border-color:#d4ff1a}.rcard h3{margin:8px 0 6px;font:700 19px 'Space Grotesk',sans-serif}.rcard p{margin:0;line-height:1.6;color:#e6e6df}.rstm{margin:12px 0 10px;padding:10px 14px;border-left:3px solid #d4ff1a;background:#151a08;border-radius:0 12px 12px 0;color:#eef5cf;font-weight:600;line-height:1.5}.rstm small,.rours small{display:block;font:700 10.5px 'Space Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#d4ff1a;margin-bottom:3px}.rours small{color:#9a9a92}.rours h3{margin-top:2px}" +
     ".rtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.rid{background:#d4ff1a;color:#000;border-radius:8px;padding:3px 9px;text-decoration:none;font-size:13px}.rsec{border:1px solid #3a3a36;border-radius:99px;padding:3px 9px;color:#a3a39a}.rpg{color:#a3a39a}" +
     ".rkw{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.rkw button{font-size:11.5px;padding:3px 9px;color:#a3a39a}" +
     ".rcard mark{background:rgba(212,255,26,.22);color:inherit;border-radius:3px;padding:0 2px}" +
