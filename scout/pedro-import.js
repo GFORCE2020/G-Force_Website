@@ -13,7 +13,8 @@
 //   easy commands   (comments after a path: // intake on, // intake off, // shoot, // shooting on, // wait 1)
 //   start pose      (follower.setStartingPose(P) or getStartPose() { return P; })
 //   run order       (the order of followPath(NAME) / FollowPathAction(follower, NAME) calls, else build order)
-// Everything else (motors, intake, shooting, waits, callbacks, constraints) is skipped and listed.
+// Waits: sleep(ms), Thread.sleep(ms), new WaitCommand(ms) and new SleepAction(s) between paths are waited for.
+// Everything else (motors, intake, shooting, other waits, callbacks, constraints) is skipped and listed.
 //
 // Coordinates: Pedro Pathing uses inches on a 144 × 144 field with (0, 0) in a corner and
 // heading 0 along +x, counter-clockwise positive. The mapping to the simulator was worked out
@@ -465,7 +466,7 @@ export function parsePedro(source, opts = {}) {
     res.orderFrom = 'followPath';
   } else res.orderFrom = 'code';
   res.chains.forEach(c => { c.used = !order.length || order.includes(c); });
-  readCommands(code, hits, res, notes);
+  readCommands(code, hits, res, notes, nums);
 
   // start pose
   const first = res.chains.find(c => c.used && !c.error);
@@ -528,7 +529,7 @@ function easyCommands(src) {
 
 // shoot / intake from the commands around each follow(...): a shot after a path counts for that
 // path; the intake stays on from where it is started until it is stopped
-function readCommands(code, hits, res, notes = []) {
+function readCommands(code, hits, res, notes = [], nums = {}) {
   res.chains.forEach(c => { c.cmd = nameCommands(c.name); });
   const names = new Set(res.chains.map(c => c.name));
   const events = [];
@@ -547,6 +548,13 @@ function readCommands(code, hits, res, notes = []) {
     if (!kind) continue;
     const g = groups.filter(x => x.from < m.index && m.index < x.to && hits.some(h => h.at > x.from && h.at < x.to)).sort((a, b) => b.from - a.from)[0];
     events.push({ at: g ? g.from : m.index, kind });
+  }
+  // waits in the code: sleep(500), Thread.sleep(500), new WaitCommand(500) (ms) and new SleepAction(0.5) (s).
+  // Very short sleeps (under 0.1 s) only pace a loop, so they are not waits.
+  const val = t => { const n = Number(t); if (Number.isFinite(n)) return n; const k = String(t).split('.').pop(); return Number.isFinite(+nums[t]) ? +nums[t] : Number.isFinite(+nums[k]) ? +nums[k] : NaN; };
+  for (const m of code.matchAll(/\b(?:Thread\s*\.\s*)?sleep\s*\(\s*([\w.]+)\s*\)|\bnew\s+WaitCommand\s*\(\s*([\w.]+)\s*\)|\bnew\s+SleepAction\s*\(\s*([\w.]+)\s*\)/g)) {
+    const t = m[3] != null ? val(m[3]) : val(m[1] ?? m[2]) / 1000;
+    if (t >= 0.1 && t < 60) events.push({ at: m.index, kind: 'wait', t });
   }
   }
   if (!hits.length || !events.length) return;

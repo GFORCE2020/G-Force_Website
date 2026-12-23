@@ -57,6 +57,13 @@ export function drawField(ctx, s, opts = {}) {
     ctx.fillStyle = C.pollen; ctx.beginPath(); ctx.arc(a, b, 4.5 * s, 0, 7); ctx.fill();
     ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(a, b, 2 * s, 0, 7); ctx.fill();
   }
+  // game pieces at the start of a match, as in the simulator: 4 POLLEN in each FLOWER (drawn above) and
+  // in each GARDEN, 3 NECTAR in each upward CELL (the other NECTAR start off the field, with the human players)
+  if (opts.pieces !== false) {
+    const dot = (x, y, r, col) => { const [a, b] = px(x, y); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(a, b, r * s, 0, 7); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(0.6, 0.3 * s); ctx.stroke(); };
+    for (let k = 0; k < 4; k++) { dot(...P(-72 + 1.6 + k * 2.9, 72 - 1.6), 1.4, C.pollen); dot(...P(72 - 1.6 - k * 2.9, -72 + 1.6), 1.4, C.pollen); }
+    for (const [cx, cy, col] of [[72 - 12.5, 72 - 9.4, C.red], [72 + 12.5, 72 + 9.4, C.blue]]) for (let k = -1; k <= 1; k++) dot(cx + k * 4.4, cy, 1.8, col === C.red ? '#ff6b78' : '#6aa9ff');
+  }
   if (opts.labels !== false && s > 2.2) {
     ctx.fillStyle = C.mut; ctx.font = `700 ${Math.max(9, 3.4 * s)}px "Space Grotesk",sans-serif`; ctx.textAlign = 'center';
     ctx.fillText('HIVE', ...px(72, 72 + 23));
@@ -84,12 +91,15 @@ export function timelineFromPoints(pts, speed) {
 
 export function readCode(code, rrRot = 0) {
   const r = parsePedro(code, { rrRot });
-  const chains = r.chains.filter(c => c.used && !c.error).map(c => ({ name: c.name, run: chainRunSteps(c) }));
-  return { r, chains };
+  const chains = r.chains.filter(c => c.used && !c.error).map(c => {
+    const run = chainRunSteps(c), w = c.cmd && c.cmd.wait;
+    return { name: c.name, run: w ? [...run, { wait: w }] : run }; // a wait written after the path (// wait 1, sleep(500))
+  });
+  return { r, chains, preWait: r.preWait || 0 };
 }
 
 export function timelineFromCode(parsed, speed) {
-  const out = []; let t = 0;
+  const out = []; let t = parsed.preWait || 0; // a wait before the first path
   for (const c of parsed.chains) for (const st of c.run) {
     if (st.wait) { if (out.length) { const l = out[out.length - 1]; out.push({ ...l, t: t + st.wait }); } t += st.wait; continue; }
     let lastD = null;

@@ -6,6 +6,17 @@ import { PathFollower } from './path-simulator.js';
 
 const STOP = { fwd: 0, strafe: 0, turn: 0, boost: false, brake: true };
 
+// During a wait or a shot the robot holds where its last path ended (as Pedro Pathing holds the end
+// point), so a bump from another robot does not move it on. A tank drive cannot strafe, so it brakes.
+export function holdCmd(r, p) {
+  if (!p) return STOP;
+  const ex = p.x - r.x, ez = p.z - r.z, e = Math.atan2(Math.sin(p.h - r.h), Math.cos(p.h - r.h));
+  if (Math.hypot(ex, ez) < 0.6 && Math.abs(e) < 0.03) return STOP;
+  const [fx, fz] = r.forward(), [rx, rz] = r.right(), k = v => Math.max(-0.5, Math.min(0.5, v));
+  if (r.drivetrain !== 'mecanum') return { ...STOP, turn: k(-e * 2) };
+  return { fwd: k((ex * fx + ez * fz) * 0.09), strafe: k((ex * rx + ez * rz) * 0.09 / 0.85), turn: k(-e * 2), boost: false, brake: false };
+}
+
 // the paths in a piece of code that can run, or null when there are none
 export function readPartnerCode(text, rot = 0) {
   if (!String(text || '').trim()) return null;
@@ -33,7 +44,7 @@ export class PartnerRun {
     const st = r.start, first = list[0].run.find(s => s.samples).samples[0];
     this.start = st ? { ...toSim(st.x, st.y), h: headingToSim(st.h) } : { x: first.x, z: first.z, h: first.h };
   }
-  place() { this.robot.setPose(this.start.x, this.start.z, this.start.h); }
+  place() { this.robot.setPose(this.start.x, this.start.z, this.start.h); this.hold = { ...this.start }; }
 
   update(dt) {
     const R = this.robot;
@@ -42,7 +53,8 @@ export class PartnerRun {
       R.intakeOn = true;
       if ((this.intakeT -= dt) <= 0) { this.intakeT = 0.15; this.rules.intake(R); }
     } else R.intakeOn = false;
-    if (this.f) { this.f.update(dt); if (this.f.state === 'running') return; this.f = null; R.cmd = STOP; return this.next(); }
+    if (this.f) { this.f.update(dt); if (this.f.state === 'running') return; const e = this.f.samples[this.f.samples.length - 1]; this.hold = { x: e.x, z: e.z, h: e.h }; this.f = null; R.cmd = STOP; return this.next(); }
+    R.cmd = holdCmd(R, this.hold);
     if (this.shots > 0) { if ((this.shotT -= dt) <= 0) { this.shotT = 0.4; this.shoot(); } return; }
     if (this.wait > 0) { if ((this.wait -= dt) <= 0) this.next(); return; }
     this.next();

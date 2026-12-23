@@ -23,7 +23,7 @@ import { createRanked } from './ranked.js';
 import { SEASONS } from './season-list.js';
 import { store } from './storage.js';
 import { openRobotSelect } from './robot-select.js';
-import { PartnerRun, readPartnerCode } from './partner.js';
+import { PartnerRun, readPartnerCode, holdCmd } from './partner.js';
 import { loadRobots, activeRobot, openRobotEditor, downloadJSON, pickJSON, setRobotSize, useVizRobot } from './robot-config.js';
 import { CustomLayer } from './custom/layer.js';
 import { FieldBuilder } from './custom/builder.js';
@@ -945,7 +945,8 @@ export function boot(season) {
   // start the next step of a code run: a path to follow, or a wait (Road Runner waitSeconds)
   function nextCodeChain() {
     const run = state.codeRun;
-    if (state.follower) { run.collisions += state.follower.collisions; }
+    if (state.follower) { run.collisions += state.follower.collisions; const e = state.follower.samples[state.follower.samples.length - 1]; run.hold = { x: e.x, z: e.z, h: e.h }; }
+    else if (!run.hold) run.hold = { x: robot.x, z: robot.z, h: robot.h };
     run.i++;
     const st = run.steps[run.i];
     if (st.first) toast(`Following ${st.chain.name} (${run.list.indexOf(st.chain) + 1}/${run.list.length})`, 'info', 1200);
@@ -1542,6 +1543,8 @@ export function boot(season) {
       const drivingAllowed = !robot.frozen && !(match.kind === 'match' && match.period === 'AUTO' && state.autoByPath) && !(state.mode === 'path' && !state.follower) && !(state.challenge && state.challenge.done) && !(state.follower && state.follower.state === 'paused');
       driving = drivingAllowed && !state.codeRun;
       robot.cmd = drivingAllowed ? inp : { fwd: 0, strafe: 0, turn: 0, brake: true };
+      // waiting or shooting in a code run: hold the spot where the last path ended
+      if (state.codeRun && !state.follower && !state.codeRun.paused && !robot.frozen && !robot.estop) robot.cmd = holdCmd(robot, state.codeRun.hold);
       if (state.follower && state.follower.state === 'done' && match.kind === 'free') {
         toast(`Path finished in ${state.follower.elapsed.toFixed(1)} s with ${state.follower.collisions} collision warning${state.follower.collisions === 1 ? '' : 's'}.`, 'ok', 4000);
         state.follower.state = 'finished';
