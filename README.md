@@ -134,7 +134,7 @@ The website, the scorer, the simulator and the scouter count their own views, us
   - device type (phone, tablet or computer);
   - unique visitors, the first time a browser visits.
 - **How:** each browser tab counts once. The counters live on the same three free public relay servers the scorer uses for linking. No names, emails, match data, cookies or location are sent. The counts are approximate: two visits in the same second can count as one.
-- **Privacy:** the website has a full privacy policy at [`#privacy`](https://gforce2020.github.io/G-Force_Website/#privacy), linked at the bottom of every page. It covers view counts, what's stored in your browser, the contact form, device linking and the outside services the site loads (GitHub Pages, Google Fonts, YouTube, Instagram, jsDelivr). The scorer's own Privacy Policy, under About Us, explains it under "Visit counts".
+- **Privacy:** the website has a full privacy policy at [`privacy.html`](https://g-force-website.omotecgforce.workers.dev/privacy) and terms at [`terms.html`](https://g-force-website.omotecgforce.workers.dev/terms), linked at the bottom of every page. It covers view counts, what's stored in your browser, the contact form, device linking and the outside services the site loads (GitHub Pages, Google Fonts, YouTube, Instagram, jsDelivr). The scorer's own Privacy Policy, under About Us, explains it under "Visit counts".
 - **Online now:** while a page stays open it sends a small "still here" signal every 20 seconds (device type and whether the tab is in view only). It stops when the page closes.
 - **Hours used:** each page also adds up the seconds it was open and in view, and adds them to a shared total about once a minute (and when you leave).
 
@@ -415,6 +415,8 @@ All paths below are inside the `simulator/` folder.
 index.html          the whole website in one file (styles, scripts, pictures and blog are inside it)
 assets/img/team/    team member photos (see "Team photos" below)
 assets/img/         the scorer's logo, plus older copies of website pictures
+privacy.html, terms.html   privacy policy, and terms and conditions
+sitemap.xml, robots.txt    help search engines find the pages
 scorer.html         BIOBUZZ scorer: page layout, styles and the GF tab icon
 scorer.js           BIOBUZZ scorer: scoring, timer, full screen timer, match sounds
 gf-link.js          linking the laptop and phones through the relay servers
