@@ -1,7 +1,7 @@
 === intake
 title: Intakes: touch it, own it
 level: Intermediate
-ver: TU13, SDK 12.0
+ver: TU15, SDK 12.0
 sum: Pull balls in fast, know how many you have, and clear a jam
 tags: intake, roller, compression, jam, pollen, collect
 find: how to build an intake; what is compression; how much compression should an intake have; my intake jams; how to make an intake faster
@@ -340,7 +340,7 @@ A servo needs time. After you send "close", wait about 0.3 s before you lift. Me
 === launcher
 title: Launchers: the same shot each time
 level: Advanced
-ver: TU13, SDK 12.0
+ver: TU15, SDK 12.0
 sum: Flywheels, velocity control, waiting for speed and a distance table
 tags: launcher, flywheel, shooter, velocity, hood, pidf, pollen, hive
 find: how to build a flywheel; how to control flywheel speed; my shots are not consistent; why does the second shot fall short; how to shoot from different distances
@@ -501,7 +501,7 @@ The HIVE tips and the CELLS swap. Only the CELL that looks **up** counts, and sh
 === transfer
 title: Transfer: from the intake to the launcher
 level: Intermediate
-ver: TU13
+ver: TU15
 sum: Move balls inside the robot, one at a time, and know where they are
 tags: transfer, conveyor, belt, indexer, roller, pollen, feed
 find: how to move balls inside the robot; what is a transfer; what is an indexer; balls get stuck inside the robot; how to feed a launcher one ball at a time
@@ -636,7 +636,7 @@ sum: Where the weight sits changes grip, speed and tipping. How to measure it wi
 tags: weight, centre of mass, center of gravity, balance, tipping, traction
 find: how heavy should our robot be; why does our robot tip; centre of mass; weight distribution on wheels; robot wheelies
 related: drivetrain-types, mecanum-drive, lift-basics
-src: BIOBUZZ Competition Manual TU13, R104 | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15, R104 | https://ftc-resources.firstinspires.org/ftc/game/manual
 ---
 BIOBUZZ has **no weight limit** (R104). That does not mean heavy is good. Weight costs speed, battery and tiles, and a high, heavy robot tips over.
 
@@ -711,7 +711,7 @@ sum: Aluminium, polycarbonate, 3D printed plastic, wood: what each is good at
 tags: materials, aluminium, aluminum, polycarbonate, pla, petg, nylon, wood, carbon fibre
 find: what material should we use; aluminium or 3d print; is polycarbonate good; what filament is strongest; what can we use to build the robot
 related: cad-start, print-settings, test-mechanism, drivetrain-types
-src: BIOBUZZ Competition Manual TU13, R302 (raw materials) | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15, R302 (raw materials) | https://ftc-resources.firstinspires.org/ftc/game/manual
 ---
 The rules let you use raw materials such as sheet, extrusions, metal, plastic, rubber and wood, and you may cut, drill and paint them (R302). Here is when to use which, in general terms. Exact strength depends on the product and how you make the part, so always test.
 

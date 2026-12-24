@@ -665,6 +665,8 @@ In a mirrored field, blue is red in a mirror. The mirror stands in the middle, a
 | Balls | 24, 72, 180° | 120, 72, 0° |
 | Park | 60, 84, -90° | 84, 84, -90° |
 
+!> These spots are **examples to show the idea**. They are not BIOBUZZ positions, and this Park spot scores nothing. In BIOBUZZ, PARK counts only when the robot is at least partly inside your **own** alliance's LOADING ZONE. Measure your field and put in your own numbers.
+
 Is your field **turned** by 180° and not mirrored? Then blue is `p.of(144 - x, 144 - y, heading + 180)`. Check the field drawing. Never assume.
 
 ### The code

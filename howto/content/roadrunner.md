@@ -604,6 +604,8 @@ In a mirrored field, blue is red in a mirror. In Road Runner's numbers, x stays 
 | Balls | 0, -48, -90° | 0, 48, 90° |
 | Park | -12, -12, 0° | -12, 12, 0° |
 
+!> These spots are **examples to show the idea**. They are not BIOBUZZ positions, and this Park spot scores nothing. In BIOBUZZ, PARK counts only when the robot is at least partly inside your **own** alliance's LOADING ZONE. Measure your field and put in your own numbers.
+
 Is your field **turned** by 180° and not mirrored? Then blue is `new Pose2d(-x, -y, heading + Math.PI)`. Check the field drawing. Never assume.
 
 ### The code

@@ -374,7 +374,7 @@ html:not(.ready) #gload{animation:gfade .2s both,gauto .3s 4s forwards}
 <div class="n"><b>1 RP</b><span>POLLINATOR 1 · 4 HIVE TIPS</span></div>
 <div class="n"><b>1 RP</b><span>POLLINATOR 2 · 7 HIVE TIPS</span></div>
 </div>
-<p class="note" style="font-size:14px;margin-top:16px">From the official BIOBUZZ Competition Manual (version TU13). Ranking-point thresholds shown are for regular and regional events; FIRST Championship thresholds are still to be announced. <a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener" style="color:#3d8bff">Read the full manual →</a></p>
+<p class="note" style="font-size:14px;margin-top:16px">From the official BIOBUZZ Competition Manual (version TU15). Ranking-point thresholds shown are for regular and regional events; FIRST Championship thresholds are still to be announced. <a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener" style="color:#3d8bff">Read the full manual →</a></p>
 </section>
 
 
@@ -906,12 +906,63 @@ window.GF_BLOG = {
       version: "TU14 (cover reads “Version: TU14”)", revision: "Not identified",
       teamUpdate: "14",
       published: "Not printed in the document", fileDate: "2026-12-17", uploaded: "2026-12-21", type: "Competition Manual (175 pages)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU13 · 21 Dec 2026", status: "Latest"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU13 · 21 Dec 2026", status: "Previous"
+    },
+    {
+      id: "biobuzz-cm-tu15", name: "2026–2027 FIRST Tech Challenge Competition Manual (BIOBUZZ)", season: "2026–27 BIOBUZZ",
+      version: "TU15 (cover reads “Version: TU15”)", revision: "Not identified",
+      teamUpdate: "15",
+      published: "Not printed in the document", fileDate: "2026-12-23", uploaded: "2026-12-25", type: "Competition Manual (175 pages)",
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU14 · 25 Dec 2026", status: "Latest"
     }
   ],
   POSTS: [
     {
-      id: "a010", slug: "biobuzz-manual-tu14-changes", featured: true,
+      id: "a011", slug: "biobuzz-manual-tu15-changes", featured: true,
+      title: "BIOBUZZ manual TU15: one new note about field parts",
+      published: "2026-12-25", modified: "",
+      category: "Game Manual Updates", tags: ["BIOBUZZ", "Competition Manual", "TU15", "T404", "FIELD"],
+      summary: "We compared TU15 with TU14 word by word and picture by picture. One thing changed: a note under T404 tells volunteers what to keep equal when an event is short of field parts. Points, fouls and robot rules are the same.",
+      sourceDoc: "biobuzz-cm-tu15", compareWith: "biobuzz-cm-tu14", manualVersion: "TU15", teamUpdate: "15",
+      sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"], ["FIRST Tech Challenge Q&A", "https://ftc-qa.firstinspires.org/"]],
+      related: ["a010", "a005", "a001"],
+      body: [
+        ["p", "The newest BIOBUZZ Competition Manual is labelled “Version: TU15”. FIRST’s page lists it as updated on 24 December 2026. We compared it with TU14, and only one thing changed. Your robot, your strategy and your scoring stay the same."],
+        ["h", "T404 · All competition FIELDS must match"],
+        ["official", "T404: “All competition FIELDS at an event must be consistent with each other.” TU15 adds to the note below the rule: if an event is short of field parts, volunteers put things in this order. First, both ALLIANCES get a FIELD that works the same. Second, both ALLIANCES get a FIELD that looks the same. Third, if possible, every competition FIELD works and looks the same."],
+        ["changes", [
+          { rule: "T404 · Competition fields match each other",
+            prev: "The note under the rule only said that other FIELDS, such as practice FIELDS, do not need to match.",
+            latest: "The note also says what volunteers should do when an event is short of field parts. First, the FIELD must work the same for both ALLIANCES. Second, it should look the same for both ALLIANCES. Third, if possible, all competition FIELDS should work and look the same.",
+            what: "A new note tells volunteers what to keep equal first when field parts run short.",
+            impact: "At a small or busy event, two competition FIELDS may not be exactly the same, but both sides of one FIELD should work the same.",
+            action: "Use the measurement and calibration time (T405) if your event has it, and check your AUTO on each competition FIELD. If something works differently for one ALLIANCE, tell the FTA or the Head REFEREE." }
+        ]],
+        ["note", "The rule itself did not change. The new part is mostly for the volunteers who build the FIELDS. For teams it means that being fair to both ALLIANCES in a MATCH comes first, and making every FIELD at the event the same comes after that."],
+        ["ul", [
+          "Programmers: if your event has two competition FIELDS, check your AUTO on both when you get the chance.",
+          "Drivers: if one side of the FIELD works differently from the other, tell the FTA or the Head REFEREE."
+        ]],
+        ["h", "What stayed the same"],
+        ["ul", [
+          "All point values (Table 10-2) and fouls (Table 10-4).",
+          "Ranking-point thresholds: 16 points, 4 TIPS and 7 TIPS. FIRST Championship: still TBA.",
+          "Every game rule, every robot rule and every picture.",
+          "The changes from TU14, including PARK only in your own ALLIANCE’S LOADING ZONE."
+        ]],
+        ["p", "Page numbers moved. From Section 13.5 to the start of Section 14, everything is one page later than in TU14. Our Rules page shows the new page numbers."],
+        ["h", "Our tools"],
+        ["ul", [
+          "BIOBUZZ Scorer and Simulator: nothing about scoring had to change.",
+          "Rules: checked against TU15, with the new note in T404.",
+          "How To: checked against TU15, and its rule update tracker now includes TU14 and TU15."
+        ]],
+        ["link", ["Read every rule, with FIRST's statement and ours", "#rules"]],
+        ["note", "How we compared: we extracted the text of both PDFs and compared every word, then compared every picture. We did not use the separate Team Update 15 post, so this comes from the manual itself. The boxes marked “Official · from FIRST” are short quotes or close summaries of the manual. Everything else is our own explanation. The official manual and the Head Referee are final."]
+      ]
+    },
+    {
+      id: "a010", slug: "biobuzz-manual-tu14-changes", featured: false,
       title: "BIOBUZZ manual TU14: PARK, replays and one typo",
       published: "2026-12-21", modified: "",
       category: "Game Manual Updates", tags: ["BIOBUZZ", "Competition Manual", "TU14", "PARK", "T201", "R603"],

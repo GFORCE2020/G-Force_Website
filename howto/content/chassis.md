@@ -243,7 +243,7 @@ sum: How swerve works, what it costs in motors and time, and what to check in th
 tags: swerve, swerve drive, drivetrain, holonomic, module
 find: what is swerve drive; is swerve legal in ftc; should we build swerve; swerve vs mecanum
 related: drivetrain-types, mecanum-drive, odometry
-src: BIOBUZZ Competition Manual TU13, R303 and R503 | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15, R303 and R503 | https://ftc-resources.firstinspires.org/ftc/game/manual
 ---
 In a **swerve drive**, each wheel sits in a module that can **turn**. Every module has one actuator that drives the wheel and one that steers it. The robot can drive in any direction and turn at the same time, like mecanum, but with normal wheels that grip well.
 

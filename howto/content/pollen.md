@@ -1,7 +1,7 @@
 === pollen-overview
 title: Build a POLLEN detection system, from zero to robot
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13, SDK 12.0
+ver: BIOBUZZ 2026-27, TU15, SDK 12.0
 sum: The full map: 16 steps from light in a camera to a ball in the intake
 tags: pollen, nectar, detection, pipeline, vision, project, biobuzz
 find: how to detect pollen; pollen detection; how to make the robot find balls; how to build an object detector for ftc; how to detect nectar; automatic ball pickup
@@ -57,7 +57,7 @@ Want it as one long checklist? Open the [20 stage project](#a/pollen-project).
 === pollen-hardware
 title: Choose the camera and where to put it
 level: Beginner
-ver: TU13, SDK 12.0
+ver: TU15, SDK 12.0
 sum: Compare four setups, then get height, angle and light right
 tags: pollen, camera, mount, webcam, limelight, height, angle
 find: where to put the camera on the robot; how high should the camera be; best camera for ball detection; camera angle for ball detection
@@ -1007,7 +1007,7 @@ public class BallTracker {
 === pollen-robot
 title: Drive to the ball and pick it up
 level: Advanced
-ver: SDK 12.0, TU13
+ver: SDK 12.0, TU15
 sum: One button, a safe state machine, and a sensor that says we really have it
 tags: pollen, intake, align, autonomous, teleop assist, beam break, state machine
 find: how to make the robot drive to a ball; auto intake; how to align with a ball; automatic pickup in teleop; what if the robot loses the ball; how to count balls in the robot

@@ -1,4 +1,4 @@
-/* BIOBUZZ rule finder. Search the TU14 rules in plain words ("pollen out of the field")
+/* BIOBUZZ rule finder. Search the TU15 rules in plain words ("pollen out of the field")
    and get the matching rules, each explained. Data: blog/rules.js (window.GF_RULES).
    Routes: #rules, #rules?q=words, #rule-G405 */
 (function () {

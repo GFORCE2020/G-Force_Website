@@ -180,12 +180,12 @@ SDK 12.0 needs **Android Studio Narwhal 3 Feature Drop** or newer to build.
 === volts-amps
 title: Volts, amps and watts for robot builders
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: The electricity you need to understand fuses, wires, brownouts and stalled motors
 tags: voltage, current, amps, watts, ohm's law, fuse, brownout, stall, battery
 find: what is voltage; what is current; why did my fuse blow; why does the robot reset when motors stall; what wire size; ohm's law
 related: power-wiring, wiring-tidy, hub-ports
-src: BIOBUZZ Competition Manual TU13, R601, R604, R609 | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15, R601, R604, R609 | https://ftc-resources.firstinspires.org/ftc/game/manual
 ---
 ## Three words
 

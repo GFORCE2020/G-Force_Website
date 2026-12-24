@@ -73,7 +73,7 @@ tags: ftc events, ftc-events, official results, schedule, rankings, advancement,
 find: where are official ftc results; ftc-events.firstinspires.org; how to find my match schedule; how to see who advanced; which region am i in; event code
 related: ftc-scout, advancement-path, advancement-points, event-day
 src: FTC Events (FIRST) | https://ftc-events.firstinspires.org/
-src: BIOBUZZ Competition Manual TU13, section 4 | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15, section 4 | https://ftc-resources.firstinspires.org/ftc/game/manual
 area: Competitions
 ---
 **FTC Events** ([ftc-events.firstinspires.org](https://ftc-events.firstinspires.org/)) is run by FIRST. It is the **official** place for schedules, results, rankings, awards and advancement.
@@ -104,7 +104,7 @@ Every page has the season and an **event code** in its address:
 
 ## Your team page
 
-Look up your number and season. It shows your **region**, all your events, your match record and your awards. The manual says to check your **home region** here (TU13, section 4). You can only advance from events in your home region.
+Look up your number and season. It shows your **region**, all your events, your match record and your awards. The manual says to check your **home region** here (TU15, section 4). You can only advance from events in your home region.
 
 ## Good habits
 
@@ -115,15 +115,15 @@ Look up your number and season. It shows your **region**, all your events, your 
 === advancement-path
 title: The road from your first event to the FIRST Championship
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: Qualifying and League Tournaments, Super Qualifiers, Regional Championships and how teams move up
 tags: advancement, qualifier, league tournament, regional championship, sqt, rcmp, worlds, championship, premier event, home region
 find: how do we qualify for worlds; how to get to regional championship; what is a qualifying tournament; what is an sqt; how many events can we go to; can we advance from another region
 related: advancement-points, league-play, ftc-events, award-rules
-src: BIOBUZZ Competition Manual TU13, section 4 Advancement | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15, section 4 Advancement | https://ftc-resources.firstinspires.org/ftc/game/manual
 area: Competitions
 ---
-Each event sends its best teams to the next level. This is called **advancement**. Here is the path, from manual TU13 section 4, in our own words.
+Each event sends its best teams to the next level. This is called **advancement**. Here is the path, from manual TU15 section 4, in our own words.
 
 {{fig:adv-ladder}}
 
@@ -154,15 +154,15 @@ At each event, teams are sorted by [advancement points](#a/advancement-points). 
 === advancement-points
 title: Advancement points, explained with numbers
 level: Intermediate
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: Where the points come from, how much each award is worth and the tie-breakers
 tags: advancement points, inspire points, qualification points, alliance points, playoff points, tiebreaker
 find: how are advancement points calculated; how many points is inspire worth; how many points for winning; advancement tiebreaker; how to advance without winning
 related: advancement-path, qual-ranking, award-rules, alliance-selection
-src: BIOBUZZ Competition Manual TU13, section 4.1 and Tables 4-1, 4-2 | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15, section 4.1 and Tables 4-1, 4-2 | https://ftc-resources.firstinspires.org/ftc/game/manual
 area: Competitions
 ---
-At every event that can advance teams, each team gets **advancement points** in four ways. The table is from manual TU13, Table 4-1, written in our words.
+At every event that can advance teams, each team gets **advancement points** in four ways. The table is from manual TU15, Table 4-1, written in our words.
 
 {{fig:adv-points}}
 
@@ -205,12 +205,12 @@ A team ranks 5th of 28 (13 points from the formula), accepts the 2nd draft pick 
 === qual-ranking
 title: How qualification ranking works
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: Ranking points, ranking score, tie-breakers, surrogates and disqualifications
 tags: ranking, ranking score, ranking points, rp, rs, tiebreaker, surrogate, qualification matches, schedule
 find: how are teams ranked in ftc; what is ranking score; what is a surrogate match; how many qualification matches; ftc tie breaker; does a dq hurt my partner
 related: advancement-points, alliance-selection, biobuzz-game, ftc-scout
-src: BIOBUZZ Competition Manual TU13, section 13.6 | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15, section 13.6 | https://ftc-resources.firstinspires.org/ftc/game/manual
 area: Competitions
 ---
 ## The schedule
@@ -251,12 +251,12 @@ On FTC Scout the second column is called **TBP**.
 === playoff-bracket
 title: Playoffs: alliances and the double elimination bracket
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: How many alliances, how the bracket works and what happens with ties and disqualifications
 tags: playoffs, bracket, double elimination, alliances, upper bracket, lower bracket, finals, eliminations
 find: how do ftc playoffs work; how many alliances in playoffs; what is double elimination; what happens if playoff match is a tie; can we have a backup robot
 related: alliance-selection, qual-ranking, advancement-points
-src: BIOBUZZ Competition Manual TU13, section 13.7 | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15, section 13.7 | https://ftc-resources.firstinspires.org/ftc/game/manual
 area: Competitions
 ---
 After qualifications, the top teams [choose partners](#a/alliance-selection). In BIOBUZZ an alliance is **2 teams** at normal events (3 at the FIRST Championship).
@@ -291,12 +291,12 @@ After qualifications, the top teams [choose partners](#a/alliance-selection). In
 === league-play
 title: League Meets and League Tournaments
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: How leagues work, which matches count and how cards reset
 tags: league, league meet, league tournament, top 10 matches
 find: what is an ftc league; how does league ranking work; how many league meet matches count; can we join two leagues
 related: advancement-path, qual-ranking
-src: BIOBUZZ Competition Manual TU13, section 14 | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15, section 14 | https://ftc-resources.firstinspires.org/ftc/game/manual
 area: Competitions
 ---
 Not every region has leagues. Where they exist, a **League** is a fixed group of teams that meet several times over weeks or months.
@@ -323,12 +323,12 @@ Not every region has leagues. Where they exist, a **League** is a fixed group of
 === award-rules
 title: Award rules: who can win what
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: One judged award per event, Inspire limits, home region and how many awards an event gives
 tags: awards, inspire, eligibility, one award, home region, judged awards
 find: can we win two awards; can we win inspire twice; can we win inspire outside our region; how many awards at an event; do we need a portfolio
 related: judging-portfolio, advancement-points, advancement-path
-src: BIOBUZZ Competition Manual TU13, section 6 (A211 to A215) | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15, section 6 (A211 to A215) | https://ftc-resources.firstinspires.org/ftc/game/manual
 area: Competitions
 ---
 For how judging and the portfolio work, read [Judging, awards and the portfolio](#a/judging-portfolio). This page is only about **who can win**.
@@ -343,17 +343,17 @@ For how judging and the portfolio work, read [Judging, awards and the portfolio]
 
 ## How many awards an event gives
 
-Bigger events give more places (TU13, Table 6-1). For example, Inspire has only a 1st place at events of 4 to 10 teams, and 1st, 2nd and 3rd place at events of 21 teams or more. Check the table for the other awards.
+Bigger events give more places (TU15, Table 6-1). For example, Inspire has only a 1st place at events of 4 to 10 teams, and 1st, 2nd and 3rd place at events of 21 teams or more. Check the table for the other awards.
 
 === registration-checkin
 title: Registration, check-in and being competition ready
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: What must be done before you can play, and what to bring to check-in
 tags: registration, first dashboard, check-in, ypp, roster, eligibility, adults, competition ready
 find: how to register an ftc team; what is the first dashboard; when must we check in; do we need an adult at the event; what to bring to check in
 related: event-day, inspection, advancement-path
-src: BIOBUZZ Competition Manual TU13, section 3 (I101 to I103) | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15, section 3 (I101 to I103) | https://ftc-resources.firstinspires.org/ftc/game/manual
 src: FIRST Dashboard | https://my.firstinspires.org/Dashboard/
 area: Competitions
 ---
@@ -382,12 +382,12 @@ At least one adult, two is better, must be responsible for the students for the 
 === rule-finder-guide
 title: Find any BIOBUZZ rule in seconds
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: Our rule finder: type what happened in your own words and get the matching rules explained
 tags: rules, rule finder, game manual, rule search, fouls, penalties
 find: how to find a rule; is this a foul; which rule says; search the game manual; pollen out of the field rule
 related: biobuzz-game, match-structure, inspection
-src: BIOBUZZ Competition Manual TU13 | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15 | https://ftc-resources.firstinspires.org/ftc/game/manual
 src: FIRST Tech Challenge Q&A | https://ftc-qa.firstinspires.org/
 area: Competitions
 ---
@@ -397,7 +397,7 @@ The manual has **171 rules**. Our [Rule finder](../index.html#rules) lets you se
 
 1. Open the [Rule finder](../index.html#rules).
 2. Type what happened, for example **pollen out of the field**, **how many balls can I hold** or **robot size**.
-3. The best matching rules come first, each with a short explanation and its page in manual TU13.
+3. The best matching rules come first, each with a short explanation and its page in manual TU15.
 4. You can also type a rule number like `G417`, or just `G4` to see all G4xx rules.
 
 ## Good to know

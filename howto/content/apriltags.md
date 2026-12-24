@@ -95,7 +95,7 @@ Put the tag 24 inches from the **lens** and measure with a tape. Range should re
 === apriltag-biobuzz
 title: BIOBUZZ tags: aim at the HIVE
 level: Intermediate
-ver: BIOBUZZ 2026-27, SDK 12.0, TU13
+ver: BIOBUZZ 2026-27, SDK 12.0, TU15
 sum: Four clusters that move, and how to know which CELL is up
 tags: apriltag, biobuzz, hive, cell, cluster, aiming, 30, 45
 find: apriltag ids in biobuzz; how to aim at the hive; which cell is up; what is an apriltag cluster; can I use biobuzz tags for localization

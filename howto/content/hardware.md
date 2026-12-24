@@ -34,7 +34,7 @@ Information also comes back. Sensors tell the Control Hub what happened, and tel
 
 ## Limits you must know this season
 
-From the BIOBUZZ manual, TU13:
+From the BIOBUZZ manual, TU15:
 
 - **8 motors and 8 servos** at most, counting every mechanism you use at the event (R503).
 - **One** Control Hub, and no more than **one** Expansion Hub (R701).
@@ -420,7 +420,7 @@ Battery: 12 V NiMH, fused -> Main switch: one only -> Control Hub: XT30 -> Expan
 
 {{img:battery-plug|Battery, then switch, then hub. Nothing goes around the switch.}}
 
-## Rules this season (TU13)
+## Rules this season (TU15)
 
 - One legal 12 V NiMH battery (R601), with its 20 A fuse in place.
 - One main switch that cuts power to everything (R603).

@@ -152,7 +152,7 @@ Test both on the pictures that went wrong, not on the ones that look nice.
 === vision-choose
 title: Which vision method should we use?
 level: Beginner
-ver: SDK 12.0, manual TU13
+ver: SDK 12.0, manual TU15
 sum: Webcam or Limelight, colour or network, and what FTC allows
 tags: limelight, webcam, huskylens, choose, compare, neural network, legal
 find: webcam or limelight; do we need machine learning; is the limelight legal in ftc; can I use openmv or oak-d; can the control hub run yolo; tensorflow in ftc

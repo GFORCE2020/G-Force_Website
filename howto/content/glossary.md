@@ -100,7 +100,7 @@ ONNX :: A file format for models that many programs can read.
 OpenCV :: A free library for working with pictures.
 OpMode :: One program that you can start on the Driver Hub.
 Overfitting :: A model that learned its photos by heart and fails on new ones.
-PARK :: Points for ending in the right area.
+PARK :: Points for ending at least partly inside your own alliance's LOADING ZONE.
 Pedro Pathing :: A library that drives the robot along curved paths.
 PID :: Control with three parts: proportional, integral and derivative.
 PIDF :: PID plus feedforward.

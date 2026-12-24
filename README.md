@@ -191,7 +191,7 @@ FTC news and rule changes, explained: https://g-force-website.omotecgforce.worke
 
 ### The rules
 
-All 171 BIOBUZZ rules from the TU14 manual on one page: https://g-force-website.omotecgforce.workers.dev/#rules
+All 171 BIOBUZZ rules from the TU15 manual on one page: https://g-force-website.omotecgforce.workers.dev/#rules
 
 [![The rules page](assets/readme/rules.jpg)](https://g-force-website.omotecgforce.workers.dev/#rules)
 
@@ -548,7 +548,7 @@ README.md           you're reading it (website and simulator)
 ## Updating things
 
 - **Uploading:** on GitHub use **Add file → Upload files** and drag in the files themselves. Don't open a big file and paste its code into GitHub's editor: a long file can get cut off partway, and then the page stops working. After you commit, wait a minute and press `Ctrl + F5`.
-- **Website:** everything is inside `index.html`, so changing the site means replacing that one file. The only exception is the rules page, which lives in `blog/rules.js` and `blog/finder.js`. Editing `blog/posts.js` does nothing.
+- **Website:** everything is inside `index.html`, so changing the site means replacing that one file. The only exception is the rules page, which lives in `blog/rules.js` and `blog/finder.js`. `blog/posts.js` does not change the blog; it feeds the rule update tracker in How To, so add each new manual's changes there too.
 - **Team photos:** upload one photo per member to `assets/img/team/`, named after them in lowercase with a dash for a space. For example `neev.png`, `arnav-n.png`, `arhaan-s.png`. `.jpg` also works.
   - **Best look:** a PNG with the background removed (for example with remove.bg), so the person shows on their own without a box behind them.
   - **No re-upload needed:** you don't have to upload `index.html` again; each card picks up its photo by itself. Until a photo is there, the card shows a dotted outline.

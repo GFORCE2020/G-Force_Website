@@ -1,11 +1,11 @@
 /* BIOBUZZ rule finder data. Generated from the official FIRST Tech Challenge
-   Competition Manual, version TU14. Each rule's statement is FIRST's own short rule headline;
+   Competition Manual, version TU15. Each rule's statement is FIRST's own short rule headline;
    titles and explanations are G-Force's own plain-words summaries, not the official text. Always check the official manual: rule wording,
    exceptions and penalties there are what referees use.
    Row: [rule id, manual page, short title, explanation, search keywords, FIRST rule statement] */
 window.GF_RULES = {
 "manual": "BIOBUZZ Competition Manual",
-"version": "TU14",
+"version": "TU15",
 "season": "FIRST CANOPY 2026-2027 · BIOBUZZ",
 "source": "https://ftc-resources.firstinspires.org/ftc/game/manual",
 "qa": "https://ftc-qa.firstinspires.org/",
@@ -1300,7 +1300,7 @@ window.GF_RULES = {
 "T404",
 151,
 "Competition fields match each other",
-"At events with more than one competition field, all of them must be the same: height, screens, wall type and tiles. Practice fields can differ.",
+"At events with more than one competition field, all of them must be the same: height, screens, wall type and tiles. Practice fields can differ. If an event is short of field parts, volunteers first make sure the field works the same for both alliances.",
 "field, two fields, practice field, tiles",
 "All competition FIELDS at an event must be consistent with each other."
 ],
@@ -1330,7 +1330,7 @@ window.GF_RULES = {
 ],
 [
 "T601",
-155,
+156,
 "Qualification DQ hits only that team",
 "In qualifications a disqualified team does not hurt its partner.",
 "disqualified, dq, partner, qualification",
@@ -1338,7 +1338,7 @@ window.GF_RULES = {
 ],
 [
 "T701",
-156,
+157,
 "Send 1 or 2 students to alliance selection",
 "At least one and at most two students must represent your team. No one there means no playoffs.",
 "alliance selection, captain, representative, playoffs",
@@ -1346,7 +1346,7 @@ window.GF_RULES = {
 ],
 [
 "T702",
-156,
+157,
 "A team that declined cannot be picked",
 "If a team says no to one alliance, nobody else can invite it. An alliance lead that declines can still pick for its own alliance.",
 "decline, alliance selection, pick",
@@ -1354,7 +1354,7 @@ window.GF_RULES = {
 ],
 [
 "T703",
-156,
+157,
 "No backup teams in playoffs",
 "Alliances cannot call in a backup robot, so pick reliable partners.",
 "backup robot, playoffs, reliability",
@@ -1362,7 +1362,7 @@ window.GF_RULES = {
 ],
 [
 "T704",
-156,
+157,
 "Extra pit crew in playoffs",
 "The Event Director may let each team bring up to 3 more pit crew into the arena for repairs. They do not drive.",
 "pit crew, playoffs, repairs",
@@ -1370,7 +1370,7 @@ window.GF_RULES = {
 ],
 [
 "T705",
-156,
+157,
 "Disqualifications in playoffs",
 "A disqualified alliance loses. If both are, the one disqualified first loses; if both at once, it is a tie.",
 "disqualified, playoffs, dq, tie",
@@ -1378,7 +1378,7 @@ window.GF_RULES = {
 ],
 [
 "T801",
-164,
+165,
 "Dual divisions: same bracket size",
 "Both divisions use the playoff size set by the smaller division (Table 13-2).",
 "dual division, bracket, playoffs",
@@ -1386,7 +1386,7 @@ window.GF_RULES = {
 ],
 [
 "T802",
-164,
+165,
 "Dual divisions: awards for the whole event",
 "Awards are judged and given at the event level, not per division.",
 "dual division, awards",
@@ -1394,7 +1394,7 @@ window.GF_RULES = {
 ],
 [
 "T803",
-164,
+165,
 "Dual divisions: award count by total teams",
 "The number of awards comes from Table 6-1 using all teams at the event.",
 "dual division, number of awards",

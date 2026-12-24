@@ -25,7 +25,7 @@ Only things that change a decision:
 - [ ] AUTO: did it leave? How many scored?
 - [ ] TELEOP: how many balls, how many HIVE TIPS did they help with?
 - [ ] FLOWERS and NECTAR at the end
-- [ ] PARK
+- [ ] PARK: was it in its **own** LOADING ZONE?
 - [ ] Fouls
 - [ ] Did it stop working?
 
@@ -55,7 +55,7 @@ Want it on your phones? Use our [Scouting app](#a/gforce-scouting). It works off
 === strategy-plan
 title: Plan your strategy
 level: Intermediate
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: Turn the rules into a short list of things your robot must do
 tags: strategy, points, ranking points, biobuzz, plan, cycle
 find: what strategy is best for biobuzz; what should our robot do; how to plan a match; how to get ranking points; how to decide what to build
@@ -74,9 +74,9 @@ Do this before you build. Do it again after your first event.
 | Element in a FLOWER you own | 2 each |
 | Bottom NECTAR bonus | 5 |
 | Ball in the GARDEN | 1 each |
-| PARK, AUTO and TELEOP | 5 each |
+| PARK in your own LOADING ZONE, AUTO and TELEOP | 5 each |
 
-Numbers are from TU13. Check the newest update.
+Numbers are from TU15. Check the newest update.
 
 ## 2. Count time, not only points
 
@@ -126,7 +126,7 @@ Three questions: What worked? What broke? What do we change? Write it down, then
 === alliance-selection
 title: Alliance selection
 level: Intermediate
-ver: TU13, section 13.7
+ver: TU15, section 13.7
 sum: How picking works, the rules that catch people, and how to make your list
 tags: alliance, selection, captain, pick list, playoffs
 find: how does alliance selection work; how to choose an alliance partner; can we say no to an invitation; what is an alliance captain; how to make a pick list

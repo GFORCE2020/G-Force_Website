@@ -38,7 +38,7 @@ The manual changes during the season through **Team Updates**. Always check the 
 3. Search the manual for a word, such as "expand", when you argue about a rule.
 4. Ask in the official Q&A if it is still not clear.
 
-> Our season pages use **BIOBUZZ, 2026 to 2027, manual version TU13**. If a newer version is out, the manual wins.
+> Our season pages use **BIOBUZZ, 2026 to 2027, manual version TU15**. If a newer version is out, the manual wins.
 
 ## First week checklist
 
@@ -51,7 +51,7 @@ The manual changes during the season through **Team Updates**. Always check the 
 === biobuzz-game
 title: BIOBUZZ: the game and the points
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: POLLEN, NECTAR, HIVES and FLOWERS, and what each one is worth
 tags: biobuzz, scoring, pollen, nectar, hive, flower, garden, points
 find: how many points is a hive tip; how do you score in biobuzz; what is pollen; what is nectar; ranking points in biobuzz; how big is a pollen ball
@@ -74,7 +74,7 @@ They are hollow plastic balls. The manual says they are not perfect spheres and 
 | Action | AUTO | TELEOP |
 |---|---|---|
 | LEAVE the wall | 3 | - |
-| PARK in the LOADING ZONE | 5 | 5 |
+| PARK in your **own** LOADING ZONE | 5 | 5 |
 | HIVE TIP | 20 | 20 |
 | Each ball left in an upward CELL at the end | - | 2 |
 | Bottom NECTAR bonus in a FLOWER | - | 5 |
@@ -84,6 +84,8 @@ They are hollow plastic balls. The manual says they are not perfect spheres and 
 **HIVE TIP:** launch balls into the CELL that points up until the HIVE swings over to the other side. This is the biggest score in the game.
 
 **FLOWER:** put balls in at the top. The alliance with the **highest** NECTAR of its colour owns the FLOWER and gets points for every ball in it.
+
+**PARK:** at the end of AUTO and again at the end of TELEOP, be at least partly inside your **own** alliance's LOADING ZONE. The other alliance's zone gives you nothing (section 10.5.4).
 
 **GARDEN:** balls on the floor in your own GARDEN. It is simple, so it is a good job for a first robot.
 
@@ -97,7 +99,7 @@ They are hollow plastic balls. The manual says they are not perfect spheres and 
 | POLLINATOR 1: 4 or more HIVE TIPS | 1 |
 | POLLINATOR 2: 7 or more HIVE TIPS | 1 |
 
-These limits are for normal events and regional championships. The FIRST Championship numbers were not published in TU13.
+These limits are for normal events and regional championships. The FIRST Championship numbers were not published in TU15.
 
 ## Rules robots break most
 
@@ -111,7 +113,7 @@ These limits are for normal events and regional championships. The FIRST Champio
 === match-structure
 title: How a match works
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: AUTO, the 8 second gap, TELEOP, and what your drive team does in each
 tags: match, auto, teleop, endgame, drive team, timer
 find: how long is an ftc match; what is autonomous period; what is the 8 second transition; who is allowed on the drive team
@@ -202,7 +204,7 @@ Give everyone the same short course and time it, three runs each. Add one run wh
 === inspection
 title: Pass robot inspection first time
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: Check the same things the inspectors check, at home, with no surprises
 tags: inspection, rules, size, safety, checklist
 find: how to pass robot inspection; what size can an ftc robot be; what do inspectors check; expansion limit; do I need a team number sign
@@ -248,7 +250,7 @@ You cannot play official matches until your robot passes. Inspectors want you to
 === judging-portfolio
 title: Judging, awards and the portfolio
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: What judges may use, how the interview works, and a portfolio that gets read
 tags: awards, judging, portfolio, notebook, inspire, think, control
 find: how does ftc judging work; what awards can we win; how many pages is the portfolio; how to write an engineering portfolio; what is the inspire award
@@ -394,15 +396,15 @@ Slides go straight and far. Arms are simple and quick. Four bars keep the piece 
 === read-manual
 title: Read the competition manual without getting lost
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: What is in each section, how versions work and how to find the rule you need
 tags: game manual, competition manual, rules, team update, version, q&a
 find: how to read the game manual; where are the rules; what is a team update; which manual version is current; what do capital words in the manual mean
 related: biobuzz-game, rule-finder-guide, inspection, match-structure
-src: BIOBUZZ Competition Manual TU13 | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15 | https://ftc-resources.firstinspires.org/ftc/game/manual
 src: FIRST Tech Challenge Q&A | https://ftc-qa.firstinspires.org/
 ---
-The BIOBUZZ Competition Manual is long (175 pages in version TU13). Nobody reads it like a book. Learn where things are, then look things up.
+The BIOBUZZ Competition Manual is long (175 pages in version TU15). Nobody reads it like a book. Learn where things are, then look things up.
 
 ## The parts that matter most
 
@@ -422,7 +424,7 @@ The BIOBUZZ Competition Manual is long (175 pages in version TU13). Nobody reads
 
 - **CAPITAL words have a fixed meaning.** CONTROL, PIN, LAUNCH and so on are defined in the glossary. Read them there, not from everyday English.
 - **The grey boxes explain, the rule decides.** Each rule has a short headline, the rule text, then often an explanation box with examples.
-- **The version is printed on every page.** Each page says for example "Version: TU13". Rules change through **Team Updates**. Always check you have the newest one on the [official page](https://ftc-resources.firstinspires.org/ftc/game/manual).
+- **The version is printed on every page.** Each page says for example "Version: TU15". Rules change through **Team Updates**. Always check you have the newest one on the [official page](https://ftc-resources.firstinspires.org/ftc/game/manual).
 
 ## Find a rule fast
 
@@ -437,14 +439,14 @@ Each team member reads the sections for their job, then explains three rules to 
 === engineering-notebook
 title: Keep an engineering notebook that turns into a portfolio
 level: Beginner
-ver: BIOBUZZ 2026-27, TU13
+ver: BIOBUZZ 2026-27, TU15
 sum: A simple way to record decisions every week, so the portfolio almost writes itself
 tags: engineering notebook, notebook, portfolio, documentation, design process, judging
 find: do we need an engineering notebook; what to write in an engineering notebook; how to document our robot; notebook vs portfolio
 related: judging-portfolio, team-roles, award-rules
-src: BIOBUZZ Competition Manual TU13, A201 (portfolio) | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: BIOBUZZ Competition Manual TU15, A201 (portfolio) | https://ftc-resources.firstinspires.org/ftc/game/manual
 ---
-**Important:** the TU13 manual does not ask for an engineering notebook. Judges use your interview and your **portfolio** (A201). The portfolio is short: 1 cover page and at most 15 pages, only about work since 1 January 2026.
+**Important:** the TU15 manual does not ask for an engineering notebook. Judges use your interview and your **portfolio** (A201). The portfolio is short: 1 cover page and at most 15 pages, only about work since 1 January 2026.
 
 So why keep a notebook? Because you cannot write a good 15-page portfolio from memory in the week before an event. The notebook is your **team's own record**. The portfolio is the best of it.
 

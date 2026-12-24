@@ -33,10 +33,70 @@ window.GF_BLOG = {
       version: "TU12 (cover reads “Version: TU12”)", revision: "Not identified",
       teamUpdate: "12 — taken from the cover label; the separate Team Update 12 post was not provided",
       published: "Not printed in the document", fileDate: "2026-12-03", uploaded: "2026-12-10", type: "Competition Manual (171 pages)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with V1 · 10 Dec 2026", status: "Latest"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with V1 · 10 Dec 2026", status: "Previous"
+    },
+    {
+      id: "biobuzz-cm-tu14", name: "2026–2027 FIRST Tech Challenge Competition Manual (BIOBUZZ)", season: "2026–27 BIOBUZZ",
+      version: "TU14 (cover reads “Version: TU14”)", revision: "Not identified",
+      teamUpdate: "14",
+      published: "Not printed in the document", fileDate: "2026-12-17", uploaded: "2026-12-21", type: "Competition Manual (175 pages)",
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU13 · 21 Dec 2026", status: "Previous"
+    },
+    {
+      id: "biobuzz-cm-tu15", name: "2026–2027 FIRST Tech Challenge Competition Manual (BIOBUZZ)", season: "2026–27 BIOBUZZ",
+      version: "TU15 (cover reads “Version: TU15”)", revision: "Not identified",
+      teamUpdate: "15",
+      published: "Not printed in the document", fileDate: "2026-12-23", uploaded: "2026-12-25", type: "Competition Manual (175 pages)",
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU14 · 25 Dec 2026", status: "Latest"
     }
   ],
+  /* The website shows the blog built into index.html. This file feeds the rule update tracker in How To:
+     for each new manual, add its document above and an entry with its "changes" here, newest first. */
   POSTS: [
+    {
+      id: "a011", slug: "biobuzz-manual-tu15-changes", featured: false, title: "BIOBUZZ manual TU15: one new note about field parts",
+      published: "2026-12-25", modified: "", category: "Game Manual Updates", tags: ["BIOBUZZ", "TU15"], summary: "",
+      sourceDoc: "biobuzz-cm-tu15", manualVersion: "TU15", teamUpdate: "15", related: [],
+      sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"]],
+      body: [
+        ["changes", [
+          { rule: "T404 · Competition fields match each other",
+            prev: "The note under the rule only said that other FIELDS, such as practice FIELDS, do not need to match.",
+            latest: "The note also says what volunteers should do when an event is short of field parts. First, the FIELD must work the same for both ALLIANCES. Second, it should look the same for both ALLIANCES. Third, if possible, all competition FIELDS should work and look the same.",
+            what: "A new note tells volunteers what to keep equal first when field parts run short.",
+            impact: "At a small or busy event, two competition FIELDS may not be exactly the same, but both sides of one FIELD should work the same.",
+            action: "Use the measurement and calibration time (T405) if your event has it, and check your AUTO on each competition FIELD. If something works differently for one ALLIANCE, tell the FTA or the Head REFEREE." }
+        ]]
+      ]
+    },
+    {
+      id: "a010", slug: "biobuzz-manual-tu14-changes", featured: false, title: "BIOBUZZ manual TU14: PARK, replays and one typo",
+      published: "2026-12-21", modified: "", category: "Game Manual Updates", tags: ["BIOBUZZ", "TU14"], summary: "",
+      sourceDoc: "biobuzz-cm-tu14", manualVersion: "TU14", teamUpdate: "14", related: [],
+      sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"]],
+      body: [
+        ["changes", [
+          { rule: "Section 10.5.4 · PARK",
+            prev: "A ROBOT had to be at least partially in “the LOADING ZONE”.",
+            latest: "A ROBOT must be at least partially in its ALLIANCE’S LOADING ZONE. The Glossary says the same.",
+            what: "PARK counts only in your own alliance’s LOADING ZONE.",
+            impact: "A robot in the other alliance’s LOADING ZONE gets no PARK points. PARK is still 5 in AUTO and 5 in TELEOP.",
+            action: "End every AUTO path, and every match, in your own LOADING ZONE. Check both the red and the blue path." },
+          { rule: "T201 · Replays",
+            prev: "No note on what counts as normal field behaviour.",
+            latest: "A new note says field tolerances are set by the Field Acceptance Checklist. Unexpected behaviour is not a “broken FIELD element” if it cannot be reproduced during a Field Acceptance Check.",
+            what: "A strange field event is not an ARENA FAULT if field staff cannot make it happen again.",
+            impact: "Something odd in your match does not mean you will get a replay.",
+            action: "Go to the Question Box straight after the match (Section 13.3) and say exactly what happened and when." },
+          { rule: "R603 · Main Power Switch",
+            prev: "“though the Main Power Switch”",
+            latest: "“through the Main Power Switch”",
+            what: "Only a spelling fix.",
+            impact: "None. The rule is the same.",
+            action: "Nothing to do." }
+        ]]
+      ]
+    },
     {
       id: "a001", slug: "biobuzz-manual-tu12-changes-since-v1", featured: true,
       title: "BIOBUZZ manual TU12: every rule that changed since V1",
