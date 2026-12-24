@@ -1,14 +1,32 @@
 # G-FORCE #19013
 
-We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our website, and it also holds the FTC simulator we built so anyone can practise driving on a real-size field from their browser.
+We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our website, and it also holds the free tools we built for every FTC team: a scorer, a scouter, a 3D simulator, a How To hub, a blog and a searchable rules page.
 
-**Website:** https://gforce2020.github.io/G-Force_Website/
-**Simulator:** https://gforce2020.github.io/G-Force_Website/simulator/
-**Scouter:** https://gforce2020.github.io/G-Force_Website/scouter/
-**How-to guide (PDF):** https://gforce2020.github.io/G-Force_Website/G-FORCE-Tools-Guide.pdf
+**Website:** https://g-force-website.omotecgforce.workers.dev/  
+**Simulator:** https://g-force-website.omotecgforce.workers.dev/simulator/  
+**Scorer:** https://g-force-website.omotecgforce.workers.dev/scorer  
+**Scouter:** https://g-force-website.omotecgforce.workers.dev/scouter/  
+**How To:** https://g-force-website.omotecgforce.workers.dev/howto/  
+**How-to guide (PDF):** https://g-force-website.omotecgforce.workers.dev/G-FORCE-Tools-Guide.pdf  
 **Instagram:** [@gforce_19013](https://www.instagram.com/gforce_19013/) · **YouTube:** [@ftcgforce19013](https://www.youtube.com/@ftcgforce19013) · **FTC Scout:** [Team 19013](https://ftcscout.org/teams/19013)
 
-**Contents:** [Who we are](#who-we-are) · [The website](#the-website) · [The scorer](#the-scorer) · [The scouter](#the-scouter) · [The simulator](#the-simulator) · [Simulator controls](#controls) · [Troubleshooting](#troubleshooting) · [Files](#files) · [Updating things](#updating-things)
+**Contents:** [Our free tools](#our-free-tools) · [Who we are](#who-we-are) · [The website](#the-website) · [Scorer](#the-scorer) · [Scouter](#the-scouter) · [How To](#how-to) · [Blog](#the-blog) · [Rules](#the-rules) · [Simulator](#the-simulator) · [Simulator controls](#controls) · [Troubleshooting](#troubleshooting) · [Files](#files) · [Updating things](#updating-things)
+
+---
+
+## Our free tools
+
+Everything here is under **Artifacts** in the website's menu. It's all free, works in the browser on a phone or laptop, and needs no account. Click a picture to open the tool.
+
+| [![The scorer on a big screen](assets/readme/scorer-tv.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer) | [![The simulator menu](assets/readme/sim-menu.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/) |
+|:---:|:---:|
+| **[Scorer](https://g-force-website.omotecgforce.workers.dev/scorer)**<br>Score a BIOBUZZ match live, with the timer and a big screen view. [More](#the-scorer) | **[Simulator](https://g-force-website.omotecgforce.workers.dev/simulator/)**<br>Drive on a 3D field and watch your own auto code run. [More](#the-simulator) |
+| [![The scouter](assets/readme/scouter.jpg)](https://g-force-website.omotecgforce.workers.dev/scouter/) | [![The How To home page](assets/readme/howto.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/) |
+| **[Scouter](https://g-force-website.omotecgforce.workers.dev/scouter/)**<br>Match and pit scouting, shared with your team. [More](#the-scouter) | **[How To](https://g-force-website.omotecgforce.workers.dev/howto/)**<br>Courses and guides to build, wire and code a robot. [More](#how-to) |
+| [![The blog](assets/readme/blog.jpg)](https://g-force-website.omotecgforce.workers.dev/#blog) | [![The rules page](assets/readme/rules.jpg)](https://g-force-website.omotecgforce.workers.dev/#rules) |
+| **[Blog](https://g-force-website.omotecgforce.workers.dev/#blog)**<br>What changed in each new manual. [More](#the-blog) | **[Rules](https://g-force-website.omotecgforce.workers.dev/#rules)**<br>All 171 BIOBUZZ rules, in FIRST's words and then ours. [More](#the-rules) |
+
+These tools are unofficial. The official game manual and the Head Referee always have the final say.
 
 ---
 
@@ -68,7 +86,7 @@ Full results for every event are linked from the site's Awards and Calendar page
 
 ## The website
 
-No frameworks and no build step. `index.html` is the whole website in one file: its styles, scripts and blog articles are all inside it. Its pictures are in `assets/img/` and load only when you scroll to them. Cloudflare serves it as-is.
+No frameworks and no build step. `index.html` is the whole website in one file: its styles, scripts and blog articles are all inside it (only the rules page loads extra files, from `blog/`). Its pictures are in `assets/img/` and load only when you scroll to them. Cloudflare serves it as-is.
 
 What's in it:
 
@@ -77,10 +95,11 @@ What's in it:
 - **Meet the Bots:** Orbitron and Cheetah, our two DECODE robots. Spin the CAD, read the engineering breakdown, see the specs.
 - **Artifacts:**
   - **Scorer:** a BIOBUZZ match calculator for any team. It's an estimate, not an official score.
-  - **Game:** an info page for the simulator, with a Play button.
+  - **Simulator:** an info page for the simulator, with a Play button.
   - **Scouter:** an info page for the public scouter, with a button to open it.
-  - **How-to guide:** a 7-page PDF on using the scorer, simulator and scouter.
-  - **Blog:** FTC news and updates. Rule changes between manual versions (what changed, why it matters, what to do), a manual version history, team news, search and category filters.
+  - **How To:** our learning hub, with courses, guides, tools and fixes.
+  - **Tools guide:** a 7-page PDF on using the scorer, simulator and scouter.
+  - **Blog:** FTC news and updates. Rule changes between manual versions (what changed, why it matters, what to do), a manual version history, team news, search and category filters. The **Rules** page opens from here too.
 - **About FIRST:** what FIRST, FTC and the CANOPY season are, and how this year's game scores.
 - **Community & Outreach:**
   - **Feed and Videos:** our posts, plus every upload from our YouTube channel and the Houston livestreams, with filters by season and type and a search box.
@@ -88,6 +107,12 @@ What's in it:
 - **Contact:** email, Instagram, our address and a message form that opens Gmail or your email app.
 
 ### The scorer
+
+**Open it:** https://g-force-website.omotecgforce.workers.dev/scorer
+
+| [![The Total tab: every line, for Red and Blue](assets/readme/scorer.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer) | [![The full screen timer, for a TV or projector](assets/readme/scorer-tv.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer) |
+|:---:|:---:|
+| The Total tab: every line, for Red and Blue | The full screen timer, for a TV or projector |
 
 `scorer.html` is the scorer on its own page, so it can be opened full screen. It needs `scorer.js` and `gf-link.js` next to it, and the pictures in `assets/scorer/` and `assets/img/` in the main folder. It also works from a `scorrer` subfolder. The GF logo tab icon is built into `scorer.html`. If a file is missing, the scorer shows a box saying which one instead of a blank page.
 
@@ -114,7 +139,11 @@ What's in it:
 
 ### The scouter
 
-A free BIOBUZZ scouting tool for every FTC team. No login and nothing to install: https://gforce2020.github.io/G-Force_Website/scouter/
+A free BIOBUZZ scouting tool for every FTC team. No login and nothing to install: https://g-force-website.omotecgforce.workers.dev/scouter/
+
+| [![Match scouting](assets/readme/scouter.jpg)](https://g-force-website.omotecgforce.workers.dev/scouter/) | [![Pit scouting: a quick 15-question interview](assets/readme/scouter-pit.jpg)](https://g-force-website.omotecgforce.workers.dev/scouter/) |
+|:---:|:---:|
+| Match scouting | Pit scouting: a quick 15-question interview |
 
 - **Match:** watch one robot and answer what you can about its Auto, TeleOp, endgame and fouls. Every question can be skipped.
 - **Pit:** a quick 15-question interview or the full list, a robot photo, and the team's autos (drawn on the field, or read from Pedro Pathing or Road Runner code).
@@ -124,9 +153,55 @@ A free BIOBUZZ scouting tool for every FTC team. No login and nothing to install
 - **Data:** match and pit CSV, and a full backup you can import again. It saves offline and sends when you are back online.
 - **Privacy:** rooms go through the same three public relay servers as the scorer, which keep the latest copy of each entry. Entries are encrypted on your device with a key made from the room code, so only people with the code can read them. A copy also stays in your browser. Don't type personal details. The full text is at the bottom of the **Share** tab.
 
+### How To
+
+A free knowledge hub for building, wiring, programming and competing in FTC: https://g-force-website.omotecgforce.workers.dev/howto/
+
+| [![The home page. Tap a dot on our robot to see what the part does](assets/readme/howto.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/) | [![Courses to follow from top to bottom](assets/readme/howto-courses.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/#learn) |
+|:---:|:---:|
+| The home page. Tap a dot on our robot to see what the part does | Courses to follow from top to bottom |
+
+| [![A guide, with photos, code and a list of what is on the page](assets/readme/howto-guide.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/#a/mecanum-drive) | [![One of the small tools: the mecanum drive visualizer](assets/readme/howto-tool.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/#t/mecanum) |
+|:---:|:---:|
+| A guide, with photos, code and a list of what is on the page | One of the small tools: the mecanum drive visualizer |
+
+| [![Fix a problem: start from what you see](assets/readme/howto-fix.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/#fixes) | [![This season: how BIOBUZZ is played and scored](assets/readme/howto-season.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/#season) |
+|:---:|:---:|
+| Fix a problem: start from what you see | This season: how BIOBUZZ is played and scored |
+
+- **Courses:** eight to follow from top to bottom: FTC fundamentals, mechanical engineering, electronics and hardware, Java and the FTC SDK, autonomous, Pedro Pathing, Road Runner, and computer vision. Your place is kept in your browser.
+- **Guides:** short lessons on hardware, wiring, motors and servos, drivetrains, TeleOp, autonomous, Limelight, VisionPortal, AprilTags and more. The search box finds them in your own words, like "how do I reverse a motor?".
+- **Tools:** small things you can play with, such as a Control Hub port explorer, a PID simulator, a mecanum visualizer, a gear ratio calculator, an encoder calculator and an HSV threshold explorer.
+- **Fix a problem:** pick what's going wrong (a motor doesn't move, the heading jumps) and follow the checks in order.
+- **Code, Glossary and Saved:** examples you can copy, FTC words explained, and the guides you saved.
+
+The code is there to learn from. Test it on your own robot, and check the version each guide is written for.
+
+### The blog
+
+FTC news and rule changes, explained: https://g-force-website.omotecgforce.workers.dev/#blog
+
+| [![The blog](assets/readme/blog.jpg)](https://g-force-website.omotecgforce.workers.dev/#blog) | [![A manual update: the official text first, then what it means](assets/readme/blog-post.jpg)](https://g-force-website.omotecgforce.workers.dev/#post-biobuzz-manual-tu14-changes) |
+|:---:|:---:|
+| The blog | A manual update: the official text first, then what it means |
+
+- Each new BIOBUZZ manual is compared with the one just before it, word by word and picture by picture.
+- Official text is marked in lime. Everything else is our own analysis.
+- Search, category filters and a history of manual versions.
+
+### The rules
+
+All 171 BIOBUZZ rules from the TU14 manual on one page: https://g-force-website.omotecgforce.workers.dev/#rules
+
+[![The rules page](assets/readme/rules.jpg)](https://g-force-website.omotecgforce.workers.dev/#rules)
+
+- Each rule shows *FIRST*'s own statement, then what it means in plain words, and its page number in the manual.
+- Type what happened in your own words, like "pollen out of the field", or a rule number like G417.
+- Only the rule statement is *FIRST*'s wording. Read the full rule in the official manual before a match or an argument.
+
 ### View counts
 
-The website, the scorer, the simulator and the scouter count their own views, using JavaScript only and no server of our own.
+The website, the blog, the scorer, the simulator, the scouter and How To count their own views, using JavaScript only and no server of our own.
 
 - **What's counted:** opening a page adds one to anonymous counters:
   - total views;
@@ -134,7 +209,7 @@ The website, the scorer, the simulator and the scouter count their own views, us
   - device type (phone, tablet or computer);
   - unique visitors, the first time a browser visits.
 - **How:** each browser tab counts once. The counters live on the same three free public relay servers the scorer uses for linking. No names, emails, match data, cookies or location are sent. The counts are approximate: two visits in the same second can count as one.
-- **Privacy:** the website has a full privacy policy at [`privacy.html`](https://g-force-website.omotecgforce.workers.dev/privacy) and terms at [`terms.html`](https://g-force-website.omotecgforce.workers.dev/terms), linked at the bottom of every page. It covers view counts, what's stored in your browser, the contact form, device linking and the outside services the site loads (GitHub Pages, Google Fonts, YouTube, Instagram, jsDelivr). The scorer's own Privacy Policy, under About Us, explains it under "Visit counts".
+- **Privacy:** the website has a full privacy policy at [`privacy.html`](https://g-force-website.omotecgforce.workers.dev/privacy) and terms at [`terms.html`](https://g-force-website.omotecgforce.workers.dev/terms), linked at the bottom of every page. It covers view counts, what's stored in your browser, the contact form, device linking, scouting rooms, the global leaderboard and the outside services the site loads (Cloudflare, FTCScout, Google Fonts, YouTube, Instagram, jsDelivr). The scorer's own Privacy Policy, under About Us, explains it under "Visit counts".
 - **Online now:** while a page stays open it sends a small "still here" signal every 20 seconds (device type and whether the tab is in view only). It stops when the page closes.
 - **Hours used:** each page also adds up the seconds it was open and in view, and adds them to a shared total about once a minute (and when you leave).
 
@@ -143,20 +218,30 @@ The website, the scorer, the simulator and the scouter count their own views, us
 
 ## The simulator
 
-Practise FTC driving, autos and matches on a real-size 3D field, right in your browser. Nothing to install, no account, and nothing gets uploaded.
+Practise FTC driving, autos and matches on a real-size 3D field, right in your browser. Nothing to install and no account. Your work stays in your browser, unless you choose to send a score to the global leaderboard.
 
-**▶ Play now:** https://gforce2020.github.io/G-Force_Website/simulator/
+**▶ Play now:** https://g-force-website.omotecgforce.workers.dev/simulator/
+
+| [![Free drive on the BIOBUZZ field](assets/readme/sim-drive.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=drive) | [![Run my code: paste your auto and see its paths](assets/readme/sim-code.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=code) |
+|:---:|:---:|
+| Free drive on the BIOBUZZ field | Run my code: paste your auto and see its paths |
+
+| [![The main menu](assets/readme/sim-menu.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/) | [![The DECODE field](assets/readme/sim-decode.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/decode?mode=drive) |
+|:---:|:---:|
+| The main menu | The DECODE field |
+
+Pick a season:
 
 | | | | |
 |:---:|:---:|:---:|:---:|
-| [![BIOBUZZ](simulator/assets/previews/biobuzz.jpg)](https://gforce2020.github.io/G-Force_Website/simulator/seasons/biobuzz.html) | [![DECODE](simulator/assets/previews/decode.jpg)](https://gforce2020.github.io/G-Force_Website/simulator/seasons/decode.html) | [![INTO THE DEEP](simulator/assets/previews/into-the-deep.jpg)](https://gforce2020.github.io/G-Force_Website/simulator/seasons/into-the-deep.html) | [![CENTERSTAGE](simulator/assets/previews/centerstage.jpg)](https://gforce2020.github.io/G-Force_Website/simulator/seasons/centerstage.html) |
-| **[BIOBUZZ](https://gforce2020.github.io/G-Force_Website/simulator/seasons/biobuzz.html)** · 2026–27 | **[DECODE](https://gforce2020.github.io/G-Force_Website/simulator/seasons/decode.html)** · 2025–26 | **[INTO THE DEEP](https://gforce2020.github.io/G-Force_Website/simulator/seasons/into-the-deep.html)** · 2024–25 | **[CENTERSTAGE](https://gforce2020.github.io/G-Force_Website/simulator/seasons/centerstage.html)** · 2023–24 |
+| [![BIOBUZZ](simulator/assets/previews/biobuzz.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz.html) | [![DECODE](simulator/assets/previews/decode.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/decode.html) | [![INTO THE DEEP](simulator/assets/previews/into-the-deep.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/into-the-deep.html) | [![CENTERSTAGE](simulator/assets/previews/centerstage.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/centerstage.html) |
+| **[BIOBUZZ](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz.html)** · 2026–27 | **[DECODE](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/decode.html)** · 2025–26 | **[INTO THE DEEP](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/into-the-deep.html)** · 2024–25 | **[CENTERSTAGE](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/centerstage.html)** · 2023–24 |
 
-> It's an **unofficial practice tool**, not a *FIRST* product. Scores are practice estimates for one robot, with no opponents and no fouls.
+> It's an **unofficial practice tool**, not a *FIRST* product. Scores are practice estimates, and fouls are not counted.
 
 ### Quick start
 
-1. Open the [simulator](https://gforce2020.github.io/G-Force_Website/simulator/) in **Chrome or Edge**.
+1. Open the [simulator](https://g-force-website.omotecgforce.workers.dev/simulator/) in **Chrome or Edge**.
 2. Pick a season, then **Drive robot** for free practice or **Play** for a full match.
 3. Drive with `W` `A` `S` `D`, turn with `Q` / `E`, intake with `F` and score with `G`. A controller or touch screen works too.
 
@@ -219,6 +304,14 @@ There are five: **top-down**, **third-person**, **follow**, **free** and **cinem
 #### 🏁 Play a match
 A countdown, then **30 s AUTO**, an **8 s transition** and **2:00 TELEOP**, with each season's own scoring and end-game cues. The results screen shows a points breakdown and a practice ranking-point check.
 
+**Practice match** puts other robots on the field, a partner and two opponents, and can start at any part of the match. They drive and get in the way, but don't score, except a partner running its own code. It isn't saved or ranked.
+
+#### 💻 Run my code
+- Paste your auto, or add its files. It reads **Pedro Pathing**, **Road Runner** and Pedro Visualizer `.pp` files, then draws the paths and drives them.
+- It shoots, runs the intake and waits where your code says so. If it guesses wrong, add simple comments such as `// shoot`, `// intake on` or `// wait 1.5`.
+- **Alliance partner:** a second robot can run its own auto code next to yours.
+- Lifts, other servos and sensors in the code are not run. A path that works here still needs testing on a real robot.
+
 #### 🎯 Challenges (every season)
 - **Checkpoint sprint**
 - **60 s scoring blitz**
@@ -239,6 +332,7 @@ On every season page and in the main menu.
 - **Size and drive:** width, length and height (also used as the collision footprint), mecanum or tank, wheel diameter, top speed, turn speed, acceleration and weight.
 - **Mechanisms:** intake (with a capacity), outtake, arm, lift, claw and a deployable custom attachment. Each is drawn on the 3D robot and works from the keyboard, controller and touch.
 - **Saved robots:** keep several robots, shared by every season, and export or import them as JSON. The default robot is read-only, so duplicate it to edit.
+- **Ready-made robots:** Dart (fast mecanum scorer), Anvil (tank-drive defender), Swivel (turret shooter), Reach (slides, arm and claw) and Twin (dual intake, front and back).
 - **Season limits** are shown as warnings:
   - the 18 × 18 × 18 in starting size;
   - each season's possession limit from its manual. Official pieces keep that limit; the intake capacity applies to custom objects.
@@ -305,7 +399,7 @@ On every season page and in the main menu.
 - **WebM video:** records the run with branding and the season title. If the browser can't record, it says so.
 
 #### 🏆 Leaderboard and progress
-Saved in this browser's `localStorage` (prefix `gforce-sim:`). Nothing is uploaded.
+Your progress and the local leaderboard are saved in this browser's `localStorage` (prefix `gforce-sim:`). After a run you can choose to send it to the **global leaderboard**. That goes through the three public relay servers and anyone can read it, so use a nickname. **Remove my scores** takes yours off.
 
 #### 🛠️ Settings
 Graphics quality, shadows, performance mode, sensitivity, top speed, default camera, sound, fullscreen, and keyboard and controller mapping. Sounds are made with WebAudio; they aren't the official FTC sounds. Drivetrain and robot size live in Robot setup.
@@ -318,22 +412,22 @@ Everything on a season page is a tab or dialog of the same page: the field, buil
 
 | Page | What it is |
 |---|---|
-| [`index.html`](https://gforce2020.github.io/G-Force_Website/simulator/) | Intro and main menu: Play, Season select, Drive robot, Draw a path, Challenges, Build a field, Robot setup, Leaderboard, Settings |
-| [`seasons/biobuzz.html`](https://gforce2020.github.io/G-Force_Website/simulator/seasons/biobuzz.html) | BIOBUZZ (2026–27) |
-| [`seasons/decode.html`](https://gforce2020.github.io/G-Force_Website/simulator/seasons/decode.html) | DECODE (2025–26) |
-| [`seasons/into-the-deep.html`](https://gforce2020.github.io/G-Force_Website/simulator/seasons/into-the-deep.html) | INTO THE DEEP (2024–25) |
-| [`seasons/centerstage.html`](https://gforce2020.github.io/G-Force_Website/simulator/seasons/centerstage.html) | CENTERSTAGE (2023–24) |
+| [`index.html`](https://g-force-website.omotecgforce.workers.dev/simulator/) | Intro and main menu: Play, Season select, Drive robot, Draw a path, Challenges, Build a field, Robot setup, Leaderboard, Settings |
+| [`seasons/biobuzz.html`](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz.html) | BIOBUZZ (2026–27) |
+| [`seasons/decode.html`](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/decode.html) | DECODE (2025–26) |
+| [`seasons/into-the-deep.html`](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/into-the-deep.html) | INTO THE DEEP (2024–25) |
+| [`seasons/centerstage.html`](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/centerstage.html) | CENTERSTAGE (2023–24) |
 
 Add these to a season page's address to jump straight into something:
 
 | Option | Values |
 |---|---|
-| `?mode=` | `drive`, `path`, `match`, `challenge`, `build` |
+| `?mode=` | `drive`, `code`, `path`, `match`, `challenge`, `build` |
 | `&alliance=` | `red`, `blue` |
 | `&challenge=` | `sprint`, `blitz`, `auto`, `park` |
 | `&field=` | `official` (default), a saved field's id, `new-official` (a new editable copy) or `new-blank` (a new blank field) |
 
-For example, [`decode.html?mode=match&alliance=blue`](https://gforce2020.github.io/G-Force_Website/simulator/seasons/decode.html?mode=match&alliance=blue) opens a DECODE match on the blue alliance.
+For example, [`decode.html?mode=match&alliance=blue`](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/decode.html?mode=match&alliance=blue) opens a DECODE match on the blue alliance.
 
 ---
 
@@ -366,7 +460,7 @@ Field layouts and scoring come from the official manuals. Each season page links
   - they don't push the season's own game pieces.
 - **Custom (copy) fields:** official structures can't be moved or deleted one by one; your objects are added on top. Use a Blank field for a fully custom layout.
 - **Controllers:** tested with simulated Gamepad API devices (Xbox, DualSense, DualShock and generic IDs) in Chromium, not real hardware. Real pads can report different axis or button numbers; use the test screen and remapping to fix that.
-- **Scoring** covers one robot. Fouls, opponents and the alliance partner aren't simulated.
+- **Scoring:** fouls aren't simulated. In a practice match the other robots drive but don't score, except a partner running its own code.
 - **Start positions** are practice positions chosen for the simulator.
 - **Precision park:** where the park zone is narrower than the robot (the BIOBUZZ loading zone and the INTO THE DEEP observation zone), the challenge needs at least half the robot inside.
 
@@ -374,7 +468,7 @@ Field layouts and scoring come from the official manuals. Each season page links
 
 | Season | Approximations |
 |---|---|
-| **BIOBUZZ** | The number of elements that tips a HIVE (6) is a simulator assumption, because the manual describes a physical tip. The manual defines no launch zone, so launches count within 80 in of your HIVE while facing it. HIVE geometry is simplified. |
+| **BIOBUZZ** | The number of elements that tips a HIVE (6) is a simulator assumption, because the manual describes a physical tip. The manual defines no launch zone, so launches count from your own half of the field, within 80 in of your HIVE and from the side its raised CELL opens to. HIVE geometry is simplified. |
 | **DECODE** | GOAL, RAMP, GATE, BASE and SPIKE MARK positions were measured from the reference drawing. The GOAL is a corner prism. Any launch from a LAUNCH ZONE while facing your GOAL counts as entering it. |
 | **INTO THE DEEP** | Basket mounting, the observation zone outline and the outriggers were placed from drawings. Submersible samples are scattered randomly. ASCENT is an animation. Clipping a specimen is done by a "human player" in the observation zone. |
 | **CENTERSTAGE** | Measured from the Appendix B/C drawings ("for reference only"). Backdrop slots are simple rows of 6 and 7. The drone always flies 100 in straight ahead. Mosaics and the Team Prop aren't detected. |
@@ -412,9 +506,12 @@ All paths below are inside the `simulator/` folder.
 ## Files
 
 ```
-index.html          the whole website in one file (styles, scripts, pictures and blog are inside it)
+index.html          the whole website in one file (styles, scripts and blog articles are inside it)
 assets/img/team/    team member photos (see "Team photos" below)
-assets/img/         the scorer's logo, plus older copies of website pictures
+assets/img/         the website's pictures and the scorer's logo
+assets/readme/      the pictures in this README
+blog/rules.js, blog/finder.js   the rules page: all the rules, and the search
+howto/              the How To hub (content/ has the guides, one .md file per category)
 privacy.html, terms.html   privacy policy, and terms and conditions
 sitemap.xml, robots.txt    help search engines find the pages
 scorer.html         BIOBUZZ scorer: page layout, styles and the GF tab icon
@@ -445,22 +542,23 @@ simulator/          the FTC simulator
   js/custom/layer.js         custom objects in the simulation (physics, pick-up, goals, zones, triggers, mechanisms)
   js/custom/builder.js       the 3D field editor and its panel
   js/custom/fields.js        saved fields, scenarios, drafts, templates, JSON import/export
-css/  js/  blog/    older split-up copies of the website; index.html no longer uses them
 README.md           you're reading it (website and simulator)
 ```
 
 ## Updating things
 
 - **Uploading:** on GitHub use **Add file → Upload files** and drag in the files themselves. Don't open a big file and paste its code into GitHub's editor: a long file can get cut off partway, and then the page stops working. After you commit, wait a minute and press `Ctrl + F5`.
-- **Website:** everything is inside `index.html`, so changing the site means replacing that one file. Editing `css/`, `js/` or `blog/posts.js` does nothing anymore.
+- **Website:** everything is inside `index.html`, so changing the site means replacing that one file. The only exception is the rules page, which lives in `blog/rules.js` and `blog/finder.js`. Editing `blog/posts.js` does nothing.
 - **Team photos:** upload one photo per member to `assets/img/team/`, named after them in lowercase with a dash for a space. For example `neev.png`, `arnav-n.png`, `arhaan-s.png`. `.jpg` also works.
   - **Best look:** a PNG with the background removed (for example with remove.bg), so the person shows on their own without a box behind them.
   - **No re-upload needed:** you don't have to upload `index.html` again; each card picks up its photo by itself. Until a photo is there, the card shows a dotted outline.
 - **New blog article:** the articles are built into `index.html`. Write the new article (title, date, category and text) and have `index.html` rebuilt with it. Always compare a new manual with the version just before it (TU14 against TU13), pictures included. Never change an old article's published date; mark it as updated when you correct one. When a new manual or Team Update comes out, add it to the version history and mark the old one "Previous".
+- **How To:** open the category's file in `howto/content/` and copy an existing block that starts with `=== `.
+- **README pictures:** replace the file in `assets/readme/` with the same name.
 - **Scorer:** upload `scorer.html`, `scorer.js` and `gf-link.js` together into the main folder, so they always match.
 - **New season in the simulator:** see [Adding a future season to the simulator](#adding-a-future-season-to-the-simulator).
 - **Scores and rules:** always check the latest official game manual. The scorer and simulator are only as right as the manual version they were built from.
 
 ---
 
-*FIRST*® and *FIRST*® Tech Challenge are trademarks of *FIRST*. This site and the simulator are made by G-Force #19013 and aren't official *FIRST* products.
+*FIRST*® and *FIRST*® Tech Challenge are trademarks of *FIRST*. This site and the simulator are made by G-Force #19013 and aren't official *FIRST* products. See our [privacy policy](https://g-force-website.omotecgforce.workers.dev/privacy) and [terms and conditions](https://g-force-website.omotecgforce.workers.dev/terms).
