@@ -9,80 +9,55 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Orbitron:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/sim.css">
+<link rel="stylesheet" href="css/sim.css?v=3">
 </head>
 <body class="menu-page">
 <div class="arena" id="arena" aria-hidden="true"></div>
+
+<!-- the title: shown while the arena loads -->
+<div class="ttl" id="title" hidden>
+  <div class="ttl-in">
+    <p class="ttl-by"><img src="assets/gforce-logo.png" alt=""> G-FORCE 19013</p>
+    <h1 id="ttlWord" aria-label="BIOBUZZ"></h1>
+    <p class="ttl-sub">FTC SIMULATOR 3D</p>
+    <div class="ttl-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i><svg viewBox="0 0 60 34" aria-hidden="true"><path d="M8 22h44l-4-9H14z" fill="#f4f4ee"/><path d="M27 13a9 9 0 0 1 16-6l-4 3a4 4 0 0 0-7 3z" fill="#d4ff1a"/><rect x="6" y="20" width="48" height="7" rx="2" fill="#e02424"/><circle cx="15" cy="28" r="5" fill="#141413" stroke="#f4f4ee" stroke-width="2"/><circle cx="45" cy="28" r="5" fill="#141413" stroke="#f4f4ee" stroke-width="2"/></svg></div>
+    <p class="ttl-tip"><b id="ttlPct">0%</b> <span id="ttlTip"></span></p>
+    <button type="button" class="ttl-go" id="ttlGo" hidden>Enter the game →</button>
+  </div>
+  <p class="ttl-foot">An unofficial practice tool made by FTC team G-Force 19013. Not a FIRST product.</p>
+</div>
+
+<!-- the short film: plays first, then the title screen loads -->
 <div class="intro" id="intro" hidden>
   <div class="intro-card" aria-hidden="true"></div>
   <div class="intro-inner">
     <img src="assets/gforce-logo.png" alt="G-Force logo">
-    <h1>G-FORCE <em>19013</em></h1>
-    <p>FTC Simulator</p>
-    <button class="primary" id="introGo">Press any button</button>
   </div>
   <span class="intro-skip">Press any button to skip</span>
 </div>
 
 <div class="menu-wrap">
-  <header class="menu-head">
-    <img src="assets/gforce-logo.png" alt="G-Force logo">
-    <div>
-      <h1>G-FORCE <em>19013</em></h1>
-      <p>FTC Simulator</p>
-    </div>
-  </header>
-
+  <div class="mm-top"><span class="mm-brand"><img src="assets/gforce-logo.png" alt=""> G-FORCE 19013</span><span class="mm-tools"><button type="button" id="full">Fullscreen</button><a class="btn" href="../index.html#sim">Back to site</a></span></div>
   <main class="menu-main">
-    <p class="m-label">Season</p>
-    <div class="m-seasons" id="seasons" role="group" aria-label="Season"></div>
-
     <div id="home">
-      <nav class="m-big" aria-label="Main menu">
-        <a class="btn" data-go="drive"><b>Drive</b><span>Free practice, no clock</span></a>
-        <a class="btn" href="?pane=practise" data-pane="practise"><b>Practise your bot</b><span>Pick your robot and a drill</span></a>
-        <a class="btn" data-go="match"><b>Play a match</b><span>Auto, then teleop, with scoring</span></a>
-        <a class="btn" data-go="practice"><b>Practice match</b><span>Other robots on the field, start at any part</span></a>
-        <a class="btn code" data-go="code"><b>Run my code</b><span>Pedro Pathing or Road Runner</span></a>
-      </nav>
-      <div class="m-quick">
-        <button data-pane="robot">Robot</button>
-        <button data-pane="board">Leaderboard</button>
-        <button data-pane="settings">Settings</button>
+      <h1 class="mm-title">Main menu</h1>
+      <nav class="mm-list" id="mmList" aria-label="Main menu"></nav>
+      <p class="mm-desc" id="mmDesc" aria-live="polite"></p>
+      <div class="mm-low">
+        <p class="mm-keys"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>Enter</kbd> choose <kbd>Esc</kbd> back <a href="privacy.html">Privacy &amp; credits</a></p>
       </div>
-      <details class="tuck m-more" id="more"><summary>More</summary>
-        <div class="m-grid">
-          <a class="btn" data-go="path">Draw a path</a>
-          <button data-pane="challenges">Challenges</button>
-          <button data-pane="build">Build a field</button>
-          <button id="replayIntro">Watch the intro</button>
-        </div>
-      </details>
-      <details class="tuck" id="controls"><summary>Controls</summary>
-        <table class="bd">
-          <tr><th>Keyboard</th><td>WASD / arrows drive · Q/E turn · F intake on / off · Z auto intake · G score or shoot · Space stop · C camera · Esc menu</td></tr>
-          <tr><th>Phone</th><td>Joysticks and buttons on the screen</td></tr>
-          <tr><th>Gamepad</th><td>Left stick move · right stick turn · A interact · Y camera · Start menu</td></tr>
-          <tr><th>More keys</th><td>Shift boost · R reset · H second score · X interact · M use mechanism · N next mechanism · U/J lift · I/K arm · V claw · T attachment · B emergency stop</td></tr>
-          <tr><th>More gamepad</th><td>RT faster · LT slow / reverse · B back · X mechanism · LB previous mechanism · RB boost · D-pad mechanism up/down</td></tr>
-        </table>
-        <button type="button" class="btn" data-pane="controls">Change controls (keys, controller, turning, intake, turret)</button>
-      </details>
     </div>
     <section class="menu-pane" id="pane" aria-live="polite" hidden></section>
   </main>
-
-  <footer class="foot">
-    Made by FTC team G-Force #19013. This is an unofficial practice tool, not a FIRST product: field layouts follow the official game manuals, and anything measured from drawings or simplified is listed under “Sources and what is approximated” on each season page.
-    Paths, settings and the local leaderboard are saved only in this browser. The global leaderboard gets only the runs you choose to send.
-    <a href="../index.html">Back to the G-Force website</a> · <a href="privacy.html">Privacy, terms &amp; credits</a>
-  </footer>
 </div>
 
 <noscript><p style="padding:20px">The simulator needs JavaScript enabled.</p></noscript>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <script src="../gf-link.js"></script>
 <script>try { GFViews.hit('sim'); } catch (e) {}</script>
-<script type="module" src="js/menu.js"></script>
+<script type="module">
+import { phoneGate } from './js/phone.js';
+if (!phoneGate()) import('./js/menu.js?v=3');
+</script>
 </body>
 </html>

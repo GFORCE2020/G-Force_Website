@@ -146,6 +146,7 @@ export class Match {
     this.period = kind === 'free' ? 'PRACTICE' : 'READY';
     this.t = 0;                // time inside the current period
     this.log = [];             // {period, label, pts}
+    this.opp = [];             // the same for the other alliance (versus matches only)
     this.running = kind === 'free';
     this.flags = {};
     this.countdown = 0;
@@ -154,11 +155,13 @@ export class Match {
   }
 
   get total() { return this.log.reduce((a, e) => a + e.pts, 0); }
+  get oppTotal() { return this.opp.reduce((a, e) => a + e.pts, 0); }
   byPeriod(p) { return this.log.filter(e => e.period === p).reduce((a, e) => a + e.pts, 0); }
 
-  add(label, pts, period = this.scorePeriod) {
+  // side: set by rules that score both alliances; this.side is the alliance of the player
+  add(label, pts, period = this.scorePeriod, side) {
     if (!pts) return;
-    this.log.push({ period, label, pts });
+    (side && this.side && side !== this.side ? this.opp : this.log).push({ period, label, pts });
   }
 
   get scorePeriod() { return this.period === 'AUTO' ? 'AUTO' : this.period === 'PRACTICE' ? 'PRACTICE' : 'TELEOP'; }

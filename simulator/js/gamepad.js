@@ -209,7 +209,7 @@ export class GamepadManager {
       }
     }
     if (a && !p.a) { const f = document.activeElement; if (f && f !== document.body) { if (f.type === 'checkbox') { f.checked = !f.checked; f.dispatchEvent(new Event('change', { bubbles: true })); f.dispatchEvent(new Event('input', { bubbles: true })); } else f.click(); } }
-    if (b && !p.b) { const x = [...document.querySelectorAll('.modal-back')].pop()?.querySelector('.x'); if (x) x.click(); }
+    if (b && !p.b) { const x = [...document.querySelectorAll('.modal-back')].pop()?.querySelector('.x'); if (x) x.click(); else document.querySelector('.menu-page #pane:not([hidden]) [data-back]')?.click(); }
     this.menuPrev = { up, down, left, right, a, b };
   }
 }

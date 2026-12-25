@@ -1,5 +1,5 @@
 // BIOBUZZ (2026–27) — field, staging and scoring.
-// Source: 2026–2027 FIRST Tech Challenge BIOBUZZ Competition Manual (Team Update 13),
+// Source: 2026–2027 FIRST Tech Challenge BIOBUZZ Competition Manual (checked against version TU15),
 // sections 9 (ARENA) and 10 (Game Details), including Figure 9-2 and Figure 10-2.
 import * as THREE from 'three';
 import { COLORS } from '../scene.js';
@@ -71,7 +71,7 @@ export default {
     'Start positions are practice positions that follow G304 (own side, touching the wall, outside the LOADING ZONE).',
   ],
   notSimulated: [
-    'Fouls (e.g. NECTAR into a FLOWER before 1:00), opponent robots and your alliance partner.',
+    'Fouls (e.g. NECTAR into a FLOWER before 1:00). Opponents and a partner that score are only in Quick match, Online, Career and Tournament.',
     'Real ball physics in the HIVE and FLOWERS; FLOWER contents stack in the order you score them.',
   ],
   controls: [
@@ -129,7 +129,7 @@ export default {
   createRules(ctx) {
     const { kit, pieces, match } = ctx;
     const st = {};
-    const own = () => ctx.alliance;
+    const own = r => (r && r.side) || ctx.alliance; // robots in a versus match carry their own side
     const ball = (type, x, z, y) => pieces.add({
       kind: 'ball' + (type === 'pollen' ? POLLEN : NECTAR),
       color: type === 'pollen' ? 0xffd21a : COLORS[type.split('-')[1]],
@@ -191,7 +191,7 @@ export default {
       hv.spillIdx = spillIdx;                 // that CELL empties when the HIVE passes the middle
       st.tips[a]++;
       st.nectarUnlocked[a]++;
-      ctx.pop(`HIVE TIP +20`);
+      ctx.pop(a === ctx.alliance ? 'HIVE TIP +20' : `${a} HIVE TIP`);
       ctx.sfx.unlock();
     }
 
@@ -225,11 +225,12 @@ export default {
     // From the tipped-down side the shot would hit the back of the CELL.
     const inFront = (robot, idx, mz) => (robot.z - mz) * (idx ? 1 : -1) > 0;
     function hiveAim(robot) {
-      const a = own(), hv = hives[a], name = a.toUpperCase() + ' HIVE';
+      const a = own(robot), hv = hives[a], name = a.toUpperCase() + ' HIVE';
       const [mx, my, mz] = cellMouth(a, hv.up), d = dist(robot, mx, mz), end = hv.up ? 'audience' : 'rear';
       if (!ownHalf(robot, a)) return { state: 'zone', text: `Go to your own half (${a === 'red' ? 'left' : 'right'} of the centre line)` };
       if (!inFront(robot, hv.up, mz)) return { state: 'zone', text: `Go to the ${end} side: the raised CELL opens there` };
-      if (d > 80) return { state: 'zone', text: `Get within 80 in of the ${name} (${Math.round(d)} in now)` };
+      const range = robot.perk ? robot.perk.range : 80;
+      if (d > range) return { state: 'zone', text: `Get within ${range} in of the ${name} (${Math.round(d)} in now)` };
       const from = [robot.x, 16, robot.z], to = [mx, my, mz];
       const arc = t => [0, 1, 2].map(i => from[i] + (to[i] - from[i]) * t + (i === 1 ? Math.sin(Math.PI * t) * 22 : 0));
       const e = angleTo(robot, mx, mz);
@@ -247,6 +248,30 @@ export default {
       return null;
     }
     const ownHalf = (robot, a) => (a === 'red' ? robot.x < 0 : robot.x > 0);
+    // points a robot gets at the end of a period
+    function endRobot(robot, period) {
+      const a = own(robot), park = ctx.fractionIn(robot, kit.zones['load' + a]) > 0, from = robot.startAt;
+      if (period === 'AUTO') {
+        const touchingWall = robot.poly().some(([x, z]) => Math.abs(x) > H - 0.6 || Math.abs(z) > H - 0.6);
+        if (!touchingWall && from && Math.hypot(robot.x - from.x, robot.z - from.z) > 3) match.add('LEAVE', 3, 'AUTO', a);
+        if (park) match.add('PARK: LOADING ZONE', 5, 'AUTO', a);
+      } else if (park) match.add('PARK: LOADING ZONE', 5, 'TELEOP', a);
+    }
+    // points an alliance gets for what is left on the field at the end
+    function endField(a) {
+      const inCell = hives[a].contents[hives[a].up].length;
+      if (inCell) match.add(`Elements left in upward CELL (${inCell})`, inCell * 2, 'TELEOP', a);
+      st.flowers.forEach((all, i) => {
+        const list = scoringInFlower(all);
+        const nect = list.filter(p => p.type.startsWith('nectar'));
+        if (!nect.length) return;
+        const top = nect[nect.length - 1], bottom = nect[0];
+        if (top.type === 'nectar-' + a) match.add(`FLOWER ${FLOWERS[i].id}: owned, ${list.length} elements`, list.length * 2, 'TELEOP', a);
+        if (bottom.type === 'nectar-' + a) match.add(`FLOWER ${FLOWERS[i].id}: bottom NECTAR bonus`, 5, 'TELEOP', a);
+      });
+      const g = pieces.free().filter(p => pieceTouchesZone(p, kit.zones['garden' + a])).length;
+      if (g) match.add(`GARDEN (${g})`, g, 'TELEOP', a);
+    }
 
     return {
       setup() {
@@ -267,7 +292,7 @@ export default {
         }
       },
 
-      preload(robot, partner) { for (let k = 0; k < 4; k++) holdPiece(robot, ball('pollen', robot.x, robot.z)); if (!partner) st.start = { x: robot.x, z: robot.z }; },
+      preload(robot, partner) { for (let k = 0; k < 4; k++) holdPiece(robot, ball('pollen', robot.x, robot.z)); robot.startAt = { x: robot.x, z: robot.z }; },
 
       tick(dt) {
         for (const a of ['red', 'blue']) {
@@ -291,10 +316,11 @@ export default {
       },
 
       // where a turret would point (used by Run my code)
-      aimPoint() { const a = own(), [x, , z] = cellMouth(a, hives[a].up); return [x, z]; },
+      aimPoint(robot) { const a = own(robot), [x, , z] = cellMouth(a, hives[a].up); return [x, z]; },
 
       intake(robot) {
-        if (robot.held.length >= 4) return 'The robot already holds 4 elements.';
+        const cap = robot.perk ? robot.perk.cap : 4;
+        if (robot.held.length >= cap) return `The robot already holds ${cap} elements.`;
         const p = piecesInReach(robot, pieces)[0];
         if (p) { holdPiece(robot, p); return null; }
         // retrieval opening at the bottom of a FLOWER
@@ -308,7 +334,7 @@ export default {
           list.forEach((r, k) => { r.y = 1.4 + k * 2.8; pieces.sync(r); r.mesh.position.y = r.y; });
           return null;
         }
-        const a = own();
+        const a = own(robot);
         if (ctx.fractionIn(robot, kit.zones['load' + a]) > 0) {
           const late = match.kind !== 'match' || match.teleopLeft <= 60;
           if (st.nectarPool[a] <= 0) return 'No NECTAR left in your ALLIANCE AREA.';
@@ -322,7 +348,7 @@ export default {
       },
 
       score(robot, alt) {
-        const a = own();
+        const a = own(robot);
         if (!robot.held.length) return 'Not holding POLLEN or NECTAR.';
         // the HIVE comes first when it is lined up; Drop (H) always means the FLOWER you are facing
         const fi = flowerAt(robot), s = hiveAim(robot);
@@ -336,43 +362,21 @@ export default {
         const period = match.scorePeriod;
         const cellIdx = hv.up;
         pieces.flyTo(p, [mx, my, mz], { dur: 0.5 + dist(robot, mx, mz) / 250, arc: 22, done: () => {
-          if (hv.up !== cellIdx || hv.swing > 0) { bounce(a, p); ctx.pop('Bounced off the moving HIVE'); return; }
+          if (hv.up !== cellIdx || hv.swing > 0) { bounce(a, p); if (a === ctx.alliance) ctx.pop('Bounced off the moving HIVE'); return; }
           p.locked = true;
           hv.contents[cellIdx].push(p); layoutCell(a, cellIdx);
-          if (hv.up === cellIdx && hv.contents[cellIdx].length >= TIP_AT) { tip(a); match.add('HIVE TIP', 20, period); }
+          if (hv.up === cellIdx && hv.contents[cellIdx].length >= TIP_AT) { tip(a); match.add('HIVE TIP', 20, period, a); }
         } });
         return null;
       },
 
-      periodEnd(period, robot) {
-        const a = own();
-        const park = ctx.fractionIn(robot, kit.zones['load' + a]) > 0;
-        if (period === 'AUTO') {
-          const touchingWall = robot.poly().some(([x, z]) => Math.abs(x) > H - 0.6 || Math.abs(z) > H - 0.6);
-          const moved = st.start && Math.hypot(robot.x - st.start.x, robot.z - st.start.z) > 3;
-          if (!touchingWall && moved) match.add('LEAVE', 3, 'AUTO');
-          if (park) match.add('PARK: LOADING ZONE', 5, 'AUTO');
-        } else {
-          if (park) match.add('PARK: LOADING ZONE', 5, 'TELEOP');
-          const hv = hives[a];
-          const inCell = hv.contents[hv.up].length;
-          if (inCell) match.add(`Elements left in upward CELL (${inCell})`, inCell * 2, 'TELEOP');
-          st.flowers.forEach((all, i) => {
-            const list = scoringInFlower(all);
-            const nect = list.filter(p => p.type.startsWith('nectar'));
-            if (!nect.length) return;
-            const top = nect[nect.length - 1], bottom = nect[0];
-            if (top.type === 'nectar-' + a) match.add(`FLOWER ${FLOWERS[i].id}: owned, ${list.length} elements`, list.length * 2, 'TELEOP');
-            if (bottom.type === 'nectar-' + a) match.add(`FLOWER ${FLOWERS[i].id}: bottom NECTAR bonus`, 5, 'TELEOP');
-          });
-          const g = pieces.free().filter(p => pieceTouchesZone(p, kit.zones['garden' + a])).length;
-          if (g) match.add(`GARDEN (${g})`, g, 'TELEOP');
-        }
-      },
+      periodEnd(period, robot) { endRobot(robot, period); if (period !== 'AUTO') endField(own(robot), period); },
+      // versus matches: every robot, then each alliance's part of the field
+      versusEnd(period, robots) { robots.forEach(r => endRobot(r, period)); if (period !== 'AUTO') ['red', 'blue'].forEach(a => endField(a, period)); },
 
-      rankingPoints() {
-        const swarm = match.log.filter(e => /LEAVE|PARK/.test(e.label)).reduce((s, e) => s + e.pts, 0);
-        const t = st.tips[own()];
+      rankingPoints(side) {
+        const swarm = (side && side !== ctx.alliance ? match.opp : match.log).filter(e => /LEAVE|PARK/.test(e.label)).reduce((s, e) => s + e.pts, 0);
+        const t = st.tips[side || own()];
         return [
           { name: 'SWARM RP', got: swarm >= 16, detail: `LEAVE + PARK ${swarm} / 16` },
           { name: 'POLLINATOR 1 RP', got: t >= 4, detail: `HIVE TIPS ${t} / 4` },
@@ -380,10 +384,28 @@ export default {
         ];
       },
 
+      // for AI robots: what is where (positions are where the robot should go)
+      scout(a) {
+        return {
+          mouth: hives[a].up, flowers: FLOWERS.map((f, i) => ({ x: f.x, z: f.z, i, pollen: st.flowers[i].filter(p => p.type === 'pollen').length, top: (st.flowers[i].filter(p => p.type.startsWith('nectar')).pop() || {}).type })),
+          load: a === 'red' ? [-H + 9, -35] : [H - 9, 35], nectar: st.nectarPool[a], given: st.nectarUnlocked[a],
+          garden: p => pieceTouchesZone(p, kit.zones['garden' + a]),
+        };
+      },
+      // the parts of the game an online guest or a replay needs (live.js)
+      netState() { return ['red', 'blue'].flatMap(a => [hives[a].up, Math.round(hives[a].angle * 1000), Math.round(hives[a].swing * 100), hives[a].contents[hives[a].up].length, st.tips[a], st.nectarPool[a]]); },
+      netApply(n) {
+        ['red', 'blue'].forEach((a, i) => {
+          const hv = hives[a], v = n.slice(i * 6, i * 6 + 6); if (!hv) return;
+          hv.up = v[0] ? 1 : 0; hv.angle = v[1] / 1000; hv.swing = v[2] / 100; hv.shown = v[3]; st.tips[a] = v[4]; st.nectarPool[a] = v[5]; hv.group.rotation.x = hv.angle;
+        });
+      },
+      netPiece: t => ball(t === 'r' ? 'nectar-red' : t === 'b' ? 'nectar-blue' : 'pollen', 0, 0),
+
       hud() {
         const a = own(), hv = hives[a];
         return [
-          `HIVE: ${hv.contents[hv.up].length}/${TIP_AT} in upward CELL · TIPS ${st.tips[a]}`,
+          `HIVE: ${hv.shown ?? hv.contents[hv.up].length}/${TIP_AT} in upward CELL · TIPS ${st.tips[a]}`,
           `Held ${ctx.robot.held.length}/4 · NECTAR in ALLIANCE AREA ${st.nectarPool[a]}`,
         ];
       },

@@ -7,7 +7,7 @@ import { el, esc, modal, toast } from './ui.js';
 export const DEFAULT_ROBOT = {
   id: 'default',
   name: 'Practice robot (default)',
-  color: '#d4ff1a',
+  color: '#35d07f',
   width: 17.5, length: 17.5, height: 14.5,      // in
   drivetrain: 'mecanum',
   wheelDiameter: 4.1,                           // in (~104 mm)
@@ -23,14 +23,18 @@ export const DEFAULT_ROBOT = {
   lift: { on: false, maxHeight: 30, speed: 24 },
   claw: { on: false },
   attachment: { on: false, width: 12, length: 3, height: 3, reach: 6, color: '#ffffff' },
-  style: 'classic',                             // how the robot is drawn: classic, dart, anvil, swivel, reach, twin
+  style: 'classic',                             // gforce = white plates like our 19013; all others get plates in their own colour
 };
 
 /* Built-in robots to pick from. They are made up for this simulator: not models of any team's robot,
    and the numbers are simulator stats, not real-world measurements. All of them fit the global
    leaderboard limits (12 to 18 in, at most 70 in/s and 250 in/s²). */
 export const PRESETS = [
-  { id: 'p-dart', name: 'Dart', type: 'Fast mecanum scorer', style: 'dart', color: '#d4ff1a',
+  { id: 'p-gforce', name: 'G-Force 19013', type: 'Turret scorer', style: 'gforce', color: '#d4ff1a',
+    about: 'Our 19013 simulator robot: POLLEN goes in at the front, up the clear tunnel and out of a turret that turns to the HIVE by itself. Drawn by us for this simulator.',
+    width: 17, length: 17.5, height: 17, drivetrain: 'mecanum', wheelDiameter: 4.1, maxSpeed: 62, turnSpeed: 215, strafe: 0.85, accel: 200, weight: 32,
+    intake: { on: true, capacity: 4 }, outtake: true, turret: true },
+  { id: 'p-dart', name: 'Dart', type: 'Fast mecanum scorer', style: 'dart', color: '#ff4fa3',
     about: 'Small and light. The quickest across the field and it turns fast, but it gets pushed around easily.',
     width: 14, length: 15, height: 12, drivetrain: 'mecanum', wheelDiameter: 3.8, maxSpeed: 70, turnSpeed: 260, strafe: 0.85, accel: 240, weight: 24,
     intake: { on: true, capacity: 2 }, outtake: true },
@@ -51,7 +55,7 @@ export const PRESETS = [
     width: 17, length: 18, height: 13, drivetrain: 'mecanum', wheelDiameter: 4.1, maxSpeed: 58, turnSpeed: 200, strafe: 0.85, accel: 190, weight: 33,
     intake: { on: true, capacity: 2, back: true }, outtake: true },
 ];
-export const STYLES = ['classic', 'dart', 'anvil', 'swivel', 'reach', 'twin'];
+export const STYLES = ['classic', 'dart', 'anvil', 'swivel', 'reach', 'twin', 'gforce'];
 export const isBuiltIn = id => id === 'default' || PRESETS.some(p => p.id === id);
 export const presetInfo = id => PRESETS.find(p => p.id === id) || null;
 
@@ -84,6 +88,7 @@ export function normalizeRobot(c = {}) {
     lift: { on: !!lift.on, maxHeight: num(lift.maxHeight, 4, 50, 30), speed: num(lift.speed, 6, 60, 24) },
     claw: { on: !!(c.claw && c.claw.on) },
     style: STYLES.includes(c.style) ? c.style : 'classic',
+    ...(c.cad && /^[\w-]{1,48}$/.test(c.cad.key) ? { cad: { key: c.cad.key, name: String(c.cad.name || 'CAD model').slice(0, 60), unit: ['mm', 'cm', 'm', 'in'].includes(c.cad.unit) ? c.cad.unit : 'fit', turn: [90, 180, 270].includes(+c.cad.turn) ? +c.cad.turn : 0, up: c.cad.up === 'z' ? 'z' : 'y' } } : {}), // your own CAD model (cad.js), in this browser only
     attachment: { on: !!att.on, width: num(att.width, 2, 30, 12), length: num(att.length, 1, 12, 3), height: num(att.height, 1, 12, 3), reach: num(att.reach, 0, 18, 6), color: hex(att.color, '#ffffff') },
   };
 }
@@ -97,7 +102,7 @@ export function loadRobots() {
   return list;
 }
 export function saveRobots(list) { return store.set('robots', list.filter(r => !isBuiltIn(r.id))); }
-export function activeRobotId() { return store.get('robotActive', 'default'); }
+export function activeRobotId() { return store.get('robotActive', 'p-gforce'); }
 export function activeRobot() {
   const list = loadRobots();
   return list.find(r => r.id === activeRobotId()) || list[0];

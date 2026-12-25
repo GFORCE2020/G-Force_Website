@@ -16,11 +16,11 @@ We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our web
 
 ## Our free tools
 
-Everything here is under **Artifacts** in the website's menu. It's all free, works in the browser on a phone or laptop, and needs no account. Click a picture to open the tool.
+Everything here is under **Artifacts** in the website's menu. It's all free, works in the browser, and needs no account. The simulator needs a computer; everything else also works on a phone. Click a picture to open the tool.
 
 | [![The scorer on a big screen](assets/readme/scorer-tv.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer) | [![The simulator menu](assets/readme/sim-menu.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/) |
 |:---:|:---:|
-| **[Scorer](https://g-force-website.omotecgforce.workers.dev/scorer)**<br>Score a BIOBUZZ match live, with the timer and a big screen view. [More](#the-scorer) | **[Simulator](https://g-force-website.omotecgforce.workers.dev/simulator/)**<br>Drive on a 3D field and watch your own auto code run. [More](#the-simulator) |
+| **[Scorer](https://g-force-website.omotecgforce.workers.dev/scorer)**<br>Score a BIOBUZZ match live, with the timer and a big screen view. [More](#the-scorer) | **[Simulator](https://g-force-website.omotecgforce.workers.dev/simulator/)**<br>Drive on a 3D field, play against AI robots or friends, and watch your own auto code run. [More](#the-simulator) |
 | [![The scouter](assets/readme/scouter.jpg)](https://g-force-website.omotecgforce.workers.dev/scouter/) | [![The How To home page](assets/readme/howto.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/) |
 | **[Scouter](https://g-force-website.omotecgforce.workers.dev/scouter/)**<br>Match and pit scouting, shared with your team. [More](#the-scouter) | **[How To](https://g-force-website.omotecgforce.workers.dev/howto/)**<br>Courses and guides to build, wire and code a robot. [More](#how-to) |
 | [![The blog](assets/readme/blog.jpg)](https://g-force-website.omotecgforce.workers.dev/#blog) | [![The rules page](assets/readme/rules.jpg)](https://g-force-website.omotecgforce.workers.dev/#rules) |
@@ -93,9 +93,15 @@ What's in it:
 - **Know G-Force:** about us, the awards "trophy room", a season-by-season calendar with links to each event, the team and our mentors.
   - **Team:** everyone is in one grid with the same size of card, and captains and the seven department leads (CAD, Mechanical, Coding, Documentation, Electronics, Outreach, Media) are in green and come first. Click a card to open that person's page.
 - **Meet the Bots:** Orbitron and Cheetah, our two DECODE robots. Spin the CAD, read the engineering breakdown, see the specs.
+- **This year's game:** BIOBUZZ explained in a full-screen 3D film that moves as you scroll, from the POLLEN to the last minute of the match. It shows the simulator robot in pieces, how a HIVE tips and who gets the points in a FLOWER. Under it are the points, the match times and a FLOWER example, ball by ball. Phones get pictures instead of the film.
+
+  | [![The simulator robot in pieces](assets/readme/game-robot.jpg)](https://g-force-website.omotecgforce.workers.dev/#game) | [![Who owns the FLOWER](assets/readme/game-flower.jpg)](https://g-force-website.omotecgforce.workers.dev/#game) |
+  |:---:|:---:|
+  | The simulator robot in pieces | Who owns the FLOWER |
+
 - **Artifacts:**
   - **Scorer:** a BIOBUZZ match calculator for any team. It's an estimate, not an official score.
-  - **Simulator:** an info page for the simulator, with a Play button.
+  - **Simulator:** a live 3D match, every way to play, a try-out of the career workshop, the keyboard and controller buttons, and a Play button.
   - **Scouter:** an info page for the public scouter, with a button to open it.
   - **How To:** our learning hub, with courses, guides, tools and fixes.
   - **Tools guide:** a 7-page PDF on using the scorer, simulator and scouter.
@@ -218,13 +224,21 @@ The website, the blog, the scorer, the simulator, the scouter and How To count t
 
 ## The simulator
 
-Practise FTC driving, autos and matches on a real-size 3D field, right in your browser. Nothing to install and no account. Your work stays in your browser, unless you choose to send a score to the global leaderboard.
+Practise FTC driving, autos and matches on a real-size 3D field, right in your browser. Nothing to install and no account. Your work stays in your browser, unless you choose to send a score to the global leaderboard or play online. It runs on computers only, not on phones.
 
 **▶ Play now:** https://g-force-website.omotecgforce.workers.dev/simulator/
 
 | [![Free drive on the BIOBUZZ field](assets/readme/sim-drive.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=drive) | [![Run my code: paste your auto and see its paths](assets/readme/sim-code.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=code) |
 |:---:|:---:|
 | Free drive on the BIOBUZZ field | Run my code: paste your auto and see its paths |
+
+| [![Quick match against AI robots](assets/game/mode-quick.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=versus) | [![Play online with a room code](assets/game/mode-online.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=online) |
+|:---:|:---:|
+| Quick match: a full match against AI robots | Play online: send a code to a friend |
+
+| [![Career](assets/game/mode-career.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/?pane=career) | [![A match replay](assets/game/mode-replay.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=replay) |
+|:---:|:---:|
+| Career: run a team for a season | Replays: watch the match again |
 
 | [![The main menu](assets/readme/sim-menu.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/) | [![The DECODE field](assets/readme/sim-decode.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/decode?mode=drive) |
 |:---:|:---:|
@@ -243,7 +257,7 @@ Pick a season:
 
 1. Open the [simulator](https://g-force-website.omotecgforce.workers.dev/simulator/) in **Chrome or Edge**.
 2. Pick a season, then **Drive robot** for free practice or **Play** for a full match.
-3. Drive with `W` `A` `S` `D`, turn with `Q` / `E`, intake with `F` and score with `G`. A controller or touch screen works too.
+3. Drive with `W` `A` `S` `D`, turn with `Q` / `E`, intake with `F` and score with `G`. A controller works too.
 
 ---
 
@@ -287,11 +301,7 @@ Xbox, DualShock, DualSense and generic USB or Bluetooth pads work through the br
   - After connecting, reconnecting or closing a menu, the controller is ignored until every stick, trigger and button is released, so nothing moves unexpectedly.
   - While a dialog is open, the controller only navigates it and never drives.
   - Emergency stop stays on until you press it again.
-- **Mixing inputs:** keyboard, touch and controller work at the same time. Their inputs are added and capped, so using two at once never goes past full speed.
-
-#### Touch
-
-Two on-screen sticks plus **Intake**, **Score**, **Alt** and **Stop** buttons. They appear automatically on touch screens, and you can turn them on or off in Settings.
+- **Mixing inputs:** keyboard and controller work at the same time. Their inputs are added and capped, so using two at once never goes past full speed.
 
 #### Cameras
 
@@ -305,6 +315,27 @@ There are five: **top-down**, **third-person**, **follow**, **free** and **cinem
 A countdown, then **30 s AUTO**, an **8 s transition** and **2:00 TELEOP**, with each season's own scoring and end-game cues. The results screen shows a points breakdown and a practice ranking-point check.
 
 **Practice match** puts other robots on the field, a partner and two opponents, and can start at any part of the match. They drive and get in the way, but don't score, except a partner running its own code. It isn't saved or ranked.
+
+#### 🤖 Quick match (BIOBUZZ)
+**1 v 1** or **2 v 2** against robots that really collect, launch, tip the HIVE and fill FLOWERS. Four levels: Easy, Normal, Hard and Expert. Both alliances are scored, and the result is shown in the same style as our scorer.
+
+#### 🌐 Play online (BIOBUZZ)
+Open a room and send the 6-letter code or the link to a friend. There's no sign-in: your friend only types the code. Up to four people can drive, and AI robots take the empty places. The host's computer runs the match, and it goes through the three free public relay servers, so no account is needed. Everybody drives inside the same speed limits.
+
+#### 🧰 Career and tournaments (BIOBUZZ)
+**Career:** run G-Force 19013 (or your own team name) for a season, with money, sponsors, reputation, parts that take weeks to arrive, judging and events. All the other teams are random made-up names. **Tournament:** knockout or round robin. You can play your matches yourself or let the simulator work them out. Both are saved in your browser.
+
+#### 👻 Ghost (BIOBUZZ)
+Your best quick match is saved in your browser, and a see-through robot drives it again next to you. You can turn it off when you set up the match.
+
+#### 🤖 My robot and CAD import
+Set your robot's size, speed, launcher and drivetrain, or drop in a CAD model as a GLB, STL or OBJ file (export STEP or SolidWorks files to one of those first). The model only changes how the robot looks, and it never leaves your browser.
+
+#### 🏆 Achievements
+44 of them, counted in your browser. A few are secret.
+
+#### ⏪ Replays (BIOBUZZ)
+After a quick or online match, watch it again in 3D, jump to any moment, change the speed, or save it as a file.
 
 #### 💻 Run my code
 - Paste your auto, or add its files. It reads **Pedro Pathing**, **Road Runner** and Pedro Visualizer `.pp` files, then draws the paths and drives them.
@@ -330,7 +361,7 @@ A countdown, then **30 s AUTO**, an **8 s transition** and **2:00 TELEOP**, with
 #### 🤖 Robot setup
 On every season page and in the main menu.
 - **Size and drive:** width, length and height (also used as the collision footprint), mecanum or tank, wheel diameter, top speed, turn speed, acceleration and weight.
-- **Mechanisms:** intake (with a capacity), outtake, arm, lift, claw and a deployable custom attachment. Each is drawn on the 3D robot and works from the keyboard, controller and touch.
+- **Mechanisms:** intake (with a capacity), outtake, arm, lift, claw and a deployable custom attachment. Each is drawn on the 3D robot and works from the keyboard and controller.
 - **Saved robots:** keep several robots, shared by every season, and export or import them as JSON. The default robot is read-only, so duplicate it to edit.
 - **Ready-made robots:** Dart (fast mecanum scorer), Anvil (tank-drive defender), Swivel (turret shooter), Reach (slides, arm and claw) and Twin (dual intake, front and back).
 - **Season limits** are shown as warnings:
@@ -412,7 +443,7 @@ Everything on a season page is a tab or dialog of the same page: the field, buil
 
 | Page | What it is |
 |---|---|
-| [`index.html`](https://g-force-website.omotecgforce.workers.dev/simulator/) | Intro and main menu: Play, Season select, Drive robot, Draw a path, Challenges, Build a field, Robot setup, Leaderboard, Settings |
+| [`index.html`](https://g-force-website.omotecgforce.workers.dev/simulator/) | Title screen and main menu: Play, Career mode, Tournament, Online, Run your code, My robot, Practice, Achievements, Settings, plus the seasons, leaderboard and replays |
 | [`seasons/biobuzz.html`](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz.html) | BIOBUZZ (2026–27) |
 | [`seasons/decode.html`](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/decode.html) | DECODE (2025–26) |
 | [`seasons/into-the-deep.html`](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/into-the-deep.html) | INTO THE DEEP (2024–25) |
@@ -422,7 +453,7 @@ Add these to a season page's address to jump straight into something:
 
 | Option | Values |
 |---|---|
-| `?mode=` | `drive`, `code`, `path`, `match`, `challenge`, `build` |
+| `?mode=` | `drive`, `code`, `path`, `match`, `challenge`, `build`, `versus`, `online`, `replay` |
 | `&alliance=` | `red`, `blue` |
 | `&challenge=` | `sprint`, `blitz`, `auto`, `park` |
 | `&field=` | `official` (default), a saved field's id, `new-official` (a new editable copy) or `new-blank` (a new blank field) |
@@ -510,6 +541,7 @@ index.html          the whole website in one file (styles, scripts and blog arti
 assets/img/team/    team member photos (see "Team photos" below)
 assets/img/         the website's pictures and the scorer's logo
 assets/readme/      the pictures in this README
+assets/game/        the game explainer pictures
 blog/rules.js, blog/finder.js   the rules page: all the rules, and the search
 howto/              the How To hub (content/ has the guides, one .md file per category)
 privacy.html, terms.html   privacy policy, and terms and conditions
@@ -532,6 +564,14 @@ simulator/          the FTC simulator
   js/physics.js, robot.js    2D collisions, configurable robot model, drive and mechanisms
   js/robot-config.js         robot configurations, season warnings, Robot setup dialog
   js/keyboard.js, gamepad.js, touch.js   input
+  js/phone.js                the "open this on a computer" page for phones
+  js/versus.js, ai.js        quick match, online and replay, and the AI drivers
+  js/net.js, live.js         online rooms, and sending or replaying the match state
+  js/season-modes.js         career and tournaments
+  js/garage.js, cad.js       My robot screen and CAD import
+  js/settings-screen.js, awards.js, names.js   settings, achievements, made-up team names
+  film.html, js/film.js      the scroll film in This year's game
+  show.html, js/show.js      the live match on the homepage's Simulator page
   js/path-planner.js, path-simulator.js   path editor and follower
   js/scoring.js, challenges.js           pieces, match clock, challenges
   js/screenshot.js, recording.js         PNG and WebM export

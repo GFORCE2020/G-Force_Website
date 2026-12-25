@@ -20,6 +20,8 @@ import { CHALLENGES, challengeById } from './challenges.js';
 import { nice } from './text.js';
 import { Bots } from './bots.js';
 import { createRanked } from './ranked.js';
+import { createVersus } from './versus.js';
+import { bump, record } from './awards.js';
 import { SEASONS } from './season-list.js';
 import { store } from './storage.js';
 import { openRobotSelect } from './robot-select.js';
@@ -51,6 +53,9 @@ export function boot(season) {
     if (!doc) setTimeout(() => toast('That saved field was not found in this browser. Showing the official field.', 'warn', 5000));
   }
 
+  // Quick match, online, career, tournament and replays need rules for both alliances: BIOBUZZ, official field
+  const VS = season.id === 'biobuzz' && !doc;
+
   /* ---------- DOM ---------- */
   const app = $('#app');
   app.innerHTML = `
@@ -61,6 +66,7 @@ export function boot(season) {
         <button data-mode="drive">Drive</button><button data-mode="match">Match</button>
         <button data-mode="code" title="Run Pedro Pathing or Road Runner code">Run code</button>
         <details class="more"><summary>More</summary><div class="more-pop">
+          ${VS ? '<button data-mode="versus">Quick match vs AI</button><button data-mode="online">Play online</button><button data-mode="replay">Replays</button>' : ''}
           <button data-mode="path">Draw a path</button><button data-mode="challenge">Challenges</button><button data-mode="build">Build field</button>
         </div></details>
       </nav>
@@ -181,6 +187,13 @@ export function boot(season) {
     toast('Robot reset to the start position.');
   }
 
+  const versus = VS ? createVersus({
+    scene, robot, pieces, match, world, rules, season, state, bots, panel, params, startPoses: fieldInfo.startPoses,
+    setMode: (...a) => setMode(...a), start: p => startMatch(p || ''), newField: () => resetField({ preload: false }), camera: m => setCamera(m), panelOpen: o => setPanel(o),
+    turret: () => hasTurret(), autoPicker: () => autoPicker(), bindAuto: () => bindAutoPicker(),
+    periodSound(was, now) { if (now === 'AUTO') clip('start', sfx.start); else if (now === 'TRANSITION') clip('autoend', sfx.periodEnd); else if (now === 'TELEOP') clip('telestart', sfx.teleop); else if (now === 'END') clip('matchend', sfx.end); },
+  }) : null;
+
   /* ---------- input ---------- */
   const keyboard = new Keyboard(() => settings.keys);
   const gamepads = new GamepadManager(() => settings.pad);
@@ -233,7 +246,7 @@ export function boot(season) {
     autoT = 0.15;
     const n = robot.held.length + layer.held.length;
     let m = layer.intake();
-    if (m === undefined && robot.held.length < (AUTO_CAP[season.id] ?? 1)) m = rules.intake(robot);
+    if (m === undefined && robot.held.length < (robot.perk ? robot.perk.cap : AUTO_CAP[season.id] ?? 1)) m = rules.intake(robot);
     if (robot.held.length + layer.held.length > n) { sfx.pick(); if (m) toast(m, 'info', 1500); }
   }
   function doScore(alt) {
@@ -465,7 +478,7 @@ export function boot(season) {
         <div class="pause-tiles">
           <button data-p="restart"><b>Restart</b><small>${match.kind === 'match' ? 'Start the match again' : state.challenge ? 'Try the challenge again' : 'Reset the field'}</small></button>
           <button data-p="robot"><b>Robot</b><small>Choose or change your robot</small></button>
-          <button data-p="controls"><b>Controls</b><small>Keys, controller and phone</small></button>
+          <button data-p="controls"><b>Controls</b><small>Keys and controller</small></button>
           <button data-p="settings"><b>Settings</b><small>Graphics, sound, keys</small></button>
         </div>
         <div class="pause-season"><label for="pause-season-sel">Season</label> <select id="pause-season-sel" data-p="season">${SEASONS.map(x => `<option value="${x.id}" ${x.id === season.id ? 'selected' : ''}>${esc(x.name)} · ${esc(x.year)}</option>`).join('')}</select>
@@ -525,7 +538,7 @@ export function boot(season) {
       </div>
       <div class="ctl-grid two">
         <section class="ctl-card"><h3>Controller (default)</h3><p class="small">Left stick move · right stick turn · RT faster · LT slow / reverse · A interact · B back · X use mechanism · Y camera · LB previous mechanism · RB boost · D-pad moves the selected mechanism · View emergency stop.</p></section>
-        <section class="ctl-card"><h3>Phone</h3><p class="small">Left joystick moves, right joystick turns. The buttons on the screen intake, score and shoot. Turn the phone sideways for the biggest field.</p></section>
+        <section class="ctl-card"><h3>Touch screen</h3><p class="small">On a laptop or tablet with a touch screen: left joystick moves, right joystick turns. The buttons on the screen intake, score and shoot.</p></section>
       </div>
       <section class="ctl-card"><h3>${esc(season.name)}</h3><ul class="small">${season.controls.map(c => `<li>${esc(nice(c))}</li>`).join('')}</ul></section></div>`);
     };
@@ -541,7 +554,12 @@ export function boot(season) {
   function setMode(name, opts = {}) {
     // a practice match is a match with state.practice on
     if (name === 'practice') { state.practice = true; name = 'match'; } else if (name !== 'match') state.practice = false;
-    const mode = name === 'code' ? 'path' : name;
+    if (['versus', 'online', 'replay'].includes(name) && !versus) name = 'drive';
+    // Quick match, career, tournament, online and replays are matches with other robots that score (versus.js)
+    const vs = ['versus', 'online', 'replay'].includes(name) ? name : '';
+    if (versus) { if (vs) versus.set(vs, vs === 'versus' ? state.savedMatch : null); else if (state.versus) versus.leave(); }
+    state.versus = vs;
+    const mode = name === 'code' ? 'path' : vs ? 'match' : name;
     bots.clear(); intakeRun = false; state.partnerRun = null;
     state.view = name;
     stopFollower();
@@ -549,18 +567,19 @@ export function boot(season) {
     if (state.mode === 'build' && mode !== 'build') builder.setActive(false);
     state.mode = mode;
     app.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === name));
-    $('.modes .more summary', app).classList.toggle('on', ['path', 'challenge', 'build'].includes(name));
+    $('.modes .more summary', app).classList.toggle('on', ['path', 'challenge', 'build', 'versus', 'online', 'replay'].includes(name));
     editor.setActive(name === 'path');
     applyTouch();
     fieldSel.hidden = !doc && mode !== 'build';
     challengeGroup.visible = false;
     match.reset('free');
     $('.hud-banner', app).hidden = true;
-    history.replaceState(null, '', `?mode=${state.practice ? 'practice' : name}&alliance=${state.alliance}${doc ? '&field=' + encodeURIComponent(doc.id) : ''}`);
+    if (!(versus && versus.net)) history.replaceState(null, '', `?mode=${state.practice ? 'practice' : name}&alliance=${state.alliance}${doc ? '&field=' + encodeURIComponent(doc.id) : ''}`);
     if (mode === 'drive') { resetField(); renderDrivePanel(); setCamera(settings.camera === 'top' ? 'top' : settings.camera); }
     if (name === 'code' && partnerOn()) { bots.spawn(1, state.alliance, partnerConfig()); placePartner(); }
     if (mode === 'path') { resetField({ preload: false }); setCamera('top'); if (name === 'code') renderCodePanel(); else renderPathPanel(); }
-    if (mode === 'match') { resetField(); match.reset('ready'); match.period = 'READY'; match.running = false; spawnBots(); renderMatchPanel(); setCamera(settings.camera); }
+    if (vs) { resetField({ preload: false }); match.reset('ready'); match.period = 'READY'; match.running = false; versus.stage(); versus.render(); setCamera(settings.camera); }
+    else if (mode === 'match') { resetField(); match.reset('ready'); match.period = 'READY'; match.running = false; spawnBots(); renderMatchPanel(); setCamera(settings.camera); }
     if (mode === 'challenge') { resetField(); renderChallengePanel(opts.challenge); setCamera(settings.camera); }
     if (mode === 'build') { resetField({ preload: false }); robot.frozen = true; renderBuildPanel(); setCamera('top'); }
     setPanel(!['drive', 'path'].includes(name));
@@ -568,7 +587,8 @@ export function boot(season) {
   }
 
   function restart() {
-    if (state.mode === 'match') { setMode('match'); }
+    if (state.versus) { if (versus.net) toast('Restart is off in an online match.', 'warn'); else setMode(state.versus); }
+    else if (state.mode === 'match') { setMode('match'); }
     else if (state.challenge && state.challenge.def.id === 'custom') { setMode('challenge'); startScenario(); }
     else if (state.challenge) { const id = state.challenge.def.id; setMode('challenge', { challenge: id }); startChallenge(id); }
     else setMode(state.view);
@@ -933,7 +953,7 @@ export function boot(season) {
     if (!list.length) return toast('Tick at least one path.', 'warn');
     stopFollower();
     resetField({ preload: false });
-    startCode(list, speed);
+    startCode(list, speed); bump('codeRuns');
     if (rules.preload) rules.preload(robot);
     startPartner(speed);
     state.userPausedPath = false;
@@ -1115,16 +1135,18 @@ export function boot(season) {
     if (state.practice && practice.from !== 'full') pathId = '';
     if (!autoReady(pathId)) return;
     stopFollower();
-    resetField();
-    spawnBots(); state.partnerRun = null;
+    resetField({ preload: !state.versus });
+    if (state.versus) versus.stage(); else spawnBots();
+    state.partnerRun = null;
     match.reset('match'); intakeRun = false; state.firedCues = null;
     state.matchPath = pathId === 'code' ? 'code' : pathId ? paths.find(p => p.id === pathId) : null;
     match.period = 'COUNTDOWN'; match.countdown = 3; match.running = true;
     stopClips();
     // the first "3" waits (at most 0.4 s) for the sounds to be ready
     Promise.race([loadMatchSounds(), new Promise(ok => setTimeout(ok, 400))]).then(() => { if (match.period === 'COUNTDOWN') clip('cd3', sfx.countdown); });
-    if (state.practice || partnerOn()) ranked.stop(); else ranked.start('match', state.alliance);
-    panel.querySelector('[data-go]').disabled = true;
+    if (state.versus) versus.begin();
+    if (state.versus || state.practice || partnerOn()) ranked.stop(); else ranked.start('match', state.alliance);
+    const goBtn = panel.querySelector('[data-go]'); if (goBtn) goBtn.disabled = true;
     robot.frozen = true; setPanel(false);
   }
 
@@ -1137,7 +1159,7 @@ export function boot(season) {
     }
     match.period = 'AUTO'; match.t = 0; robot.frozen = false; clip('start', sfx.start);
     state.autoByPath = false;
-    startPartner(state.codeSpeed || 0.7);
+    if (!state.versus) startPartner(state.codeSpeed || 0.7);
     if (state.matchPath === 'code') {
       const list = runnable();
       if (list.length) { drawCode(); startCode(list, state.codeSpeed || 0.7); state.autoByPath = true; }
@@ -1171,6 +1193,7 @@ export function boot(season) {
   }
 
   function showResults() {
+    if (state.versus) { state.savedMatch = null; return versus.finish(); }
     const rp = rules.rankingPoints ? rules.rankingPoints() : [];
     const body = el(`<div class="results">
       <div class="big-score">${match.total}<small>points · ${state.alliance} alliance (${bots.list.some(b => b.coded) ? 'your robot and your partner' : 'one robot'})</small></div>
@@ -1260,6 +1283,7 @@ export function boot(season) {
     const success = result.success !== false;
     const scoreVal = def.metric === 'time' ? -result.time : result.points;
     const progKey = def.id === 'custom' ? `${season.id}:custom:${doc.id}` : `${season.id}:${def.id}`;
+    if (success) bump('challenges');
     if (success) markProgress(progKey, { done: true, best: scoreVal, metric: def.metric });
     if (success) {
       const p = loadProgress()[progKey];
@@ -1348,7 +1372,7 @@ export function boot(season) {
     } else {
       per.textContent = match.period === 'COUNTDOWN' ? 'Get ready' : match.blitz ? 'Blitz' : nice(match.period);
       clock.textContent = match.period === 'COUNTDOWN' ? String(Math.ceil(match.countdown)) : match.period === 'READY' ? fmtTime(season.timing.auto) : match.blitz ? fmtTime(match.timing.teleop - match.t) : fmtTime(match.remaining);
-      sc.textContent = `${match.total} pts`;
+      sc.textContent = state.versus ? `${match.total} : ${match.oppTotal}` : `${match.total} pts`;
       per.dataset.p = match.period;
     }
     const lines = [];
@@ -1443,7 +1467,7 @@ export function boot(season) {
 
   const cues = season.cues || [];
   function stepMatch(dt) {
-    if (match.kind !== 'match' || !match.running) return;
+    if (match.kind !== 'match' || !match.running || (state.versus && versus.still)) return;
     if (match.period === 'COUNTDOWN') {
       const before = Math.ceil(match.countdown);
       match.countdown -= dt;
@@ -1456,7 +1480,7 @@ export function boot(season) {
     if (match.period === 'AUTO' && match.t >= T.auto) {
       stopFollower();
       if (state.partnerRun) { state.partnerRun.stop(); state.partnerRun = null; }
-      rules.periodEnd('AUTO', robot);
+      if (state.versus) rules.versusEnd('AUTO', versus.robots()); else rules.periodEnd('AUTO', robot);
       layer.periodEnd('AUTO');
       clip('autoend', sfx.periodEnd);
       if (match.autoOnly) { robot.frozen = true; match.running = false; finishChallenge({ points: match.total }); return; }
@@ -1478,7 +1502,7 @@ export function boot(season) {
       }
       if (match.t >= T.teleop) {
         if (match.blitz) { match.running = false; robot.frozen = true; sfx.end(); finishChallenge({ points: match.total }); return; }
-        rules.periodEnd('TELEOP', robot);
+        if (state.versus) rules.versusEnd('TELEOP', versus.robots()); else rules.periodEnd('TELEOP', robot);
         layer.periodEnd('TELEOP');
         endMatch();
       }
@@ -1558,6 +1582,10 @@ export function boot(season) {
     if (partnerLive) state.partnerRun.update(dt);
     if (bots.list.length) bots.think(dt, match.running && (match.period === 'AUTO' || match.period === 'TELEOP'), match.period === 'AUTO');
     if (partnerLive) state.partnerRun.robot.frozen = false; // in Run code there is no match clock
+    if (state.versus && versus.still) { // the host's computer (or the replay) moves everything but our own robot
+      if (versus.kind !== 'replay') for (let i = 0; i < n; i++) { robot.update(dt / n, world); if (bots.list.length) bots.collide(); }
+      versus.tick(dt); return;
+    }
     const bodies = [robot, ...bots.list.map(b => b.r)];
     for (let i = 0; i < n; i++) {
       robot.update(dt / n, world);
@@ -1570,6 +1598,7 @@ export function boot(season) {
     if (rules.tick) rules.tick(dt);
     ranked.tick(dt);
     stepMatch(dt);
+    if (state.versus) versus.tick(dt);
     stepChallenge(dt);
   }
 
@@ -1766,14 +1795,21 @@ export function boot(season) {
 
   /* ---------- start ---------- */
   onResize();
-  const startMode = ['drive', 'path', 'code', 'match', 'practice', 'challenge', 'build'].includes(params.get('mode')) ? params.get('mode') : 'drive';
+  const startMode = ['drive', 'path', 'code', 'match', 'practice', 'challenge', 'build', 'versus', 'online', 'replay'].includes(params.get('mode')) ? params.get('mode') : 'drive';
 
+  // a career or tournament match that the menu set up
+  if (startMode === 'versus' && params.get('play') === '1') { state.savedMatch = store.get('seasonMatch', null); if (state.savedMatch) state.alliance = state.savedMatch.side === 'blue' ? 'blue' : 'red'; }
+  const link = new URLSearchParams(location.search); // setMode rewrites the address
   setMode(startMode, { challenge: params.get('challenge') });
+  if (state.versus) versus.link(link);
+  record(s => { s.fields = { ...s.fields, [season.id]: 1 }; s.seasons = Object.keys(s.fields).length; });
+  // distance driven, for the achievements: added up here and saved every 20 seconds
+  { let feet = 0, x = robot.x, z = robot.z; setInterval(() => { const d = Math.hypot(robot.x - x, robot.z - z); x = robot.x; z = robot.z; if (d < 40 && !robot.frozen) feet += d / 12; }, 250); setInterval(() => { if (feet > 1) { const f = feet; feet = 0; record(s => { s.feet = (s.feet || 0) + f; s.miles = s.feet / 5280; }); } }, 20000); }
   // ?run=1 (from the scout): start the saved code at once
   if (startMode === 'code' && params.get('run') === '1') { if (runnable().length) runCode(state.codeSpeed || 0.7); else toast('Could not read a path in this code.', 'warn'); }
   if (startMode === 'challenge' && params.get('challenge') && challengeById(params.get('challenge'))) startChallenge(params.get('challenge'));
   requestAnimationFrame(frame);
   // expose for debugging in the console
   // step(dt) advances the simulation without rendering (used for automated testing).
-  window.sim = { bots, gfx, season, robot, match, pieces, world, kit, rig, state, rules, settings: () => settings, step, layer, builder, gamepads, keyboard, action, doc: () => doc, saveField, startScenario, setMode };
+  window.sim = { versus, bots, gfx, season, robot, match, pieces, world, kit, rig, state, rules, settings: () => settings, step, layer, builder, gamepads, keyboard, action, doc: () => doc, saveField, startScenario, setMode };
 }

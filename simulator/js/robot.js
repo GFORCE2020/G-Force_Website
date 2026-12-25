@@ -71,12 +71,19 @@ function rollerWheel(mecanum, side, front, R, accent) {
   return g;
 }
 
+const numTex = new Map(); // the number plates
+function plateTex(text) {
+  if (numTex.has(text)) return numTex.get(text);
+  const c = document.createElement('canvas'); c.width = 512; c.height = 160; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `900 ${text.length > 6 ? 110 : 150}px "Arial Black", Arial, sans-serif`; x.fillText(text, 256, 88, 490);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; numTex.set(text, t); return t;
+}
 let spotTex = null;
 const spot = () => spotTex || (spotTex = spotTexture());
 
 export class Robot {
-  constructor(scene, { logoUrl, shooter = false, drivetrain, allianceColor = 0xd4ff1a, config } = {}) {
-    this.scene = scene;
+  constructor(scene, { logoUrl, shooter = false, drivetrain, allianceColor = 0xd4ff1a, config, label } = {}) {
+    this.scene = scene; this.label = label; // what the number plates say
     this.x = 0; this.z = 0; this.h = 0;       // h = heading (rad). forward = (-sin h, -cos h)
     this.vx = 0; this.vz = 0; this.w = 0;
     this.cmd = { fwd: 0, strafe: 0, turn: 0, boost: false, brake: false };
@@ -136,6 +143,19 @@ export class Robot {
   }
 
   build() {
+    this.buildBody();
+    if (this.config.cad) this.dress(this.config.cad);
+  }
+  // the look from the user's own CAD file (cad.js); the drawn robot stays when the file is not in this browser
+  async dress(cad) {
+    const body = this.body; let o = null;
+    try { o = await (await import('./cad.js')).cadObject(cad, this.width, this.length); } catch { }
+    if (!o || this.body !== body) return;
+    body.children.forEach(m => { if (m === this.holdAnchor) return; if (m.userData.fine) m.children.forEach(k => { if (k.geometry && k.geometry.type !== 'PlaneGeometry') k.visible = false; }); else m.visible = false; });
+    body.add(o); this.cad = o;
+  }
+
+  buildBody() {
     const g = this.group;
     while (g.children.length) g.remove(g.children[0]);
     const c = this.config, W = this.width, L = this.length, R = this.wheelR;
@@ -147,6 +167,7 @@ export class Robot {
     const plate = new THREE.MeshStandardMaterial({ color: 0x24272c, metalness: 0.35, roughness: 0.45 });
     const acc = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.36, metalness: 0.1 });
     const deckY = Math.max(3.4, R * 2 + 0.6);
+    if (W >= 13 && L >= 13) return this.buildGforce(g, body, { W, L, R, deckY, accent, metal, plate, acc });
     // side rails and cross members
     for (const sx of [-1, 1]) {
       const rail = new THREE.Mesh(bevelBox(1.2, 3.2, L - 1), metal);
@@ -219,7 +240,157 @@ export class Robot {
       body.add(w); this.wheels.push(w);
     }
 
-    // ----- mechanisms -----
+    this.buildMechs(body, { W, L, deckY, metal, acc });
+    // launcher: lime flywheel and a raised barrel on top of the towers
+    this.muzzle = this.barrel = this.flywheel = this.turretBase = null; this.turretYaw = 0;
+    if (this.shooter && c.outtake) {
+      const sh = new THREE.Group();
+      sh.position.set(0, Math.max(deckY + 8, deckY + towerH - 1), L * 0.2 - 2); body.add(sh); this.turretBase = sh;
+      const fly = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 1.6, 14), acc);
+      fly.rotation.z = Math.PI / 2; fly.position.set(0, -0.6, 2.4); sh.add(fly); this.flywheel = fly;
+      for (const sx of [-1, 1]) { const s = new THREE.Mesh(bevelBox(0.5, 4.5, 6), metal); s.position.set(sx * 3.3, 0, 0.8); sh.add(s); }
+      const barrel = new THREE.Group(); barrel.rotation.x = 0.7; sh.add(barrel);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 2.9, 6, 18, 1, true), new THREE.MeshStandardMaterial({ color: 0x3c4046, metalness: 0.5, roughness: 0.4, side: THREE.DoubleSide }));
+      tube.rotation.x = Math.PI / 2; tube.position.z = -2.5; barrel.add(tube);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.4, 8, 22), acc); rim.position.z = -5.5; barrel.add(rim);
+      this.muzzle = new THREE.Group(); this.muzzle.position.z = -5.5; barrel.add(this.muzzle);
+      this.barrel = barrel;
+      sh.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    }
+    this.buildDetails(g, body, { W, L, R, deckY, metal, acc, spots });
+    // held-piece anchor
+    this.holdAnchor = new THREE.Group();
+    this.holdAnchor.position.set(0, deckY + 2.7, -1);
+    body.add(this.holdAnchor);
+    this.syncMesh();
+  }
+
+  // Every robot has the G-Force 19013 body: open truss side plates, a clear ball tunnel and a hooded turret.
+  // Our own is white with lime; the others have plates in their own colour. With a back intake it is the same at both ends.
+  buildGforce(g, body, { W, L, R, deckY, accent, metal, acc }) {
+    const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, to = body) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; to.add(m); return m; };
+    const white = new THREE.MeshStandardMaterial({ color: 0xe9ecef, metalness: 0.25, roughness: 0.42 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x17191c, metalness: 0.3, roughness: 0.55 });
+    const rubber = new THREE.MeshStandardMaterial({ color: 0x101113, roughness: 0.95 });
+    const clear = new THREE.MeshStandardMaterial({ color: accent, transparent: true, opacity: 0.34, roughness: 0.12, side: THREE.DoubleSide, depthWrite: false });
+    this.deckY = deckY; this.liftCarriage = this.armPivot = this.armTip = this.clawL = this.clawR = this.attachMesh = this.backRoller = this.intakeRoller = null;
+    const two = this.config.intake.on && this.config.intake.back, tz = two ? 0 : 1.6, ours = this.config.style === 'gforce', side = ours ? white : new THREE.MeshStandardMaterial({ color: accent, metalness: 0.2, roughness: 0.42 });
+    // a plate cut into triangles, like a pocketed side plate. pts: outline in (z, y); n: number of pockets
+    const truss = (len, lowF, topF, topB, n, t = 0.35) => {
+      const s = new THREE.Shape(), a = -len / 2, b = len / 2, top = z => topF + (topB - topF) * (z - a) / len;
+      s.moveTo(a, lowF); s.lineTo(b, lowF); s.lineTo(b, topB); s.lineTo(a, topF); s.closePath();
+      const e = 0.55, w = (len - 2 * e) / n;
+      for (let i = 0; i < n; i++) {
+        const z0 = a + e + i * w, z1 = z0 + w, h = new THREE.Path(), y0 = lowF + e;
+        if (i % 2) { h.moveTo(z0 + 0.45, y0); h.lineTo(z1 - 0.12, y0); h.lineTo(z1 - 0.12, top(z1) - e - 0.35); }
+        else { h.moveTo(z0 + 0.12, y0 + 0.35); h.lineTo(z0 + 0.12, top(z0) - e); h.lineTo(z1 - 0.45, top(z1) - e); }
+        h.closePath(); s.holes.push(h);
+      }
+      const geo = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false }); geo.translate(0, 0, -t / 2); geo.rotateY(-Math.PI / 2); return geo;
+    };
+    for (const sx of [-1, 1]) {
+      add(truss(L - 1, 2.1, deckY + 1.6, deckY + 3.4, 8), side, sx * (W / 2 - 0.35), 0, 0);        // outer plate
+      add(truss(L - 1, 2.1, deckY + 1.6, deckY + 3.4, 8), white, sx * (W / 2 - 3.1), 0, 0);         // inner plate
+      add(truss(9, deckY + 0.6, deckY + 3, deckY + 5.2, 4), side, sx * 4.4, 0, tz);               // turret tower
+    }
+    const tube = (w, x, y, z, mat = dark, r = 0.38) => add(new THREE.CylinderGeometry(r, r, w, 14), mat, x, y, z, 0, 0, Math.PI / 2);
+    for (const z of [-L / 2 + 1.2, L / 2 - 1.2]) tube(W - 1, 0, 2.7, z);
+    tube(W - 1, 0, deckY + 2.8, L / 2 - 1.2); tube(W - 1, 0, deckY + 1.2, -L / 2 + 2.6);
+    add(bevelBox(W - 6.6, 0.25, L - 3), dark, 0, deckY - 0.6, 0.6);
+    // intake: a roller in front, then black flap wheels, and a clear tunnel up to the turret; twice for a dual intake
+    const end = new THREE.Group(); body.add(end);
+    if (this.config.intake.on) {
+      const roller = new THREE.Group(); roller.position.set(0, 2.6, -L / 2 + 0.2); end.add(roller); this.intakeRoller = roller;
+      add(new THREE.CylinderGeometry(0.45, 0.45, W - 2, 12), acc, 0, 0, 0, 0, 0, Math.PI / 2, roller);
+      for (let i = 0; i < 6; i++) { const w = add(new THREE.CylinderGeometry(1.25, 1.25, 0.9, 10), i % 2 ? rubber : acc, -W / 2 + 2.6 + i * (W - 5.2) / 5, 0, 0, 0, 0, Math.PI / 2, roller); w.scale.x = 0.9; }
+      for (const z of [-L / 2 + 3.2, -L / 2 + 5.6]) for (let i = 0; i < 4; i++) add(new THREE.CylinderGeometry(1, 1, 0.8, 12), rubber, -3.6 + i * 2.4, 3.6 + (z + L / 2) * 0.35, z, 0, 0, Math.PI / 2, end);
+    }
+    const tl = two ? 7.6 : 9.4, tc = two ? -4.7 : -3.4;
+    add(bevelBox(5.6, 0.18, tl), clear, 0, deckY + 1.9 - (two ? 0.4 : 0), tc, 0.56, 0, 0, end);
+    for (const sx of [-1, 1]) add(bevelBox(0.16, 3, tl - 0.2), clear, sx * 2.8, deckY + 1 - (two ? 0.4 : 0), tc, 0.56, 0, 0, end);
+    if (two) { const back = end.clone(); back.rotation.y = Math.PI; body.add(back); this.backRoller = back.children[0]; }
+    // turret: ring gear, two hood plates, the bent hood sheet, flywheels and a camera
+    const ty = deckY + 5.3, sh = new THREE.Group(); sh.position.set(0, ty, tz); body.add(sh); this.turretBase = sh; this.turretYaw = 0;
+    add(new THREE.CylinderGeometry(4.5, 4.5, 0.5, 40), dark, 0, 0, 0, 0, 0, 0, sh);
+    const teeth = ring(bevelBox(0.42, 0.5, 0.42), white, 36, (o, a) => { o.position.set(Math.cos(a) * 4.6, 0, Math.sin(a) * 4.6); o.rotation.y = -a; }); sh.add(teeth);
+    this.barrel = this.muzzle = this.flywheel = null;
+    if (this.config.outtake) {
+      const barrel = new THREE.Group(); sh.add(barrel); this.barrel = barrel;
+      const hood = new THREE.Shape(), R1 = 5.6, R0 = 3.6, A0 = -0.15, A1 = 2.05; // (z, y), around the flywheel axle
+      hood.absarc(0, 0, R1, A0, A1, false); hood.absarc(0, 0, R0, A1, A0, true); hood.closePath();
+      const hg = new THREE.ExtrudeGeometry(hood, { depth: 0.3, bevelEnabled: false, curveSegments: 20 }); hg.translate(0, 0, -0.15); hg.rotateY(-Math.PI / 2);
+      for (const sx of [-1, 1]) {
+        add(hg, side, sx * 2.6, 1.9, 0, 0, 0, 0, barrel);
+        add(bevelBox(0.3, 2.6, 5.4), side, sx * 2.6, 1.2, 0.8, 0, 0, 0, barrel);
+        add(bevelBox(0.12, 0.7, 4), acc, sx * 2.8, 1.1, 0.8, 0, 0, 0, barrel);
+      }
+      // the sheet the ball rolls along: a strip that follows the outer arc
+      const strip = new THREE.CylinderGeometry(5.3, 5.3, 4.9, 24, 1, true, 0, A1 - A0), sm = add(strip, clear, 0, 1.9, 0, 0, 0, Math.PI / 2, barrel);
+      sm.rotation.set(Math.PI / 2 - A1 + Math.PI / 2 - Math.PI / 2, 0, Math.PI / 2);
+      const fly = new THREE.Group(); fly.position.set(0, 1.9, 0); sh.add(fly); this.flywheel = fly;
+      for (const x of [-1.3, 1.3]) add(new THREE.CylinderGeometry(2, 2, 1, 22), rubber, x, 0, 0, 0, 0, Math.PI / 2, fly);
+      add(new THREE.CylinderGeometry(0.4, 0.4, 5.8, 12), acc, 0, 0, 0, 0, 0, Math.PI / 2, fly); add(bevelBox(0.3, 3.4, 0.5), acc, 1.95, 0, 0, 0, 0, 0, fly);
+      add(bevelBox(1.8, 1.2, 0.8), dark, 3.9, 1.9, -1.2, 0, 0, 0, barrel);
+      add(new THREE.CylinderGeometry(0.32, 0.32, 0.2, 14), new THREE.MeshBasicMaterial({ color: 0x7dff9a }), 3.9, 1.9, -1.65, Math.PI / 2, 0, 0, barrel);
+      this.muzzle = new THREE.Group(); this.muzzle.position.set(0, 6.4, -2); barrel.add(this.muzzle);
+    }
+    // alliance bumpers with the team number
+    this.flagMat = new THREE.MeshStandardMaterial({ color: this.allianceColor, emissive: this.allianceColor, emissiveIntensity: 0.2, roughness: 0.5 });
+    for (const sx of [-1, 1]) add(bevelBox(0.5, 2, L - 2), this.flagMat, sx * (W / 2 + 0.05), 1.75, 0, 0, 0, sx * 0.16);
+    const py = two ? deckY + 2.9 : 2.1, pz = two ? L / 2 - 0.8 : L / 2 - 0.1;
+    add(bevelBox(W - 1, two ? 2.2 : 2.8, 0.5), this.flagMat, 0, py, pz, -0.12);
+    const text = (this.label || (this.logoUrl ? '19013' : this.config.name.split(' ')[0])).toUpperCase().slice(0, 12);
+    const num = new THREE.MeshBasicMaterial({ map: plateTex(text), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 });
+    add(new THREE.PlaneGeometry(two ? 7 : 8.4, two ? 2.2 : 2.6), num, 0, py + 0.05, pz + 0.3, -0.12).castShadow = false;
+    for (const sx of [-1, 1]) { const n = add(new THREE.PlaneGeometry(5.6, 1.75), num, sx * (W / 2 + 0.34), 1.8, 0); n.rotation.set(0, sx * Math.PI / 2, sx * 0.16, 'ZYX'); n.castShadow = false; } // leans like the plate behind it
+    if (this.logoUrl && !two) {
+      const tex = new THREE.TextureLoader().load(this.logoUrl); tex.colorSpace = THREE.SRGBColorSpace;
+      add(bevelBox(5, 0.2, 3.6), dark, 0, deckY + 2.95, L / 2 - 2.6); add(new THREE.PlaneGeometry(3.4, 3.4), new THREE.MeshBasicMaterial({ map: tex, transparent: true }), 0, deckY + 3.08, L / 2 - 2.6, -Math.PI / 2).castShadow = false;
+    }
+    // wheels, hubs and wires
+    this.wheels = [];
+    const wx = W / 2 - 1.75, wz = L / 2 - Math.max(2.8, R + 0.6), spots = [['L', true, -wx, -wz], ['R', true, wx, -wz], ['L', false, -wx, wz], ['R', false, wx, wz]];
+    for (const [side, front, x, z] of spots) { const w = rollerWheel(this.drivetrain === 'mecanum', side, front, R, accent); w.position.set(x, R, z); w.traverse(o => { if (o.isMesh) o.castShadow = true; }); body.add(w); this.wheels.push(w); }
+    this.buildDetails(g, body, { W: W - 1.2, L, R, deckY: deckY - 0.5, metal, acc, spots, mid: two });
+    this.buildMechs(body, { W, L, deckY, metal, acc });
+    this.holdAnchor = new THREE.Group(); this.holdAnchor.position.set(0, deckY + 2.1, -3); this.holdAnchor.rotation.set(0.56, Math.PI / 2, 0, 'YXZ'); body.add(this.holdAnchor);
+    this.syncMesh();
+  }
+
+  // Small parts every FTC robot has: a motor at each wheel, a battery, a hub with a status light,
+  // wires and bolts. Looks only, and hidden on Low graphics.
+  buildDetails(g, body, { W, L, R, deckY, metal, acc, spots, mid = false }) {
+    const fine = new THREE.Group(); fine.userData.fine = true; fine.visible = this.scene.userData.fine !== false; body.add(fine);
+    const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; fine.add(m); return m; };
+    const under = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.35, L * 1.35), new THREE.MeshBasicMaterial({ map: blob(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+    under.rotation.x = -Math.PI / 2; under.position.y = 0.06; fine.add(under);
+    // alliance-coloured light under the robot
+    this.underMat = new THREE.MeshBasicMaterial({ map: spot(), color: this.allianceColor, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+    const lit = new THREE.Mesh(new THREE.PlaneGeometry(W * 2.1, L * 2), this.underMat); lit.rotation.x = -Math.PI / 2; lit.position.y = 0.09; fine.add(lit);
+    if (L < 10 || W < 11) return;
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1d1f23, roughness: 0.5, metalness: 0.2 });
+    const motor = new THREE.CylinderGeometry(0.75, 0.75, 3, 14), cap = new THREE.CylinderGeometry(0.55, 0.55, 0.7, 12);
+    for (const [, , x, z] of spots) {
+      const s = Math.sign(x);
+      add(motor, metal, x - s * 3.6, R, z).rotation.z = Math.PI / 2; add(cap, dark, x - s * 5.4, R, z).rotation.z = Math.PI / 2;
+    }
+    const bz = mid ? 0 : L / 2 - 3.6;
+    add(bevelBox(2.2, 1.9, 4.4), dark, -2.6, deckY + 1.1, bz); add(bevelBox(2.3, 0.5, 4.5), acc, -2.6, deckY + 1.5, bz); // battery
+    add(bevelBox(3.4, 1.1, 4.2), new THREE.MeshStandardMaterial({ color: 0x3a3e45, roughness: 0.6 }), 2, deckY + 0.7, bz); // hub
+    add(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 2.4, 0.6) }), 3, deckY + 1.35, bz - 1.2);
+    const P = a => new THREE.Vector3(...a);
+    const wire = (color, a, b, top) => add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(P(a), new THREE.Vector3((a[0] + b[0]) / 2, top, (a[2] + b[2]) / 2), P(b)), 10, 0.14, 5), new THREE.MeshStandardMaterial({ color, roughness: 0.6 }), 0, 0, 0);
+    wire(0xc62828, [-1.6, deckY + 1.6, bz - 0.4], [0.6, deckY + 1, bz - 0.4], deckY + 3); wire(0x111111, [-1.6, deckY + 1.6, bz + 0.2], [0.6, deckY + 1, bz + 0.2], deckY + 2.7);
+    for (const s of [-1, 1]) wire(0x2b2f36, [2 + s, deckY + 1, bz + 1.6], [s * (W / 2 - 3.4), deckY - 0.4, bz], deckY + 2);
+    const n = Math.max(3, Math.floor(L / 3)), mm = new THREE.Matrix4();
+    const bolts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.2, 0.14, 6), new THREE.MeshStandardMaterial({ color: 0xb8bdc4, metalness: 0.9, roughness: 0.3 }), n * 2);
+    for (let i = 0; i < n; i++) [-1, 1].forEach((s, k) => bolts.setMatrixAt(i * 2 + k, mm.makeTranslation(s * (W / 2 - 3.2), deckY - 0.04, -L / 2 + 1.6 + i * (L - 3.2) / (n - 1))));
+    bolts.frustumCulled = false; fine.add(bolts);
+  }
+
+  // lift, arm, claw and attachment
+  buildMechs(body, { W, L, deckY, metal, acc }) {
+    const c = this.config;
     // lift: two rails with a carriage that rises
     this.liftCarriage = null;
     if (c.lift.on) {
@@ -264,108 +435,6 @@ export class Robot {
       m.castShadow = true;
       m.position.set(0, a.height / 2 + 0.5, -L / 2 + a.length / 2);
       body.add(m); this.attachMesh = m;
-    }
-    // launcher: lime flywheel and a raised barrel on top of the towers
-    this.muzzle = this.barrel = this.flywheel = this.turretBase = null; this.turretYaw = 0;
-    if (this.shooter && c.outtake) {
-      const sh = new THREE.Group();
-      sh.position.set(0, Math.max(deckY + 8, deckY + towerH - 1), L * 0.2 - 2); body.add(sh); this.turretBase = sh;
-      const fly = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 1.6, 14), acc);
-      fly.rotation.z = Math.PI / 2; fly.position.set(0, -0.6, 2.4); sh.add(fly); this.flywheel = fly;
-      for (const sx of [-1, 1]) { const s = new THREE.Mesh(bevelBox(0.5, 4.5, 6), metal); s.position.set(sx * 3.3, 0, 0.8); sh.add(s); }
-      const barrel = new THREE.Group(); barrel.rotation.x = 0.7; sh.add(barrel);
-      const tube = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 2.9, 6, 18, 1, true), new THREE.MeshStandardMaterial({ color: 0x3c4046, metalness: 0.5, roughness: 0.4, side: THREE.DoubleSide }));
-      tube.rotation.x = Math.PI / 2; tube.position.z = -2.5; barrel.add(tube);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.4, 8, 22), acc); rim.position.z = -5.5; barrel.add(rim);
-      this.muzzle = new THREE.Group(); this.muzzle.position.z = -5.5; barrel.add(this.muzzle);
-      this.barrel = barrel;
-      sh.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    }
-    this.buildDetails(g, body, { W, L, R, deckY, metal, acc, spots });
-    this.buildStyle(body, { W, L, deckY, towerH, metal, plate, acc });
-    // held-piece anchor
-    this.holdAnchor = new THREE.Group();
-    this.holdAnchor.position.set(0, deckY + 2.7, -1);
-    body.add(this.holdAnchor);
-    this.syncMesh();
-  }
-
-  // Small parts every FTC robot has: a motor at each wheel, a battery, a hub with a status light,
-  // wires and bolts. Looks only, and hidden on Low graphics.
-  buildDetails(g, body, { W, L, R, deckY, metal, acc, spots }) {
-    const fine = new THREE.Group(); fine.userData.fine = true; fine.visible = this.scene.userData.fine !== false; body.add(fine);
-    const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; fine.add(m); return m; };
-    const under = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.35, L * 1.35), new THREE.MeshBasicMaterial({ map: blob(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
-    under.rotation.x = -Math.PI / 2; under.position.y = 0.06; fine.add(under);
-    // alliance-coloured light under the robot
-    this.underMat = new THREE.MeshBasicMaterial({ map: spot(), color: this.allianceColor, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
-    const lit = new THREE.Mesh(new THREE.PlaneGeometry(W * 2.1, L * 2), this.underMat); lit.rotation.x = -Math.PI / 2; lit.position.y = 0.09; fine.add(lit);
-    if (L < 10 || W < 11) return;
-    const dark = new THREE.MeshStandardMaterial({ color: 0x1d1f23, roughness: 0.5, metalness: 0.2 });
-    const motor = new THREE.CylinderGeometry(0.75, 0.75, 3, 14), cap = new THREE.CylinderGeometry(0.55, 0.55, 0.7, 12);
-    for (const [, , x, z] of spots) {
-      const s = Math.sign(x);
-      add(motor, metal, x - s * 3.6, R, z).rotation.z = Math.PI / 2; add(cap, dark, x - s * 5.4, R, z).rotation.z = Math.PI / 2;
-    }
-    const bz = L / 2 - 3.6;
-    add(bevelBox(2.2, 1.9, 4.4), dark, -2.6, deckY + 1.1, bz); add(bevelBox(2.3, 0.5, 4.5), acc, -2.6, deckY + 1.5, bz); // battery
-    add(bevelBox(3.4, 1.1, 4.2), new THREE.MeshStandardMaterial({ color: 0x3a3e45, roughness: 0.6 }), 2, deckY + 0.7, bz); // hub
-    add(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 2.4, 0.6) }), 3, deckY + 1.35, bz - 1.2);
-    const P = a => new THREE.Vector3(...a);
-    const wire = (color, a, b, top) => add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(P(a), new THREE.Vector3((a[0] + b[0]) / 2, top, (a[2] + b[2]) / 2), P(b)), 10, 0.14, 5), new THREE.MeshStandardMaterial({ color, roughness: 0.6 }), 0, 0, 0);
-    wire(0xc62828, [-1.6, deckY + 1.6, bz - 0.4], [0.6, deckY + 1, bz - 0.4], deckY + 3); wire(0x111111, [-1.6, deckY + 1.6, bz + 0.2], [0.6, deckY + 1, bz + 0.2], deckY + 2.7);
-    for (const s of [-1, 1]) wire(0x2b2f36, [2 + s, deckY + 1, bz + 1.6], [s * (W / 2 - 3.4), deckY - 0.4, bz], deckY + 2);
-    const n = Math.max(3, Math.floor(L / 3)), mm = new THREE.Matrix4();
-    const bolts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.2, 0.14, 6), new THREE.MeshStandardMaterial({ color: 0xb8bdc4, metalness: 0.9, roughness: 0.3 }), n * 2);
-    for (let i = 0; i < n; i++) [-1, 1].forEach((s, k) => bolts.setMatrixAt(i * 2 + k, mm.makeTranslation(s * (W / 2 - 3.2), deckY - 0.04, -L / 2 + 1.6 + i * (L - 3.2) / (n - 1))));
-    bolts.frustumCulled = false; fine.add(bolts);
-  }
-
-  // Extra parts that give each built-in robot its own look (style in Robot setup). Looks only:
-  // the collision footprint stays width x length.
-  buildStyle(body, { W, L, deckY, towerH, metal, plate, acc }) {
-    const st = this.config.style || 'classic';
-    if (st === 'classic') return;
-    const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; body.add(m); return m; };
-    const poly = new THREE.MeshStandardMaterial({ color: 0x9fb4c8, transparent: true, opacity: 0.28, roughness: 0.15, metalness: 0.1, depthWrite: false });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x24262a, metalness: 0.35, roughness: 0.55 });
-    // clear side plates on every built-in robot
-    for (const sx of [-1, 1]) add(bevelBox(0.25, Math.max(3, towerH * 0.7), L - 3), poly, sx * (W / 2 - 2.6), deckY + Math.max(3, towerH * 0.7) / 2, 0);
-    if (st === 'dart') {
-      // low, angled skirts and a front wedge
-      for (const sx of [-1, 1]) add(bevelBox(0.5, 2.2, L - 2), acc, sx * (W / 2 - 0.2), deckY - 0.6, 0, 0, 0, sx * 0.35);
-      add(bevelBox(W - 5, 0.4, 4), acc, 0, deckY + 0.8, -L / 2 + 2.2, -0.45, 0, 0);
-      add(bevelBox(W - 6, 0.5, 1.6), dark, 0, deckY + towerH * 0.55 + 1.5, L / 2 - 1.5, 0.3, 0, 0);
-    } else if (st === 'anvil') {
-      // a heavy guard frame all round, with an accent stripe
-      for (const sx of [-1, 1]) { add(bevelBox(1.4, 2.6, L + 0.6), dark, sx * (W / 2 + 0.1), 2.6, 0); add(bevelBox(1.45, 0.5, L + 0.7), acc, sx * (W / 2 + 0.1), 3.4, 0); }
-      add(bevelBox(W + 1.6, 2.6, 1.4), dark, 0, 2.6, L / 2 + 0.1);
-      add(bevelBox(W + 1.6, 0.5, 1.45), acc, 0, 3.4, L / 2 + 0.1);
-      for (let i = -1; i <= 1; i++) add(bevelBox(2.2, 0.35, L * 0.6), dark, i * 3.2, deckY + 0.35, 0);
-    } else if (st === 'swivel') {
-      // a turntable; without a launcher (seasons with no shooting) a small turret head turns on it
-      const y = deckY + 0.6, z = L * 0.2 - 2;
-      add(new THREE.CylinderGeometry(4.2, 4.6, 1, 28), dark, 0, y, z);
-      add(new THREE.TorusGeometry(4.4, 0.35, 8, 32), acc, 0, y + 0.55, z, Math.PI / 2);
-      if (!this.turretBase) {
-        const head = new THREE.Group(); head.position.set(0, y + 1, z); body.add(head);
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(3, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), metal); dome.castShadow = true; head.add(dome);
-        const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 4, 12), acc); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.4, -3.2); head.add(nose);
-        this.turretBase = head;
-      }
-    } else if (st === 'twin') {
-      // two hoppers, one behind each intake, and a centre spine with an accent stripe
-      for (const sz of [-1, 1]) {
-        add(bevelBox(W - 6, 0.4, 4.6), dark, 0, deckY + 0.5, sz * (L / 2 - 4.2), -sz * 0.28, 0, 0);
-        for (const sx of [-1, 1]) add(bevelBox(0.4, 2.6, 4.2), acc, sx * (W / 2 - 3.4), deckY + 1.6, sz * (L / 2 - 4.2));
-      }
-      add(bevelBox(2.4, 1.2, L - 9), dark, 0, deckY + 0.9, 0);
-      add(bevelBox(2.45, 0.3, L - 9.2), acc, 0, deckY + 1.6, 0);
-    } else if (st === 'reach') {
-      // a cable carrier beside the slides and a second stage
-      const lh = Math.max(6, this.config.height - deckY);
-      for (let i = 0; i < Math.floor(lh / 1.6); i++) add(bevelBox(1.2, 1.2, 1.4), dark, W / 2 - 4.2, deckY + 0.8 + i * 1.6, -L / 2 + 6);
-      for (const sx of [-1, 1]) add(bevelBox(0.5, lh * 0.9, 0.5), acc, sx * Math.min(3.6, W / 2 - 4), deckY + lh * 0.45, -L / 2 + 4.6);
     }
   }
 

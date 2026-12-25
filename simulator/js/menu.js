@@ -1,25 +1,29 @@
-// menu.js — the simulator's main menu (index.html). The 3D arena behind it (arena.js) loads on its own
-// afterwards; the menu works without it. Season previews are small pre-rendered top-down images.
+// menu.js — the simulator's title screen and main menu (index.html). The 3D arena behind it (arena.js) loads on its
+// own; the menu works without it. Every screen is a function in PANES and can be opened with ?pane=<name>.
 import { store, loadBoard, clearBoard, loadProgress } from './storage.js';
 import { CHALLENGES } from './challenges.js';
-import { openSettings, toast, esc, modal, el } from './ui.js';
+import { openSettings, toast, esc, modal, el, toggleFullscreen } from './ui.js';
 import { Keyboard } from './keyboard.js';
 import { GamepadManager } from './gamepad.js';
 import { loadSettings } from './storage.js';
 import { loadFields } from './custom/fields.js';
-import { openRobotEditor } from './robot-config.js';
+import { openRobotEditor, loadRobots, activeRobotId, setActiveRobot, presetInfo } from './robot-config.js';
+import { settingsPane } from './settings-screen.js';
+import { AWARDS, GROUPS, stats, has, count } from './awards.js';
+import { okCode } from './net.js';
+import { LEVELS } from './ai.js';
 import { playIntro } from './intro.js';
 import { sfx, setSound } from './sound.js';
 
 import { SEASONS } from './season-list.js';
-import { watch, removeMine, player, EVENT_NAMES, periodKey } from './global.js';
+import { careerPane, cupPane } from './season-modes.js';
+import { watch, removeMine, player, setPlayer, EVENT_NAMES, periodKey } from './global.js';
 let live = null;   // the open connection of the global leaderboard
 const seasonById = id => SEASONS.find(s => s.id === id);
 let current = seasonById(store.get('season', 'biobuzz')) ? store.get('season', 'biobuzz') : 'biobuzz';
 
 const pane = document.getElementById('pane');
 const home = document.getElementById('home');
-const seasonBox = document.getElementById('seasons');
 const href = (id, mode, extra = '') => `seasons/${id}.html?mode=${mode}${extra}`;
 let arena = null; // the 3D arena behind the menu (a promise; null result when there is no 3D)
 let open = null; // the pane on show, or null for the home screen
@@ -28,15 +32,85 @@ let open = null; // the pane on show, or null for the home screen
 function setSeason(id) {
   current = id; store.set('season', id);
   if (arena) arena.then(a => a && a.setSeason(current)).catch(() => { });
-  seasonBox.innerHTML = SEASONS.map(s => `<button data-pick="${s.id}" class="${s.id === current ? 'on' : ''}" aria-pressed="${s.id === current}">
-    <img src="assets/previews/${s.id}.jpg" alt="" width="48" height="48"><span>${esc(s.name)}<small>${esc(s.year)}</small></span></button>`).join('');
-  seasonBox.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { setSeason(b.dataset.pick); seasonBox.querySelector('.on').focus(); });
-  document.querySelectorAll('[data-go]').forEach(a => { a.href = href(current, a.dataset.go); });
-  if (open) PANES[open]();
+  if (open) PANES[open](); else list();
 }
-const BACK = '<button class="back" data-back>← Back</button>';
+// the season cards: the first choice in Play and in Practice
+const PICS = { biobuzz: 'c9e149ec4944', decode: '2f891a3898c4', 'into-the-deep': '4297f321922d', centerstage: '338a864a2953' };
+const seasonCards = () => `<h3>Season</h3><div class="ssn" role="group" aria-label="Season">${[...SEASONS].sort((a, b) => b.year.localeCompare(a.year)).map(s => `<button type="button" data-pick="${s.id}" class="${s.id === current ? 'on' : ''}" aria-pressed="${s.id === current}"><img src="../assets/img/${PICS[s.id]}.jpg" alt=""><span><b>${esc(s.name)}</b><small>${esc(s.year)}</small></span></button>`).join('')}</div>`;
+const wireSeasons = () => each('[data-pick]', b => b.onclick = () => { setSeason(b.dataset.pick); pane.querySelector('[data-pick].on').focus({ preventScroll: true }); });
+const BACK = '<button type="button" class="back" data-back>← Menu</button>';
+const seg = (k, list, on) => `<div class="pills" role="group">${list.map(([v, t]) => `<button type="button" data-${k}="${v}" class="${v === on ? 'on' : ''}" aria-pressed="${v === on}">${t}</button>`).join('')}</div>`;
+const each = (q, f) => pane.querySelectorAll(q).forEach(f);
 
 const PANES = {
+  career() { careerPane(pane, BACK); },
+  cup() { cupPane(pane, BACK); },
+
+  /* ---------- 01 Play: set up the match ---------- */
+  play() {
+    const bio = current === 'biobuzz', v = { fmt: '2v2', level: 'normal', side: 'red', ghost: true, ...store.get('versus', {}) }, free = store.get('playFree', false), other = store.get('playOther', 'match');
+    const kind = bio ? (free ? 'free' : v.fmt) : other, list = loadRobots(), use = activeRobotId(), best = (store.get('versusBest', {}) || {})[v.fmt], keep = o => { store.set('versus', { ...v, ...o }); PANES.play(); };
+    const bars = r => [['Speed', r.maxSpeed / 70], ['Acceleration', r.accel / 250], ['Turning', r.turnSpeed / 280], ['Aiming', r.turret ? 1 : 0.35 + r.turnSpeed / 1000]].map(([t, x]) => `<span class="pl-b"><small>${t}</small><i><u style="width:${Math.round(Math.min(1, x) * 100)}%"></u></i></span>`).join('');
+    const line = kind === 'free' || kind === 'drive' ? 'No clock and no score to beat.' : !bio ? 'Auto, then teleop, with full scoring.' : best ? `Your best in ${v.fmt === '1v1' ? '1 v 1' : '2 v 2'}: <b>${best.best}</b> · ${best.n} played · ${best.w} won` : 'No matches in this format yet.';
+    pane.innerHTML = `${BACK}<h2>Set up the match</h2>${seasonCards()}
+      <div class="pl">
+        <section class="pl-l"><h3>Your alliance</h3><div class="pl-al">${['red', 'blue'].map(a => `<button type="button" data-side="${a}" class="${a} ${a === v.side ? 'on' : ''}" aria-pressed="${a === v.side}"><b>${a === 'red' ? 'Red' : 'Blue'}</b><span>${a === 'red' ? 'Left side of the field' : 'Right side of the field'}</span></button>`).join('')}</div>
+          <h3>Session</h3><div class="pl-se">${(bio ? [['1v1', '1 v 1', 'You against one AI robot'], ['2v2', '2 v 2 + AI', 'An AI partner, two AI rivals'], ['free', 'Free drive', 'Just you and the field']] : [['match', 'Match', 'Auto, then teleop'], ['practice', 'Practice match', 'With other robots driving'], ['drive', 'Free drive', 'No clock']]).map(([k, t, d]) => `<button type="button" data-kind="${k}" class="${k === kind ? 'on' : ''}" aria-pressed="${k === kind}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+          ${bio && !free ? `<h3>AI level</h3>${seg('lvl', Object.entries(LEVELS).map(([k, l]) => [k, l.name]), v.level)}<p class="hint">${esc(LEVELS[v.level].about)}</p>` : ''}</section>
+        <section class="pl-r"><h3>Your robot</h3><div class="pl-bots">${list.map(r => `<button type="button" data-bot="${esc(r.id)}" class="${r.id === use ? 'on' : ''}" aria-pressed="${r.id === use}" style="--c:${esc(r.color)}"><b>${esc(r.name.replace(' (default)', ''))}</b><small>${esc(presetInfo(r.id)?.type || (r.id === 'default' ? 'Practice robot' : 'Your robot'))}</small>${bars(r)}</button>`).join('')}</div><button type="button" data-garage>Change it in My robot</button></section>
+      </div>
+      <div class="pl-go"><p>${line}</p>${bio && !free ? `<label class="chk"><input type="checkbox" data-ghost${v.ghost ? ' checked' : ''}> Ghost: race your best match</label>` : ''}<button type="button" class="big" data-enter>Enter the field →</button></div>`;
+    wireSeasons(); each('[data-side]', b => b.onclick = () => keep({ side: b.dataset.side })); each('[data-lvl]', b => b.onclick = () => keep({ level: b.dataset.lvl }));
+    each('[data-kind]', b => b.onclick = () => { const k = b.dataset.kind; if (!bio) { store.set('playOther', k); return PANES.play(); } store.set('playFree', k === 'free'); keep(k === 'free' ? {} : { fmt: k }); });
+    each('[data-bot]', b => b.onclick = () => { const y = pane.querySelector('.pl-bots').scrollTop; setActiveRobot(b.dataset.bot); PANES.play(); pane.querySelector('.pl-bots').scrollTop = y; });
+    each('[data-ghost]', b => b.onchange = () => store.set('versus', { ...store.get('versus', {}), ghost: b.checked }));
+    pane.querySelector('[data-garage]').onclick = () => show('robot');
+    pane.querySelector('[data-enter]').onclick = () => fade(!bio ? href(current, kind, '&alliance=' + v.side) : free ? href(current, 'drive', '&alliance=' + v.side) : href(current, 'versus', `&alliance=${v.side}&go=1`));
+  },
+
+  /* ---------- 04 Online: a room code, no account ---------- */
+  online() {
+    const p = player(), given = (new URLSearchParams(location.search).get('room') || '').toUpperCase(), join = store.get('onlineTab', 'join') === 'join' || okCode(given);
+    pane.innerHTML = `${BACK}<div class="ol"><h2>Play online</h2><p class="hint">BIOBUZZ, 1 v 1 or 2 v 2, live. No account: one person opens a room, the others type its code.</p>
+      ${seg('otab', [['join', 'Join with a code'], ['new', 'Open a room']], join ? 'join' : 'new')}
+      ${join ? `<label id="codeL">Room code</label><div class="on-code" role="group" aria-labelledby="codeL">${[0, 1, 2, 3, 4, 5].map(i => `<input maxlength="1" data-c="${i}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Character ${i + 1} of 6" value="${esc(given[i] || '')}">`).join('')}</div>` : '<p class="on-info">You get a 6-character code. Send it to your friends. Your computer runs the match, so keep its tab open. AI robots fill the empty places.</p>'}
+      <div class="two"><label>Name<input data-n maxlength="20" autocomplete="nickname" placeholder="Not your full real name" value="${esc(p.name)}"></label><label>Team number<input data-t maxlength="5" inputmode="numeric" placeholder="19013" value="${esc(p.team || '')}"></label></div>
+      <button type="button" class="big" data-enter>${join ? 'Join the room →' : 'Open the room →'}</button>
+      <p class="small">Messages travel through three free public relays, so a room can be slow or drop out. Anyone with the code can join and see your name, team number and robot. Nothing is kept after the match.</p></div>`;
+    each('[data-otab]', b => b.onclick = () => { store.set('onlineTab', b.dataset.otab); history.replaceState(null, '', location.pathname); PANES.online(); });
+    const box = [...pane.querySelectorAll('[data-c]')], n = pane.querySelector('[data-n]'), t = pane.querySelector('[data-t]');
+    const fill = (i, txt) => { const l = [...txt.toUpperCase().replace(/[^A-Z0-9]/g, '')]; l.forEach((c, k) => { if (box[i + k]) box[i + k].value = c; }); box[Math.min(5, i + l.length)].focus(); };
+    box.forEach((b, i) => { b.oninput = () => { const v = b.value; b.value = ''; fill(i, v); }; b.onpaste = e => { e.preventDefault(); fill(0, e.clipboardData.getData('text')); }; b.onkeydown = e => { if (e.key === 'Backspace' && !b.value && i) { box[i - 1].value = ''; box[i - 1].focus(); e.preventDefault(); } else if (e.key === 'ArrowLeft' && i) box[i - 1].focus(); else if (e.key === 'ArrowRight' && i < 5) box[i + 1].focus(); else if (e.key === 'Enter') enter(); }; b.onfocus = () => b.select(); });
+    function enter() {
+      const code = box.map(b => b.value).join(''); if (join && !okCode(code)) { toast('That is not a room code. It has 6 letters or numbers.', 'warn', 4000); return box[Math.min(5, code.length)].focus(); }
+      try { setPlayer(n.value, t.value); } catch (e) { toast(e.message, 'warn', 4000); return n.focus(); }
+      fade(href('biobuzz', 'online', join ? `&room=${code}&join=1` : '&new=1'));
+    }
+    pane.querySelector('[data-enter]').onclick = enter; (join ? box[0].value ? n : box[0] : n).focus({ preventScroll: true });
+  },
+
+  /* ---------- 06 My robot (garage.js needs three.js, so it loads when opened) ---------- */
+  robot() {
+    pane.innerHTML = `${BACK}<p class="hint">Opening the garage…</p>`;
+    import('./garage.js').then(m => { if (open === 'robot') m.garagePane(pane, `${BACK}<h2>My robot</h2>`, { shooter: ['biobuzz', 'decode'].includes(current) }); }).catch(() => { show(null); openRobotEditor({ season: seasonById(current), onApply: () => { } }); });
+  },
+
+  /* ---------- 07 Practice ---------- */
+  practice() {
+    const L = [['drive', 'Free drive', 'No clock. Learn the robot and the field.'], ['match', 'Match', 'Auto, then teleop, with full scoring.'], ['practice', 'Practice match', 'Other robots on the field, start at any part.'], ['p:practise', 'Practise your bot', 'Pick a robot and a drill.'], ['path', 'Draw a path', 'Draw an auto route and watch it run.'], ['p:challenges', 'Challenges', 'Sprints, parking and timed scoring.'], ['p:build', 'Build a field', 'Your own zones, ramps, gates and goals.'], ['replay', 'Replays', 'Watch a saved BIOBUZZ match in 3D.']];
+    pane.innerHTML = `${BACK}<h2>Practice</h2>${seasonCards()}<div class="pr">${L.map(([k, t, d], i) => { const p = k.startsWith('p:'); return `<${p ? 'button type="button"' : 'a'} class="pr-c" ${p ? `data-open="${k.slice(2)}"` : `href="${href(k === 'replay' ? 'biobuzz' : current, k)}"`} style="--i:${i}"><b>${t}</b><span>${d}</span></${p ? 'button' : 'a'}>`; }).join('')}</div>`;
+    wireSeasons(); each('[data-open]', b => b.onclick = () => show(b.dataset.open)); each('a.pr-c', a => a.onclick = e => { if (plain(e)) { e.preventDefault(); fade(a.href); } });
+  },
+
+  /* ---------- 08 Achievements ---------- */
+  awards() {
+    const s = stats(), f = store.get('awardTab', 'All'), n = count(s), list = AWARDS.filter(a => f === 'All' || a.group === f).sort((a, b) => has(b, s) - has(a, s));
+    pane.innerHTML = `${BACK}<h2>Achievements</h2><div class="aw-top"><b>${n}<small> / ${AWARDS.length}</small></b><i><u style="width:${n / AWARDS.length * 100}%"></u></i></div>${seg('aw', GROUPS.map(g => [g, g]), f)}
+      <div class="aw">${list.map((a, i) => { const ok = has(a, s), hide = a.group === 'Secrets' && !ok, v = Math.min(a.goal, Math.floor((s[a.key] || 0) * 10) / 10); return `<div class="aw-c ${ok ? 'ok' : ''}" style="--i:${Math.min(i, 14)}"><span aria-hidden="true">${ok ? '✓' : hide ? '?' : ''}</span><b>${hide ? '???' : esc(a.name)}</b><p>${hide ? 'A secret. Keep playing.' : esc(a.text)}</p>${a.goal > 1 && !hide ? `<i><u style="width:${v / a.goal * 100}%"></u></i><small>${v} / ${a.goal}</small>` : ''}</div>`; }).join('')}</div><p class="small">Counted and saved in this browser only.</p>`;
+    each('[data-aw]', b => b.onclick = () => { store.set('awardTab', b.dataset.aw); PANES.awards(); pane.querySelector('[data-aw].on').focus(); });
+  },
+  settings() { settingsPane(pane, `${BACK}<h2>Settings</h2>`, { keyboard, gamepads }); },
+
   challenges() {
     const prog = loadProgress();
     pane.innerHTML = `${BACK}<h2>Challenges</h2>
@@ -135,60 +209,105 @@ const gamepads = new GamepadManager(() => settings.pad);
 gamepads.on('connect', () => toast('Controller connected.', 'ok'));
 // The menu owns the polling loop so gamepad remapping and the test screen work here too.
 gamepads.loopOwned = true;
-(function pollLoop() { if (!document.getElementById('intro').hidden) return requestAnimationFrame(pollLoop); const top = [...document.querySelectorAll('.modal-back')].pop(); gamepads.poll({ menu: !(top && top.classList.contains('padtest-back')) }); requestAnimationFrame(pollLoop); })();
+(function pollLoop() { if (!document.getElementById('intro').hidden || !document.getElementById('title').hidden) return requestAnimationFrame(pollLoop); const top = [...document.querySelectorAll('.modal-back')].pop(); gamepads.poll({ menu: !(top && top.classList.contains('padtest-back')) }); requestAnimationFrame(pollLoop); })();
 
-// a short fade, then the field. what: a mode, or 'challenge:<id>'
-function leave(what) {
-  const [mode, id] = what.split(':'), go = () => { location.href = href(current, mode, id ? '&challenge=' + id : ''); };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
-  sfx.click(); document.body.classList.add('leaving'); setTimeout(go, 280);
-}
-// robot setup and settings are dialogs; the rest open in place of the home screen
+// a short fade, then the field
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const plain = e => !(e.ctrlKey || e.metaKey || e.shiftKey || e.button);
+function fade(url) { if (calm()) { location.href = url; return; } sfx.click(); document.body.classList.add('leaving'); setTimeout(() => { location.href = url; }, 280); }
+const leave = what => { const [mode, id] = what.split(':'); fade(href(current, mode, id ? '&challenge=' + id : '')); }; // a mode, or 'challenge:<id>'
 const DIALOGS = {
-  // the robot select screen needs three.js: loaded only when it is opened (the plain editor if that fails)
-  robot: () => import('./robot-select.js').then(m => m.openRobotSelect({ shooter: ['biobuzz', 'decode'].includes(current) })).catch(() => openRobotEditor({ season: seasonById(current), onApply: () => {} })),
-  // pick a robot and what to practise, then go to the field with it
+  // pick a robot and what to practise, then go to the field with it (needs three.js, so it loads when opened)
   practise: () => import('./robot-select.js').then(m => m.openRobotSelect({ shooter: ['biobuzz', 'decode'].includes(current), practise: leave })).catch(() => leave('drive')),
-  settings: () => openSettings({ keyboard, gamepads }),
   controls: () => openSettings({ keyboard, gamepads, section: 'controls' }),
 };
+const FROM = { challenges: 'practice', build: 'practice' }; // where Back goes; the rest go to the main menu
 function show(name) {
   if (DIALOGS[name]) return DIALOGS[name]();
   if (live) { live.close(); live = null; }
-  open = PANES[name] ? name : null;
-  home.hidden = !!open; pane.hidden = !open;
-  if (open) { PANES[open](); window.scrollTo(0, 0); }
+  const was = open; open = PANES[name] ? name : null;
+  home.hidden = !!open; pane.hidden = !open; document.body.classList.toggle('in-pane', !!open); delete pane.dataset.capturing;
+  if (open) { pane.className = 'menu-pane p-' + open; PANES[open](); window.scrollTo(0, 0); if (!pane.contains(document.activeElement)) pane.querySelector('[data-back]')?.focus({ preventScroll: true }); }
+  else { pane.innerHTML = ''; list(); const r = rows().find(x => x.dataset.row === was) || rows()[0]; r.focus({ preventScroll: true }); }
 }
-pane.addEventListener('click', e => { if (e.target.closest('[data-back]')) show(null); });
-document.querySelectorAll('[data-pane]').forEach(b => b.onclick = e => { e.preventDefault(); show(b.dataset.pane); });
+const back = () => show(FROM[open] || null);
+pane.addEventListener('click', e => { if (e.target.closest('[data-back]')) back(); });
+
+/* ---------- the numbered list ---------- */
+const listBox = document.getElementById('mmList'), desc = document.getElementById('mmDesc');
+const ROWS = [
+  ['play', 'Play', 'Pick a season, your side, robot and level, then drive.'],
+  ['career', 'Career mode', 'Run 19013 for a whole season: money, sponsors, parts and events, from the first meet to Worlds.'],
+  ['cup', 'Tournament', 'Knockout or round robin against made-up teams.'],
+  ['online', 'Online', 'Type a room code, or open a room and send yours. No account.'],
+  ['code', 'Run your code', 'Paste Pedro Pathing or Road Runner code and watch the robot drive it.'],
+  ['robot', 'My robot', 'Build your own, or drop in your CAD model.'],
+  ['practice', 'Practice', 'Free drive, drills, challenges, paths, field builder and replays.'],
+  ['board', 'Leaderboard', 'Your best scores, and the world board.'],
+  ['awards', 'Achievements', 'What you have done so far, and a few secrets.'],
+  ['settings', 'Settings', 'Keys, controller, graphics, gameplay and sound.'],
+];
+const rows = () => [...listBox.children];
+function list() {
+  listBox.innerHTML = ROWS.map(([k, t], i) => `<a class="mm-r" href="${k === 'code' ? href(current, 'code') : '?pane=' + k}" data-row="${k}" style="--i:${i}"><i>${String(i + 1).padStart(2, '0')}</i><b>${t}</b>${k === 'awards' ? `<small>${count()} / ${AWARDS.length}</small>` : ''}</a>`).join('');
+  rows().forEach((a, i) => {
+    const on = () => { rows().forEach(x => x.classList.toggle('on', x === a)); desc.textContent = ROWS[i][2]; };
+    a.onfocus = on; a.onmouseenter = () => { if (document.activeElement !== a) a.focus({ preventScroll: true }); };
+    a.onclick = e => { if (!plain(e)) return; e.preventDefault(); if (ROWS[i][0] === 'code') return fade(href(current, 'code')); sfx.click(); show(ROWS[i][0]); };
+  });
+  rows()[0].classList.add('on'); desc.textContent = ROWS[0][2];
+}
+addEventListener('keydown', e => {
+  if (document.querySelector('.modal-back') || document.body.classList.contains('in-title') || document.body.classList.contains('in-intro') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target, typing = /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName);
+  if (e.key === 'Escape' && open) { if (pane.dataset.capturing) return; e.preventDefault(); return back(); }
+  if (open || typing) return;
+  const r = rows(), i = r.indexOf(document.activeElement), step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (step) { e.preventDefault(); r[i < 0 ? r.findIndex(x => x.classList.contains('on')) : (i + step + r.length) % r.length].focus(); sfx.click(); }
+  else if (e.key === 'Enter' && i < 0 && (t === document.body || t === document.documentElement)) r.find(x => x.classList.contains('on')).click();
+});
 
 setSeason(current);
-// links from other pages: ?pane=play, drive, path, code, seasons, challenges, build, robot, board, settings
+document.getElementById('full').onclick = toggleFullscreen;
+// links from other pages: ?pane=play, career, cup, online, robot, practice, awards, settings, board, challenges, build, practise;
+// drive, path and code go to the field
 const want = new URLSearchParams(location.search).get('pane');
 if (new URLSearchParams(location.search).get('global')) store.set('boardTab', 'global');
-show(want);
-const tile = document.querySelector(`[data-go="${{ play: 'match' }[want] || CSS.escape(want || '')}"]`);
-if (tile) tile.classList.add('focus');
-if (want === 'path') document.getElementById('more').open = true;
+if (['drive', 'path', 'code', 'match', 'replay'].includes(want)) location.replace(href(want === 'replay' ? 'biobuzz' : current, want));
+else if (want) show(want);
 
 // The 3D arena: the menu and the intro go on without it when WebGL or three.js is missing.
-arena = import('./arena.js').then(m => m.createArena(document.getElementById('arena'), current))
-  .then(a => { document.body.classList.add('has-arena'); return a; }).catch(() => null);
+let part = 0.12; // how much has really loaded: this file, the 3D code, the arena
+arena = import('./arena.js').then(m => { part = 0.62; return m.createArena(document.getElementById('arena'), current); })
+  .then(a => { document.body.classList.add('has-arena'); return a; }).catch(() => null).finally(() => { part = 1; });
 
-// Intro: shown once per browser tab session, and not when a link opens one part of the menu.
 setSound(settings.sound, settings.volume);
 window.addEventListener('sim-settings', () => setSound(settings.sound, settings.volume));
-const intro = document.getElementById('intro');
-// browsers allow sound only after the first press, so the first opening is silent until then
-const sound = { cut() { if (heard()) sfx.whoosh(); }, hit() { if (heard()) sfx.boom(); }, start() { sfx.boom(); } };
-const heard = () => navigator.userActivation ? navigator.userActivation.hasBeenActive : false;
-const runIntro = () => playIntro({ root: intro, arena, sound, onDone: () => sessionStorage.setItem('gforce-sim:intro', '1') });
-if (!sessionStorage.getItem('gforce-sim:intro') && !want) runIntro();
-document.getElementById('replayIntro').onclick = () => { window.scrollTo(0, 0); runIntro(); };
 
-// a short fade into the field
-document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  e.preventDefault(); sfx.click(); document.body.classList.add('leaving'); setTimeout(() => { location.href = a.href; }, 280);
-}));
+/* ---------- title: once per browser tab, and not when a link opens one screen ---------- */
+const TIPS = ['A HIVE TIP is 20 points in AUTO and in TELEOP.', 'FLOWERS only count in the last minute.', 'The top NECTAR owns the FLOWER.', 'Park in the LOADING ZONE at the end of AUTO and again at the end: 5 points each.', 'A robot can hold 4 balls at a time.', 'Every key can be changed in Settings.', 'The bottom NECTAR in a FLOWER is worth 5 extra points.'];
+function title() {
+  const box = document.getElementById('title'), word = document.getElementById('ttlWord'), fillBar = box.querySelector('.ttl-bar'), pct = document.getElementById('ttlPct'), tip = document.getElementById('ttlTip'), go = document.getElementById('ttlGo'), name = seasonById(current).name;
+  word.setAttribute('aria-label', name); word.innerHTML = [...name].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join(''); word.style.setProperty('--n', name.length);
+  box.hidden = false; document.body.classList.add('in-title');
+  const wait = 900; // the bar always takes a moment, so the screen can be read
+  let p = 0, k = Math.floor(Math.random() * TIPS.length), done = false, held = false; const t0 = performance.now(), next = () => { tip.textContent = TIPS[k++ % TIPS.length]; }; next(); const turn = setInterval(next, 3400);
+  function end() { if (!done) return; done = false; clearInterval(turn); removeEventListener('keydown', key, true); sfx.boom(); sessionStorage.setItem('gforce-sim:intro', '1'); box.classList.add('hide'); document.body.classList.remove('in-title'); arena.then(a => a && a.setShot('menu')); rows()[0].focus({ preventScroll: true }); setTimeout(() => { box.hidden = true; }, calm() ? 0 : 700); }
+  const key = e => { if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab' || e.key === 'Shift') return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); end(); } };
+  addEventListener('keydown', key, true); go.onclick = end; arena.then(a => a && a.setShot('title'));
+  (function step() {
+    if (box.classList.contains('hide')) return;
+    const age = performance.now() - t0, want = age > 9000 ? 1 : Math.min(part, 0.25 + age / wait * 0.75); p += (want - p) * 0.09; if (want === 1 && p > 0.985) p = 1; // no 3D after 9 s: go on without it
+    fillBar.style.setProperty('--p', p); fillBar.setAttribute('aria-valuenow', Math.round(p * 100)); pct.textContent = Math.round(p * 100) + '%';
+    if (p === 1 && !done) { done = true; box.classList.add('ready'); go.hidden = false; go.focus({ preventScroll: true }); }
+    const any = navigator.getGamepads ? [...navigator.getGamepads()].some(g => g && g.buttons.some(b => b.pressed)) : false; if (held && !any) end(); held = any && done;
+    requestAnimationFrame(step);
+  })();
+}
+const intro = document.getElementById('intro');
+const heard = () => navigator.userActivation ? navigator.userActivation.hasBeenActive : false; // browsers allow sound only after the first press
+const sound = { cut() { if (heard()) sfx.whoosh(); }, hit() { if (heard()) sfx.boom(); }, start() { sfx.boom(); } };
+// the order is: intro film, loading screen, main menu
+if (!sessionStorage.getItem('gforce-sim:intro') && !want) playIntro({ root: intro, arena, sound, onDone: title }); else if (!want) rows()[0].focus({ preventScroll: true });
+
 window.addEventListener('pageshow', () => document.body.classList.remove('leaving'));

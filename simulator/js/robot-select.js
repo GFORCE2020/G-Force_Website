@@ -40,7 +40,7 @@ export function openRobotSelect({ shooter = false, practise = null } = {}) {
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(22, 22, 1, 48), new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.8 }));
     disc.position.y = -0.5; disc.receiveShadow = true; scene.add(disc);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(22, 0.35, 8, 64), new THREE.MeshBasicMaterial({ color: 0xd4ff1a })); ring.rotation.x = Math.PI / 2; scene.add(ring);
-    robot = new Robot(scene, { logoUrl: LOGO, shooter, config: list.find(r => r.id === pick) || list[0] });
+    robot = new Robot(scene, { logoUrl: LOGO, shooter, config: list.find(r => r.id === pick) || list[0] }); robot.setAlliance(0xe02424);
     robot.setPose(0, 0, 0);
     const size = () => { const w = canvas.clientWidth || 300, h = canvas.clientHeight || 240; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     const loop = t => {
@@ -75,7 +75,7 @@ export function openRobotSelect({ shooter = false, practise = null } = {}) {
       <p class="small">${esc(p ? p.about : r.id === 'default' ? 'A balanced 17.5 in robot with an intake and an outtake. A good place to start.' : 'Made by you in Robot setup.')}</p>
       ${bar('Top speed', r.maxSpeed, 80, 'in/s')}${bar('Acceleration', r.accel, 260, 'in/s²')}${bar('Turning', r.turnSpeed, 300, '°/s')}${bar('Weight', r.weight, 45, 'lb')}
       <p class="small">${r.width} × ${r.length} in, ${r.height} in tall · ${mechs(r).join(' · ')}</p>
-      ${isBuiltIn(r.id) && r.id !== 'default' ? '<p class="small" style="color:var(--mute)">Made up for this simulator. It is not a model of any team’s robot, and the numbers are simulator stats, not real measurements.</p>' : ''}
+      ${isBuiltIn(r.id) && r.id !== 'default' ? '<p class="small" style="color:var(--mute)">Made up for this simulator. It is not a CAD model of a real robot, and the numbers are simulator stats, not real measurements.</p>' : ''}
       ${practise ? `<label class="rs-drill">What to practise <select data-rs="drill">${DRILLS.map(([v, t]) => `<option value="${v}" ${v === drill ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}
       <div class="row wrap" style="gap:8px">${practise ? '<button type="button" class="primary" data-rs="use">Practise with this bot</button>' : `<button type="button" class="primary" data-rs="use" ${inUse ? 'disabled' : ''}>${inUse ? '✓ Driving this robot' : 'Drive this robot'}</button>`}<button type="button" data-rs="edit">${isBuiltIn(r.id) ? 'Make my own version…' : 'Edit…'}</button></div>`;
     info.querySelector('[data-rs="use"]').onclick = () => { setActiveRobot(r.id); if (practise) return practise(drill); toast(`Now driving: ${r.name}`, 'ok'); show(); };

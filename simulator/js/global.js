@@ -13,7 +13,7 @@ import { store } from './storage.js';
 import { judge, SEASONS, EVENTS } from './global-rules.js';
 
 const ROOT = 'gforce19013/sim/board/v1/';
-const BROKERS = [
+export const BROKERS = [
   { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
   { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
   { name: 'shiftr.io', url: 'wss://public.cloud.shiftr.io', user: 'public', pass: 'public' },
@@ -27,7 +27,7 @@ const te = new TextEncoder(), td = new TextDecoder();
 const cat = parts => { let n = 0; for (const p of parts) n += p.length; const o = new Uint8Array(n); let i = 0; for (const p of parts) { o.set(p, i); i += p.length; } return o; };
 const str = s => { const b = te.encode(s); return cat([new Uint8Array([b.length >> 8, b.length & 255]), b]); };
 function pkt(head, body) { let n = body.length; const len = []; do { let d = n % 128; n = Math.floor(n / 128); len.push(n > 0 ? d | 128 : d); } while (n > 0); return cat([new Uint8Array([head, ...len]), body]); }
-function relay(o) {
+export function relay(o) {
   let ws = null, buf = new Uint8Array(0), ping = null, wait = 1000, dead = false;
   const me = { up: false, name: o.name, got: new Set() };
   const send = p => { try { if (ws && ws.readyState === 1) ws.send(p); } catch { } };
@@ -51,7 +51,7 @@ function relay(o) {
     ws.onclose = () => { me.up = false; clearInterval(ping); buf = new Uint8Array(0); later(); };
     ws.onerror = () => { };
   }
-  me.pub = (topic, payload) => { if (!me.up) return false; send(pkt(49, cat([str(topic), te.encode(payload)]))); return true; };
+  me.pub = (topic, payload, keep = true) => { if (!me.up) return false; send(pkt(keep ? 49 : 48, cat([str(topic), te.encode(payload)]))); return true; };
   me.close = () => { dead = true; clearInterval(ping); try { send(new Uint8Array([224, 0])); ws && ws.close(); } catch { } };
   open();
   return me;

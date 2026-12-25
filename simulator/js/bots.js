@@ -61,6 +61,8 @@ export class Bots {
   // sets every bot's drive command. live = they may move now
   think(dt, live, auto) {
     for (const b of this.list) {
+      if (b.brain) { b.r.frozen = !live; b.brain.think(dt, live, auto); continue; } // plays the game (ai.js)
+      if (b.remote) { b.r.frozen = true; continue; }                              // driven by a person online (versus.js)
       if (b.coded) { b.r.frozen = !live; continue; } // driven by its code (partner.js)
       const r = b.r; r.frozen = !live; r.intakeOn = live;
       r.cmd = { fwd: 0, strafe: 0, turn: 0, boost: false, brake: true };
@@ -91,7 +93,7 @@ export class Bots {
       if (b.stuck > 0.9) { b.goal = null; b.wait = 0; }
     }
   }
-  move(dt) { for (const b of this.list) b.r.update(dt, this.world); }
+  move(dt) { for (const b of this.list) if (!b.remote) b.r.update(dt, this.world); }
 
   // Robots push each other apart by weight, then come off the walls. True when you took a real bump.
   collide() {
