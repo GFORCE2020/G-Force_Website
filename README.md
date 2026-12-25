@@ -110,7 +110,7 @@ What's in it:
 - **Community:**
   - **Feed and Videos:** our posts, plus every upload from our YouTube channel and the Houston livestreams, with filters by season and type and a search box.
   - **The rest:** sponsors, people we've met and our research papers.
-- **Outreach:** our impact, where we reached and the teams we met and mentored.
+- **Outreach:** a scroll film of our outreach in numbers, where we reached and the teams we mentored, then every event with a filter.
 - **Contact:** email, Instagram, our address and a message form that opens Gmail or your email app.
 
 ### The scorer
