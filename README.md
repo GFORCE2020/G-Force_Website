@@ -107,9 +107,10 @@ What's in it:
   - **Tools guide:** a 7-page PDF on using the scorer, simulator and scouter.
   - **Blog:** FTC news and updates. Rule changes between manual versions (what changed, why it matters, what to do), a manual version history, team news, search and category filters. The **Rules** page opens from here too.
 - **About FIRST:** what FIRST, FTC and the CANOPY season are, and how this year's game scores.
-- **Community & Outreach:**
+- **Community:**
   - **Feed and Videos:** our posts, plus every upload from our YouTube channel and the Houston livestreams, with filters by season and type and a search box.
-  - **The rest:** our outreach and where it reached, team meetings, sponsors, people we've met and our research papers.
+  - **The rest:** sponsors, people we've met and our research papers.
+- **Outreach:** our impact, where we reached and the teams we met and mentored.
 - **Contact:** email, Instagram, our address and a message form that opens Gmail or your email app.
 
 ### The scorer
