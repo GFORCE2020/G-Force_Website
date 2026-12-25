@@ -92,7 +92,7 @@ What's in it:
 
 - **Know G-Force:** about us, the awards "trophy room", a season-by-season calendar with links to each event, the team and our mentors.
   - **Team:** everyone is in one grid with the same size of card, and captains and the seven department leads (CAD, Mechanical, Coding, Documentation, Electronics, Outreach, Media) are in green and come first. Click a card to open that person's page.
-- **Meet the Bots:** Orbitron and Cheetah, our two DECODE robots. Spin the CAD, read the engineering breakdown, see the specs.
+- **Our robots** (in the Know G-Force menu): Orbitron and Cheetah, our two DECODE robots. Spin the CAD, read the engineering breakdown, see the specs.
 - **This year's game:** BIOBUZZ explained in a full-screen 3D film that moves as you scroll, from the POLLEN to the last minute of the match. It shows the simulator robot in pieces, how a HIVE tips and who gets the points in a FLOWER. Under it are the points, the match times and a FLOWER example, ball by ball. Phones get pictures instead of the film.
 
   | [![The simulator robot in pieces](assets/readme/game-robot.jpg)](https://g-force-website.omotecgforce.workers.dev/#game) | [![Who owns the FLOWER](assets/readme/game-flower.jpg)](https://g-force-website.omotecgforce.workers.dev/#game) |
