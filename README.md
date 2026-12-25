@@ -606,6 +606,14 @@ README.md           you're reading it (website and simulator)
 - **New season in the simulator:** see [Adding a future season to the simulator](#adding-a-future-season-to-the-simulator).
 - **Scores and rules:** always check the latest official game manual. The scorer and simulator are only as right as the manual version they were built from.
 
+## Copyright
+
+**© 2026 Team G-FORCE #19013. All rights reserved.**
+
+This covers our own text, photos, designs, videos, code and tools. You can read the code here and link to any page, but please ask us before you copy, change, sell or republish any of it. Being public on GitHub does not make it free to reuse.
+
+Names, logos, photos, libraries and code from other people belong to them and keep their own licences. We don't claim them. They are listed in [How To's sources](https://g-force-website.omotecgforce.workers.dev/howto/#sources) and the simulator's [credits](https://g-force-website.omotecgforce.workers.dev/simulator/privacy.html).
+
 ---
 
 *FIRST*® and *FIRST*® Tech Challenge are trademarks of *FIRST*. This site and the simulator are made by G-Force #19013 and aren't official *FIRST* products. See our [privacy policy](https://g-force-website.omotecgforce.workers.dev/privacy) and [terms and conditions](https://g-force-website.omotecgforce.workers.dev/terms).
