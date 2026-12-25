@@ -35,7 +35,7 @@ export async function createArena(box, seasonId) {
   scene.add(rig);
   const front = new THREE.DirectionalLight(0xdfe9ff, 1.1); scene.add(front, front.target); // lights what the camera looks at
 
-  let slow = 0, resting = false;
+  let slow = 0, resting = false, warming = 0, wait = 0, late = 0; // wait: the shortest time between two menu pictures
   let stage = null, shot = 'menu', t0 = 0, time = 0, raf = 0, last = 0, still = 0, token = 0, dead = false;
 
   function clear() {
@@ -69,7 +69,8 @@ export async function createArena(box, seasonId) {
     stage = { season, kit, pieces, match, robots, rules, shootT: 1.5, phase: robots.map((_, i) => i * 2.2) };
     rules.setup();
     if (rules.preload) rules.preload(robots[0]);
-    step(0.001);
+    step(0.001); live(0.001); frameShot();
+    warming++; await view.warm(cam); warming--;
     still = 0;
   }
 
@@ -144,10 +145,11 @@ export async function createArena(box, seasonId) {
   function loop(now) {
     raf = requestAnimationFrame(loop);
     const gap = now - last;
-    // the menu runs at 30 fps at most, and rests while a dialog or a leaderboard covers it
-    if (shot === 'menu' && gap < 31) return;
+    // the menu runs at full speed, or at 30 fps if the computer cannot keep up, and rests while a dialog or a leaderboard covers it
+    if (shot === 'menu' && gap < wait) return;
     last = now;
-    if (!stage || document.hidden || document.querySelector('.modal-back')) return;
+    if (shot === 'menu' && !wait && gap < 2000) { late = Math.max(0, late + (gap > 24 ? 2 : -1)); if (late > 60) wait = 31; }
+    if (!stage || warming || document.hidden || document.querySelector('.modal-back')) return;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Low graphics and reduced motion: the menu shows a still picture
     if ((calm || (shot === 'menu' && (resting || settings.graphics === 'low' || settings.performance))) && still > 3) return;

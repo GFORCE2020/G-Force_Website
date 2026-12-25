@@ -18,6 +18,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.95;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; box.append(renderer.domElement);
+const pause = () => new Promise(r => setTimeout(r, 30)); // short breaks: the homepage shares its thread with this frame
+await pause();
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, 1, 1500);
 scene.userData.fine = true;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x55584a, 1.5));
@@ -28,6 +30,7 @@ const rim = new THREE.DirectionalLight(0xcfe0ff, 1.1); rim.position.set(-90, 50,
   for (const x of [-45, 45]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(50, 60), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 4, 4) })); p.position.set(x, 70, 20); p.lookAt(0, 0, 0); room.add(p); }
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(room, 0.05).texture; scene.environmentIntensity = 0.7; pm.dispose();
 }
+await pause();
 const shade = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShadowMaterial({ opacity: 0.26 })); shade.rotation.x = -PI / 2; shade.position.y = -0.01; shade.receiveShadow = true; scene.add(shade);
 
 /* ---------- field, robots, balls ---------- */
@@ -35,9 +38,10 @@ const kit = new FieldKit(scene); season.build(kit); kit.labels.visible = false;
 kit.root.children.forEach(o => { if (o.geometry && o.geometry.type === 'RingGeometry' && o.geometry.parameters.thetaSegments === 4) o.visible = false; }); // the dark mat round the field
 const pieces = new PieceSet(scene, kit.world), quiet = () => { };
 const bot = (i, side) => { const r = new Robot(scene, { logoUrl: i ? null : new URL('../assets/gforce-logo.png', import.meta.url).href, shooter: true, config: { ...DEFAULT_ROBOT, ...PRESETS[i] } }); r.setAlliance(COLORS[side]); if (r.underMat) r.underMat.visible = false; return r; };
-const me = bot(0, 'red'), others = [bot(3, 'red'), bot(1, 'blue'), bot(5, 'blue')];
+await pause(); const me = bot(0, 'red'); await pause(); const others = [bot(3, 'red')]; await pause(); others.push(bot(1, 'blue')); await pause(); others.push(bot(5, 'blue')); await pause();
 const rules = season.createRules({ THREE, kit, world: kit.world, pieces, match: new Match(season.timing), robot: me, alliance: 'red', toast: quiet, pop: quiet, sfx: new Proxy({}, { get: () => quiet }), fractionIn: () => 0, updateObelisk: null, layer: null });
 rules.setup(); pieces.list.slice().forEach(p => p.mesh.removeFromParent()); pieces.clear();
+await pause();
 const TILT = 0.4, PIVOT = 43.95, CZ = 15.4;
 let tiles36 = [];
 { // the floor flies in as 36 tiles; the real floor takes over when they have landed
@@ -56,6 +60,7 @@ const spots = []; { let x = 0; for (const c of 'BIOBUZZ') { ABC[c].forEach((row,
 const word = new THREE.InstancedMesh(ball(Y).geometry, ball(Y).material, spots.length); word.castShadow = true; word.frustumCulled = false; scene.add(word);
 const HOME = [-44, 34], START = 34; // where the robot ends up, and where it starts the sweep (x)
 const drops = spots.map((s, i) => { const lane = i % 3 !== 0; return { land: lane ? [mix(START - 14, HOME[0] - 8, rand()), HOME[1] + (rand() - 0.5) * 15] : [mix(-100, 60, rand()), rand() < 0.75 ? mix(-60, 18, rand()) : mix(48, 58, rand())], d: rand() * 0.3, spin: rand() * 6, lane }; });
+await pause();
 const dummy = new THREE.Object3D();
 
 const tunnel = many(5, Y), up = many(7, Y).map((m, i) => i < 3 ? ball(COLORS.red, 3.6) : m), blueUp = many(3, COLORS.blue, 3.6), handed = many(2, COLORS.red, 3.6);
@@ -268,4 +273,8 @@ function frame(now) {
   slow = gap > 45 && gap < 500 ? slow + 1 : Math.max(0, slow - 1); if (slow > 30 && ratio > .7) { ratio = Math.max(.7, ratio * .75); slow = 0; size(); } // slower computers get a softer picture
 }
 window.film = { me, cam, renderer, scene, go(p) { want = cur = p; }, NAMES, still(p) { run = false; cur = want = p; time = 3; draw(p, .001); renderer.render(scene, cam); } };
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { draw(0, .001); renderer.render(scene, cam); requestAnimationFrame(frame); if (parent !== window) parent.postMessage({ gfFilmReady: S.length }, location.origin); });
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { draw(0, .001); return Promise.race([renderer.compileAsync(scene, cam), new Promise(r => setTimeout(r, 8000))]).catch(() => { }); }).then(async () => {
+  // send the models to the graphics card a few at a time, so the homepage never stops
+  const all = []; scene.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints || o.isLine) all.push([o, o.visible]); }); all.forEach(a => { a[0].visible = false; });
+  for (let i = 0; i < all.length;) { const t = performance.now(); do { for (let k = 0; k < 6 && i < all.length; k++) { const a = all[i++]; a[0].visible = a[1]; } renderer.render(scene, cam); } while (performance.now() - t < 6 && i < all.length); await new Promise(requestAnimationFrame); }
+  draw(0, .001); renderer.render(scene, cam); requestAnimationFrame(frame); if (parent !== window) parent.postMessage({ gfFilmReady: S.length }, location.origin); });

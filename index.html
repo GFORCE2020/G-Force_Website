@@ -115,7 +115,7 @@ body.ps #scorer{display:block;animation:oin .5s both}
  .botc{grid-template-columns:1fr}
  .gpt th,.gpt td{padding:10px 12px}
 }
-</style><link rel="preconnect" href="https://i.ytimg.com" crossorigin><link rel="icon" type="image/png" href="assets/img/7115105e3de2.png"><link rel="apple-touch-icon" href="assets/img/7115105e3de2.png"><style id="motion">
+</style><link rel="preconnect" href="https://i.ytimg.com" crossorigin><meta property="og:site_name" content="G-Force 19013"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"G-Force 19013","alternateName":["G-FORCE #19013","G-Force FTC"],"url":"https://g-force-website.omotecgforce.workers.dev/"}</script><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="assets/img/7115105e3de2.png"><style id="motion">
 :root{--ez:cubic-bezier(.22,1,.36,1);--ez2:cubic-bezier(.4,0,.2,1)}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 /* desktop dropdowns: fade + slide, close as smoothly as they open */
@@ -371,7 +371,9 @@ T.forEach(function(t,i){var x=document.createElement("button");x.type="button";x
 document.getElementById("gfs").onclick=function(e){e.preventDefault();document.getElementById("gafter").scrollIntoView({behavior:"instant"})};
 addEventListener("message",function(e){if(!f||e.source!==f.contentWindow||!e.data||!e.data.gfFilmReady)return;ready=true;say();v.classList.add("on")});
 addEventListener("scroll",function(){if(seen)say()},{passive:true});addEventListener("resize",say);
-new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(seen&&!f){f=document.createElement("iframe");f.src="simulator/film.html?v=8";f.title="BIOBUZZ explained in 3D. The same facts are written below.";f.tabIndex=-1;v.insertBefore(f,v.children[1])}say()},{rootMargin:"900px 0px"}).observe(F);
+new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(seen&&!f)setTimeout(open3,450);say()},{rootMargin:"900px 0px"}).observe(F);
+/* only once this page is really open: all pages are in one file, so at first everything counts as "seen" */
+function open3(){if(!seen||f||!F.offsetWidth)return;f=document.createElement("iframe");f.src="simulator/film.html?v=9";f.title="BIOBUZZ explained in 3D. The same facts are written below.";f.tabIndex=-1;v.insertBefore(f,v.children[1])}
 })()</script>
 
 <h3 class="d" id="gafter" style="font-size:44px;margin:10px 0 0">When a ball goes into a <em style="font-style:normal;color:#d4ff1a">FLOWER</em></h3>
@@ -659,7 +661,10 @@ function say(o){if(f&&f.contentWindow)f.contentWindow.postMessage(o,location.ori
 $("#simplay").onclick=function(){f=null;v.classList.remove("lv");v.innerHTML='<iframe src="simulator/" title="G-Force FTC Simulator" allow="fullscreen; gamepad; autoplay; clipboard-write" allowfullscreen></iframe>'};
 all(".sv-c button").forEach(function(b){b.onclick=function(){all(".sv-c button").forEach(function(x){x.classList.toggle("on",x===b)});say({gfShow:+b.dataset.c})}});
 addEventListener("message",function(e){if(f&&e.source===f.contentWindow&&e.data&&e.data.gfShowReady){say({gfShow:8,run:true});setTimeout(function(){v.classList.add("lv")},400)}});
-if("IntersectionObserver" in window){if(big)new IntersectionObserver(function(e){var on=e[e.length-1].isIntersecting;if(on&&!f&&$("#simplay")){f=document.createElement("iframe");f.className="live";f.src="simulator/show.html";f.title="A live match between AI robots";f.tabIndex=-1;v.insertBefore(f,v.lastElementChild)}say({run:on})}).observe(v);
+if("IntersectionObserver" in window){if(big)new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(seen)calm();say({run:seen})}).observe(v);
+/* the 3D starts only once the page has arrived and nobody is scrolling, so it never gets in the way */
+var seen=false,tm=0;function calm(){if(f||!$("#simplay"))return;clearTimeout(tm);tm=setTimeout(live,1100)}var mv=0;addEventListener("scroll",function(){if(!seen)return;if(!f)return calm();if(!mv)say({run:false});clearTimeout(mv);mv=setTimeout(function(){mv=0;say({run:seen})},140)},{passive:true});
+function live(){if(seen&&!f&&$("#simplay")){f=document.createElement("iframe");f.className="live";f.src="simulator/show.html?v=2";f.title="A live match between AI robots";f.tabIndex=-1;v.insertBefore(f,v.lastElementChild)}}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("go");io.unobserve(e.target)}})},{threshold:.35});all("[data-go]",sec).forEach(function(e){io.observe(e)})}else all("[data-go]",sec).forEach(function(e){e.classList.add("go")});
 /* the modes: the one you point at, or the one passing the middle of the screen */
 var L=all("#sml li");function pick(i){L.forEach(function(x,k){x.classList.toggle("on",k===i)})}L.forEach(function(x,i){x.onmouseenter=function(){pick(i)};x.firstChild.onfocus=function(){pick(i)}});

@@ -119,6 +119,15 @@ export function createRenderer(container, settings) {
     scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
   }
 
+  // build every shader in the background, so the first picture does not freeze the page (gives up waiting after 8 s)
+  function warm(camera) {
+    // High graphics draws into a picture first (post.js), and that needs its own set of shaders
+    const t = glow ? new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }) : null;
+    if (t) renderer.setRenderTarget(t);
+    const ready = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
+    return Promise.race([ready, new Promise(r => setTimeout(r, 8000))]).catch(() => { }).then(() => { if (t) t.dispose(); });
+  }
+
   function resize() {
     const w = container.clientWidth || window.innerWidth, h = container.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false);
@@ -128,7 +137,7 @@ export function createRenderer(container, settings) {
   }
 
   applySettings(settings);
-  return { renderer, scene, applySettings, resize, sun, draw, show, get fancy() { return !!(venue && venue.visible); }, get glow() { return glow; }, set glow(v) { glow = v; } };
+  return { renderer, scene, applySettings, resize, sun, draw, show, warm, get fancy() { return !!(venue && venue.visible); }, get glow() { return glow; }, set glow(v) { glow = v; } };
 }
 
 /* ---------------- Text + texture helpers ---------------- */

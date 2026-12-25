@@ -10,12 +10,17 @@ import { Brain } from './ai.js';
 import { loadSettings } from './storage.js';
 import season from './seasons/biobuzz.js';
 
-const settings = { ...loadSettings(), graphics: 'medium' }, box = document.getElementById('v');
-const view = createRenderer(box, settings), { renderer, scene } = view, cam = new THREE.PerspectiveCamera(44, 1, 1, 1600); cam.layers.enable(1);
-const kit = new FieldKit(scene), info = season.build(kit); kit.labels.visible = false;
+// The homepage shares its thread with this frame, so nothing here may hold it for long: load in small steps, let the
+// graphics card build its shaders in the background, and only then draw.
+const rest = () => new Promise(r => setTimeout(r, 40));
+const settings = { ...loadSettings(), graphics: 'medium', shadows: true, performance: false }, box = document.getElementById('v');
+const view = createRenderer(box, { ...settings, graphics: 'low' }); await rest(); view.applySettings(settings); await rest();
+const { renderer, scene } = view, cam = new THREE.PerspectiveCamera(44, 1, 1, 1600); cam.layers.enable(1);
+const kit = new FieldKit(scene), info = season.build(kit); kit.labels.visible = false; await rest();
 const pieces = new PieceSet(scene, kit.world), match = new Match(season.timing), quiet = () => { };
 const side = ['red', 'blue', 'red', 'blue'], used = { red: 0, blue: 0 };
 const robots = side.map((s, i) => { const r = new Robot(scene, { logoUrl: i ? null : new URL('../assets/gforce-logo.png', import.meta.url).href, shooter: true, config: { ...DEFAULT_ROBOT, ...PRESETS[[0, 1, 3, 4][i]] } }); r.setAlliance(COLORS[s]); r.side = s; return r; });
+await rest();
 const rules = season.createRules({ THREE, kit, world: kit.world, pieces, match, robot: robots[0], alliance: 'red', toast: quiet, pop: quiet, sfx: new Proxy({}, { get: () => quiet }), fractionIn: (r, p) => fractionInside(r.poly(), p), updateObelisk: null, layer: null });
 const brains = robots.map((r, i) => r.brain = new Brain({ robot: r, side: r.side, level: 'hard', rules, pieces, world: kit.world, match, bots: () => robots, slot: i > 1 ? 1 : 0, timing: season.timing }));
 match.side = 'red';
@@ -54,9 +59,17 @@ function sim(dt) {
   for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const a = robots[i], b = robots[j], dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz) || 1, o = 19 - d; if (o > 0) { a.x += dx / d * o / 2; a.z += dz / d * o / 2; b.x -= dx / d * o / 2; b.z -= dz / d * o / 2; } }
   pieces.update(dt); rules.tick(dt);
 }
+// smooth first: if this computer cannot keep up, draw fewer pixels, then update the shadows every second frame
+let ratio = Math.min(1.25, devicePixelRatio || 1), slow = 0, seen = 0, half = false, odd = false;
+function pace(gap) {
+  if (half) { odd = !odd; renderer.shadowMap.needsUpdate = odd; }
+  if (gap > 200) return; seen++; if (gap > 21) slow++;
+  if (seen < 60) return; const bad = slow > 15; seen = slow = 0; if (!bad) return;
+  if (!half) { half = true; renderer.shadowMap.autoUpdate = false; } else if (ratio > 0.7) { ratio = Math.max(0.65, ratio * 0.82); size(); }
+}
 const sb = document.querySelectorAll('.sb span');
 function frame(now) {
-  requestAnimationFrame(frame); const gap = now - last; if (!run || document.hidden || gap < 30) return; last = now;
+  requestAnimationFrame(frame); const gap = now - last; if (!run || document.hidden ) return; last = now; pace(gap);
   const dt = Math.min(0.05, gap / 1000), n = NAMES[step]; time += dt; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (n !== 'robot' && !calm) sim(dt); else robots[0].syncMesh(dt);
   demo.children.forEach(m => { m.rotation.y += dt * 0.7; });
@@ -67,7 +80,15 @@ function frame(now) {
   tags.forEach((d, i) => { d.hidden = n !== 'robot'; if (d.hidden) return; const [, x, y, z] = TAGS[i]; Q.set(r.x + x * c + z * s, y, r.z - x * s + z * c).project(cam); d.style.transform = `translate(${(Q.x + 1) / 2 * W}px,${(1 - Q.y) / 2 * H - 18}px) translate(-50%,-100%)`; });
   const T = [match.total, fmtTime(match.remaining), match.oppTotal]; sb.forEach((x, i) => { if (x.textContent !== String(T[i])) x.textContent = T[i]; });
 }
-function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-addEventListener('resize', size); size(); start(); requestAnimationFrame(frame);
+function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', size); size(); start(); await rest();
+pos.set(...SHOTS.field(0)[0]); cam.position.copy(pos); cam.lookAt(0, 8, 0); cam.updateMatrixWorld(); view.show(0.001, { match, pieces, robot: robots[0], alliance: 'red' });
+demo.visible = true; await view.warm(cam); demo.visible = false;
+// send the models to the graphics card a few at a time
+{
+  const all = []; scene.traverse(o => { if ((o.isMesh || o.isSprite || o.isPoints || o.isLine) && o.visible) all.push(o); }); all.forEach(o => { o.visible = false; });
+  for (let i = 0; i < all.length;) { const t = performance.now(); do { for (let k = 0; k < 6 && i < all.length; k++) all[i++].visible = true; view.draw(cam); } while (performance.now() - t < 6 && i < all.length); await new Promise(requestAnimationFrame); }
+}
+requestAnimationFrame(frame);
 window.show = { go: n => { step = -1; go(n); }, NAMES, robots, match };
 parent !== window && parent.postMessage({ gfShowReady: 1 }, location.origin);
