@@ -692,3 +692,36 @@ html:has(body.in-intro), body.in-intro { overflow: hidden !important; }
 .ssn { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; } .ssn button { padding: 10px; gap: 14px; justify-content: flex-start; text-align: left; border-radius: 20px; background: #1c1c1a; border: 2px solid transparent; color: #f4f4ee; } .ssn button:hover { background: #2a2a27; color: #f4f4ee; } .ssn button.on { background: #22231a; border-color: var(--acc); color: #f4f4ee; } .ssn img { width: 76px; height: 76px; object-fit: cover; border-radius: 12px; opacity: .55; transition: opacity .2s; } .ssn .on img, .ssn button:hover img { opacity: 1; } .ssn b { display: block; font: 400 22px/1.1 var(--an); } .ssn small { font-weight: 500; color: #b5b5ab; }
 .menu-page .menu-pane > h3 { margin-top: 18px; } .pl { gap: 48px; }
 @media (max-width: 1100px) { .ssn { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- side panel: flat groups, one control style, Start always in reach ---------- */
+.panel { padding: 18px 18px 14px; scrollbar-width: thin; scrollbar-color: #3a3a36 transparent; }
+.panel h2 { font-size: 34px; line-height: 1.05; margin: 0 0 6px; }
+.panel h2 + .hint { margin: 0 0 14px; }
+.panel h2 + .seg { margin-top: 14px; }
+.panel .seg { gap: 4px; padding: 4px; border: 0; border-radius: 14px; background: #0b0b0b; overflow: visible; }
+.panel .seg button { min-height: 40px; padding: 6px 4px; border-radius: 10px; background: none; color: #b9b9b0; transition: background .15s, color .15s; }
+.panel .seg button:hover { color: #fff; background: #242421; }
+.panel .seg button.on { background: var(--acc); color: #000; }
+.panel .seg button.on.red, .panel .seg button.on[data-side="red"] { background: var(--red); color: #fff; }
+.panel .seg button.on.blue, .panel .seg button.on[data-side="blue"] { background: var(--blue); color: #fff; }
+.panel .pcard { background: none; border: 0; border-top: 1px solid #2b2b28; border-radius: 0; padding: 16px 0; margin: 0; }
+.panel .pcard h3 { margin: 0 0 10px; font-size: 16px; color: var(--text); }
+.panel .pcard .seg + h3 { margin-top: 16px; }
+.panel .pcard label:not(.chk) { color: #b9b9b0; font-size: 13.5px; }
+.panel label select { margin-top: 6px; }
+.panel select { appearance: none; -webkit-appearance: none; min-height: 44px; padding: 8px 40px 8px 14px; border: 1px solid #33332f; border-radius: 12px; color: var(--text); background: #0b0b0b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23d4ff1a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 15px center; }
+.panel select:hover { border-color: #55554e; }
+.panel label.chk input { appearance: none; -webkit-appearance: none; flex: none; width: 42px; height: 24px; margin: 0; border-radius: 99px; background: #33332f; position: relative; cursor: pointer; transition: background .15s; }
+.panel label.chk input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #f4f4ee; transition: transform .15s; }
+.panel label.chk input:checked { background: var(--acc); } .panel label.chk input:checked::after { transform: translateX(18px); background: #000; }
+.panel label.chk { gap: 12px; line-height: 1.35; }
+.panel .times { grid-template-columns: 1fr 1.6fr; gap: 4px; margin: 14px 0 16px; }
+.panel .times div { display: block; padding: 9px 0 0; border: 0; border-top: 5px solid var(--acc); border-radius: 0; background: none; }
+.panel .times div + div { border-color: #f4f4ee; }
+.panel .times b { font-size: 26px; } .panel .times span { margin-left: 7px; }
+.panel .pcard .auto-code button { min-height: 42px; border-radius: 12px; }
+/* Start stays at the bottom. The panel fades out behind it, so nothing shows through or gets cut */
+.panel > button.big { bottom: 0; margin: 4px 0 0; padding: 12px 20px 14px !important; border-radius: 16px; box-shadow: 0 14px 0 12px var(--bg2), 0 -14px 14px 4px var(--bg2); }
+.panel > button.big ~ p { position: relative; z-index: 3; margin: 22px 0 0; }
+.panel > button.big:disabled { opacity: 1; background: #33332f; border-color: #33332f; color: #8a8a82; }
+@media (prefers-reduced-motion: reduce) { .panel .seg button, .panel label.chk input, .panel label.chk input::after { transition: none; } }
