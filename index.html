@@ -576,9 +576,9 @@ function open3(){if(!seen||f||!F.offsetWidth)return;f=document.createElement("if
 
 
 <section id="sp" class="rv">
-<h2 class="d">Our <em>sponsors</em></h2>
-<p class="note">Thank you to everyone who backs G-Force.</p>
-<img loading="lazy" decoding="async" src="assets/img/fc60847009ed.jpg" alt="G-Force sponsor logos" style="width:100%;border-radius:24px;display:block;margin-bottom:18px">
+<style>.sp-h{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:34px}.sp-h h2{margin:0;max-width:8.5em;text-wrap:balance;font-size:clamp(38px,5.6vw,68px);line-height:1.08}.sp-h p{margin:0;max-width:24em}.sp-g{list-style:none;margin:0 0 0 calc(50% - 50vw);width:100vw;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:#262624;border-block:1px solid #262624}.sp-g li{aspect-ratio:1;background:#0b0b0b;display:grid;place-items:center;transition:background .3s}.sp-g img{height:auto;display:block;opacity:.56;transition:opacity .3s,transform .45s cubic-bezier(.2,1.5,.4,1)}.sp-g li:hover{background:#141413}.sp-g li:hover img{opacity:1;transform:scale(1.07)}.sp-g .cta a{width:100%;height:100%;display:grid;place-items:center;text-align:center;background:#1c1c1a;color:#d4ff1a;font:400 clamp(20px,2vw,32px)/1.15 Anton,Impact,sans-serif;text-decoration:none;transition:background .3s,color .3s}.sp-g .cta a:hover,.sp-g .cta a:focus-visible{background:#d4ff1a;color:#0b0b0b}@media(max-width:900px){.sp-g{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){.sp-g{grid-template-columns:repeat(2,1fr)}.sp-g li{aspect-ratio:1.25}}</style>
+<div class="sp-h"><h2 class="d">The people who <em>back us</em></h2><p class="note">None of this happens without our sponsors. Thank you for standing behind G-Force.</p></div>
+<ul class="sp-g"><li><img loading="lazy" decoding="async" src="assets/sponsors/isharani-pathways-white.webp" width="522" height="448" style="width:41%" alt="Pathways, Isharani Family Office"></li><li><img loading="lazy" decoding="async" src="assets/sponsors/mss-white.webp" width="535" height="136" style="width:70%" alt="MSS"></li><li><img loading="lazy" decoding="async" src="assets/sponsors/homefnb-white.webp" width="532" height="219" style="width:59%" alt="Homefnb"></li><li><img loading="lazy" decoding="async" src="assets/sponsors/mega-pipes-white.webp" width="538" height="208" style="width:61%" alt="Mega Pipes"></li><li><img loading="lazy" decoding="async" src="assets/sponsors/mp-white.webp" width="534" height="297" style="width:51%" alt="Sponsor logo: MP"></li><li><img loading="lazy" decoding="async" src="assets/sponsors/skyway-white.webp" width="533" height="270" style="width:53%" alt="Skyway Ready Mix Concrete"></li><li><img loading="lazy" decoding="async" src="assets/sponsors/akar-white.webp" width="533" height="180" style="width:65%" alt="Akar Limited"></li><li><img loading="lazy" decoding="async" src="assets/sponsors/kumar-white.webp" width="524" height="210" style="width:60%" alt="Kumar Enterprises"></li><li><img loading="lazy" decoding="async" src="assets/sponsors/power-belt-white.webp" width="633" height="118" style="width:70%" alt="Power Belt India"></li><li><img loading="lazy" decoding="async" src="assets/sponsors/optibelt-white.webp" width="530" height="306" style="width:50%" alt="Optibelt"></li><li><img loading="lazy" decoding="async" src="assets/sponsors/sai-developers-white.webp" width="579" height="146" style="width:70%" alt="Sai Developers"></li><li class="cta"><a href="#contact">Your logo<br>here →</a></li></ul>
 </section>
 
 <section id="videos" class="rv"><style>.ytch{display:grid;grid-template-columns:1fr auto;gap:14px 20px;align-items:center;background:#141413;border-radius:22px;padding:20px 22px;margin:0 0 18px}.ytch small{color:#d4ff1a;font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase}.ytch b{display:block;font:400 30px/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:4px 0}.ytch p{margin:0;color:#c8c8c0;font-size:14.5px}.ytb{display:flex;gap:8px;flex-wrap:wrap}.ytb button,.ytb a{cursor:pointer;border-radius:99px;padding:12px 18px;font:700 13px "Space Grotesk",sans-serif;text-transform:uppercase;text-decoration:none;border:1px solid #252523;background:none;color:#f4f4ee}.ytb button{background:#d4ff1a;color:#000;border-color:#d4ff1a}.ytb a:hover{border-color:#d4ff1a}.ytp{grid-column:1/-1}.ytp iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;display:block}.vtools{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}.vtools .vflt{flex:1;min-width:0}#vq{background:#141413;color:#f4f4ee;border:1px solid #252523;border-radius:99px;padding:10px 18px;font:500 14px "Space Grotesk",sans-serif;min-width:min(240px,100%)}#vq:focus{outline:2px solid #d4ff1a;outline-offset:2px}@media(max-width:640px){.ytch{grid-template-columns:1fr}.vtools{flex-direction:column;align-items:stretch}}</style>
@@ -1783,7 +1783,10 @@ const size=()=>{W=h.clientWidth;H=h.clientHeight};addEventListener("resize",size
 function point(e){const p=e.touches?e.touches[0]:e,b=h.getBoundingClientRect();tx=p.clientX-b.left;ty=p.clientY-b.top;mx=performance.now();wake()}
 h.addEventListener("pointermove",point,{passive:true});h.addEventListener("touchmove",point,{passive:true});h.addEventListener("pointerleave",()=>{mx=-1});
 function k(rate,dt){return 1-Math.pow(1-rate,dt/16.67)}
-function frame(t){run=0;const dt=Math.min(64,t-lastT);lastT=t;
+function frame(t){run=0;
+ /* opened on another page first: this screen had no size then, so measure it now (or wait until it is shown) */
+ if(!W||!H){size();if(!W||!H)return;x=x2=x3=tx=W/2;y=y2=y3=ty=H/2}
+ const dt=Math.min(64,t-lastT);lastT=t;
  if(mx<0||t-mx>2600){ang+=dt*.00055;tx=W*(.5+.3*Math.sin(ang));ty=H*(.5+.22*Math.cos(ang*1.3))}
  const px=x,py=y;
  x+=(tx-x)*k(.11,dt);y+=(ty-y)*k(.11,dt);
@@ -1796,7 +1799,7 @@ function frame(t){run=0;const dt=Math.min(64,t-lastT);lastT=t;
  S("--dx",((x/W)-.5).toFixed(3));S("--dy",((y/H)-.5).toFixed(3));
  if(on&&!document.hidden)wake()}
 function wake(){if(!run&&on){run=requestAnimationFrame(frame)}}
-new IntersectionObserver(es=>{on=es[0].isIntersecting;if(on){lastT=performance.now();wake()}}).observe(h);
+new IntersectionObserver(es=>{on=es[es.length-1].isIntersecting;if(on){size();lastT=performance.now();wake()}}).observe(h);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){lastT=performance.now();wake()}});
 wake();
 })();

@@ -547,7 +547,7 @@ index.html          the whole website in one file (styles, scripts and blog arti
 assets/img/team/    team member photos (see "Team photos" below)
 assets/img/         the website's pictures and the scorer's logo
 assets/readme/      the pictures in this README
-assets/game/        the game explainer pictures
+assets/game/, assets/sponsors/   the game explainer pictures and the sponsor logos
 blog/rules.js, blog/finder.js   the rules page: all the rules, and the search
 howto/              the How To hub (content/ has the guides, one .md file per category)
                     content/rookie.js has the rookie lessons, js/minijava.js runs their code
