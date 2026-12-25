@@ -53,11 +53,11 @@
     function fin(r) {
       btn.textContent = "Run"; run = null; if (r.w.kind || cv) draw(cv, r, l); output(r);
       const m = l.ck(r) || (r.stuck ? "Your loop keeps going after Stop. Put opModeIsActive() in every while." : null);
-      if (m) return tell("bad", esc(m));
+      if (m) { const k = ta.value.split("\n").findIndex(x => /"[^"]*\/n[^"]*"/.test(x.replace(/^\s*\/\/.*/, ""))) + 1; mark(k); return tell("bad", esc(m) + (k ? ` <b>Line ${k}</b> A new line in text is \\n with a backslash, not /n.` : "")); }
       mem.done[l.id] = 1; save(); tell("ok", `<b>It works.</b> ${ne ? "On to the next one." : "You finished the course. Now try it on your own robot."}`); $("[data-next]").classList.add("solid");
     }
     function go() {
-      if (run) { run.stopped = true; run.end(); return; } mark(0); tell("", ""); let r;
+      if (run) { run.stopped = true; run.end(); return; } mark(0); tell("", ""); box.hidden = true; let r;
       try { r = new MiniJava.Runner(ta.value, { world: l.w, drive: l.d, limit: l.lim }); r.src = ta.value; } catch (e) { return oops(e); }
       if (!r.op) { try { r.all(); } catch (e) { output(r); return oops(e); } return fin(r); }
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) { try { r.all(); } catch (e) { return oops(e); } return fin(r); }

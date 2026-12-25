@@ -17,7 +17,8 @@
       let m;
       if ((m = /^(\d+\.\d*|\.\d+|\d+)([dDfFL]?)/.exec(src.slice(i))) && (/\d/.test(c) || /\d/.test(src[i + 1] || ""))) { const f = m[2].toLowerCase(); out.push({ t: "num", v: parseFloat(m[1]), T: f === "f" ? "float" : /\./.test(m[1]) || f === "d" ? "double" : "int", line }); i += m[0].length; continue; }
       if ((m = /^[A-Za-z_$][\w$]*/.exec(src.slice(i)))) { out.push({ t: "id", v: m[0], line }); i += m[0].length; continue; }
-      if (c === '"') { let s = "", j = i + 1; while (j < src.length && src[j] !== '"') { if (src[j] === "\n") bad('This text is not closed. It needs a second " on the same line.', line); if (src[j] === "\\") { j++; s += ({ n: "\n", t: "\t" })[src[j]] || src[j]; } else s += src[j]; j++; } if (j >= src.length) bad('This text is not closed. It needs a second "', line); out.push({ t: "str", v: s, line }); i = j + 1; continue; }
+      if (c === '"') { let s = "", j = i + 1; while (j < src.length && src[j] !== '"') { if (src[j] === "\n") bad('This text is not closed. It needs a second " on the same line.', line); if (src[j] === "\\") { j++; const u = /^u+([0-9a-fA-F]{4})/.exec(src.slice(j, j + 9)), k = ({ n: "\n", t: "\t", r: "\r", b: "\b", f: "\f", s: " ", 0: "\0", '"': '"', "'": "'", "\\": "\\" })[src[j]];
+          if (u) { s += String.fromCharCode(parseInt(u[1], 16)); j += u[0].length - 1; } else if (k !== undefined) s += k; else bad(`Java has no \\${(src[j] || "").trim()} in text. Use \\n for a new line, \\t for a tab, \\" for a quote and \\\\ for a backslash.`, line); } else s += src[j]; j++; } if (j >= src.length) bad('This text is not closed. It needs a second "', line); out.push({ t: "str", v: s, line }); i = j + 1; continue; }
       if (c === "'") bad('Use double quotes for text, like "arm".', line);
       const two = OPS.find(o => src.startsWith(o, i)); if (two) { out.push({ t: "op", v: two, line }); i += 2; continue; }
       if ("+-*/%=<>!(){}[];,.?:@".includes(c)) { out.push({ t: "op", v: c, line }); i++; continue; }
@@ -30,7 +31,14 @@
   function parse(src) {
     const T = lex(src); let p = 0, prev = 1;
     const pk = (n = 0) => T[Math.min(p + n, T.length - 1)], is = (v, n = 0) => pk(n).v === v && pk(n).t !== "str", nx = () => { prev = pk().line; return T[p++]; }, ok = v => is(v) && (nx(), true);
-    const need = (v, why) => { if (is(v)) return nx(); if (v === ";") bad("A semicolon ; is missing at the end of this line.", prev); bad(why || `Expected ${v} here, but found ${pk().v}.`, v === ")" || v === "}" ? prev : pk().line); };
+    // the next word is on the line we are still reading, so the line did not simply end
+    const same = () => pk().t !== "end" && pk().line === prev && !is("}"), word = t => t.t === "str" ? `"${t.v.replace(/\n/g, "\\n")}"` : t.v;
+    // a variable's value: catches  double speed 0.8;  and  double my speed = 0.8;
+    const seen = new Set(T.filter((t, i) => t.t === "id" && T[i + 1] && T[i + 1].v === "=").map(t => t.v)), value = n => { if (ok("=")) return expr(); if (!same() || is(";") || is(",")) return null;
+      if (pk().t === "id" && !["true", "false", "null", "new"].includes(pk().v) && (pk(1).v === "=" || (pk(1).v === ";" && n.length > 2 && !seen.has(pk().v)))) bad(`A name cannot have a space in it. Write ${n}${pk().v[0].toUpperCase()}${pk().v.slice(1)}.`, prev);
+      if (["num", "str", "id"].includes(pk().t) || ["-", "(", "!"].includes(pk().v)) bad(`An = is missing between ${n} and ${word(pk())}.`, prev); return null; };
+    const need = (v, why) => { if (is(v)) return nx(); if (v === ";") bad(same() ? `Java did not expect ${word(pk())} here. A sign like + or a ; is missing before it.` : "A semicolon ; is missing at the end of this line.", prev);
+      if (v === ")" && same() && ["id", "num", "str"].includes(pk().t)) bad(`Something is missing before ${word(pk())}. Join two values with +, or close the ( with a ).`, prev); bad(why || `Expected ${v} here, but found ${pk().v}.`, v === ")" || v === "}" ? prev : pk().line); };
     const id = w => pk().t === "id" ? nx().v : bad(`Expected ${w || "a name"} here, but found ${pk().v}.`, pk().line);
     const mods = () => { while (true) { if (ok("@")) { id(); if (ok("(")) { let d = 1; while (d && pk().t !== "end") { if (is("(")) d++; if (is(")")) d--; nx(); } } } else if (MODS.includes(pk().v) && pk().t === "id") nx(); else return; } };
     const type = () => { let t = id("a type"); while (is(".") && pk(1).t === "id" && /^[A-Z]/.test(pk(1).v)) { nx(); t += "." + id(); } if (is("[")) bad("Arrays are not in this course. Use separate variables.", pk().line); return t; };
@@ -42,7 +50,7 @@
       while (!is("}")) { if (pk().t === "end") bad(`Class ${c.n} is not closed. A } is missing at the end.`, pk().line); mods();
         if (is("class")) { const x = cls(); (c.inner = c.inner || []).push(x); continue; }
         if (is(c.n) && is("(", 1)) { nx(); const a = params(); c.ctor = { params: a, body: block(), line: prev }; continue; }
-        const l = pk().line, t = type(), n = id(); if (is("(")) { const a = params(); if (ok("throws")) type(); c.methods[n] = { n, T: t, params: a, body: block(), line: l }; } else { c.fields.push({ T: t, n, e: ok("=") ? expr() : null, line: l }); while (ok(",")) c.fields.push({ T: t, n: id(), e: ok("=") ? expr() : null, line: l }); need(";"); } }
+        const l = pk().line, t = type(), n = id(); if (is("(")) { const a = params(); if (ok("throws")) type(); c.methods[n] = { n, T: t, params: a, body: block(), line: l }; } else { c.fields.push({ T: t, n, e: value(n), line: l }); while (ok(",")) c.fields.push({ T: t, n: id(), e: ok("=") ? expr() : null, line: l }); need(";"); } }
       need("}"); return c;
     }
     const block = () => { const l = pk().line, b = []; need("{", "A { is missing here."); while (!is("}")) { if (pk().t === "end") bad("A } is missing. Count your { and }.", l); b.push(stmt()); } nx(); return b; };
@@ -59,7 +67,7 @@
       if (ok("break")) { need(";"); return L({ k: "break" }); }
       if (["switch", "try", "do", "throw"].includes(pk().v)) bad(`${pk().v} is real Java, but it is not in this course. Use if, while or for.`, line);
       while (ok("final")) ;
-      if (isDecl()) { const t = type(), v = []; do { const n = id("a variable name"); v.push({ n, e: ok("=") ? expr() : null }); } while (ok(",")); need(";"); return L({ k: "decl", T: t, v }); }
+      if (isDecl()) { const t = type(), v = []; do { const n = id("a variable name"); v.push({ n, e: value(n) }); } while (ok(",")); need(";"); return L({ k: "decl", T: t, v }); }
       const s = simple(); need(";"); return s;
     }
     function simple() {
@@ -261,7 +269,7 @@
     *call(n, env) {
       const p = n.o && this.path(n.o); const A = []; for (const a of n.a) A.push(yield* this.ev(a, env));
       const L = n.line, nums = k => { if (A.length !== k) bad(`${n.n}() needs ${k} value${k === 1 ? "" : "s"}.`, L); A.forEach(a => { if (!a || !num(a)) bad(`${n.n}() needs a number.`, L); }); return A.map(a => a.v); };
-      if (p === "System.out") { if (n.n !== "println" && n.n !== "print") bad("Use System.out.println( ).", L); this.out.push(A.length ? show(A[0]) : ""); return null; }
+      if (p === "System.out") { if (n.n !== "println" && n.n !== "print") bad("Use System.out.println( ).", L); this.print((A.length ? show(A[0]) : "") + (n.n === "println" ? "\n" : "")); return null; }
       if (p === "Math") { const F = { abs: 1, max: 2, min: 2, sqrt: 1, sin: 1, cos: 1, atan2: 2, hypot: 2, signum: 1, toRadians: 1, toDegrees: 1, round: 1, pow: 2 }; if (!F[n.n]) bad(`Math has no ${n.n} in this course.`, L); const v = nums(F[n.n]); if (n.n === "toRadians") return V("double", v[0] * Math.PI / 180); if (n.n === "toDegrees") return V("double", v[0] * 180 / Math.PI); if (n.n === "round") return V("long", Math.round(v[0])); const r = n.n === "signum" ? Math.sign(v[0]) : Math[n.n](...v); return V(["abs", "max", "min"].includes(n.n) ? (A.some(a => a.T === "double") ? "double" : A.some(a => a.T === "float") ? "float" : "int") : "double", r); }
       if (p === "Range") { if (n.n !== "clip") bad("Range has clip(number, min, max).", L); const v = nums(3); return V("double", Math.max(v[1], Math.min(v[2], v[0]))); }
       if (!n.o || p === "this") {
@@ -300,6 +308,8 @@
       bad(`${o.T} has no method ${f}() here.`, L);
     }
   }
+  // what println and print wrote, as the lines you would see on screen
+  Runner.prototype.print = function (t) { const a = t.split(/\r\n|\n|\r/); if (this.open) this.out[this.out.length - 1] += a.shift(); this.out.push(...a); this.open = true; if (this.out[this.out.length - 1] === "") { this.out.pop(); this.open = false; } };
   // runs to the end at once (tests, and lessons without a robot)
   Runner.prototype.all = function () { let n = 0; while (!this.finished && n++ < 9000) this.tick(0.01); return this; };
   window.MiniJava = { Runner, Oops, World, TPI, strip: s => s.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "") };
