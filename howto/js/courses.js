@@ -9,11 +9,11 @@
   const card = (A, c) => { const n = count(A, c); return `<li><a class="card" href="#course/${c.id}">${thumb(c.pic)}<span class="b"><b>${c.name}</b><span class="s">${c.sum}</span><span class="m"><span class="lv ${c.level.toLowerCase()}">${c.level}</span><span>${n.l.length} lessons</span>${n.d ? `<span class="done">${n.d} done</span>` : ""}</span></span></a></li>`; };
   const grid = A => `<ul class="grid cats">${C.map(c => card(A, c)).join("")}</ul>`;
 
-  const home = A => `<section><h2>Courses</h2><p class="lead">Lessons in the right order, with a practice task after each chapter. <a href="#learn">See all courses</a></p>${grid(A)}</section>`;
+  const home = A => `${HROOKIE.card()}<section><h2>Courses</h2><p class="lead">Lessons in the right order, with a practice task after each chapter. <a href="#learn">See all courses</a></p>${grid(A)}</section>`;
 
   function learn(A) {
     const going = C.map(c => [c, count(A, c)]).filter(x => x[1].d && x[1].next);
-    A.show(`${A.crumbs([["Courses"]])}<header class="ph"><h1>Courses</h1><p>Pick one and go from top to bottom. Your place is kept in this browser.</p></header>
+    A.show(`${A.crumbs([["Courses"]])}<header class="ph"><h1>Courses</h1><p>Pick one and go from top to bottom. Your place is kept in this browser.</p></header>${HROOKIE.card()}
       ${going.length ? `<section style="margin-top:0"><h2>Go on</h2><ul class="items">${going.map(([c, n]) => `<li><a class="it" href="#a/${n.next}"><span class="t">${esc(A.G[n.next].title)}</span><span class="s">${c.name}, ${n.d} of ${n.l.length} done</span></a></li>`).join("")}</ul></section>` : ""}
       <section${going.length ? "" : ` style="margin-top:0"`}>${going.length ? "<h2>All courses</h2>" : ""}${grid(A)}</section>`, "Courses");
   }
@@ -37,6 +37,8 @@
       <section style="margin-top:20px"><h2>A match, start to end</h2><div class="tw" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">Time</th><th scope="col">What scores</th></tr></thead><tbody>
         <tr><td><b>AUTO</b></td><td>30 seconds, no drivers</td><td>LEAVE 3, PARK 5 in your own LOADING ZONE, HIVE TIP 20</td></tr><tr><td><b>TELEOP</b></td><td>2 minutes</td><td>HIVE TIP 20. At the end: 2 for each ball in an upward CELL, 2 for each ball in a FLOWER you own, 5 for the bottom NECTAR, 1 for each ball in your GARDEN</td></tr><tr><td><b>Last 60 seconds</b></td><td>Part of TELEOP</td><td>NECTAR may go into the FLOWERS now (G410). PARK 5 at the end, in your own LOADING ZONE</td></tr></tbody></table></div>
         <p class="lead" style="margin-top:14px">Checked against manual version TU15. <a href="#a/biobuzz-game">Read the full game guide</a></p></section>
+      <section><h2>Play the game first</h2><p class="lead">The fastest way to understand BIOBUZZ is to play it. <a href="../index.html#game">See the game step by step in 3D</a>, then try it in our simulator on a computer.</p><ul class="items">${[["versus", "Quick match", "1 v 1 or 2 v 2 against robots that score, from Easy to Expert"], ["online", "Play online", "Send a 6-letter code to a friend. Empty places are filled by AI robots"], ["career", "Career", "Run a team for a season: money, parts, judging and events"], ["cup", "Tournament", "Knockout or round robin"], ["replay", "Replays", "Watch your match again in 3D and see where the time went"]].map(([m, t, d]) => `<li><a class="it" href="../simulator/${m === "career" || m === "cup" ? "index.html?pane=" : "seasons/biobuzz.html?mode="}${m}"><span class="t">${t}</span><span class="s">${d}</span></a></li>`).join("")}</ul>
+        <p class="lead" style="margin-top:14px">A good drill: play Normal until you win, watch the replay, and count how long one cycle takes (collect, drive, launch). Then try to make it two seconds shorter.</p></section>
       <section><h2>Rule update tracker</h2><div class="sbox"><label class="vh" for="rq">Search rule changes</label><input id="rq" type="search" placeholder="Try G411, intake, battery"></div><p class="cnt" role="status"></p><div id="rt"><p class="loading" role="status">Loading…</p></div></section>
       ${G(A, "Plan your robot", ["strategy-plan", "intake", "launcher", "transfer"])}${G(A, "AUTO and vision", ["auto-reliable", "apriltag-biobuzz", "pollen-overview", "pedro-codes", "rr-codes"])}${G(A, "Be ready", ["read-manual", "inspection", "match-structure", "event-day", "alliance-selection"])}`, "BIOBUZZ");
     loadNews().then(b => {
@@ -52,6 +54,6 @@
     }, () => { const b = $("#rt"); if (b) b.innerHTML = `<p>The list did not load. Read the <a href="https://ftc-resources.firstinspires.org/ftc/game/manual">official manual page</a>.</p>`; });
   }
 
-  const P = { learn, course, season };
-  window.HCOURSE = { home, has: k => k in P, open: (A, p) => P[p[0]](A, p[1]) };
+  const P = { learn, course, season, rookie: null };
+  window.HCOURSE = { home, has: k => k in P, open: (A, p) => p[0] === "rookie" ? HROOKIE.open(A, p) : P[p[0]](A, p[1]) };
 })();

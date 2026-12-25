@@ -81,6 +81,7 @@ window.HOWTO_REG = {
   /* What changed, and why. Add a line for every real change. Reviewer stays empty until a team member
      has really reviewed it. */
   revisions: [
+    ["2026-12-25", "Rookie coding course added", "34 short lessons with a code box and a simulated robot, from the first variable to the first autonomous. Also new: the FLOWER pipe colours from Team Update 15 in the rule update tracker", "Every lesson answer passes its own check, and every start code fails it, in our browser simulator. Not run on a real robot", ""],
     ["2026-12-25", "How To checked against manual TU15", "PARK counts only in your own LOADING ZONE (changed in TU14); TU15 only adds a note for volunteers under T404. The rule update tracker now includes TU14 and TU15", "Compared TU14 with TU15 word by word and picture by picture, with an AI assistant, for G-Force", ""],
     ["2026-12-15", "New category: Competitions and FTC Websites (10 guides)", "FTC Scout, FTC Events, advancement, ranking, playoffs, leagues, awards, registration", "Written with an AI assistant for G-Force from manual TU13 and the live websites", ""],
     ["2026-12-15", "14 new course lessons", "Lessons the courses pointed to but that did not exist yet", "Written with an AI assistant for G-Force", ""],

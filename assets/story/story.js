@@ -247,9 +247,9 @@ function orbits(n) {
 }
 
 function labs(n) {
-  var host = $('.sf-iso', n), i, s = '', P = [[2, 0], [1, 0], [2, 1], [0, 0], [1, 1], [0, 1]], num = $('.sf-ln', n), rows = all('[data-in]', n);
-  var pos = [[330, 90], [210, 160], [450, 160], [90, 230], [330, 230], [210, 300]];
-  for (i = 0; i < 6; i++) { var x = pos[i][0], y = pos[i][1] + 120; s += '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 -62 L108 0 L0 62 L-108 0Z" fill="#1a1d0e" stroke="#4b5716" stroke-width="2"/><g class="lb"><path d="M-84 0 L0 48 L0 -62 L-84 -110Z" fill="#d4ff1a"/><path d="M84 0 L0 48 L0 -62 L84 -110Z" fill="#93b30d"/><path d="M0 -62 L84 -110 L0 -158 L-84 -110Z" fill="#f2ffb0"/><path d="M-66 -40 L-44 -27 L-44 -57 L-66 -70Z M-34 -21 L-12 -8 L-12 -38 L-34 -51Z" fill="#0b0b0b"/><path d="M26 33 L26 -20 L52 -35 L52 18Z" fill="#0b0b0b"/><text transform="matrix(.87 -.5 0 1 14 -30)" font-family="Anton,Impact,sans-serif" font-size="26" fill="#0b0b0b">Lab ' + (i + 1) + '</text></g></g>'; }
+  var host = $('.sf-iso', n), i, s = '', P = [[2, 0], [1, 0], [2, 1], [0, 0], [1, 1], [0, 1], [2, 2]], num = $('.sf-ln', n), rows = all('[data-in]', n);
+  var pos = [[330, 90], [210, 160], [450, 160], [90, 230], [330, 230], [210, 300], [450, 300]];
+  for (i = 0; i < 7; i++) { var x = pos[i][0], y = pos[i][1] + 120; s += '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 -62 L108 0 L0 62 L-108 0Z" fill="#1a1d0e" stroke="#4b5716" stroke-width="2"/><g class="lb"><path d="M-84 0 L0 48 L0 -62 L-84 -110Z" fill="#d4ff1a"/><path d="M84 0 L0 48 L0 -62 L84 -110Z" fill="#93b30d"/><path d="M0 -62 L84 -110 L0 -158 L-84 -110Z" fill="#f2ffb0"/><path d="M-66 -40 L-44 -27 L-44 -57 L-66 -70Z M-34 -21 L-12 -8 L-12 -38 L-34 -51Z" fill="#0b0b0b"/><path d="M26 33 L26 -20 L52 -35 L52 18Z" fill="#0b0b0b"/><text transform="matrix(.87 -.5 0 1 14 -30)" font-family="Anton,Impact,sans-serif" font-size="26" fill="#0b0b0b">Lab ' + (i + 1) + '</text></g></g>'; }
   host.innerHTML = '<svg viewBox="-30 -80 720 590" aria-hidden="true">' + s + '</svg>'; var g = all('.lb', host);
   return function (t, c) {
     fade(n, t, c); var k = 0; g.forEach(function (e, i) { var d = (t - .28 - i * .075) / .13, u = back(d); if (d >= .5) k++; e.setAttribute('transform', 'translate(0 ' + (-(1 - out(d)) * 260).toFixed(1) + ') scale(' + Math.max(.001, mix(.4, 1, u)).toFixed(3) + ' ' + Math.max(.001, u).toFixed(3) + ')'); e.setAttribute('opacity', cl(d * 3)); });

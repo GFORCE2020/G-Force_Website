@@ -22,7 +22,7 @@ Everything here is under **Artifacts** in the website's menu. It's all free, wor
 |:---:|:---:|
 | **[Scorer](https://g-force-website.omotecgforce.workers.dev/scorer)**<br>Score a BIOBUZZ match live, with the timer and a big screen view. [More](#the-scorer) | **[Simulator](https://g-force-website.omotecgforce.workers.dev/simulator/)**<br>Drive on a 3D field, play against AI robots or friends, and watch your own auto code run. [More](#the-simulator) |
 | [![The scouter](assets/readme/scouter.jpg)](https://g-force-website.omotecgforce.workers.dev/scouter/) | [![The How To home page](assets/readme/howto.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/) |
-| **[Scouter](https://g-force-website.omotecgforce.workers.dev/scouter/)**<br>Match and pit scouting, shared with your team. [More](#the-scouter) | **[How To](https://g-force-website.omotecgforce.workers.dev/howto/)**<br>Courses and guides to build, wire and code a robot. [More](#how-to) |
+| **[Scouter](https://g-force-website.omotecgforce.workers.dev/scouter/)**<br>Match and pit scouting, shared with your team. [More](#the-scouter) | **[How To](https://g-force-website.omotecgforce.workers.dev/howto/)**<br>Courses and guides to build, wire and code a robot, with a rookie coding course. [More](#how-to) |
 | [![The blog](assets/readme/blog.jpg)](https://g-force-website.omotecgforce.workers.dev/#blog) | [![The rules page](assets/readme/rules.jpg)](https://g-force-website.omotecgforce.workers.dev/#rules) |
 | **[Blog](https://g-force-website.omotecgforce.workers.dev/#blog)**<br>What changed in each new manual. [More](#the-blog) | **[Rules](https://g-force-website.omotecgforce.workers.dev/#rules)**<br>All 171 BIOBUZZ rules, in FIRST's words and then ours. [More](#the-rules) |
 
@@ -176,6 +176,11 @@ A free knowledge hub for building, wiring, programming and competing in FTC: htt
 |:---:|:---:|
 | Fix a problem: start from what you see | This season: how BIOBUZZ is played and scored |
 
+| [![The rookie coding course: read, answer, write code, watch the robot](assets/readme/howto-rookie.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/#rookie) | [![All the lessons, with your progress](assets/readme/howto-rookie-list.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/#rookie) |
+|:---:|:---:|
+| The rookie coding course: read, answer, write code, watch the robot | All the lessons, with your progress |
+
+- **Rookie coding course:** 34 short lessons in nine parts, from your first variable to your first autonomous. Each lesson has one idea, one question and one task. You write Java with the real FTC SDK names in the page, and a simulated robot runs it and tells you what to fix. It runs a small part of Java for learning, and these lessons have not been run on a real robot. The idea of a step-by-step path like this comes from [Rookie Route](https://rookieroute.org); our lessons, code and simulator are our own.
 - **Courses:** eight to follow from top to bottom: FTC fundamentals, mechanical engineering, electronics and hardware, Java and the FTC SDK, autonomous, Pedro Pathing, Road Runner, and computer vision. Your place is kept in your browser.
 - **Guides:** short lessons on hardware, wiring, motors and servos, drivetrains, TeleOp, autonomous, Limelight, VisionPortal, AprilTags and more. The search box finds them in your own words, like "how do I reverse a motor?".
 - **Tools:** small things you can play with, such as a Control Hub port explorer, a PID simulator, a mecanum visualizer, a gear ratio calculator, an encoder calculator and an HSV threshold explorer.
@@ -545,6 +550,7 @@ assets/readme/      the pictures in this README
 assets/game/        the game explainer pictures
 blog/rules.js, blog/finder.js   the rules page: all the rules, and the search
 howto/              the How To hub (content/ has the guides, one .md file per category)
+                    content/rookie.js has the rookie lessons, js/minijava.js runs their code
 privacy.html, terms.html   privacy policy, and terms and conditions
 sitemap.xml, robots.txt    help search engines find the pages
 scorer.html         BIOBUZZ scorer: page layout, styles and the GF tab icon
