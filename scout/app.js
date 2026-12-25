@@ -13,7 +13,7 @@ const SISTERS = [
 ];
 const SIS = new Set(SISTERS.map(t => t.n));
 const sisName = n => (SISTERS.find(t => t.n === n) || {}).name || '';
-const REGIONS = ['Delhi', 'Mumbai', 'Nationals']; // where the scouting happened; the Nationals view in Teams adds all of it together
+const REGIONS = ['Delhi', 'Mumbai', 'Pune', 'Nationals']; // where the scouting happened; the Nationals view in Teams adds all of it together
 // one-way fingerprints of the team code and of each dev's own word (the words themselves are not in this file)
 const CODE_FP = '8e51793e72b83aaf7cd0d492909ae5852d7a93f421a859a49d82baa581bd9729';
 const PASS_FP = '52edbaab1cf38573adc06d7804f4652e1c9659a08ee1f41fdd4fd4b0792cab3d';
@@ -85,7 +85,7 @@ function login() {
     const lead = !!word && DEV_FPS.has(await fp(word));
     if (word && !lead) { $('#lDev').value = ''; return err('That dev word is not right. Leave it empty if you are a scout.'); }
     if (!$('#lTeam').value) return err('Pick your team.');
-    if (!reg) return err('Pick your region: Delhi, Mumbai or Nationals.');
+    if (!reg) return err('Pick your region: Delhi, Mumbai, Pune or Nationals.');
     const me = { name: name.slice(0, 40), team: $('#lTeam').value, region: reg, admin: lead, loginAt: Date.now() };
     if (busy) return; busy = true;
     save('me', me);
@@ -493,7 +493,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   $('#tSort').onchange = () => { save('sort', $('#tSort').value); renderTeams(); };
   $('#tFind').oninput = renderTeams;
   let treg = 'All'; // everyone starts by seeing all teams' scouting from both regions
-  $('#tReg').innerHTML = ['All', 'Delhi', 'Mumbai'].map(r => `<button type="button" data-v="${r}">${r === 'All' ? 'Nationals · all data' : r + ' only'}</button>`).join('');
+  $('#tReg').innerHTML = ['All', 'Delhi', 'Mumbai', 'Pune'].map(r => `<button type="button" data-v="${r}">${r === 'All' ? 'Nationals · all data' : r + ' only'}</button>`).join('');
   $('#tReg').onclick = e => { const b = e.target.closest('button'); if (!b) return; treg = b.dataset.v; renderTeams(); };
   function renderTeams() {
     const box = $('#tList'); if ($('#v-teams').hidden) return;
