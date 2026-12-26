@@ -13,7 +13,7 @@ const SISTERS = [
 ];
 // G-Force scouts pick their name from this list, so one person is always spelled the same way. Other teams type theirs.
 const NAMES = {
-  '19013': { Students: ['Aanya', 'Aarnav N', 'Aarnav S', 'Arhaan G', 'Arhaan S', 'Deeyan', 'Eva', 'Kiyara', 'Krisha', 'Krishang', 'Manay', 'Medhansh', 'Neev', 'Rithvik', 'Vedant', 'Vihaan', 'Yash', 'Yashica'],
+  '19013': { Students: ['Aanya', 'Aarnav S', 'Arhaan G', 'Arhaan S', 'Arnav N', 'Deeyan', 'Eva', 'Kiyara', 'Krisha', 'Krishang', 'Manay', 'Medhansh', 'Neev', 'Rithvik', 'Vedant', 'Vihaan', 'Yash', 'Yashica'],
     Coaches: ['Aditya Sir', 'Avneet Sir', 'Gaurav Sir', 'Harsh Sir'] },
 };
 // picking one of these names shows the dev word box; the word is still needed
