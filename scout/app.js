@@ -92,11 +92,11 @@ function login() {
   let busy = false;
   const start = (me, code, pass) => { if (busy) return; busy = true; save('me', me); $('#lForm').reset(); $('#qForm').reset(); box.hidden = true; $('#app').hidden = false; main(me, 'team|' + (code + '|' + pass).toLowerCase()); };
 
-  /* quick sign in: the login is kept on this device only, encrypted. Scouts open theirs with the team code, devs with their own dev word
-     (every scout knows the team code, so it must not give dev rights). Five wrong tries remove it. */
-  const TRIES = 5, quick = () => { const q = load('quick', []); return Array.isArray(q) ? q.filter(x => x && x.id && x.box && x.v === 2) : []; };
+  /* quick sign in: the login is kept on this device only, encrypted. Everyone opens it with the team code. The dev word is never saved:
+     devs type it when they want dev mode, because every scout knows the team code. Five wrong tries remove it. */
+  const TRIES = 5, quick = () => { const q = load('quick', []); return Array.isArray(q) ? q.filter(x => x && x.id && x.box && (x.v === 3 || (x.v === 2 && !x.dev))) : []; };
   const saveQuick = L => save('quick', L), dropQuick = id => saveQuick(quick().filter(x => x.id !== id));
-  const quickKey = (id, w) => vault(`quick|${id}|${w.trim().toLowerCase()}`), keyName = x => x.dev ? 'dev word' : 'team code';
+  const quickKey = (id, w) => vault(`quick|${id}|${w.trim().toLowerCase()}`);
   let qSel = null, qRegion = '', qBusy = false;
   const qMsg = t => { $('#qMsg').textContent = t; };
   function showQuick(on) {
@@ -110,7 +110,7 @@ function login() {
   function pickQuick(id) {
     qSel = quick().find(x => x.id === id); if (!qSel) return;
     $$('#qWho button').forEach(b => b.classList.toggle('on', b.dataset.id === id)); qRegion = REGIONS.includes(qSel.region) ? qSel.region : ''; paintQ();
-    $('#qPinT').textContent = qSel.dev ? `${qSel.name}'s dev word` : 'Team code'; $('#qPin').value = ''; qMsg('');
+    $('#qDevRow').hidden = !qSel.dev; $('#qPin').value = $('#qDev').value = ''; qMsg('');
     $('#qRest').hidden = $('#qGo').hidden = $('#qDel').hidden = false; $('#qPin').focus();
   }
   $('#qReg').innerHTML = REGIONS.map(r => `<button type="button" data-v="${r}">${r}</button>`).join('');
@@ -122,7 +122,7 @@ function login() {
   $('#qForm').onsubmit = async e => {
     e.preventDefault(); if (qBusy || busy || !qSel) return;
     const pin = $('#qPin').value.trim(), x = quick().find(y => y.id === qSel.id); if (!x) return showQuick(true);
-    if (!pin) return qMsg(`Type the ${keyName(x)}.`);
+    if (!pin) return qMsg('Type the team code.');
     if (!qRegion) return qMsg('Pick your region.');
     const keep = () => saveQuick(quick().map(y => y.id === x.id ? x : y));
     qBusy = true; qMsg('Checking…');
@@ -131,10 +131,14 @@ function login() {
       let d = null; try { d = JSON.parse(await (await quickKey(x.id, pin)).open(x.id, x.box)); } catch (er) { /* wrong word */ }
       if (!d) {
         $('#qPin').value = ''; const left = TRIES - x.bad;
-        return left > 0 ? qMsg(`That ${keyName(x)} is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.`) : fullAgain(x.id, 'Too many wrong tries. Do the full login again.');
+        return left > 0 ? qMsg(`That team code is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.`) : fullAgain(x.id, 'Too many wrong tries. Do the full login again.');
       }
-      const dev = !!d.word && DEV_FPS.has(await fp(d.word));
-      if ((await fp(d.code)) !== CODE_FP || (await fp(d.pass)) !== PASS_FP || (d.word && !dev)) return fullAgain(x.id, 'The team login has changed. Do the full login once, then you can use quick sign in again.');
+      if ((await fp(d.code)) !== CODE_FP || (await fp(d.pass)) !== PASS_FP) return fullAgain(x.id, 'The team login has changed. Do the full login once, then you can use quick sign in again.');
+      const word = x.dev ? $('#qDev').value.trim() : '', dev = !!word && DEV_FPS.has(await fp(word));
+      if (word && !dev) {
+        $('#qDev').value = ''; const left = TRIES - x.bad;
+        return left > 0 ? qMsg('That dev word is not right. Leave it empty to go in as a scout.') : fullAgain(x.id, 'Too many wrong tries. Do the full login again.');
+      }
       x.bad = 0; x.region = qRegion; keep();
       start({ name: d.name, team: d.team, region: qRegion, admin: dev, loginAt: Date.now() }, d.code, d.pass);
     } finally { qBusy = false; }
@@ -159,8 +163,8 @@ function login() {
       if (qBusy) return; qBusy = true; err('Signing in…');
       try {
         const id = [...crypto.getRandomValues(new Uint8Array(16))].map(v => v.toString(16).padStart(2, '0')).join('');
-        const b = await (await quickKey(id, lead ? word : code)).lock(id, JSON.stringify({ name: me.name, team: me.team, code, pass, word }));
-        saveQuick([{ id, name: me.name, team: me.team, region: reg, v: 2, dev: lead, box: b, bad: 0 }, ...quick().filter(x => !(x.name.toLowerCase() === me.name.toLowerCase() && x.team === me.team))].slice(0, 12));
+        const b = await (await quickKey(id, code)).lock(id, JSON.stringify({ name: me.name, team: me.team, code, pass }));
+        saveQuick([{ id, name: me.name, team: me.team, region: reg, v: 3, dev: lead, box: b, bad: 0 }, ...quick().filter(x => !(x.name.toLowerCase() === me.name.toLowerCase() && x.team === me.team))].slice(0, 12));
       } finally { qBusy = false; err(''); }
     }
     start(me, code, pass);
