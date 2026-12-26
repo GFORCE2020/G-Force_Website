@@ -140,7 +140,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   const saveRecs = () => { for (const r of Object.values(load('recs', {}))) if (!recs[r.id] || (recs[r.id].upd || 0) < r.upd) recs[r.id] = r; return save('recs', recs); };
   const persist = () => { clearTimeout(saveT); saveT = setTimeout(saveRecs, 150); };
   let viewT;
-  const later = () => { clearTimeout(viewT); viewT = setTimeout(() => { renderTeams(); renderSync(); renderUs(); }, 250); };
+  const later = () => { clearTimeout(viewT); viewT = setTimeout(() => { renderTeams(); renderSync(); renderUs(); renderMine(); }, 250); };
 
   function merge(rec) {
     const old = recs[rec.id];
@@ -201,6 +201,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     if (tab === 'admin') renderAdmin();
     watchViews(tab === 'admin');
     if (tab === 'teams') renderTeams();
+    if (tab === 'data') renderMine();
     if (tab === 'sync') renderSync();
     if (tab === 'us') renderUs();
     if (tab === 'pit') pitView && pitView.refresh();
@@ -855,6 +856,52 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   }
   if (me.admin) setInterval(renderAdmin, 10000);
 
+  /* ================= DATA: everything you (or your team, or everyone) scouted, with every answer ================= */
+  let yWho = 'me', yKind = 'all', yView = 'list'; const yOpened = new Set();
+  const isMine = r => String(r.scout || '').trim().toLowerCase() === me.name.trim().toLowerCase() && (!r.by || r.by === me.team);
+  const yWHO = [['me', 'Mine', isMine], ['team', 'My team', r => r.by === me.team || isMine(r)], ['all', 'Everyone', () => true]];
+  const yMatch = r => (r.mtype === 'p' ? 'P' : 'Q') + r.match;
+  const yAll = () => Object.values(recs).filter(r => !r.del && (r.kind === 'm' || r.kind === 'p'));
+  function yShown(kind = yKind) {
+    const f = $('#yFind').value.trim().toLowerCase(), own = yWHO.find(w => w[0] === yWho)[2];
+    return yAll().filter(r => own(r) && (kind === 'all' || r.kind === kind) && (!f || [r.team, r.teamName, r.scout, r.region, r.kind === 'm' ? yMatch(r) : 'pit'].some(x => String(x ?? '').toLowerCase().includes(f)))).sort((a, b) => b.upd - a.upd);
+  }
+  function renderMine() {
+    if ($('#v-data').hidden) return;
+    const all = yAll(), L = yShown(), M = L.filter(r => r.kind === 'm'), P = L.filter(r => r.kind === 'p');
+    $('#yWho').innerHTML = yWHO.map(([k, t, f]) => `<button type="button" data-v="${k}" class="${k === yWho ? 'on' : ''}">${t} · ${all.filter(f).length}</button>`).join('');
+    $$('#yKind button').forEach(b => b.classList.toggle('on', b.dataset.v === yKind)); $$('#yView button').forEach(b => b.classList.toggle('on', b.dataset.v === yView));
+    $('#yCount').textContent = `${L.length} entr${L.length === 1 ? 'y' : 'ies'}`;
+    const pts = M.map(r => num((r.a || {}).xContrib)).filter(v => v != null);
+    $('#yTiles').innerHTML = [[M.length, 'Matches'], [P.length, 'Pit interviews'], [new Set(L.map(r => String(r.team))).size, 'Teams'], [pts.length ? fmt(pts.reduce((a, b) => a + b, 0) / pts.length) : '–', 'Avg contribution']].map(([v, t]) => `<div class="tile"><b>${v}</b><span>${t}</span></div>`).join('');
+    $('#yOpen').hidden = yView === 'table' || !L.length; $('#yMcsv').hidden = !M.length; $('#yPcsv').hidden = !P.length;
+    $('#yOpen').textContent = L.length && L.every(r => yOpened.has(r.id)) ? 'Close all' : 'Open all';
+    if (!L.length) { $('#yList').innerHTML = `<div class="empty"><div class="hex"></div><p>${yWho === 'me' && !all.some(isMine) ? 'Nothing scouted by you yet. Save a match or a pit interview and it shows up here.' : 'Nothing matches.'}</p></div>`; return; }
+    const who = r => `${esc(r.scout || '?')}${r.region ? ' · ' + esc(r.region) : ''}`;
+    if (yView === 'table') {
+      const box = $('#yList'), at = $$('.tablewrap', box).map(t => t.scrollLeft);
+      const tab = (title, R, groups, extra) => { if (!R.length) return ''; const qs = allQs(groups).filter(q => R.some(r => (r.a || {})[q.id] !== undefined && r.a[q.id] !== ''));
+        return `<h3>${title}</h3><div class="tablewrap" tabindex="0"><table class="cmpt adt"><thead><tr><th>Team</th>${extra ? '<th>Match</th><th>Alliance</th>' : ''}<th>Scout</th><th>Saved</th>${qs.map(q => `<th>${esc(q.t)}</th>`).join('')}</tr></thead><tbody>${R.map(r => `<tr><td><b>${esc(r.team)}</b><br><small>${esc(r.teamName || '')}</small></td>${extra ? `<td>${esc(yMatch(r))}</td><td>${esc(r.alliance || '')}</td>` : ''}<td>${who(r)}</td><td>${esc(when(r.upd))}</td>${qs.map(q => `<td>${esc((r.a || {})[q.id] ?? '') || '–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; };
+      box.innerHTML = tab('Matches', M, MATCH, true) + tab('Pit interviews', P, PIT, false); $$('.tablewrap', box).forEach((t, i) => { t.scrollLeft = at[i] || 0; }); return;
+    }
+    $('#yList').innerHTML = L.map(r => { const m = r.kind === 'm', a = r.a || {}, ed = m ? canEdit(r) : canTeam(r.team), n = Object.values(a).filter(v => v !== '').length;
+      return `<details class="mrow yrow" data-id="${esc(r.id)}"${yOpened.has(r.id) ? ' open' : ''}><summary><b>${m ? esc(yMatch(r)) : 'Pit'}</b>${m ? `<i class="al ${r.alliance === 'blue' ? 'blue' : 'red'}">${esc(r.alliance)}</i>` : ''}<span><strong>${esc(r.team)}</strong> ${esc(r.teamName || '')}${m ? ` · ${fmt(num(a.xContrib))} pts${a.xResult ? ' · ' + esc(a.xResult) : ''}` : ` · ${n} answer${n === 1 ? '' : 's'}`}</span><small>${yWho === 'me' ? '' : who(r) + '<br>'}${esc(when(r.upd))}</small></summary>
+        ${!m && r.photo ? `<img src="${r.photo}" alt="Robot of team ${esc(r.team)}" loading="lazy">` : ''}${answersHtml(m ? MATCH : PIT, a)}${!m && (r.autos || []).length ? `<h4>Autos</h4><p>${r.autos.map(x => esc(x.name)).join(' · ')}</p>` : ''}
+        <div class="row wrap"><button class="ghost" type="button" data-y="team">Open team ${esc(r.team)}</button>${ed ? '<button class="ghost" type="button" data-y="edit">Edit</button>' : ''}${canEdit(r) ? '<button class="ghost bad" type="button" data-y="del">Delete</button>' : ''}</div></details>`; }).join('');
+  }
+  const yPick = (sel, set) => { $(sel).onclick = e => { const b = e.target.closest('button'); if (b) { set(b.dataset.v); renderMine(); } }; };
+  yPick('#yWho', v => { yWho = v; }); yPick('#yKind', v => { yKind = v; }); yPick('#yView', v => { yView = v; });
+  $('#yFind').oninput = () => renderMine();
+  $('#yList').addEventListener('toggle', e => { const id = e.target.dataset && e.target.dataset.id; if (!id || !e.target.isConnected) return; yOpened[e.target.open ? 'add' : 'delete'](id); $('#yOpen').textContent = yShown().every(r => yOpened.has(r.id)) ? 'Close all' : 'Open all'; }, true);
+  $('#yOpen').onclick = () => { const L = yShown(), shut = L.every(r => yOpened.has(r.id)); L.forEach(r => yOpened[shut ? 'delete' : 'add'](r.id)); renderMine(); };
+  $('#yList').onclick = e => {
+    const b = e.target.closest('[data-y]'), r = b && recs[b.closest('.yrow').dataset.id]; if (!r) return;
+    if (b.dataset.y === 'team') openTeam(String(r.team));
+    if (b.dataset.y === 'edit') { if (r.kind === 'm') editMatch(r.id); else { go('pit'); loadPitFor(r.team); } }
+    if (b.dataset.y === 'del' && canEdit(r) && confirm(`Delete this ${r.kind === 'm' ? 'match entry' : 'pit interview'} on every synced device?`)) { commit({ id: r.id, kind: r.kind, del: 1 }); toast('Deleted'); renderMine(); }
+  };
+  $('#yMcsv').onclick = () => matchCsv(yShown('m')); $('#yPcsv').onclick = () => pitCsv(yShown('p'));
+
   /* ================= SYNC & DATA ================= */
   function renderSync() {
     $('#sMe').innerHTML = `<b>${esc(me.name)}</b>${me.admin ? ' · Dev' : ''} · ${esc(me.team)} ${esc(sisName(me.team))} · ${esc(me.region)} · ${esc(DEV)}${OS ? ' · ' + esc(OS) : ''}`;
@@ -865,18 +912,19 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const stamp = () => new Date().toISOString().slice(0, 10);
-  $('#xMatch').onclick = () => {
-    const qs = allQs(MATCH), L = live('m').sort((a, b) => a.match - b.match);
+  function matchCsv(L) {
+    const qs = allQs(MATCH); L.sort((a, b) => a.match - b.match);
     if (!L.length) { toast('No match entries yet', true); return; }
     const rows = [['Team', 'Team name', 'Match', 'Type', 'Alliance', 'Scout', 'Scout team', 'Region', 'Saved', ...qs.map(q => q.t)], ...L.map(r => [r.team, r.teamName, r.match, r.mtype === 'p' ? 'Playoff' : 'Qual', r.alliance, r.scout, r.by || '', r.region || '', new Date(r.upd).toISOString(), ...qs.map(q => r.a[q.id] ?? '')])];
     dl(`gforce-biobuzz-matches-${stamp()}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv'); toast('Match CSV downloaded');
-  };
-  $('#xPit').onclick = () => {
-    const qs = allQs(PIT), L = live('p').sort((a, b) => +a.team - +b.team);
+  }
+  function pitCsv(L) {
+    const qs = allQs(PIT); L.sort((a, b) => +a.team - +b.team);
     if (!L.length) { toast('No pit interviews yet', true); return; }
     const rows = [['Team', 'Team name', 'Location', 'Scout', 'Scout team', 'Region', 'Saved', 'Autos', ...qs.map(q => q.t)], ...L.map(r => [r.team, r.teamName, r.loc, r.scout, r.by || '', r.region || '', new Date(r.upd).toISOString(), (r.autos || []).map(a => a.name).join(' | '), ...qs.map(q => r.a[q.id] ?? '')])];
     dl(`gforce-biobuzz-pit-${stamp()}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv'); toast('Pit CSV downloaded');
-  };
+  }
+  $('#xMatch').onclick = () => matchCsv(live('m')); $('#xPit').onclick = () => pitCsv(live('p'));
   $('#xJson').onclick = () => { dl(`gforce-biobuzz-scouting-${stamp()}.json`, JSON.stringify({ app: 'gforce-scout', season: 'biobuzz', saved: Date.now(), recs: Object.values(recs) }), 'application/json'); toast('Backup downloaded'); };
   $('#xImport').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -895,6 +943,6 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   $('#xLock').onclick = () => { if (!confirm('Lock the scouter on this device? Type scout.active in the website contact form to open it again.')) return; localStorage.removeItem(LS + 'ok'); location.reload(); };
 
   const t0 = sessionStorage.getItem(LS + 'tab') || 'match';
-  go(['match', 'pit', 'teams', 'us', 'sync', ...(me.admin ? ['admin'] : [])].includes(t0) ? t0 : 'match');
+  go(['match', 'pit', 'teams', 'data', 'us', 'sync', ...(me.admin ? ['admin'] : [])].includes(t0) ? t0 : 'match');
   window.scout = { recs, stats, sync: () => sync };
 }
