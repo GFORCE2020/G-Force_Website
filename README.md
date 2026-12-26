@@ -49,23 +49,23 @@ We started in 2017 as a *FIRST* LEGO League team and moved up to FTC in 2020. Ei
 | Outreach | Yashica |
 | Publication | Arhaan S |
 
-**Team:** Neev, Kiyara, Arnav N, Aarnav S, Medhansh, Arhaan G, Arhaan S, Eva, Vihaan, Manay, Yashica, Krisha, Krishang, Deeyan, Vedant, Aanya
+**Team:** Neev, Kiyara, Arnav N, Arnav S, Medhansh, Arhaan G, Arhaan S, Eva, Vihaan, Manay, Yashica, Krisha, Krishang, Deyaan, Vedant, Aanya
 
-**CAD:** Rithvik (lead), Aarnav S, Arhaan S, Vihaan, Yash
+**CAD:** Rithvik (lead), Arnav S, Arhaan S, Vihaan, Yash
 
-**Mechanical:** Yash (lead), Deeyan, Aanya, Eva, Arhaan G, Yashica, Arnav N
+**Mechanical:** Yash (lead), Deyaan, Aanya, Eva, Arhaan G, Yashica, Arnav N
 
 **Coding:** Neev (lead), Kiyara, Krisha, Medhansh, Manay, Vedant
 
-**Electronics:** Vihaan (lead), Kiyara, Krishang, Aarnav S
+**Electronics:** Vihaan (lead), Kiyara, Krishang, Arnav S
 
-**Scouting:** Neev (lead), Kiyara, Yash, Aanya, Aarnav S, Vihaan, Arnav N
+**Scouting:** Neev (lead), Kiyara, Yash, Aanya, Arnav S, Vihaan, Arnav N
 
-**Documentation:** Kiyara (lead), Yash, Deeyan, Aanya, Krisha, Aarnav S, Medhansh
+**Documentation:** Kiyara (lead), Yash, Deyaan, Aanya, Krisha, Arnav S, Medhansh
 
 **Media:** Krisha (lead), Arnav N, Manay, Krishang, Kiyara, Rithvik, Aanya
 
-**Outreach:** Yashica (lead), Krisha, Neev, Kiyara, Arhaan G, Vedant, Manay, Aarnav S, Eva
+**Outreach:** Yashica (lead), Krisha, Neev, Kiyara, Arhaan G, Vedant, Manay, Arnav S, Eva
 
 **Publication:** Arhaan S (lead), Yashica, Vihaan, Krisha
 
@@ -75,7 +75,7 @@ We started in 2017 as a *FIRST* LEGO League team and moved up to FTC in 2020. Ei
 
 | Season | Game | What happened |
 |---|---|---|
-| 2026–27 | BIOBUZZ | In progress. Mumbai Regional and the Pune National Championship are up next. |
+| 2026–27 | BIOBUZZ | In progress. Next: the Mumbai Qualifier (30–31 January 2027), then the India Championship in Mumbai (12–14 February 2027) for teams that qualify. |
 | 2025–26 | DECODE | 1st Inspire Award at the C. V. Raman West India Regional and at the India Championship. Finalist Alliance Captain and 2nd Reach Award at the FIRST Championship in Houston (Jackson Division). |
 | 2024–25 | INTO THE DEEP | 1st Think Award at the Kazakhstan Central Asia Championship, 2nd Inspire Award at the India Championship. |
 | 2023–24 | CENTERSTAGE | India Championship winners (6–0 in quals, 4–0 in playoffs), Compass Award, 3rd Connect Award. Finalist Alliance, Judges' Choice and Promote Awards at APOC. |

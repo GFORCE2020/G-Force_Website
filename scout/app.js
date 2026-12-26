@@ -15,9 +15,13 @@ const SISTERS = [
 ];
 // G-Force scouts pick their name from this list, so one person is always spelled the same way. Other teams type theirs.
 const NAMES = {
-  '19013': { Students: ['Aanya', 'Aarnav S', 'Arhaan G', 'Arhaan S', 'Arnav N', 'Deeyan', 'Eva', 'Kiyara', 'Krisha', 'Krishang', 'Manay', 'Medhansh', 'Neev', 'Rithvik', 'Vedant', 'Vihaan', 'Yash', 'Yashica'],
+  '19013': { Students: ['Aanya', 'Arhaan G', 'Arhaan S', 'Arnav N', 'Arnav S', 'Deyaan', 'Eva', 'Kiyara', 'Krisha', 'Krishang', 'Manay', 'Medhansh', 'Neev', 'Rithvik', 'Vedant', 'Vihaan', 'Yash', 'Yashica'],
     Coaches: ['Aditya Sir', 'Avneet Sir', 'Gaurav Sir', 'Harsh Sir'] },
 };
+// two names used to be spelled differently: entries saved with the old spelling still belong to the same person
+const OLD_NAMES = { 'aarnav s': 'Arnav S', deeyan: 'Deyaan' };
+const nameNow = v => { const s = String(v || '').trim(); return OLD_NAMES[s.toLowerCase()] || s; };
+const samePerson = (x, y) => nameNow(x).toLowerCase() === nameNow(y).toLowerCase();
 // picking one of these names shows the dev word box; the word is still needed
 const DEV_NAMES = new Set(['Neev', 'Yash', 'Aditya Sir', 'Avneet Sir', 'Gaurav Sir', 'Harsh Sir']);
 const SIS = new Set(SISTERS.map(t => t.n));
@@ -173,6 +177,7 @@ function login() {
 }
 
 function main(me, secret) { // secret: only in memory, it locks everything sent to the relays
+  me.name = nameNow(me.name);
   /* ---------- data ---------- */
   const recs = load('recs', {});
   let devId = load('dev', '');
@@ -181,7 +186,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   const onSince = Date.now();
   try { if (window.GFViews) { sessionStorage.removeItem('gf-v-scout'); GFViews.hit('scout'); } /* shared devices: every login counts as one view */ } catch (e) {}
   const isBlocked = () => !me.admin && !!(blocked.ids || {})[devId];
-  const canEdit = r => !!r && (me.admin || ((!r.dev || r.dev === devId) && String(r.scout || '').trim().toLowerCase() === me.name.trim().toLowerCase()));
+  const canEdit = r => !!r && (me.admin || ((!r.dev || r.dev === devId) && samePerson(r.scout, me.name)));
   function logout(msg) { if (msg) sessionStorage.setItem(LS + 'msg', msg); save('me', {}); sessionStorage.setItem(LS + 'tab', 'match'); location.reload(); }
   let curTab = 'match';
   /* name, place and logo of the five teams, set by devs (records t-<team>) */
@@ -942,7 +947,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
 
   /* ================= DATA: everything you (or your team, or everyone) scouted, with every answer ================= */
   let yWho = 'me', yKind = 'all', yView = 'list', yReg = 'All'; const yOpened = new Set();
-  const isMine = r => String(r.scout || '').trim().toLowerCase() === me.name.trim().toLowerCase() && (!r.by || r.by === me.team);
+  const isMine = r => samePerson(r.scout, me.name) && (!r.by || r.by === me.team);
   const yWHO = [['me', 'Mine', isMine], ['team', 'My team', r => r.by === me.team || isMine(r)], ['all', 'Everyone', () => true],
     ...SISTERS.filter(t => t.n !== me.team).map(t => [t.n, t.name.split(' – ')[0], r => r.by === t.n])]; // what each sister team scouted
   const yIn = r => yReg === 'All' || r.region === yReg;

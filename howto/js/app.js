@@ -74,7 +74,7 @@
     q.addEventListener("blur", () => setTimeout(close, 180));
   }
   function show(html, title) {
-    HTools.stop(); main.innerHTML = html; document.title = (title ? title + " · " : "") + "How To · G-FORCE #19013";
+    HTools.stop(); main.innerHTML = html; document.title = title ? title + " · How To · G-FORCE #19013" : "How To: free FTC guides and coding courses · G-FORCE #19013";
     $$(".tool-slot", main).forEach(s => HTools.mount(s, s.dataset.tool));
   }
   const crumbs = a => `<nav class="crumbs" aria-label="You are here"><a href="#/">How to</a>${a.map(x => x[1] ? `<a href="${x[1]}">${esc(x[0])}</a>` : `<span aria-current="page">${esc(x[0])}</span>`).join("")}</nav>`;
