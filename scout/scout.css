@@ -299,4 +299,4 @@ body.present #uDev,body.present #uSlot{display:none}
 #yList .cmpt td:first-child b{color:var(--ink)}@media(max-width:620px){#yCard .tiles{grid-template-columns:repeat(4,1fr);gap:6px}#yCard .tile{padding:8px 3px}#yCard .tile b{font-size:21px}#yCard .tile span{font-size:9px;letter-spacing:0}#yCard .chips{gap:6px}#yCard .chips button{padding:9px 11px;font-size:13px}.ytools{gap:8px}}
 
 /* quick sign in */
-#qForm .chips,#qRest{width:100%}#qRest{display:flex;flex-direction:column;gap:14px}#qRest[hidden]{display:none}#qPin,#lPin{letter-spacing:.4em}.qcheck{margin:0}#qWho button{flex:1 1 120px}.lfoot{flex-wrap:wrap}
+#qForm .chips,#qRest{width:100%}#qRest{display:flex;flex-direction:column;gap:14px}#qRest[hidden]{display:none}.qcheck{margin:0}#qWho button{flex:1 1 120px}.lfoot{flex-wrap:wrap}
