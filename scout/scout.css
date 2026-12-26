@@ -300,3 +300,12 @@ body.present #uDev,body.present #uSlot{display:none}
 
 /* quick sign in */
 #qForm .chips,#qRest{width:100%}#qRest{display:flex;flex-direction:column;gap:14px}#qRest[hidden]{display:none}.qcheck{margin:0}#qWho button{flex:1 1 120px}.lfoot{flex-wrap:wrap}
+
+/* official results from FTCScout */
+#oForm{margin:12px 0}#oForm .in{min-width:150px}#oQuick{margin-bottom:16px}.ohead h3{font-size:30px;margin:0}.ohead h3 em{font-style:normal;color:var(--lime)}.ohead p{margin:2px 0 14px}
+.oev{margin-top:26px}.oev h3{margin:0}.oev>.mut{margin:4px 0 0}.oev h4{margin:16px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--lime)}
+.oplain{display:flex;align-items:center;gap:10px}.oplain b{font:400 20px Anton,Impact,sans-serif;min-width:44px}.oplain span{flex:1;color:var(--mut)}.oplain small{color:var(--mut)}
+.orow summary{flex-wrap:wrap}.orow summary strong{white-space:nowrap}.orow .linkbtn{color:var(--lime);font-size:inherit;padding:0}.res{font-style:normal;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid var(--line)}.res.Win{background:var(--lime);border-color:var(--lime);color:#000}.res.Loss{border-color:#ff8a96;color:#ff8a96}
+.otab{width:100%}.otab td:not(:first-child),.otab th:not(:first-child){text-align:right}.otab tr:not(.osum) td:first-child{padding-left:16px;color:var(--mut)}.otab tr.osum td{font-weight:700}
+#mOffOut button{white-space:nowrap;flex:none}#mOff{margin-top:12px}#mOffOut .ans{align-items:center}
+@media(max-width:520px){.tabs button{flex:1 0 auto}#v-official .tiles{gap:6px}#v-official .tile b{font-size:24px}}

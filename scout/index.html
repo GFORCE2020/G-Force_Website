@@ -88,6 +88,7 @@
   <button data-tab="pit">Pit</button>
   <button data-tab="teams">Teams</button>
   <button data-tab="data">Data</button>
+  <button data-tab="official">Results</button>
   <button data-tab="us">Us</button>
   <button data-tab="admin" class="admin-only" hidden>Dev</button>
   <button data-tab="sync">Sync</button>
@@ -109,6 +110,7 @@
       <div class="f">Match type<div class="chips" id="mType"><button type="button" data-v="q">Qualification</button><button type="button" data-v="p">Playoff</button></div></div>
       <div class="f">Alliance<div class="chips" id="mAll"><button type="button" data-v="red" class="red">Red</button><button type="button" data-v="blue" class="blue">Blue</button></div></div>
     </div>
+    <div id="mOff"><button type="button" class="ghost sm" id="mOffGo">Get official score</button> <span class="mut" id="mOffMsg" role="status"></span><div id="mOffOut"></div></div>
   </div>
   <div class="jump" id="mJump"><button data-s="auto">Auto</button><button data-s="tele">TeleOp</button><button data-s="end">Endgame</button><button data-s="pen">Fouls</button><button data-s="final">Final</button></div>
   <div id="mForm"></div>
@@ -199,6 +201,17 @@
     <div id="yList"></div>
     <div class="row wrap yfoot"><button class="ghost" type="button" id="yOpen">Open all</button><button class="ghost" type="button" id="yMcsv">Match CSV</button><button class="ghost" type="button" id="yPcsv">Pit CSV</button></div>
     <p class="fine">G-Force and our sister teams share everything scouted, from every region, so Delhi, Mumbai and Pune data is all here at Nationals too. Tap an entry to see every answer. The CSV buttons download only what is showing here.</p>
+  </div>
+</section>
+
+<!-- ============ OFFICIAL RESULTS (FTCScout) ============ -->
+<section class="view" id="v-official" hidden>
+  <div class="card">
+    <h2 class="d">Official results</h2>
+    <p class="mut">Type a team number to see every official BIOBUZZ match they played: score, win or loss, and penalties.</p>
+    <form class="row wrap" id="oForm" autocomplete="off"><input class="in grow" id="oTeam" type="text" inputmode="numeric" maxlength="6" placeholder="Team number, e.g. 25100" aria-label="Team number"><button class="pri" type="submit">Show results</button></form>
+    <div class="chips wrap" id="oQuick"></div>
+    <div id="oOut" aria-live="polite"></div>
   </div>
 </section>
 
@@ -331,7 +344,7 @@
   </div>
   <div class="card">
     <h3>How the data is kept</h3>
-    <p class="fine">Entries are saved in this browser first, then sent through three free public relays (EMQX, HiveMQ, shiftr.io), the same ones the G-Force website and scorer use. There are no accounts. They are encrypted first, with a key made from the team code and password, so only people who know both can read them. Keep both inside the teams and don't type personal details. Public relays may forget old data, which is why every device keeps a full copy and re-sends missing entries when it connects. Team names come from FTCScout.</p>
+    <p class="fine">Entries are saved in this browser first, then sent through three free public relays (EMQX, HiveMQ, shiftr.io), the same ones the G-Force website and scorer use. There are no accounts. They are encrypted first, with a key made from the team code and password, so only people who know both can read them. Keep both inside the teams and don't type personal details. Public relays may forget old data, which is why every device keeps a full copy and re-sends missing entries when it connects. Team names and official results come from FTCScout.</p>
   </div>
 </section>
 </main>

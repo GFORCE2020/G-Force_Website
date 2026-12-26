@@ -3,6 +3,7 @@
 import { MATCH, PIT, QUICK, allQs } from './questions.js';
 import { createSync, moveOld } from './sync.js';
 import { vault } from './vault.js';
+import { official, officialView, label, fouls } from './official.js';
 import { fieldView, compare, timelineOf } from './field.js';
 
 const LS = 'gforce-scout:';
@@ -276,7 +277,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     if (names[n]) return Promise.resolve(names[n]);
     if (!looking[n]) looking[n] = fetch(`https://api.ftcscout.org/rest/v1/teams/${n}`).then(r => r.ok ? r.json() : null).then(t => {
       if (!t || !t.name) return null;
-      const v = { name: t.name, loc: [t.city, t.stateProv, t.country].filter(Boolean).join(', ') };
+      const v = { name: t.name, loc: [t.city, t.state || t.stateProv, t.country].filter(Boolean).join(', ') };
       names[n] = v; save('names', names); return v;
     }).catch(() => null).finally(() => { delete looking[n]; });
     return looking[n];
@@ -376,7 +377,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     $$('#mAll button').forEach(b => b.classList.toggle('on', b.dataset.v === md.alliance));
   }
   $('#mJump').onclick = e => { const b = e.target.closest('button'); if (b) $('#sec-' + b.dataset.s).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-  $('#mClear').onclick = () => { if (!confirm('Clear this form? Answers that are not saved will be lost.')) return; md = blankMatch(md); saveMDraft(); renderMatch(); };
+  $('#mClear').onclick = () => { if (!confirm('Clear this form? Answers that are not saved will be lost.')) return; md = blankMatch(md); saveMDraft(); offClear(); renderMatch(); };
   $('#mSave').onclick = () => {
     if (!/^\d{1,6}$/.test(md.team)) { toast('Enter the team number', true); $('#mTeam').focus(); return; }
     if (!/^\d{1,4}$/.test(md.match)) { toast('Enter the match number', true); $('#mNum').focus(); return; }
@@ -385,13 +386,31 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     const rec = { id: md.id || newId('m'), kind: 'm', team: md.team, teamName: md.teamName || (names[md.team] || {}).name || '', match: +md.match, mtype: md.mtype, alliance: md.alliance, scout: old ? old.scout : me.name, by: old ? old.by || '' : me.team, region: old ? old.region || me.region : me.region, dev: old ? old.dev || devId : devId, a: { ...md.a }, at: old ? old.at : Date.now() };
     const sent = commit(rec);
     toast(`Saved · ${rec.team} in ${rec.mtype === 'p' ? 'P' : 'Q'}${rec.match}` + (sent ? ` · sent to ${sent} relay${sent > 1 ? 's' : ''}` : ' · will sync when online'));
-    md = blankMatch(md); saveMDraft(); renderMatch(); scrollTo({ top: 0, behavior: 'smooth' });
+    md = blankMatch(md); saveMDraft(); offClear(); renderMatch(); scrollTo({ top: 0, behavior: 'smooth' });
   };
+  /* official score of this match, from FTCScout; only filled in when the scout taps it */
+  let offAsk = 0;
+  const offClear = t => { offAsk++; $('#mOffOut').innerHTML = ''; $('#mOffMsg').textContent = t || ''; };
+  ['#mNum', '#mTeam'].forEach(k => $(k).addEventListener('input', () => offClear())); $('#mType').addEventListener('click', () => offClear());
+  let offL = [];
+  $('#mOffGo').onclick = async () => {
+    if (!/^\d{1,6}$/.test(md.team) || !/^\d{1,4}$/.test(md.match)) return offClear('Enter the match number and team number first.');
+    offClear('Looking on FTCScout…'); const id = offAsk, no = +md.match, q = md.mtype !== 'p', tag = (q ? 'Q' : 'P') + no;
+    try {
+      const t = await official(md.team, true); if (id !== offAsk) return;
+      if (!t) return offClear(`FTCScout has no team ${md.team}.`);
+      const all = t.matches.filter(m => m.quals === q && m.no === no); offL = t.events.flatMap(e => all.filter(m => m.event === e.code && m.us).map(m => ({ m, name: e.name || e.code })));
+      if (!offL.length) return offClear(all.length ? `The ${tag} score is not out yet. Try again in a few minutes.` : `FTCScout has no ${tag} for ${md.team} yet.`);
+      $('#mOffMsg').textContent = offL.length > 1 ? 'Pick the right event:' : '';
+      $('#mOffOut').innerHTML = offL.map(({ m, name }, i) => `<div class="ans"><span>${esc(name)} · ${esc(label(m))}<br><b>${m.result === 'Win' ? 'Won' : m.result === 'Loss' ? 'Lost' : 'Tie'} ${m.us.totalPoints} – ${m.them.totalPoints}</b> · ${m.side} · penalties: ${esc(fouls(m.us))}</span><button type="button" class="ghost sm" data-i="${i}">Fill in</button></div>`).join('');
+    } catch (e) { if (id === offAsk) offClear('Could not reach FTCScout. Try again.'); }
+  };
+  $('#mOffOut').onclick = e => { const b = e.target.closest('button'), x = b && offL[b.dataset.i]; if (!x) return; md.alliance = x.m.side; md.a.xAlliance = x.m.us.totalPoints; md.a.xResult = x.m.result; saveMDraft(); renderMatch(); toast('Alliance, final score and result filled in'); };
   function editMatch(id) {
     const r = recs[id]; if (!r) return;
     if (!canEdit(r)) { toast('Only the scout who saved this (or the scouting lead) can change it', true); return; }
     md = { id: r.id, team: r.team, teamName: r.teamName, match: String(r.match), mtype: r.mtype, alliance: r.alliance, a: { ...r.a } };
-    saveMDraft(); closeSheet(); go('match'); renderMatch();
+    saveMDraft(); closeSheet(); go('match'); offClear(); renderMatch();
     toast(`Editing ${r.team} · ${r.mtype === 'p' ? 'P' : 'Q'}${r.match}`);
   }
   renderMatch();
@@ -543,6 +562,11 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   $('#aSpeed').oninput = e => { pitView.speed = +e.target.value; $('#aSpeedT').textContent = e.target.value + ' in/s'; pitView.refresh(); autoInfo(); };
   renderPit();
 
+  /* ================= OFFICIAL RESULTS (FTCScout) ================= */
+  const results = officialView({ form: $('#oForm'), input: $('#oTeam'), out: $('#oOut'), esc, fmt });
+  $('#oQuick').innerHTML = SISTERS.map(t => `<button type="button" data-v="${t.n}">${t.n}<small>${esc(t.name.split(' – ')[0])}</small></button>`).join('');
+  $('#oQuick').onclick = e => { const b = e.target.closest('button'); if (b) results.show(b.dataset.v); };
+
   /* ================= TEAMS ================= */
   function stats(reg = 'All', strict) {
     const T = {}, inR = r => reg === 'All' || (!strict && !r.region) || r.region === reg;
@@ -613,7 +637,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     $('#sheetBody').innerHTML = `
       <div class="sh-head">${p && p.photo ? `<img src="${p.photo}" alt="Robot photo of ${esc(team)}">` : `<div class="nophoto">${logoHtml(team, t.name)}</div>`}
         <div><div class="d big">${esc(team)}</div><div class="nm">${esc(t.name || '—')}</div><div class="mut">${esc((p && p.loc) || n.loc || '')}</div>
-        <a class="link" href="https://ftcscout.org/teams/${esc(team)}" target="_blank" rel="noopener">FTCScout page ↗</a></div>
+        <button class="ghost sm" data-act="off">Official results</button> <a class="link" href="https://ftcscout.org/teams/${esc(team)}" target="_blank" rel="noopener">FTCScout page ↗</a></div>
         <button class="x" data-x="close" aria-label="Close">×</button></div>
       <div class="tiles">${[[fmt(t.total), 'Avg contribution'], [fmt(t.auto), 'Avg AUTO'], [fmt(t.tele), 'Avg TeleOp'], [fmt(t.end), 'Avg Endgame'], [fmt(t.cycles), 'Avg cycles'], [fmt(t.fouls), 'Fouls / match'], [t.autoOk == null ? '–' : Math.round(t.autoOk) + '%', 'Auto done'], [t.partner == null ? '–' : Math.round(t.partner) + '%', 'Want as partner']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
       ${byEvent}
@@ -637,6 +661,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
       const b = e.target.closest('[data-act]'); if (!b) return;
       const act = b.dataset.act;
       if (act === 'medit') editMatch(b.dataset.id);
+      if (act === 'off') { closeSheet(); go('official'); results.show(team); }
       if (act === 'mdel' && confirm('Delete this match entry on every synced device?')) { commit({ id: b.dataset.id, kind: 'm', del: 1 }); toast('Match entry deleted'); if (stats().find(x => x.team === team)) openTeam(team); else closeSheet(); }
       if (act === 'pedit') { closeSheet(); go('pit'); loadPitFor(team); }
       if (act === 'pdel' && confirm('Delete this pit interview (and its autos and photo) on every synced device?')) { commit({ id: 'p-' + team, kind: 'p', del: 1 }); toast('Pit data deleted'); if (stats().find(x => x.team === team)) openTeam(team); else closeSheet(); }
@@ -1006,6 +1031,6 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   $('#xLock').onclick = () => { if (!confirm('Lock the scouter on this device? Type scout.active in the website contact form to open it again.')) return; localStorage.removeItem(LS + 'ok'); location.reload(); };
 
   const t0 = sessionStorage.getItem(LS + 'tab') || 'match';
-  go(['match', 'pit', 'teams', 'data', 'us', 'sync', ...(me.admin ? ['admin'] : [])].includes(t0) ? t0 : 'match');
+  go(['match', 'pit', 'teams', 'data', 'official', 'us', 'sync', ...(me.admin ? ['admin'] : [])].includes(t0) ? t0 : 'match');
   window.scout = { recs, stats, sync: () => sync };
 }
