@@ -25,6 +25,19 @@
 </div>
 
 <div id="login" hidden>
+  <form class="lockbox loginbox" id="qForm" autocomplete="off" hidden>
+    <img src="logo.png" alt="G-Force logo" width="84" height="84">
+    <h1 class="d">QUICK <em>SIGN IN</em></h1>
+    <p class="mut">Tap your name, then type your PIN</p>
+    <div class="chips" id="qWho"></div>
+    <div id="qRest" hidden>
+      <label class="f"><span id="qPinT">PIN</span><input class="in" id="qPin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label>
+      <div class="f">Region<div class="chips" id="qReg"></div></div>
+    </div>
+    <p class="lmsg" id="qMsg" role="status"></p>
+    <button class="pri" type="submit" id="qGo" hidden>Sign in</button>
+    <div class="row lfoot"><button type="button" class="linkbtn" id="qFull">Someone else? Use the full login</button><button type="button" class="linkbtn" id="qDel" hidden>Remove from this device</button></div>
+  </form>
   <form class="lockbox loginbox" id="lForm" autocomplete="off">
     <img src="logo.png" alt="G-Force logo" width="84" height="84">
     <h1 class="d">G-FORCE <em>SCOUT</em></h1>
@@ -36,9 +49,11 @@
     <label class="f" id="lPassRow">Password<input class="in" id="lPass" type="password" placeholder="Scouter password" autocomplete="new-password" required></label>
     <label class="f" id="lDevRow" hidden>Dev word<input class="in" id="lDev" type="password" placeholder="Only for devs" autocomplete="new-password"></label>
     <div class="f">Region<div class="chips" id="lReg"></div></div>
+    <label class="check qcheck"><input type="checkbox" id="lQuick" checked> Next time, sign in here with just my PIN</label>
+    <label class="f" id="lPinRow"><span id="lPinT">Choose a PIN</span><input class="in" id="lPin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label>
     <p class="lmsg" id="lMsg"></p>
     <button class="pri" type="submit">Start scouting</button>
-    <div class="row lfoot"><a class="ghost" href="../index.html">← Back to website</a><button type="button" class="linkbtn" id="lDevShow">I'm a dev</button></div>
+    <div class="row lfoot"><a class="ghost" href="../index.html">← Back to website</a><button type="button" class="linkbtn" id="lBackQ" hidden>Quick sign in</button><button type="button" class="linkbtn" id="lDevShow">I'm a dev</button></div>
   </form>
 </div>
 

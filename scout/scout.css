@@ -297,3 +297,6 @@ body.present #uDev,body.present #uSlot{display:none}
 .yrow summary{flex-wrap:wrap}.yrow summary span{flex:1 1 120px;min-width:0;overflow-wrap:anywhere}.yrow summary small{margin-left:auto;text-align:right}.yrow summary::after{content:"▾";color:var(--lime)}.yrow[open] summary::after{content:"▴"}.yrow img{max-width:min(100%,320px);border-radius:12px;display:block;margin:10px 0}
 #yList h3{margin:16px 0 8px}#yList .cmpt th{min-width:92px;vertical-align:bottom}#yList .cmpt td{white-space:normal;overflow-wrap:anywhere}#yList .cmpt th:first-child,#yList .cmpt td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
 #yList .cmpt td:first-child b{color:var(--ink)}@media(max-width:620px){#yCard .tiles{grid-template-columns:repeat(4,1fr);gap:6px}#yCard .tile{padding:8px 3px}#yCard .tile b{font-size:21px}#yCard .tile span{font-size:9px;letter-spacing:0}#yCard .chips{gap:6px}#yCard .chips button{padding:9px 11px;font-size:13px}.ytools{gap:8px}}
+
+/* quick sign in */
+#qForm .chips,#qRest{width:100%}#qRest{display:flex;flex-direction:column;gap:14px}#qRest[hidden]{display:none}#qPin,#lPin{letter-spacing:.4em}.qcheck{margin:0}#qWho button{flex:1 1 120px}.lfoot{flex-wrap:wrap}
