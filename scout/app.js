@@ -11,6 +11,13 @@ const SISTERS = [
   { n: '19013', name: 'G-Force' }, { n: '25100', name: 'Mad Engineers' }, { n: '28298', name: '2EZ' },
   { n: '38719', name: 'MTR – MadTown Robotics' }, { n: '37031', name: 'Glitch Griffins' },
 ];
+// G-Force scouts pick their name from this list, so one person is always spelled the same way. Other teams type theirs.
+const NAMES = {
+  '19013': { Students: ['Aanya', 'Aarnav N', 'Aarnav S', 'Arhaan G', 'Arhaan S', 'Deeyan', 'Eva', 'Kiyara', 'Krisha', 'Krishang', 'Manay', 'Medhansh', 'Neev', 'Rithvik', 'Vedant', 'Vihaan', 'Yash', 'Yashica'],
+    Coaches: ['Aditya Sir', 'Avneet Sir', 'Gaurav Sir', 'Harsh Sir'] },
+};
+// picking one of these names shows the dev word box; the word is still needed
+const DEV_NAMES = new Set(['Neev', 'Yash', 'Aditya Sir', 'Avneet Sir', 'Gaurav Sir', 'Harsh Sir']);
 const SIS = new Set(SISTERS.map(t => t.n));
 const sisName = n => (SISTERS.find(t => t.n === n) || {}).name || '';
 const REGIONS = ['Delhi', 'Mumbai', 'Pune', 'Nationals']; // where the scouting happened; the Nationals view in Teams adds all of it together
@@ -69,22 +76,33 @@ function login() {
   $('#lReg').innerHTML = REGIONS.map(r => `<button type="button" data-v="${r}">${r}</button>`).join('');
   $('#lReg').onclick = e => { const b = e.target.closest('button'); if (b) { reg = b.dataset.v; paint(); } };
   paint();
-  $('#lDevShow').onclick = () => { $('#lDevRow').hidden = false; $('#lDevShow').hidden = true; $('#lDev').focus(); };
-  $('#lName').focus();
+  const devRow = on => { $('#lDevRow').hidden = !on; $('#lDevShow').hidden = on; if (!on) $('#lDev').value = ''; };
+  $('#lDevShow').onclick = () => { devRow(true); $('#lDev').focus(); };
+  const listed = () => NAMES[$('#lTeam').value];
+  const setTeam = () => {
+    const g = listed();
+    $('#lNameRow').hidden = !!g; $('#lName').required = !g; $('#lPickRow').hidden = !g; $('#lPick').required = !!g;
+    $('#lPick').innerHTML = g ? '<option value="">Pick your name</option>' + Object.entries(g).map(([k, v]) => `<optgroup label="${k}">${v.map(n => `<option>${esc(n)}</option>`).join('')}</optgroup>`).join('') : '';
+    devRow(false);
+  };
+  $('#lTeam').onchange = setTeam;
+  $('#lPick').onchange = () => devRow(DEV_NAMES.has($('#lPick').value));
+  setTeam();
+  $('#lTeam').focus();
   let busy = false;
   $('#lForm').onsubmit = async e => {
     e.preventDefault();
     if (busy) return;
-    const name = $('#lName').value.trim(), code = $('#lCode').value.trim(), pass = $('#lPass').value.trim(), word = $('#lDev').value.trim();
+    const name = (listed() ? $('#lPick') : $('#lName')).value.trim(), code = $('#lCode').value.trim(), pass = $('#lPass').value.trim(), word = $('#lDev').value.trim();
     const err = t => { $('#lMsg').textContent = t; };
-    if (!name) return err('Type your name first.');
+    if (!$('#lTeam').value) return err('Pick your team.');
+    if (!name) return err(listed() ? 'Pick your name.' : 'Type your name first.');
     if (!window.crypto || !crypto.subtle) return err('This browser is too old for the scouter.');
     if ((await fp(code)) !== CODE_FP) { $('#lCode').value = ''; return err('That team code is not right.'); }
     if ((await fp($('#lPass').value)) !== PASS_FP) { $('#lPass').value = ''; return err('That password is not right.'); }
     if (DEV_FPS.has(await fp(name))) { $('#lName').value = ''; $('#lDevRow').hidden = false; return err('Type your own name in Your name, and the dev word in Dev word.'); }
     const lead = !!word && DEV_FPS.has(await fp(word));
     if (word && !lead) { $('#lDev').value = ''; return err('That dev word is not right. Leave it empty if you are a scout.'); }
-    if (!$('#lTeam').value) return err('Pick your team.');
     if (!reg) return err('Pick your region: Delhi, Mumbai, Pune or Nationals.');
     const me = { name: name.slice(0, 40), team: $('#lTeam').value, region: reg, admin: lead, loginAt: Date.now() };
     if (busy) return; busy = true;
@@ -874,7 +892,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     save('recs', recs); renderSync(); renderTeams(); toast('This device\'s copy was cleared');
   };
   $('#xOut').onclick = () => { if (confirm('Log out of the scouter on this device? Saved entries stay.')) logout(); };
-  $('#xLock').onclick = () => { if (!confirm('Lock the scouter on this device? Type scout.active in the website contact form to open it again.')) return; localStorage.removeItem(LS + 'ok'); location.reload(); };
+  $('#xLock').onclick = () => { if (!confirm('Lock the scouter on this device? Type scout.gforce in the website contact form to open it again.')) return; localStorage.removeItem(LS + 'ok'); location.reload(); };
 
   const t0 = sessionStorage.getItem(LS + 'tab') || 'match';
   go(['match', 'pit', 'teams', 'us', 'sync', ...(me.admin ? ['admin'] : [])].includes(t0) ? t0 : 'match');
