@@ -167,7 +167,7 @@ export class Robot {
     const plate = new THREE.MeshStandardMaterial({ color: 0x24272c, metalness: 0.35, roughness: 0.45 });
     const acc = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.36, metalness: 0.1 });
     const deckY = Math.max(3.4, R * 2 + 0.6);
-    if (W >= 13 && L >= 13) return this.buildGforce(g, body, { W, L, R, deckY, accent, metal, plate, acc });
+    if (W >= 12 && L >= 12) return this.buildGforce(g, body, { W, L, R, deckY, accent, metal, plate, acc });
     // side rails and cross members
     for (const sx of [-1, 1]) {
       const rail = new THREE.Mesh(bevelBox(1.2, 3.2, L - 1), metal);

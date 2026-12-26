@@ -2,7 +2,7 @@
 // They drive with the same physics as you, go to game pieces and back to their side, and get in the
 // way. They do NOT pick up or shoot anything, except a partner that runs its own code (partner.js). A piece they push into a zone still counts for that zone.
 import { Robot } from './robot.js';
-import { PRESETS } from './robot-config.js';
+import { PRESETS, sameBody } from './robot-config.js';
 import { polyPoly, boxPoly, FIELD_HALF } from './physics.js';
 import { COLORS } from './scene.js';
 
@@ -20,7 +20,7 @@ export class Bots {
     this.clear();
     if (partner) count = Math.max(1, count);
     const other = alliance === 'red' ? 'blue' : 'red';
-    const looks = PRESETS.filter(p => p.id !== this.robot.config.id);
+    const looks = PRESETS.filter(p => p.id !== this.robot.config.id).map(p => this.shooter ? sameBody(p) : p);
     for (let i = 0; i < count; i++) {
       const side = i === 0 ? alliance : other;
       const coded = !!partner && i === 0;

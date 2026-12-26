@@ -56,6 +56,8 @@ export const PRESETS = [
     intake: { on: true, capacity: 2, back: true }, outtake: true },
 ];
 export const STYLES = ['classic', 'dart', 'anvil', 'swivel', 'reach', 'twin', 'gforce'];
+// the other robots in a match: the same body as our 19013 in their own colour, without slides, arm, claw or plow
+export const sameBody = p => { const g = PRESETS[0]; return { ...DEFAULT_ROBOT, ...p, width: g.width, length: g.length, height: g.height, drivetrain: 'mecanum', lift: { on: false }, arm: { on: false }, claw: { on: false }, attachment: { on: false } }; };
 export const isBuiltIn = id => id === 'default' || PRESETS.some(p => p.id === id);
 export const presetInfo = id => PRESETS.find(p => p.id === id) || null;
 

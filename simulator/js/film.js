@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { FieldKit, COLORS, pieceMesh } from './scene.js';
 import { PieceSet, Match } from './scoring.js';
 import { Robot } from './robot.js';
-import { PRESETS, DEFAULT_ROBOT } from './robot-config.js';
+import { PRESETS, sameBody } from './robot-config.js';
 import season from './seasons/biobuzz.js';
 
 const $ = id => document.getElementById(id), box = $('v'), PI = Math.PI;
@@ -37,7 +37,7 @@ const shade = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.Shadow
 const kit = new FieldKit(scene); season.build(kit); kit.labels.visible = false;
 kit.root.children.forEach(o => { if (o.geometry && o.geometry.type === 'RingGeometry' && o.geometry.parameters.thetaSegments === 4) o.visible = false; }); // the dark mat round the field
 const pieces = new PieceSet(scene, kit.world), quiet = () => { };
-const bot = (i, side) => { const r = new Robot(scene, { logoUrl: i ? null : new URL('../assets/gforce-logo.png', import.meta.url).href, shooter: true, config: { ...DEFAULT_ROBOT, ...PRESETS[i] } }); r.setAlliance(COLORS[side]); if (r.underMat) r.underMat.visible = false; return r; };
+const bot = (i, side) => { const r = new Robot(scene, { logoUrl: i ? null : new URL('../assets/gforce-logo.png', import.meta.url).href, shooter: true, config: sameBody(PRESETS[i]) }); r.setAlliance(COLORS[side]); if (r.underMat) r.underMat.visible = false; return r; };
 await pause(); const me = bot(0, 'red'); await pause(); const others = [bot(3, 'red')]; await pause(); others.push(bot(1, 'blue')); await pause(); others.push(bot(5, 'blue')); await pause();
 const rules = season.createRules({ THREE, kit, world: kit.world, pieces, match: new Match(season.timing), robot: me, alliance: 'red', toast: quiet, pop: quiet, sfx: new Proxy({}, { get: () => quiet }), fractionIn: () => 0, updateObelisk: null, layer: null });
 rules.setup(); pieces.list.slice().forEach(p => p.mesh.removeFromParent()); pieces.clear();

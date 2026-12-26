@@ -5,7 +5,7 @@ import { createRenderer, FieldKit, COLORS, pieceMesh } from './scene.js';
 import { fractionInside } from './physics.js';
 import { PieceSet, Match, fmtTime } from './scoring.js';
 import { Robot } from './robot.js';
-import { PRESETS, DEFAULT_ROBOT } from './robot-config.js';
+import { PRESETS, sameBody } from './robot-config.js';
 import { Brain } from './ai.js';
 import { loadSettings } from './storage.js';
 import season from './seasons/biobuzz.js';
@@ -19,7 +19,7 @@ const { renderer, scene } = view, cam = new THREE.PerspectiveCamera(44, 1, 1, 16
 const kit = new FieldKit(scene), info = season.build(kit); kit.labels.visible = false; await rest();
 const pieces = new PieceSet(scene, kit.world), match = new Match(season.timing), quiet = () => { };
 const side = ['red', 'blue', 'red', 'blue'], used = { red: 0, blue: 0 };
-const robots = side.map((s, i) => { const r = new Robot(scene, { logoUrl: i ? null : new URL('../assets/gforce-logo.png', import.meta.url).href, shooter: true, config: { ...DEFAULT_ROBOT, ...PRESETS[[0, 1, 3, 4][i]] } }); r.setAlliance(COLORS[s]); r.side = s; return r; });
+const robots = side.map((s, i) => { const r = new Robot(scene, { logoUrl: i ? null : new URL('../assets/gforce-logo.png', import.meta.url).href, shooter: true, config: sameBody(PRESETS[[0, 1, 3, 5][i]]) }); r.setAlliance(COLORS[s]); r.side = s; return r; });
 await rest();
 const rules = season.createRules({ THREE, kit, world: kit.world, pieces, match, robot: robots[0], alliance: 'red', toast: quiet, pop: quiet, sfx: new Proxy({}, { get: () => quiet }), fractionIn: (r, p) => fractionInside(r.poly(), p), updateObelisk: null, layer: null });
 const brains = robots.map((r, i) => r.brain = new Brain({ robot: r, side: r.side, level: 'hard', rules, pieces, world: kit.world, match, bots: () => robots, slot: i > 1 ? 1 : 0, timing: season.timing }));

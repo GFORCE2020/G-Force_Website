@@ -23,7 +23,7 @@ const sisName = n => (SISTERS.find(t => t.n === n) || {}).name || '';
 const REGIONS = ['Delhi', 'Mumbai', 'Pune', 'Nationals']; // where the scouting happened; the Nationals view in Teams adds all of it together
 // one-way fingerprints of the team code and of each dev's own word (the words themselves are not in this file)
 const CODE_FP = '8e51793e72b83aaf7cd0d492909ae5852d7a93f421a859a49d82baa581bd9729';
-const PASS_FP = '52edbaab1cf38573adc06d7804f4652e1c9659a08ee1f41fdd4fd4b0792cab3d';
+const PASS_FP = 'b15786582ce441179d5bf3f05f8b4ba7633ad76e99071fb51bc5f42614195bfe';
 const DEV_FPS = new Set([
   '8c84815f6dac7d81d30ccecb647b69d0c5263d2d2e079e0fe9ad520ccdbd5e8f',
   '069f69ee310c7abcefcfa0a23921cac9adc53a353e147747db78767b78ae04f0',
@@ -892,7 +892,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     save('recs', recs); renderSync(); renderTeams(); toast('This device\'s copy was cleared');
   };
   $('#xOut').onclick = () => { if (confirm('Log out of the scouter on this device? Saved entries stay.')) logout(); };
-  $('#xLock').onclick = () => { if (!confirm('Lock the scouter on this device? Type scout.gforce in the website contact form to open it again.')) return; localStorage.removeItem(LS + 'ok'); location.reload(); };
+  $('#xLock').onclick = () => { if (!confirm('Lock the scouter on this device? Type scout.active in the website contact form to open it again.')) return; localStorage.removeItem(LS + 'ok'); location.reload(); };
 
   const t0 = sessionStorage.getItem(LS + 'tab') || 'match';
   go(['match', 'pit', 'teams', 'us', 'sync', ...(me.admin ? ['admin'] : [])].includes(t0) ? t0 : 'match');

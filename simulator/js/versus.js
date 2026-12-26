@@ -2,7 +2,7 @@
 // career and tournament matches, and replays. app.js runs the clock and the player's robot; this file adds the rest.
 import { Robot } from './robot.js';
 import { COLORS } from './scene.js';
-import { PRESETS, DEFAULT_ROBOT, normalizeRobot, activeRobot } from './robot-config.js';
+import { PRESETS, sameBody, normalizeRobot, activeRobot } from './robot-config.js';
 import { Brain, LEVELS } from './ai.js';
 import { Snapper, Viewer } from './live.js';
 import { joinRoom, newCode, okCode } from './net.js';
@@ -60,7 +60,7 @@ export function createVersus(d) {
     match.side = state.alliance;
     if (!guest() && kind !== 'replay') robots().forEach(r => { r.brain && r.brain.reset(); rules.preload(r, true); });
   }
-  const looks = [PRESETS[1], PRESETS[3], PRESETS[6] || PRESETS[2], PRESETS[4]].filter(Boolean).map(p => ({ ...DEFAULT_ROBOT, ...p }));
+  const looks = ['p-dart', 'p-swivel', 'p-twin', 'p-reach'].map(id => sameBody(PRESETS.find(p => p.id === id)));
   const ai = (i, level, name) => ({ name: name || names[i % 3], cfg: looks[i % looks.length], level });
 
   /* ---------- quick, career and tournament matches ---------- */
