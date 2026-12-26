@@ -149,7 +149,7 @@ No frameworks and no build step. `index.html` is the whole website in one file: 
 
 What's in it:
 
-- **Know G-Force:** about us, the awards "trophy room", a season-by-season calendar with links to each event, the team and our mentors.
+- **Know G-Force:** about us, the awards "trophy room", a season-by-season calendar where tapping an event shows what we won there (from FTC Scout, through [ftc-embeds](https://ftc-embeds.com)), the team and our mentors.
   - **Team:** everyone is in one grid with the same size of card, and captains and the seven department leads (CAD, Mechanical, Coding, Documentation, Electronics, Outreach, Media) are in green and come first. Click a card to open that person's page.
 - **Our robots** (in the Know G-Force menu): Orbitron and Cheetah, our two DECODE robots. Spin the CAD, read the engineering breakdown, see the specs.
 - **This year's game:** BIOBUZZ explained in a full-screen 3D film that moves as you scroll, from the POLLEN to the last minute of the match. It shows the simulator robot in pieces, how a HIVE tips and who gets the points in a FLOWER. Under it are the points, the match times and a FLOWER example, ball by ball. Phones get pictures instead of the film.
@@ -280,7 +280,7 @@ The website, the blog, the scorer, the simulator, the scouter and How To count t
   - device type (phone, tablet or computer);
   - unique visitors, the first time a browser visits.
 - **How:** each browser tab counts once. The counters live on the same three free public relay servers the scorer uses for linking. No names, emails, match data, cookies or location are sent. The counts are approximate: two visits in the same second can count as one.
-- **Privacy:** the website has a full privacy policy at [`privacy.html`](https://g-force-website.omotecgforce.workers.dev/privacy) and terms at [`terms.html`](https://g-force-website.omotecgforce.workers.dev/terms), linked at the bottom of every page. It covers view counts, what's stored in your browser, the contact form, device linking, scouting rooms, the global leaderboard and the outside services the site loads (Cloudflare, FTCScout, Google Fonts, YouTube, Instagram, jsDelivr). The scorer's own Privacy Policy, under About Us, explains it under "Visit counts".
+- **Privacy:** the website has a full privacy policy at [`privacy.html`](https://g-force-website.omotecgforce.workers.dev/privacy) and terms at [`terms.html`](https://g-force-website.omotecgforce.workers.dev/terms), linked at the bottom of every page. It covers view counts, what's stored in your browser, the contact form, device linking, scouting rooms, the global leaderboard and the outside services the site loads (Cloudflare, FTCScout, ftc-embeds, Google Fonts, YouTube, Instagram, jsDelivr). The scorer's own Privacy Policy, under About Us, explains it under "Visit counts".
 - **Online now:** while a page stays open it sends a small "still here" signal every 20 seconds (device type and whether the tab is in view only). It stops when the page closes.
 - **Hours used:** each page also adds up the seconds it was open and in view, and adds them to a shared total about once a minute (and when you leave).
 
