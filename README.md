@@ -8,9 +8,10 @@ We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our web
 **Scouter:** https://g-force-website.omotecgforce.workers.dev/scouter/  
 **How To:** https://g-force-website.omotecgforce.workers.dev/howto/  
 **How-to guide (PDF):** https://g-force-website.omotecgforce.workers.dev/G-FORCE-Tools-Guide.pdf  
+**GitHub:** [GFORCE2020/G-Force_Website](https://github.com/GFORCE2020/G-Force_Website)  
 **Instagram:** [@gforce_19013](https://www.instagram.com/gforce_19013/) · **YouTube:** [@ftcgforce19013](https://www.youtube.com/@ftcgforce19013) · **FTC Scout:** [Team 19013](https://ftcscout.org/teams/19013)
 
-**Contents:** [Our free tools](#our-free-tools) · [Who we are](#who-we-are) · [The website](#the-website) · [Scorer](#the-scorer) · [Scouter](#the-scouter) · [How To](#how-to) · [Blog](#the-blog) · [Rules](#the-rules) · [Simulator](#the-simulator) · [Simulator controls](#controls) · [Troubleshooting](#troubleshooting) · [Files](#files) · [Updating things](#updating-things)
+**Contents:** [Our free tools](#our-free-tools) · [Who we are](#who-we-are) · [How we made this](#how-we-made-this) · [The website](#the-website) · [Scorer](#the-scorer) · [Scouter](#the-scouter) · [How To](#how-to) · [Blog](#the-blog) · [Rules](#the-rules) · [Simulator](#the-simulator) · [Simulator controls](#controls) · [Troubleshooting](#troubleshooting) · [Files](#files) · [Updating things](#updating-things) · [Copyright](#copyright)
 
 ---
 
@@ -84,6 +85,64 @@ Full results for every event are linked from the site's Awards and Calendar page
 
 ---
 
+## How we made this
+
+The whole site is plain HTML, CSS and JavaScript files. There is no framework, no build step, no database and no server of our own. That keeps it free to run, and any team member can change a page and put it online.
+
+### How it goes live: GitHub, GitHub Pages and Cloudflare
+
+```
+we change a file  →  push it to GitHub (the main branch)  →  GitHub Pages and Cloudflare both build it  →  the site updates
+```
+
+1. **GitHub keeps the files.** This repo holds every page, picture and tool, with the history of every change. If something breaks, we can go back to an older version.
+2. **GitHub Pages publishes the repo.** GitHub turns a repo of web files into a website for free. Ours is on, and it runs again after every push. You can see each run in the repo's **Actions** tab.
+3. **The `CNAME` file sets the address.** It holds one line, `g-force-website.omotecgforce.workers.dev`. Because of it, our GitHub Pages address (`gforce2020.github.io/G-Force_Website`) sends visitors to our main address. Don't delete or edit this file.
+4. **Cloudflare serves the main address.** Cloudflare is connected to this repo. After every push it takes the new files and serves them at [our website](https://g-force-website.omotecgforce.workers.dev/). It usually takes a minute or two.
+5. **Check it.** Open the page and press `Ctrl + F5`, so the browser doesn't show you its old copy.
+
+### Make your own team website with GitHub Pages
+
+You only need a free GitHub account.
+
+1. On GitHub, press **New repository**. Give it a name and make it **Public**.
+2. Put your home page in it and call the file exactly `index.html`. Use **Add file → Upload files** for it and your pictures, then press **Commit changes**.
+3. Go to **Settings → Pages**. Under **Build and deployment**, set the source to **Deploy from a branch**, pick `main` and `/ (root)`, and press **Save**.
+4. Wait a few minutes and open the page again. Your address is shown at the top, and looks like `https://YOUR-NAME.github.io/YOUR-REPO/`.
+5. To change the site, change the file and commit it. GitHub Pages publishes it again by itself.
+
+Three things that catch people out:
+
+- **Capital letters count.** `Logo.PNG` and `logo.png` are different files online, even if they work the same on your own computer.
+- **Don't start links with `/`.** Your site sits inside a folder named after your repo, so write `assets/logo.png`, not `/assets/logo.png`.
+- **Everything in a public repo can be seen by anyone.** Never put passwords, keys or personal details in it.
+
+GitHub's own guide is at [docs.github.com/pages](https://docs.github.com/pages).
+
+### Try the site on your own computer
+
+Some pages load other files, so they don't work if you only double-click them. With Python installed, open a terminal in the main folder and run:
+
+```
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`.
+
+### How the tools work without a server
+
+| Part | How it works |
+|---|---|
+| Saved matches, scouting entries, robots, fields and progress | Kept in your own browser. Clearing the browser's data deletes them, so download a CSV or a backup first. |
+| Linking scorer phones, scouting rooms, online matches and the leaderboard | Small messages go through three free public relay servers. Devices with the same code see the same messages. |
+| Scouting rooms | Entries are encrypted on your device first, with a key made from the room code. |
+| 3D fields and robots | Drawn in the browser with [Three.js](https://threejs.org/). |
+| Rookie coding course | A small Java reader, written in JavaScript, runs your code and moves the robot on the screen. |
+| Rule search | The rules are in one file, and the search runs in your browser. |
+| View counts | Anonymous counters on the same relay servers. See [View counts](#view-counts). |
+
+---
+
 ## The website
 
 No frameworks and no build step. `index.html` is the whole website in one file: its styles, scripts and blog articles are all inside it (only the rules page loads extra files, from `blog/`). Its pictures are in `assets/img/` and load only when you scroll to them. Cloudflare serves it as-is.
@@ -100,9 +159,9 @@ What's in it:
   | The simulator robot in pieces | Who owns the FLOWER |
 
 - **Artifacts:**
-  - **Scorer:** a BIOBUZZ match calculator for any team. It's an estimate, not an official score.
+  - **Scorer:** what the scorer can do, with a picture for each part, the steps to use it, how to link a laptop and two phones, and a button to open it. It's an estimate, not an official score.
   - **Simulator:** a live 3D match, every way to play, a try-out of the career workshop, the keyboard and controller buttons, and a Play button.
-  - **Scouter:** an info page for the public scouter, with a button to open it.
+  - **Scouter:** what the public scouter can do, with pictures, the steps, how to share entries with your team, and a button to open it.
   - **How To:** our learning hub, with courses, guides, tools and fixes.
   - **Tools guide:** a 7-page PDF on using the scorer, simulator and scouter.
   - **Blog:** FTC news and updates. Rule changes between manual versions (what changed, why it matters, what to do), a manual version history, team news, search and category filters. The **Rules** page opens from here too.
@@ -111,7 +170,7 @@ What's in it:
   - **Feed and Videos:** our posts, plus every upload from our YouTube channel and the Houston livestreams, with filters by season and type and a search box.
   - **The rest:** sponsors, people we've met and our research papers.
 - **Outreach:** a scroll film of our outreach in numbers, where we reached and the teams we mentored, then every event with a filter.
-- **Contact:** email, Instagram, our address and a message form that opens Gmail or your email app.
+- **Contact:** email, Instagram, FTC Scout, this GitHub page, our address and a message form that opens Gmail or your email app.
 
 ### The scorer
 
@@ -552,6 +611,8 @@ blog/rules.js, blog/finder.js   the rules page: all the rules, and the search
 howto/              the How To hub (content/ has the guides, one .md file per category)
                     content/rookie.js has the rookie lessons, js/minijava.js runs their code
 privacy.html, terms.html   privacy policy, and terms and conditions
+CNAME               the site's address, used by GitHub Pages (don't change it)
+favicon.ico, favicon.png, apple-touch-icon.png   the team logo for browser tabs, phones and Google
 sitemap.xml, robots.txt    help search engines find the pages
 scorer.html         BIOBUZZ scorer: page layout, styles and the GF tab icon
 scorer.js           BIOBUZZ scorer: scoring, timer, full screen timer, match sounds
