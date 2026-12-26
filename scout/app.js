@@ -912,18 +912,22 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   if (me.admin) setInterval(renderAdmin, 10000);
 
   /* ================= DATA: everything you (or your team, or everyone) scouted, with every answer ================= */
-  let yWho = 'me', yKind = 'all', yView = 'list'; const yOpened = new Set();
+  let yWho = 'me', yKind = 'all', yView = 'list', yReg = 'All'; const yOpened = new Set();
   const isMine = r => String(r.scout || '').trim().toLowerCase() === me.name.trim().toLowerCase() && (!r.by || r.by === me.team);
-  const yWHO = [['me', 'Mine', isMine], ['team', 'My team', r => r.by === me.team || isMine(r)], ['all', 'Everyone', () => true]];
+  const yWHO = [['me', 'Mine', isMine], ['team', 'My team', r => r.by === me.team || isMine(r)], ['all', 'Everyone', () => true],
+    ...SISTERS.filter(t => t.n !== me.team).map(t => [t.n, t.name.split(' – ')[0], r => r.by === t.n])]; // what each sister team scouted
+  const yIn = r => yReg === 'All' || r.region === yReg;
+  $('#yReg').innerHTML = '<option value="All">All regions</option>' + REGIONS.map(r => `<option value="${r}">${r} only</option>`).join('');
+  $('#yReg').onchange = () => { yReg = $('#yReg').value; renderMine(); };
   const yMatch = r => (r.mtype === 'p' ? 'P' : 'Q') + r.match;
   const yAll = () => Object.values(recs).filter(r => !r.del && (r.kind === 'm' || r.kind === 'p'));
   function yShown(kind = yKind) {
     const f = $('#yFind').value.trim().toLowerCase(), own = yWHO.find(w => w[0] === yWho)[2];
-    return yAll().filter(r => own(r) && (kind === 'all' || r.kind === kind) && (!f || [r.team, r.teamName, r.scout, r.region, r.kind === 'm' ? yMatch(r) : 'pit'].some(x => String(x ?? '').toLowerCase().includes(f)))).sort((a, b) => b.upd - a.upd);
+    return yAll().filter(r => own(r) && yIn(r) && (kind === 'all' || r.kind === kind) && (!f || [r.team, r.teamName, r.scout, r.region, r.by, sisName(r.by), r.kind === 'm' ? yMatch(r) : 'pit'].some(x => String(x ?? '').toLowerCase().includes(f)))).sort((a, b) => b.upd - a.upd);
   }
   function renderMine() {
     if ($('#v-data').hidden) return;
-    const all = yAll(), L = yShown(), M = L.filter(r => r.kind === 'm'), P = L.filter(r => r.kind === 'p');
+    const all = yAll().filter(yIn), L = yShown(), M = L.filter(r => r.kind === 'm'), P = L.filter(r => r.kind === 'p');
     $('#yWho').innerHTML = yWHO.map(([k, t, f]) => `<button type="button" data-v="${k}" class="${k === yWho ? 'on' : ''}">${t} · ${all.filter(f).length}</button>`).join('');
     $$('#yKind button').forEach(b => b.classList.toggle('on', b.dataset.v === yKind)); $$('#yView button').forEach(b => b.classList.toggle('on', b.dataset.v === yView));
     $('#yCount').textContent = `${L.length} entr${L.length === 1 ? 'y' : 'ies'}`;
@@ -931,8 +935,8 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     $('#yTiles').innerHTML = [[M.length, 'Matches'], [P.length, 'Pit interviews'], [new Set(L.map(r => String(r.team))).size, 'Teams'], [pts.length ? fmt(pts.reduce((a, b) => a + b, 0) / pts.length) : '–', 'Avg contribution']].map(([v, t]) => `<div class="tile"><b>${v}</b><span>${t}</span></div>`).join('');
     $('#yOpen').hidden = yView === 'table' || !L.length; $('#yMcsv').hidden = !M.length; $('#yPcsv').hidden = !P.length;
     $('#yOpen').textContent = L.length && L.every(r => yOpened.has(r.id)) ? 'Close all' : 'Open all';
-    if (!L.length) { $('#yList').innerHTML = `<div class="empty"><div class="hex"></div><p>${yWho === 'me' && !all.some(isMine) ? 'Nothing scouted by you yet. Save a match or a pit interview and it shows up here.' : 'Nothing matches.'}</p></div>`; return; }
-    const who = r => `${esc(r.scout || '?')}${r.region ? ' · ' + esc(r.region) : ''}`;
+    if (!L.length) { $('#yList').innerHTML = `<div class="empty"><div class="hex"></div><p>${yWho === 'me' && !yAll().some(isMine) ? 'Nothing scouted by you yet. Save a match or a pit interview and it shows up here.' : 'Nothing matches.'}</p></div>`; return; }
+    const who = r => `${esc(r.scout || '?')}${r.by ? ' · ' + esc(sisName(r.by) || r.by) : ''}${r.region ? ' · ' + esc(r.region) : ''}`;
     if (yView === 'table') {
       const box = $('#yList'), at = $$('.tablewrap', box).map(t => t.scrollLeft);
       const tab = (title, R, groups, extra) => { if (!R.length) return ''; const qs = allQs(groups).filter(q => R.some(r => (r.a || {})[q.id] !== undefined && r.a[q.id] !== ''));
@@ -940,7 +944,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
       box.innerHTML = tab('Matches', M, MATCH, true) + tab('Pit interviews', P, PIT, false); $$('.tablewrap', box).forEach((t, i) => { t.scrollLeft = at[i] || 0; }); return;
     }
     $('#yList').innerHTML = L.map(r => { const m = r.kind === 'm', a = r.a || {}, ed = m ? canEdit(r) : canTeam(r.team), n = Object.values(a).filter(v => v !== '').length;
-      return `<details class="mrow yrow" data-id="${esc(r.id)}"${yOpened.has(r.id) ? ' open' : ''}><summary><b>${m ? esc(yMatch(r)) : 'Pit'}</b>${m ? `<i class="al ${r.alliance === 'blue' ? 'blue' : 'red'}">${esc(r.alliance)}</i>` : ''}<span><strong>${esc(r.team)}</strong> ${esc(r.teamName || '')}${m ? ` · ${fmt(num(a.xContrib))} pts${a.xResult ? ' · ' + esc(a.xResult) : ''}` : ` · ${n} answer${n === 1 ? '' : 's'}`}</span><small>${yWho === 'me' ? '' : who(r) + '<br>'}${esc(when(r.upd))}</small></summary>
+      return `<details class="mrow yrow" data-id="${esc(r.id)}"${yOpened.has(r.id) ? ' open' : ''}><summary><b>${m ? esc(yMatch(r)) : 'Pit'}</b>${m ? `<i class="al ${r.alliance === 'blue' ? 'blue' : 'red'}">${esc(r.alliance)}</i>` : ''}<span><strong>${esc(r.team)}</strong> ${esc(r.teamName || '')}${m ? ` · ${fmt(num(a.xContrib))} pts${a.xResult ? ' · ' + esc(a.xResult) : ''}` : ` · ${n} answer${n === 1 ? '' : 's'}`}</span><small>${yWho === 'me' ? (r.region ? esc(r.region) + '<br>' : '') : who(r) + '<br>'}${esc(when(r.upd))}</small></summary>
         ${!m && r.photo ? `<img src="${r.photo}" alt="Robot of team ${esc(r.team)}" loading="lazy">` : ''}${answersHtml(m ? MATCH : PIT, a)}${!m && (r.autos || []).length ? `<h4>Autos</h4><p>${r.autos.map(x => esc(x.name)).join(' · ')}</p>` : ''}
         <div class="row wrap"><button class="ghost" type="button" data-y="team">Open team ${esc(r.team)}</button>${ed ? '<button class="ghost" type="button" data-y="edit">Edit</button>' : ''}${canEdit(r) ? '<button class="ghost bad" type="button" data-y="del">Delete</button>' : ''}</div></details>`; }).join('');
   }
