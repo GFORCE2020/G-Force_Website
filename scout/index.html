@@ -86,12 +86,12 @@
 <nav class="tabs" aria-label="Scouting">
   <button data-tab="match" class="on">Match</button>
   <button data-tab="pit">Pit</button>
-  <button data-tab="teams">Teams</button>
-  <button data-tab="data">Data</button>
-  <button data-tab="official">Results</button>
+  <button data-tab="data">Teams</button>
+  <button data-tab="official">FTC Scout</button>
+  <button data-tab="events">FTC Events</button>
   <button data-tab="us">Us</button>
-  <button data-tab="admin" class="admin-only" hidden>Dev</button>
   <button data-tab="sync">Sync</button>
+  <button data-tab="admin" class="admin-only" hidden>Dev</button>
 </nav>
 
 <main>
@@ -175,32 +175,22 @@
 </section>
 
 <!-- ============ TEAMS ============ -->
-<section class="view" id="v-teams" hidden>
-  <div class="tiles" id="tHead"></div>
-  <div class="chips" id="tReg"></div>
-  <div class="row wrap tools">
-    <input class="in grow" id="tFind" placeholder="Search team number or name" type="search">
-    <label class="f inline">Sort<select class="in" id="tSort"></select></label>
-  </div>
-  <div id="tList"></div>
-  <p class="fine">Averages come from your scouts' answers. "Avg contribution" uses the final score contribution, or AUTO + TeleOp + Endgame points when that is blank.</p>
-</section>
-
 <!-- ============ DATA ============ -->
 <section class="view" id="v-data" hidden>
   <div class="card" id="yCard">
-    <div class="row"><h2 class="d grow">Scouted data</h2><span class="pill" id="yCount" role="status"></span></div>
-    <div class="chips wrap" id="yWho"></div>
+    <div class="row"><h2 class="d grow">Teams</h2><span class="pill" id="yCount" role="status"></span></div>
+    <div class="chips wrap" id="yReg"></div>
+    <p class="note" id="yNats" hidden>The last of our qualifiers is Mumbai, on 30 and 31 January 2027. After that, everything from Mumbai, Delhi and Pune shows here too.</p>
     <div class="row wrap tools ytools">
       <div class="chips" id="yKind"><button type="button" data-v="all">All</button><button type="button" data-v="m">Matches</button><button type="button" data-v="p">Pit</button></div>
       <div class="chips" id="yView"><button type="button" data-v="list">List</button><button type="button" data-v="table">Table</button></div>
-      <select class="in" id="yReg" aria-label="Region"></select>
+      <label class="f inline">Sort<select class="in" id="ySort"></select></label>
       <input class="in grow" id="yFind" type="search" placeholder="Search team, match or scout" aria-label="Search the data">
     </div>
     <div class="tiles" id="yTiles"></div>
     <div id="yList"></div>
     <div class="row wrap yfoot"><button class="ghost" type="button" id="yOpen">Open all</button><button class="ghost" type="button" id="yMcsv">Match CSV</button><button class="ghost" type="button" id="yPcsv">Pit CSV</button></div>
-    <p class="fine">G-Force and our sister teams share everything scouted, from every region, so Delhi, Mumbai and Pune data is all here at Nationals too. Tap an entry to see every answer. The CSV buttons download only what is showing here.</p>
+    <p class="fine">G-Force and our sister teams share all of this. Tap a team to see every entry and answer. The CSV buttons download only what is showing here. Averages use the final score contribution, or AUTO + TeleOp + Endgame points when that is blank.</p>
   </div>
 </section>
 
@@ -210,8 +200,18 @@
     <h2 class="d">Official results</h2>
     <p class="mut">Type a team number to see every official BIOBUZZ match they played: score, win or loss, and penalties.</p>
     <form class="row wrap" id="oForm" autocomplete="off"><input class="in grow" id="oTeam" type="text" inputmode="numeric" maxlength="6" placeholder="Team number, e.g. 25100" aria-label="Team number"><button class="pri" type="submit">Show results</button></form>
-    <div class="chips wrap" id="oQuick"></div>
     <div id="oOut" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ FTC EVENTS ============ -->
+<section class="view" id="v-events" hidden>
+  <div class="card">
+    <h2 class="d">FTC Events</h2>
+    <p class="mut">Pick an event in India, or search any BIOBUZZ event by name, city or code, to see its rankings, matches and scores.</p>
+    <form class="row wrap" id="eForm" autocomplete="off"><input class="in grow" id="eFind" type="search" maxlength="60" placeholder="Event, city or code" aria-label="Find an event"><button class="pri" type="submit">Find event</button></form>
+    <div class="chips wrap" id="eQuick"></div>
+    <div id="eOut" aria-live="polite"></div>
   </div>
 </section>
 

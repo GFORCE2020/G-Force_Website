@@ -63,7 +63,7 @@ export function officialView({ form, input, out, esc, fmt }) {
   }
   function draw(t) {
     const L = t.matches.filter(m => m.us), st = t.stats, tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
-    const head = `<div class="row wrap ohead"><div class="grow"><h3 class="d"><em>${esc(t.number)}</em> ${esc(t.name)}</h3><p class="mut">${esc(t.loc)}</p></div><button type="button" class="ghost sm" data-o="again">Refresh</button><a class="link" href="https://ftcscout.org/teams/${esc(t.number)}" target="_blank" rel="noopener">FTCScout page ↗</a></div>`;
+    const head = `<div class="row wrap ohead"><div class="grow"><h3 class="d"><em>${esc(t.number)}</em> ${esc(t.name)}</h3><p class="mut">${esc(t.loc)}</p></div><button type="button" class="ghost sm" data-o="again">Refresh</button><a class="link" href="https://ftcscout.org/teams/${esc(t.number)}" target="_blank" rel="noopener">FTCScout page ↗</a><a class="link" href="https://ftc-events.firstinspires.org/2026/team/${esc(t.number)}" target="_blank" rel="noopener">FTC Events page ↗</a></div>`;
     if (!t.matches.length) {
       out.innerHTML = head + `<div class="empty"><div class="hex"></div><p>${esc(t.name)} has no official BIOBUZZ matches on FTCScout yet.${t.events.length ? '<br>Signed up for: ' + t.events.map(e => `${esc(e.name || e.code)} (${esc(day(e.start))})`).join(', ') + '.' : ''}<br>Their matches show up here after they play.</p></div>`; return;
     }

@@ -170,3 +170,5 @@ dialog.big{background:#111;color:var(--ink);border:0;border-radius:18px;padding:
 .rk-p{display:flex;align-items:center;gap:14px;font-size:16px!important;color:var(--mut)}.rk-p span{flex:0 1 320px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.rk-p i{display:block;height:100%;background:var(--lime)}
 .rk-c{display:block;background:var(--lime);color:#000;border-radius:18px;padding:26px 28px;text-decoration:none}.rk-c>span{display:grid;gap:8px;max-width:640px}.rk-c b{font:400 36px/1.05 var(--head)}.rk-c span span{font-size:18px;line-height:1.45}.rk-c em{font-style:normal;font-weight:700;text-decoration:underline;text-underline-offset:4px}.rk-c:hover{background:#fff}
 @media(max-width:900px){.rk{grid-template-columns:minmax(0,1fr);gap:30px}.rk-e textarea{font-size:16px}.rk-e{font-size:16px}}
+/* phones: bigger things to tap */
+@media(max-width:760px){.fl select{font-size:16px}.logo{min-height:42px}.crumbs a{padding:9px 0;margin:-9px 0}.tocm summary{padding:10px 0;margin:-10px 0}.tocm a{padding:10px 0}}

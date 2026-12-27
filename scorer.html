@@ -355,7 +355,10 @@ nav.tabs button[aria-current="page"] svg{animation:nbump .45s cubic-bezier(.2,1.
 .tbl.ts .tr{grid-template-columns:minmax(0,1fr) repeat(4,46px)}.tbl.ts .tr b{font-size:17px}.tbl.ts .tr.th b{font-size:11.5px}
 .keys{display:none;color:var(--muted);font-size:12px}html[data-device="desktop"] .keys,html[data-device="tablet"] .keys{display:block}
 .keys kbd{font:700 11px var(--font-body);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--surface)}
-@media (max-width:380px){.side .pts{font-size:40px}nav.tabs button{font-size:10.5px}}
+@media (max-width:380px){.side .pts{font-size:40px}nav.tabs button{font-size:11.5px;letter-spacing:-.02em}}
+/* phones: bigger things to tap */
+@media (max-width: 640px){.brandtxt a{display:inline-block;padding:12px 8px 12px 0;margin:-6px 0}.ck-tools{bottom:4px}.ck-tools button{min-height:42px}.foot button{min-height:42px;padding:0 6px}.sw::before{content:"";position:absolute;inset:-6px}#lead b{font-size:12px}}
+
 @media (prefers-reduced-motion:reduce){#view.enter>*,#view.enter .mtb i,.side.up .pts,.side.down .pts,.side .dl,nav.tabs button svg{animation:none!important}.lead i,.sw i{transition:none}}
 /* ---------- timer, big screen and device link ---------- */
 .hclock{transition:background .2s,border-color .2s}.hclock.live{border-color:var(--accent)}.hclock.late .tm{color:var(--yellow)}

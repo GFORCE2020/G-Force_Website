@@ -40,6 +40,9 @@
   <button data-tab="match" class="on">Match</button>
   <button data-tab="pit">Pit</button>
   <button data-tab="teams">Teams</button>
+  <button data-tab="data">Data</button>
+  <button data-tab="official">FTC Scout</button>
+  <button data-tab="events">FTC Events</button>
   <button data-tab="us">Us</button>
   <button data-tab="sync">Share</button>
 </nav>
@@ -53,6 +56,9 @@
       <li><b>Match:</b> watch one robot, type its team and match number, answer what you can, then press Save match.</li>
       <li><b>Pit:</b> talk to a team in the pits. Quick 15 takes about 3 minutes. Add a robot photo and their auto.</li>
       <li><b>Teams:</b> see every team you scouted, ranked by average. Tap one for the details.</li>
+      <li><b>Data:</b> see everything you scouted, with every answer, as a list or a table.</li>
+      <li><b>FTC Scout:</b> type a team number to see its official matches, scores and penalties.</li>
+      <li><b>FTC Events:</b> open any event to see its rankings, matches and scores.</li>
       <li><b>Us:</b> type your team number, add your autos and check if they fit with another team's auto.</li>
       <li><b>Share:</b> make a room code so your team's phones share the same data. It also has CSV and backups.</li>
     </ol>
@@ -71,6 +77,7 @@
       <div class="f">Match type<div class="chips" id="mType"><button type="button" data-v="q">Qualification</button><button type="button" data-v="p">Playoff</button></div></div>
       <div class="f">Alliance<div class="chips" id="mAll"><button type="button" data-v="red" class="red">Red</button><button type="button" data-v="blue" class="blue">Blue</button></div></div>
     </div>
+    <div id="mOff"><button type="button" class="ghost sm" id="mOffGo">Get official score</button> <span class="mut" id="mOffMsg" role="status"></span><div id="mOffOut"></div></div>
   </div>
   <div class="jump" id="mJump"><button data-s="auto">Auto</button><button data-s="tele">TeleOp</button><button data-s="end">Endgame</button><button data-s="pen">Fouls</button><button data-s="final">Final</button></div>
   <div id="mForm"></div>
@@ -145,6 +152,45 @@
   <p class="fine">Averages come from your scouts' answers. "Avg contribution" uses the final score contribution, or AUTO + TeleOp + Endgame points when that is blank.</p>
 </section>
 
+<!-- ============ DATA ============ -->
+<section class="view" id="v-data" hidden>
+  <div class="card" id="yCard">
+    <div class="row"><h2 class="d grow">Scouted data</h2><span class="pill" id="yCount" role="status"></span></div>
+    <div class="chips wrap" id="yWho"></div>
+    <div class="row wrap tools ytools">
+      <div class="chips" id="yKind"><button type="button" data-v="all">All</button><button type="button" data-v="m">Matches</button><button type="button" data-v="p">Pit</button></div>
+      <div class="chips" id="yView"><button type="button" data-v="list">List</button><button type="button" data-v="table">Table</button></div>
+      <select class="in" id="yReg" aria-label="Event" hidden></select>
+      <input class="in grow" id="yFind" type="search" placeholder="Search team, match or scout" aria-label="Search the data">
+    </div>
+    <div class="tiles" id="yTiles"></div>
+    <div id="yList"></div>
+    <div class="row wrap yfoot"><button class="ghost" type="button" id="yOpen">Open all</button><button class="ghost" type="button" id="yMcsv">Match CSV</button><button class="ghost" type="button" id="yPcsv">Pit CSV</button></div>
+    <p class="fine">Everything saved on this device, and in your room if you joined one. Tap an entry to see every answer. The CSV buttons download only what is showing here.</p>
+  </div>
+</section>
+
+<!-- ============ OFFICIAL RESULTS (FTCScout) ============ -->
+<section class="view" id="v-official" hidden>
+  <div class="card">
+    <h2 class="d">Official results</h2>
+    <p class="mut">Straight from FTCScout. Type a team number to see every official BIOBUZZ match they played: score, win or loss, and penalties.</p>
+    <form class="row wrap" id="oForm" autocomplete="off"><input class="in grow" id="oTeam" type="text" inputmode="numeric" maxlength="6" placeholder="Team number, e.g. 25100" aria-label="Team number"><button class="pri" type="submit">Show results</button></form>
+    <div id="oOut" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ FTC EVENTS ============ -->
+<section class="view" id="v-events" hidden>
+  <div class="card">
+    <h2 class="d">FTC Events</h2>
+    <p class="mut">Pick an event in India, or search any BIOBUZZ event by name, city or code, to see its rankings, matches and scores.</p>
+    <form class="row wrap" id="eForm" autocomplete="off"><input class="in grow" id="eFind" type="search" maxlength="60" placeholder="Event, city or code" aria-label="Find an event"><button class="pri" type="submit">Find event</button></form>
+    <div class="chips wrap" id="eQuick"></div>
+    <div id="eOut" aria-live="polite"></div>
+  </div>
+</section>
+
 <!-- ============ US ============ -->
 <section class="view" id="v-us" hidden>
   <form class="card" id="uGo"><div id="uPick">
@@ -214,13 +260,13 @@
     <div id="sSolo">
       <p>Right now your entries are only on this device. To scout with several phones, make a room on one and type its code on the others. What you already saved goes into the room too.</p>
       <div class="row wrap"><button class="pri" id="rNew">Make a room</button></div>
-      <form class="row wrap" id="rJoin"><input class="in grow" id="rIn" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Room code" aria-label="Room code"><button class="ghost" type="submit">Join room</button></form>
+      <form class="row wrap" id="rJoin"><input class="in grow" id="rIn" maxlength="300" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Room code or link" aria-label="Room code"><button class="ghost" type="submit">Join room</button></form>
     </div>
     <div id="sRoom" hidden>
       <p class="mut">Your room code</p>
       <div class="d big" id="sCode" style="letter-spacing:.08em;user-select:all"></div>
       <p class="mut" id="sRelays"></p>
-      <div class="row wrap"><button class="pri" id="rLink">Copy link</button><button class="ghost" id="rAgain">New code</button><button class="ghost" id="rLeave">Leave room</button></div>
+      <div class="row wrap"><button class="pri" id="rLink">Copy code and link</button><button class="ghost" id="rAgain">New code</button><button class="ghost" id="rLeave">Leave room</button></div>
       <h3>Devices online</h3>
       <ul class="peers" id="sPeers"></ul>
       <p class="fine">Anyone with the code can see, change and delete this room's entries, so share it only with your own team. Entries are saved in the room and in this browser. <b>New code</b> copies them all to a new room.</p>
@@ -237,7 +283,7 @@
     </div>
   </div>
   <div class="card">
-    <h2 class="d">Data</h2>
+    <h2 class="d">Backup</h2>
     <div class="row wrap">
       <button class="ghost" id="xMatch">Match CSV</button>
       <button class="ghost" id="xPit">Pit CSV</button>
@@ -252,7 +298,7 @@
     <h3>Privacy</h3>
     <p class="fine"><b>Your views are tracked.</b> Opening this page adds one to anonymous counters: total views, views that day, the kind of device, first visits and how long the page is open. We don't know who you are. There are no accounts and no ads.</p>
     <p class="fine"><b>Your scouting data</b> is saved in this browser. It leaves this device only if you make or join a room. Then entries, robot photos and the scout name you typed go through three free public relays (EMQX, HiveMQ and shiftr.io), which keep the latest copy so other devices can get it. They are encrypted on your device first, with a key made from the room code, so the relays can't read them, but anyone with the code can. Take photos of robots and not people, and don't type personal details. Deleting an entry replaces it on the relays that are connected.</p>
-    <p class="fine"><b>Other services:</b> team numbers you type are looked up on FTCScout, fonts come from Google Fonts, and Cloudflare hosts the page. Each can see your IP address. Questions? <a target="_top" href="../index.html#contact">Contact G-FORCE 19013</a>.</p>
+    <p class="fine"><b>Other services:</b> team numbers you type are looked up on FTCScout, and so are official results, events and scores when you ask for them, fonts come from Google Fonts, and Cloudflare hosts the page. Each can see your IP address. Questions? <a target="_top" href="../index.html#contact">Contact G-FORCE 19013</a>.</p>
   </div>
 </section>
 </main>

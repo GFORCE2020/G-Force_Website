@@ -293,7 +293,7 @@ body.present #uDev,body.present #uSlot{display:none}
 #simFrame{flex:1;width:100%;border:0;background:#000}
 @media (max-width:520px){#simNew{display:none}}
 /* Data tab: everything you scouted */
-#yCard .chips{margin:0}#yWho{margin:12px 0 0!important}.ytools{margin:12px 0 14px}.ytools .grow{min-width:180px}.yfoot{margin-top:12px}
+#yCard .chips{margin:0}#yWho,#yReg.chips{margin:12px 0 0!important}.ytools{margin:12px 0 14px}.ytools .grow{min-width:180px}.yfoot{margin-top:12px}
 .yrow summary{flex-wrap:wrap}.yrow summary span{flex:1 1 120px;min-width:0;overflow-wrap:anywhere}.yrow summary small{margin-left:auto;text-align:right}.yrow summary::after{content:"▾";color:var(--lime)}.yrow[open] summary::after{content:"▴"}.yrow img{max-width:min(100%,320px);border-radius:12px;display:block;margin:10px 0}
 #yList h3{margin:16px 0 8px}#yList .cmpt th{min-width:92px;vertical-align:bottom}#yList .cmpt td{white-space:normal;overflow-wrap:anywhere}#yList .cmpt th:first-child,#yList .cmpt td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
 #yList .cmpt td:first-child b{color:var(--ink)}@media(max-width:620px){#yCard .tiles{grid-template-columns:repeat(4,1fr);gap:6px}#yCard .tile{padding:8px 3px}#yCard .tile b{font-size:21px}#yCard .tile span{font-size:9px;letter-spacing:0}#yCard .chips{gap:6px}#yCard .chips button{padding:9px 11px;font-size:13px}.ytools{gap:8px}}
@@ -309,3 +309,14 @@ body.present #uDev,body.present #uSlot{display:none}
 .otab{width:100%}.otab td:not(:first-child),.otab th:not(:first-child){text-align:right}.otab tr:not(.osum) td:first-child{padding-left:16px;color:var(--mut)}.otab tr.osum td{font-weight:700}
 #mOffOut button{white-space:nowrap;flex:none}#mOff{margin-top:12px}#mOffOut .ans{align-items:center}
 @media(max-width:520px){.tabs button{flex:1 0 auto}#v-official .tiles{gap:6px}#v-official .tile b{font-size:24px}}
+/* phones: everything big enough to tap and read */
+@media(max-width:620px){.brand img{width:40px;height:40px}.backsite{min-width:42px;min-height:40px;justify-content:center;padding:0 12px;font-size:15px}.net{min-height:40px;font-size:11.5px;padding:0 12px}.lay{min-height:40px}
+.tabs button{min-height:42px;font-size:12px;padding:8px 12px}.jump{top:calc(62px + env(safe-area-inset-top,0))}.jump button{min-height:40px;padding:8px 14px}
+.ghost.sm{min-height:40px}.linkbtn{padding:10px 4px}.orow .linkbtn{padding:6px 2px}.link{display:inline-block;padding:10px 0}#help summary{padding:10px 0;margin:-10px 0}.foot a{display:inline-block;padding:11px 3px}
+#yCard .chips button{min-height:40px}#yCard .tile span{font-size:11px}.savebar .row .mut{font-size:12px}}
+/* team scouter, Teams tab: one card for each team, its entries inside */
+.ytm>summary{gap:10px}.ytm>summary>b{font-size:24px}.ytm>summary>span{flex:1;min-width:0;overflow-wrap:anywhere}.ytm>summary>span small{display:block;color:var(--mut)}.ytm>summary>em{font:400 24px Anton,Impact,sans-serif;color:var(--lime);text-align:right}.ytm>summary>em small{display:block;font:700 11.5px "Space Grotesk",sans-serif;color:var(--mut);text-transform:uppercase}.yrk{font-style:normal;color:var(--mut);font-weight:700;min-width:20px}.ytm>.row{margin:12px 0}
+.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+/* FTC Events tab */
+#eForm{margin:12px 0}#eForm .in{min-width:150px}#eQuick{margin-bottom:16px}#eQuick small{font-size:12px}.evl{text-decoration:none;display:inline-flex;align-items:center}.evs{display:grid;gap:8px}.evb{width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:14px}.evb b,.evb small{display:block}.evb small{color:var(--mut);margin-top:4px}.evb:hover{border-color:var(--lime)}
+.evm .linkbtn{color:inherit;font-size:14px;padding:8px 2px}.evm td{white-space:normal}.evr .linkbtn{color:#ff8a96}.evu .linkbtn{color:#8fbcff}.evr.w .linkbtn,.evu.w .linkbtn{font-weight:700}.evs2{white-space:nowrap!important;text-align:center}.evm th:nth-child(3){text-align:center}
