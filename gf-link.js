@@ -64,7 +64,7 @@
           } else if (t === 3) {
             var tl = (body[0] << 8) | body[1], topic = td.decode(body.subarray(2, 2 + tl)), off = 2 + tl + (((fb >> 1) & 3) ? 2 : 0);
             if (o.onMsg) o.onMsg(topic, td.decode(body.subarray(off)), !!(fb & 1));
-          }
+          } else if (t === 9 && o.onSub) o.onSub(me);
         }
       };
       ws.onclose = function () { var was = me.up; me.up = false; clearInterval(ping); buf = new Uint8Array(0); if (was && o.onDown) o.onDown(me); later(); };
@@ -165,28 +165,40 @@
   function day(d) { d = d || new Date(); try { return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); } catch (e) { return d.toISOString().slice(0, 10); } }
   function devType() { var w = Math.min(window.innerWidth || 1200, (screen && screen.width) || 1200); return w < 700 ? 'phone' : w < 1100 ? 'tablet' : 'desktop'; }
   function num(p) { try { return Math.max(0, Math.floor(+JSON.parse(p).n || 0)); } catch (e) { return 0; } }
+  /* The totals can never be less than what the days and the devices add up to, or than what we had already counted */
+  var BASE = { site: 544, sim: 165, scorer: 237, howto: 55, blog: 19, scouter: 65 };
+  function heal(site, m) {
+    var d = 0, v = 0, s = 0; Object.keys(m).forEach(function (k) { if (k.indexOf('d/') === 0) d += m[k]; else if (k.indexOf('dev/') === 0) v += m[k]; else if (k.indexOf('s/') === 0) s += m[k]; });
+    m.total = Math.max(m.total || 0, d, v, BASE[site] || 0); if (s) m.secs = Math.max(m.secs || 0, s); return m;
+  }
+  /* A relay may only be written to once it has told us the numbers it holds. Writing earlier is what used to reset the counts. */
+  function reader(done) { var ts = {}, sub = {}; function arm(n) { clearTimeout(ts[n]); ts[n] = setTimeout(function () { done(n); }, 500); }
+    return { sub: function (n) { sub[n] = 1; arm(n); }, msg: function (n) { if (sub[n]) arm(n); }, down: function (n) { sub[n] = 0; clearTimeout(ts[n]); } }; }
   function cid() { return 'gfv-' + Math.random().toString(36).slice(2, 10); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- count one view ---------- */
   function hit(site) {
-    if (isDev() || !window.WebSocket || !/^[a-z]+$/.test(site)) return;
+    if (isDev() || !window.WebSocket || !/^[a-z]+$/.test(site)) return; if (/^(localhost|127\.|\[::1\]|$)/.test(location.hostname)) return; /* our own test copies do not count */
     try { presence(site); } catch (e) {}
     try { if (sessionStorage.getItem('gf-v-' + site)) return; sessionStorage.setItem('gf-v-' + site, '1'); } catch (e) {}
     var first = !ls('gf-seen-' + site); if (first) ls('gf-seen-' + site, String(Date.now()));
     var base = ROOT + site + '/', keys = ['total', 'd/' + day(), 'dev/' + devType()].concat(first ? ['uniq'] : []);
-    var seen = {}, mine = {}, target = null, planT = null, conns = [];
-    function plan() { target = {}; keys.forEach(function (k) { target[k] = (seen[k] || 0) + 1; }); conns.forEach(push); }
+    var seen = {}, mine = {}, target = null, planT = null, conns = [], ready = {};
+    var rd = reader(function (n) {
+      ready[n] = 1; if (target) conns.forEach(push); else if (Object.keys(ready).length === GFLink.relayList.length) plan(); else if (!planT) planT = setTimeout(plan, 1500);
+    });
+    function plan() { if (target) return; clearTimeout(planT); heal(site, seen); target = {}; keys.forEach(function (k) { target[k] = (seen[k] || 0) + 1; }); conns.forEach(push); }
     function push(c) {
-      if (!target || c.sent || !c.up) return; c.sent = true;
+      if (!target || c.sent || !c.up || !ready[c.name]) return; c.sent = true;
       keys.forEach(function (k) { var v = Math.max(target[k], (mine[c.name] && mine[c.name][k]) || 0); c.pub(base + k, JSON.stringify({ n: v, t: Date.now() }), true); });
     }
     GFLink.relayList.forEach(function (b) {
       var c = GFLink.Mq({
         name: b.name, url: b.url, user: b.user, pass: b.pass, id: cid(), sub: base + '#',
-        onUp: function (me) { if (target) setTimeout(function () { push(me); }, 700); else if (!planT) planT = setTimeout(plan, 1500); },
+        onSub: function () { rd.sub(b.name); }, onDown: function () { rd.down(b.name); delete ready[b.name]; },
         onMsg: function (t, p) {
-          var k = t.slice(base.length); if (keys.indexOf(k) < 0) return;
+          var k = t.slice(base.length); if (!ready[b.name]) rd.msg(b.name);
           var n = num(p); mine[b.name] = mine[b.name] || {}; mine[b.name][k] = Math.max(mine[b.name][k] || 0, n);
           if (!target) seen[k] = Math.max(seen[k] || 0, n);
         }
@@ -200,13 +212,13 @@
   var LIVE = 'gforce19013/stats/v1/live/', me = null;
   function presence(site) {
     if (me || !window.WebSocket || !/^[a-z]+$/.test(site)) return;
-    var id = cid().slice(4), topic = LIVE + site + '/' + id, conns = [], tick = null;
+    var id = cid().slice(4), topic = LIVE + site + '/' + id, conns = [], tick = null, ready = {}, rd = reader(function (n) { ready[n] = 1; });
     /* time used: seconds this page is open and in view, added to shared counters about once a minute */
     var base = ROOT + site + '/', known = {}, secs = 0, since = document.visibilityState === 'hidden' ? 0 : Date.now();
     function seen() { if (since) { secs += (Date.now() - since) / 1000; since = Date.now(); } }
     function flush() {
       seen(); var add = Math.floor(secs); if (add < 5) return;
-      var up = conns.filter(function (c) { return c.up; }); if (!up.length) return;
+      var up = conns.filter(function (c) { return c.up && ready[c.name]; }); if (!up.length) return;
       secs -= add;
       ['secs', 's/' + day()].forEach(function (k) {
         var cur = 0; Object.keys(known).forEach(function (n) { cur = Math.max(cur, known[n][k] || 0); });
@@ -219,8 +231,8 @@
     function gone(noTime) { clearInterval(tick); document.removeEventListener('visibilitychange', vis); if (!noTime) flush(); conns.forEach(function (c) { try { if (c.up) c.pub(topic, '', true); c.close(); } catch (e) {} }); conns = []; me = null; }
     GFLink.relayList.forEach(function (b) {
       conns.push(GFLink.Mq({ name: b.name, url: b.url, user: b.user, pass: b.pass, id: cid(), sub: base + '#',
-        will: { topic: topic, payload: '', retain: true }, onUp: function (c) { c.pub(topic, body(), true); },
-        onMsg: function (t, p) { var k = t.slice(base.length); if (k !== 'secs' && k.indexOf('s/') !== 0) return; known[b.name] = known[b.name] || {}; known[b.name][k] = Math.max(known[b.name][k] || 0, num(p)); } }));
+        will: { topic: topic, payload: '', retain: true }, onSub: function () { rd.sub(b.name); }, onDown: function () { rd.down(b.name); delete ready[b.name]; }, onUp: function (c) { c.pub(topic, body(), true); },
+        onMsg: function (t, p) { var k = t.slice(base.length); if (!ready[b.name]) rd.msg(b.name); if (k !== 'secs' && k.indexOf('s/') !== 0) return; known[b.name] = known[b.name] || {}; known[b.name][k] = Math.max(known[b.name][k] || 0, num(p)); } }));
     });
     var n = 0; tick = setInterval(function () { beat(); if (++n % 3 === 0) flush(); }, 20000);
     document.addEventListener('visibilitychange', vis);
@@ -231,7 +243,7 @@
   /* ---------- read every counter + who's online (dev panel) ---------- */
   function watch(cb) {
     var data = {}, live = {}, byRelay = {}, conns = [], t = null;
-    function fire() { clearTimeout(t); t = setTimeout(function () { cb(data, conns.filter(function (c) { return c.up; }).length, conns.length, live); }, 120); }
+    function fire() { clearTimeout(t); t = setTimeout(function () { if (conns.some(function (c) { return c.up; })) Object.keys(data).forEach(function (s) { heal(s, data[s]); }); cb(data, conns.filter(function (c) { return c.up; }).length, conns.length, live); }, 120); }
     GFLink.relayList.forEach(function (b) {
       conns.push(GFLink.Mq({
         name: b.name, url: b.url, user: b.user, pass: b.pass, id: cid(), sub: 'gforce19013/stats/v1/#',
