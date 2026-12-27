@@ -101,6 +101,27 @@ we change a file  →  push it to GitHub (the main branch)  →  GitHub Pages an
 4. **Cloudflare serves the main address.** Cloudflare is connected to this repo. After every push it takes the new files and serves them at [our website](https://g-force-website.omotecgforce.workers.dev/). It usually takes a minute or two.
 5. **Check it.** Open the page and press `Ctrl + F5`, so the browser doesn't show you its old copy.
 
+### How this website runs on GitHub Pages
+
+GitHub Pages is a free web host built into GitHub. It doesn't run any program for us: it only hands out the files in this repo, and your browser does the rest.
+
+1. **We push a change to `main`.** That starts a GitHub Pages run in the [Actions tab](https://github.com/GFORCE2020/G-Force_Website/actions).
+2. **Build.** GitHub packs up the files in the repo. The empty `.nojekyll` file tells it to publish them exactly as they are, without running its own page builder.
+3. **Deploy.** GitHub puts that pack on its web servers. A green tick means it is done. If a run fails, the old version stays online.
+4. **Folders become addresses.** When you open a folder, you get the `index.html` inside it:
+
+| File in this repo | Where it opens |
+|---|---|
+| `index.html` | the home page, `/` |
+| `scouter/index.html` | `/scouter/` |
+| `simulator/index.html` | `/simulator/` |
+| `howto/index.html` | `/howto/` |
+| `scorer.html` | `/scorer` |
+
+5. **Your browser runs the tools.** The scorer, scouter and simulator are JavaScript files. They download with the page and run on your own device, so no server is needed.
+
+The `CNAME` file then sends anyone who opens our GitHub Pages address to our main address, where Cloudflare serves the same files.
+
 ### Make your own team website with GitHub Pages
 
 You only need a free GitHub account.
