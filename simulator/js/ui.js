@@ -298,7 +298,7 @@ function padSvg(kind, buttons) {
 }
 const BUTTON_NAMES_FOR = kind => Array.from({ length: 17 }, (_, i) => buttonName(kind, i).replace(/ \(\d+\)$/, ''));
 
-// The 3D controller (pad.html) with the player's own buttons on it. A PlayStation controller, or a browser
+// The 3D controller (pad.html, Xbox or PS5) with the player's own buttons on it. A browser
 // without 3D, gets the drawing. Click a button on either one to choose its action.
 const PAD_TAGS = { left: [10], right: [11], dpad: [12, 13, 14, 15], A: [0], B: [1], X: [2], Y: [3], LB: [4], RB: [5], LT: [6], RT: [7], View: [8], Start: [9] };
 let has3d = null;
@@ -315,17 +315,20 @@ export function bindPadPicture(body, getS, save, gamepads) {
   if (!box) return;
   let shownFor = null, picked = null, raf = 0, frame = null;
   const tell = () => { if (frame && frame.contentWindow) frame.contentWindow.postMessage({ run: true, map: padWords(getS().pad) }, location.origin); };
-  const heard = e => { if (!frame || e.source !== frame.contentWindow || !e.data) return; if (e.data.gfPadReady) tell(); if (Object.hasOwn(PAD_TAGS, e.data.gfPadPick)) { pick(PAD_TAGS[e.data.gfPadPick]); box.querySelector('[data-pp-act]')?.focus(); } };
+  const heard = e => { if (!frame || e.source !== frame.contentWindow || !e.data) return; if (e.data.gfPadReady) { tell(); if (picked != null) pick(picked); } if (Object.hasOwn(PAD_TAGS, e.data.gfPadPick)) { pick(PAD_TAGS[e.data.gfPadPick]); box.querySelector('[data-pp-act]')?.focus(); } };
   window.addEventListener('message', heard);
   const kindNow = () => { const p = gamepads && gamepads.active(); return p ? padKind(p.id) : null; };
+  const isPs = () => { try { return !!frame && new URLSearchParams(frame.contentWindow.location.search).has('ps'); } catch { return false; } };
+  const kindShown = () => (frame ? (isPs() ? 'DualSense' : 'Xbox') : kindNow() || 'Xbox'); // the names of the controller in the picture
   const draw = () => {
     const kind = kindNow();
     shownFor = kind;
-    if (can3d() && !/Dual/.test(kind || '')) {
-      if (frame && box.contains(frame)) tell();
+    if (can3d()) {
+      const src = new URL('../pad.html' + (/Dual/.test(kind || '') ? '?ps=1' : ''), import.meta.url).href;
+      if (frame && box.contains(frame)) { if (kind && /Dual/.test(kind) !== isPs()) frame.src = src; else tell(); }
       else {
         box.innerHTML = '<p class="small"><b>Click a label</b> to choose what that button does. Drag the controller to turn it round. Yours moves this one too.</p><div class="pad3d"><iframe title="A 3D game controller with what each button does" tabindex="-1" allow="gamepad"></iframe></div><div class="pp-pick" hidden></div>';
-        frame = box.querySelector('iframe'); frame.src = new URL('../pad.html', import.meta.url).href;
+        frame = box.querySelector('iframe'); frame.src = src;
       }
       if (picked != null) pick(picked);
       return;
@@ -338,7 +341,7 @@ export function bindPadPicture(body, getS, save, gamepads) {
   };
   const pick = list => {
     picked = list;
-    const s = getS(), kind = kindNow() || 'Xbox';
+    const s = getS(), kind = kindShown();
     box.querySelectorAll('.pp-shape').forEach(g => g.classList.toggle('sel', list.includes(+g.dataset.btn)));
     const el2 = box.querySelector('.pp-pick'); if (!el2) return;
     el2.hidden = false;

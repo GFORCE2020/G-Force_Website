@@ -1,5 +1,7 @@
 // pad.js — a 3D game controller on the homepage (pad.html, in an iframe), with a line from every button to what it does.
-// The model is assets/pads/gforce.bin, our own design, made from formulas: one block of triangles per part, so each can press and light up.
+// The models are CC BY 4.0, cut into one block of triangles per button here, so each can press and light up:
+//   "Xbox controller" by wilsonR, https://sketchfab.com/3d-models/xbox-controller-a8d4bbaecf004885bfd68fe79b0c2077
+//   "Playstation 5 Dualsense" by AHarmlessPotato, https://sketchfab.com/3d-models/playstation-5-dualsense-878c1f882808477ab81c2fe86d5a3936
 // The homepage says when to run: postMessage({ run: true }). A real controller moves this one too.
 // Settings sends { map: { A: 'Interact', ... } } with the player's own buttons, and gets { gfPadPick: 'A' } when a label is pressed.
 import * as THREE from 'three';
@@ -18,14 +20,16 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(-7, 13, 
 
 /* ---------- the model ---------- */
 const pad = new THREE.Group(); scene.add(pad);
-const buf = await fetch(new URL('../assets/pads/gforce.bin', import.meta.url)).then(r => { if (!r.ok) throw new Error('controller model ' + r.status); return r.arrayBuffer(); });
+const PS = new URLSearchParams(location.search).has('ps'); // pad.html?ps=1 is the PS5 controller
+const buf = await fetch(new URL(PS ? '../assets/pads/ps5-aharmlesspotato.bin' : '../assets/pads/xbox-wilsonr.bin', import.meta.url)).then(r => { if (!r.ok) throw new Error('controller model ' + r.status); return r.arrayBuffer(); });
 const hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), geo = {};
 for (const b of head) {
   const at = 4 + hl + b.at, q = new Uint16Array(buf, at, b.v * 4), m = new Int8Array(buf, at + b.v * 8, b.v * 4), I = new (b.big ? Uint32Array : Uint16Array)(buf, at + b.v * 12, b.i), P = new Float32Array(b.v * 3), N = new Float32Array(b.v * 3);
   for (let i = 0; i < b.v; i++) for (let k = 0; k < 3; k++) { P[i * 3 + k] = b.lo[k] + q[i * 4 + k] / 65535 * (b.hi[k] - b.lo[k]); N[i * 3 + k] = m[i * 4 + k] / 127; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); geo[b.n] = { g, lo: b.lo, hi: b.hi, mid: V(...b.lo.map((v, k) => (v + b.hi[k]) / 2)) };
 }
-const COLOR = { shell: [0xf1f1ea, 0.34], grips: [0x1b1c1a, 0.8], back: [0x191a17, 0.55], bridge: [0x121311, 0.18], left: [0x222320, 0.7], right: [0x222320, 0.7], wellL: [0x121311, 0.22], wellR: [0x121311, 0.22], dish: [0x121311, 0.22], dpad: [0x2a2c27, 0.4], guide: [0x20221e, 0.4], View: [0x2b2d28, 0.4], Start: [0x2b2d28, 0.4] };
+const COLOR = { shell: [0xf1f1ea, 0.36], back: [0xf1f1ea, 0.5], bridge: [0x121311, 0.2], grips: [0x191a17, 0.6], inside: [0x141512, 0.8], bits: [0x0d0e0c, 0.6], wells: [0x121311, 0.35], cups: [0xd9d9d2, 0.5], left: [0x1b1c1a, 0.75], right: [0x1b1c1a, 0.75], dpad: [0x20221e, 0.45], guide: [0x20221e, 0.4], View: [0x2b2d28, 0.4], Start: [0x2b2d28, 0.4] };
+if (PS) { const white = [0xf4f4ef, 0.32], black = [0x1b1c1a, 0.6]; Object.assign(COLOR, { shell: [0xf1f1ea, 0.36], grips: black, dpad: white, A: white, B: white, X: white, Y: white, touch: [0xf4f4ef, 0.32], light: [0x2f6bff, 0.4], View: [0xc9c9c0, 0.4], Start: [0xc9c9c0, 0.4], LB: black, RB: black }); }
 const parts = {}; // name: { g: group that moves, m: material, axis: which way it faces, home }
 for (const n in geo) {
   const { g, mid, lo, hi } = geo[n], [c, r] = COLOR[n] || [0x161715, 0.36], m = new THREE.MeshStandardMaterial({ color: c, roughness: r, emissive: HOT, emissiveIntensity: 0, side: n === 'shell' || n === 'back' ? THREE.DoubleSide : THREE.FrontSide }), o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true;
@@ -37,7 +41,11 @@ for (const n in geo) {
 const flat = (n, tex, size, up = 0.02) => { const q = parts[n], o = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false })); o.quaternion.setFromUnitVectors(V(0, 0, 1), q.axis); o.position.copy(q.mid).sub(q.home).addScaledVector(q.axis, q.far + up); q.g.add(o); return o; };
 await document.fonts.load('400 40px Anton').catch(() => { });
 const ink = (text, color) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = color; g.font = '400 180px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 138); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-for (const n of ['A', 'B', 'X', 'Y']) parts[n].letter = flat(n, ink(n, '#ffffff'), 0.72);
+const sign = n => { // cross, circle, square and triangle
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.strokeStyle = '#2b2d28'; g.lineWidth = 17; g.lineJoin = g.lineCap = 'round'; g.beginPath();
+  if (n === 'A') { g.moveTo(70, 70); g.lineTo(186, 186); g.moveTo(186, 70); g.lineTo(70, 186); } else if (n === 'B') g.arc(128, 128, 66, 0, 7); else if (n === 'X') g.rect(70, 70, 116, 116); else { g.moveTo(128, 52); g.lineTo(202, 178); g.lineTo(54, 178); g.closePath(); }
+  g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+for (const n of ['A', 'B', 'X', 'Y']) parts[n].letter = flat(n, PS ? sign(n) : ink(n, '#ffffff'), PS ? 0.8 : 0.72);
 new THREE.TextureLoader().load(new URL('../assets/gforce-logo.png', import.meta.url).href, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const o = flat('guide', t, 1.16, 0.06), q = parts.guide; o.geometry = new THREE.CircleGeometry(0.58, 48);
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.64, 0.5, 48), new THREE.MeshStandardMaterial({ color: 0x161715, roughness: 0.4 })); cap.quaternion.setFromUnitVectors(V(0, 1, 0), q.axis); cap.position.copy(q.mid).sub(q.home).addScaledVector(q.axis, q.far + 0.04 - 0.25); q.g.add(cap); });
 
@@ -50,10 +58,13 @@ const LABELS = [
   ['left', 'Left stick', 'Drive', 'L', 0.5, [0.2, 0.22]], ['right', 'Right stick', 'Turn', 'R', 0.94, [0.2, -0.2]], ['RT', 'RT', act('RT'), 'R', 0.05, [0.95, -0.15]], ['LT', 'LT', act('LT'), 'L', 0.05, [0.95, 0.15]],
   ['A', 'A', act('A'), 'R', 0.79, [0.2, -0.24]], ['B', 'B', act('B'), 'R', 0.64, [0.2, -0.24]], ['X', 'X', act('X'), 'R', 0.49, [0.2, -0.24]], ['Y', 'Y', act('Y'), 'R', 0.345, [0.2, -0.24]],
   ['LB', 'LB', act('LB'), 'L', 0.24, [0.7, 0.2]], ['RB', 'RB', act('RB'), 'R', 0.2, [0.7, -0.2]], ['dpad', 'D-pad', 'Mechanism controls', 'L', 0.8, [0.2, 0.2]], ['View', 'View', act('View'), 'TL', 0, [0.24, 0.05]], ['Start', 'Menu', act('Start'), 'TR', 0, [0.24, -0.05]]];
+if (PS) { const say = { A: '✕', B: '○', X: '□', Y: '△', LB: 'L1', RB: 'R1', LT: 'L2', RT: 'R2', View: 'Create', Start: 'Options' }; for (const l of LABELS) { l[1] = say[l[0]] || l[1]; if (l[0] === 'left') l[4] = 0.8; if (l[0] === 'dpad') l[4] = 0.5; } }
+if (PS) { const by = document.querySelector('.by a'); by.textContent = 'AHarmlessPotato'; by.href = 'https://sketchfab.com/3d-models/playstation-5-dualsense-878c1f882808477ab81c2fe86d5a3936'; }
+for (const b of document.querySelectorAll('.pick button')) { const on = (b.value === 'ps') === PS; b.setAttribute('aria-pressed', on); b.onclick = () => { if (!on) location.replace(location.pathname + (b.value === 'ps' ? '?ps=1' : '')); }; }
 const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), box = document.createElement('div'); svg.setAttribute('aria-hidden', 'true'); box.className = 'tags'; document.body.append(svg, box);
 const tags = LABELS.map(([n, key, does, side, y, tilt], i) => {
   const b = document.createElement('button'), line = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle'); b.type = 'button'; b.className = 'tag ' + side; if (side.length === 1) b.style.top = `calc(${(y * 100).toFixed(1)}% - ${(y * 46).toFixed(0)}px)`; b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = key; b.lastChild.textContent = does; box.append(b); svg.append(line, dot); dot.setAttribute('r', 5);
-  b.onpointerenter = b.onfocus = () => { if (!mapped) pick(i, 7); }; b.onclick = () => { pick(i, mapped ? 1e9 : 7); if (mapped) parent.postMessage({ gfPadPick: n }, location.origin); }; const q = parts[n], end = n === 'LT' || n === 'RT' ? V(q.mid.x, geo[n].hi[1] - 0.35, geo[n].lo[2] * 0.62) : n === 'LB' || n === 'RB' ? V(q.mid.x * 1.06, q.mid.y + 0.45, q.mid.z + 0.45) : q.mid.clone().addScaledVector(q.axis, q.far);
+  b.onpointerenter = b.onfocus = () => { if (!mapped) pick(i, 7); }; b.onclick = () => { pick(i, mapped ? 1e9 : 7); if (mapped) parent.postMessage({ gfPadPick: n }, location.origin); }; const q = parts[n], end = n === 'LT' || n === 'RT' ? V(q.mid.x * 1.02, PS ? 5 : 5.5, PS ? -1.6 : -1.3) : n === 'LB' || n === 'RB' ? V(q.mid.x * 1.06, q.mid.y + 0.45, q.mid.z + 0.45) : q.mid.clone().addScaledVector(q.axis, q.far);
   if (q.letter) end.add(V(0.42, -0.02, -0.12)); // beside the letter, not on it
   return { n, b, line, dot, side, tilt, end: end.sub(q.home), q };
 });
