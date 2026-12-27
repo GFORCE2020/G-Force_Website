@@ -83,8 +83,8 @@
 
   /* ---------- our robot: tap a part ---------- */
   const PARTS = window.HOWTO_TOUR;
-  const tour = () => `<div class="tour"><img src="img/our-robot.jpg" width="710" height="710" alt="Our robot on the workbench. Pick a part to learn how it works.">
-      ${PARTS.map((p, i) => `<button type="button" class="dot" style="left:${p.x}%;top:${p.y}%" data-i="${i}" aria-pressed="false" aria-label="${p.name}"></button>`).join("")}
+  const tour = () => `<div class="tour"><div class="pic"><img src="img/our-robot.jpg" width="710" height="710" alt="Our robot on the workbench. Pick a part to learn how it works.">
+      ${PARTS.map((p, i) => `<button type="button" class="dot" style="left:${p.x}%;top:${p.y}%" data-i="${i}" aria-pressed="false" aria-label="${p.name}"></button>`).join("")}</div>
       <div class="tip" role="status"></div></div>`;
   function wireTour() {
     const t = $(".tour"), tip = $(".tip", t);
