@@ -21,7 +21,8 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(-7, 13, 
 /* ---------- the model ---------- */
 const pad = new THREE.Group(); scene.add(pad);
 const PS = new URLSearchParams(location.search).has('ps'); // pad.html?ps=1 is the PS5 controller
-const buf = await fetch(new URL(PS ? '../assets/pads/ps5-aharmlesspotato.bin' : '../assets/pads/xbox-wilsonr.bin', import.meta.url)).then(r => { if (!r.ok) throw new Error('controller model ' + r.status); return r.arrayBuffer(); });
+const buf = await fetch(new URL(PS ? '../assets/pads/ps5-aharmlesspotato.bin' : '../assets/pads/xbox-wilsonr.bin', import.meta.url)).then(r => { if (!r.ok) throw new Error('controller model ' + r.status); return r.arrayBuffer(); }).catch(e => { document.querySelector('.wait').textContent = 'The 3D controller did not load. Refresh to try again.'; throw e; });
+document.querySelector('.wait').classList.add('off');
 const hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), geo = {};
 for (const b of head) {
   const at = 4 + hl + b.at, q = new Uint16Array(buf, at, b.v * 4), m = new Int8Array(buf, at + b.v * 8, b.v * 4), I = new (b.big ? Uint32Array : Uint16Array)(buf, at + b.v * 12, b.i), P = new Float32Array(b.v * 3), N = new Float32Array(b.v * 3);
