@@ -2,7 +2,8 @@
 // Field parts and positions come from the G-Force simulator's BIOBUZZ field, which was measured off the
 // 2026–27 BIOBUZZ Competition Manual figures (9-2, 10-2). They are approximate.
 // Coordinates are Pedro Pathing inches: (0, 0) bottom-left, x to the right, y away from the audience.
-import { parsePedro, chainRunSteps } from './pedro-import.js';
+import { parsePedro, toSim, headingToSim } from './pedro-import.js';
+import { stepsFromCode, runSteps } from './runner.js';
 
 const F = 144, ROBOT = 18;
 const C = { tile: '#1c1c1a', tile2: '#222220', line: '#2f2f2c', wall: '#585852', red: '#ff3b4e', blue: '#3b8cff', lime: '#d4ff1a', pollen: '#ffd21f', ink: '#f4f4ee', mut: '#9a9a92' };
@@ -73,44 +74,30 @@ export function drawField(ctx, s, opts = {}) {
   ctx.restore();
 }
 
-// one path to play: [{ x, y, ang (canvas radians, direction the robot faces), t (s) }]
-export function timelineFromPoints(pts, speed) {
-  if (!pts.length) return [];
-  const out = [{ x: pts[0][0], y: pts[0][1], ang: 0, t: 0 }];
-  let t = 0;
-  for (let i = 1; i < pts.length; i++) {
-    const [ax, ay] = pts[i - 1], [bx, by] = pts[i], d = Math.hypot(bx - ax, by - ay);
-    if (d < 0.01) continue;
-    const ang = Math.atan2(-(by - ay), bx - ax);
-    if (out.length === 1) out[0].ang = ang;
-    t += d / speed; out.push({ x: bx, y: by, ang, t });
+// one auto to play: [{ x, y, ang (canvas radians, direction the robot faces), t (s), act, name }]
+// with .path (the planned line), .hits and .blocked. The robot is run by the simulator's rules (runner.js).
+export function stepsFromPoints(pts) {
+  const S = []; let d = 0;
+  const q = pts.filter((p, i) => !i || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 0.01);
+  for (let i = 1; i < q.length; i++) {
+    const [ax, ay] = q[i - 1], [bx, by] = q[i], len = Math.hypot(bx - ax, by - ay), h = headingToSim(Math.atan2(by - ay, bx - ax)), n = Math.max(2, Math.ceil(len));
+    for (let k = i > 1 ? 1 : 0; k <= n; k++) S.push({ ...toSim(ax + (bx - ax) * k / n, ay + (by - ay) * k / n), h, d: d + len * k / n });
+    d += len;
   }
-  if (out.length > 1 && out.length === 2) out[0].ang = out[1].ang;
-  return out;
+  return S.length ? { steps: [{ act: 'drive', name: '', samples: S }], start: { x: S[0].x, z: S[0].z, h: S[0].h } } : { steps: [], start: null };
 }
 
 export function readCode(code, rrRot = 0) {
   const r = parsePedro(code, { rrRot });
-  const chains = r.chains.filter(c => c.used && !c.error).map(c => {
-    const run = chainRunSteps(c), w = c.cmd && c.cmd.wait;
-    return { name: c.name, run: w ? [...run, { wait: w }] : run }; // a wait written after the path (// wait 1, sleep(500))
-  });
-  return { r, chains, preWait: r.preWait || 0 };
+  return { r, chains: r.chains.filter(c => c.used && !c.error), plan: stepsFromCode(r) };
 }
 
-export function timelineFromCode(parsed, speed) {
-  const out = []; let t = parsed.preWait || 0; // a wait before the first path
-  for (const c of parsed.chains) for (const st of c.run) {
-    if (st.wait) { if (out.length) { const l = out[out.length - 1]; out.push({ ...l, t: t + st.wait }); } t += st.wait; continue; }
-    let lastD = null;
-    for (const p of st.samples) {
-      const [x, y] = P(p.x, p.z), ang = Math.atan2(-Math.cos(p.h), -Math.sin(p.h));
-      if (lastD !== null) t += Math.max(0, p.d - lastD) / speed;
-      lastD = p.d;
-      out.push({ x, y, ang, t });
-    }
-  }
-  return out;
+function toTimeline(plan, speed) {
+  const run = runSteps(plan, speed); if (!run) return [];
+  const tl = run.log.map(p => { const [x, y] = P(p.x, p.z); return { x, y, ang: Math.atan2(-Math.cos(p.h), -Math.sin(p.h)), t: p.t, act: p.act, name: p.name }; });
+  tl.path = plan.steps.flatMap(s => (s.samples || []).map(p => P(p.x, p.z)));
+  tl.hits = run.hits; tl.blocked = run.blocked;
+  return tl;
 }
 
 function at(tl, t) {
@@ -120,7 +107,7 @@ function at(tl, t) {
     if (tl[i].t >= t) {
       const a = tl[i - 1], b = tl[i], k = b.t > a.t ? (t - a.t) / (b.t - a.t) : 1;
       let da = b.ang - a.ang; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, ang: a.ang + da * k };
+      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, ang: a.ang + da * k, act: a.act, name: a.name };
     }
   }
   return tl[tl.length - 1];
@@ -131,12 +118,22 @@ export function timelineOf(auto, speed) {
   if (!auto) return { tl: [], parsed: null };
   if (auto.kind === 'code') {
     if (!auto.code) return { tl: [], parsed: null };
-    try { const parsed = readCode(auto.code, auto.rrRot || 0); return { tl: timelineFromCode(parsed, speed), parsed }; } catch (e) { return { tl: [], parsed: null }; }
+    try { const parsed = readCode(auto.code, auto.rrRot || 0); return { tl: toTimeline(parsed.plan, speed), parsed }; } catch (e) { return { tl: [], parsed: null }; }
   }
-  return { tl: timelineFromPoints(auto.pts || [], speed), parsed: null };
+  const pts = auto.pts || [];
+  if (pts.length === 1) return { tl: [{ x: pts[0][0], y: pts[0][1], ang: 0, t: 0 }], parsed: null };
+  return { tl: toTimeline(stepsFromPoints(pts), speed), parsed: null };
 }
 // the same auto run by the other alliance (BIOBUZZ is laid out point-symmetric about the field centre)
-export const flipTl = tl => tl.map(p => ({ ...p, x: F - p.x, y: F - p.y, ang: p.ang + Math.PI }));
+export const flipTl = tl => { const o = tl.map(p => ({ ...p, x: F - p.x, y: F - p.y, ang: p.ang + Math.PI })); o.path = (tl.path || []).map(([x, y]) => [F - x, F - y]); o.hits = tl.hits; o.blocked = tl.blocked; return o; };
+// what to tell the scout about one run: hits, blocked paths, longer than AUTO
+export function runNotes(tl) {
+  if (!tl || tl.length < 2) return [];
+  const out = (tl.hits || []).filter(h => h.t > 0.3).slice(0, 3).map(h => `Touches the ${h.what} at ${h.t.toFixed(1)} s${h.name ? ` (${h.name})` : ''}.`), d = tl[tl.length - 1].t;
+  for (const b of new Set(tl.blocked || [])) out.push(`${b || 'The path'} is blocked before its end point.`);
+  if (d > 30) out.push(`Takes ${d.toFixed(1)} s, longer than the 30 s auto.`);
+  return out;
+}
 
 // two autos run at the same time: how close do the robots get, and do their paths cross?
 export function compare(A, B) {
@@ -179,7 +176,7 @@ export function fieldView(canvas, opts = {}) {
       if (tl.length > 1) {
         ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, s * 0.9); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
         if (it.dash) ctx.setLineDash([s * 3, s * 2]);
-        ctx.beginPath(); tl.forEach((p, i) => { const [a, b] = toPx(p.x, p.y); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.stroke();
+        ctx.beginPath(); (tl.path || tl.map(p => [p.x, p.y])).forEach((p, i) => { const [a, b] = toPx(p[0], p[1]); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.stroke();
         ctx.setLineDash([]);
       }
       if (k === 0 && me.editable && it.auto.kind === 'draw') {
@@ -199,6 +196,7 @@ export function fieldView(canvas, opts = {}) {
     const [a, b] = toPx(r.x, r.y), w = ROBOT * s;
     ctx.save(); ctx.translate(a, b); ctx.rotate(r.ang);
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(-w / 2, -w / 2, w, w);
+    if (r.act === 'shoot' || r.act === 'intake') { ctx.fillStyle = r.act === 'shoot' ? 'rgba(212,255,26,.45)' : 'rgba(255,210,31,.35)'; ctx.fillRect(-w / 2, -w / 2, w, w); }
     ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, s * 0.7); ctx.strokeRect(-w / 2, -w / 2, w, w);
     ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2 - w * 0.3, -w * 0.22); ctx.lineTo(w / 2 - w * 0.3, w * 0.22); ctx.fill();
     ctx.restore();
@@ -218,6 +216,9 @@ export function fieldView(canvas, opts = {}) {
   me.parsed = () => items[0] ? items[0].parsed : null;
   me.timelines = () => items.map(it => it.tl);
   me.duration = () => Math.max(0, ...items.map(it => it.tl.length ? it.tl[it.tl.length - 1].t : 0));
+  me.notes = () => runNotes(items[0] && items[0].tl);
+  // what the first robot is doing at a moment, e.g. "toHive: shooting"
+  me.doing = t => { const r = items[0] && at(items[0].tl, t); if (!r || !r.act) return ''; const w = { drive: 'driving', intake: 'intake on', shoot: 'shooting', wait: 'waiting' }[r.act]; return r.name ? `${r.name}: ${w}` : w; };
   me.showAt = t => { stop(); draw(t); };
   function stop() { if (play) cancelAnimationFrame(play.raf); play = null; me.onTime && me.onTime(null); }
   me.stop = () => { stop(); draw(); };

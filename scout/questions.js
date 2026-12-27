@@ -1,15 +1,19 @@
 // questions.js — the questions the scouts answer. G-Force's own questionnaire, set up for BIOBUZZ.
 // Types: num (number, optional unit), yn (Yes / No), pick (one of opts), rate (Excellent … Poor),
 //        pct (0–100 %), text (short answer), long (notes).
-// `quick: n` puts a pit question in the 15-question Quick pit interview, in that order.
+// `quick: n` puts a pit question in the Quick pit interview, in that order.
+// `show: OLD` retires a question: nobody is asked it any more, but answers saved earlier still show in the data.
 
 const RATE4 = ['Excellent', 'Good', 'Average', 'Poor'];
-const SIDE = ['Near', 'Far', 'Both'];
+const SIDE = ['Audience side', 'Back side', 'Both'];
+const NEARFAR = ['Near', 'Far', 'Both'];
+const OLD = () => false;
 
 export const MATCH = [
   { id: 'auto', title: 'Autonomous', icon: 'A', qs: [
     { id: 'aPts', t: 'How many points did the team score in AUTO?', type: 'num', unit: 'pts', key: 1 },
     { id: 'aStart', t: 'Did the robot start successfully?', type: 'yn' },
+    { id: 'aSide', t: 'Which side did it start on?', type: 'pick', opts: SIDE.slice(0, 2) },
     { id: 'aRoutine', t: 'Did it complete its intended autonomous routine?', type: 'yn', key: 1 },
     { id: 'aPerf', t: 'How was its AUTO performance?', type: 'rate', opts: [...RATE4, 'Failed'] },
     { id: 'aCollect', t: 'Did it collect game elements (POLLEN / NECTAR) successfully?', type: 'yn' },
@@ -22,9 +26,12 @@ export const MATCH = [
   ] },
   { id: 'tele', title: 'TeleOp', icon: 'T', qs: [
     { id: 'tPts', t: 'How many points did the team score in TeleOp?', type: 'num', unit: 'pts', key: 1 },
-    { id: 'tElems', t: 'How many game elements did it collect?', type: 'num' },
+    { id: 'tElems', t: 'How many game elements did it collect?', type: 'num', show: OLD },
+    { id: 'tNectar', t: 'Did it score NECTAR?', type: 'yn' },
+    { id: 'tFlower', t: 'Did it score in a FLOWER?', type: 'yn' },
+    { id: 'tSide', t: 'Which side did it play from most?', type: 'pick', opts: SIDE },
     { id: 'tCycles', t: 'How many cycles did it complete?', type: 'num', key: 1 },
-    { id: 'tCycleTime', t: 'What was its average cycle time?', type: 'num', unit: 's' },
+    { id: 'tCycleTime', t: 'What was its average cycle time?', type: 'num', unit: 's', show: OLD },
     { id: 'tIntake', t: 'How was its intake performance?', type: 'rate', opts: RATE4 },
     { id: 'tScoring', t: 'How was its scoring mechanism?', type: 'rate', opts: RATE4 },
     { id: 'tMiss', t: 'Did it frequently miss its target?', type: 'yn', bad: 1 },
@@ -64,7 +71,8 @@ export const PIT = [
   { id: 'pauto', title: 'Autonomous', icon: 'A', qs: [
     { id: 'pa1', t: 'What is your maximum autonomous score?', type: 'num', unit: 'pts', quick: 1 },
     { id: 'pa2', t: 'What is your average autonomous score?', type: 'num', unit: 'pts', quick: 2 },
-    { id: 'pa3', t: 'Do you perform better on the Near Side or Far Side?', type: 'pick', opts: SIDE, quick: 3 },
+    { id: 'paSide', t: 'Which side is your auto better from?', type: 'pick', opts: SIDE, quick: 3 },
+    { id: 'pa3', t: 'Do you perform better on the Near Side or Far Side?', type: 'pick', opts: NEARFAR, show: OLD },
     { id: 'pa4', t: 'Which autonomous routine do you use?', type: 'text' },
     { id: 'paRel', t: 'Which auto routine is most reliable?', type: 'text', quick: 4 },
     { id: 'pa5', t: 'Can you consistently complete your autonomous routine?', type: 'yn' },
@@ -75,12 +83,15 @@ export const PIT = [
   { id: 'ptele', title: 'TeleOp', icon: 'T', qs: [
     { id: 'pt1', t: 'What is your maximum TeleOp score?', type: 'num', unit: 'pts', quick: 5 },
     { id: 'pt2', t: 'What is your average TeleOp score?', type: 'num', unit: 'pts', quick: 6 },
+    { id: 'ptNectar', t: 'Can your bot score NECTAR?', type: 'yn', quick: 9.1 },
+    { id: 'ptFlower', t: 'Can your bot score in a FLOWER?', type: 'yn', quick: 9.2 },
     { id: 'pt3', t: 'How many game elements can you collect in one cycle?', type: 'num' },
     { id: 'ptHeld', t: 'Maximum number of game elements held at once?', type: 'num', quick: 10 },
     { id: 'pt4', t: 'What is your average cycle time?', type: 'num', unit: 's', quick: 8 },
     { id: 'pt5', t: 'How many cycles can you complete in a match?', type: 'num', quick: 7 },
-    { id: 'pt6', t: 'Which side do you prefer playing from?', type: 'pick', opts: SIDE },
-    { id: 'pt7', t: 'Are you better at collecting from the Near Side or Far Side?', type: 'pick', opts: SIDE, quick: 9 },
+    { id: 'ptSide', t: 'Which side do you play better from?', type: 'pick', opts: SIDE, quick: 9 },
+    { id: 'pt6', t: 'Which side do you prefer playing from?', type: 'pick', opts: NEARFAR, show: OLD },
+    { id: 'pt7', t: 'Are you better at collecting from the Near Side or Far Side?', type: 'pick', opts: NEARFAR, show: OLD },
     { id: 'pt8', t: 'Can you operate continuously without stopping to reload?', type: 'yn' },
     { id: 'pt9', t: 'What is your most reliable strategy?', type: 'text', quick: 13 },
   ] },

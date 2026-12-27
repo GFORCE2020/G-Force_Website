@@ -228,16 +228,15 @@ What's in it:
 
 A free BIOBUZZ scouting tool for every FTC team. No login and nothing to install: https://g-force-website.omotecgforce.workers.dev/scouter/
 
-| [![Match scouting](assets/readme/scouter.jpg)](https://g-force-website.omotecgforce.workers.dev/scouter/) | [![Pit scouting: a quick 15-question interview](assets/readme/scouter-pit.jpg)](https://g-force-website.omotecgforce.workers.dev/scouter/) |
+| [![Match scouting](assets/readme/scouter.jpg)](https://g-force-website.omotecgforce.workers.dev/scouter/) | [![Pit scouting: a quick 17-question interview](assets/readme/scouter-pit.jpg)](https://g-force-website.omotecgforce.workers.dev/scouter/) |
 |:---:|:---:|
-| Match scouting | Pit scouting: a quick 15-question interview |
+| Match scouting | Pit scouting: a quick 17-question interview |
 
 - **Match:** watch one robot and answer what you can about its Auto, TeleOp, endgame and fouls. Every question can be skipped.
-- **Pit:** a quick 15-question interview or the full list, a robot photo, and the team's autos (drawn on the field, or read from Pedro Pathing or Road Runner code).
+- **Pit:** a quick 17-question interview or the full list, a robot photo, and the team's autos (drawn on the field, or read from Pedro Pathing or Road Runner code). Autos run by the simulator's rules, with shots, intakes and waits, and it warns about hitting the HIVE frame, a FLOWER or a wall.
 - **Teams:** everyone you scouted, ranked by average. Tap a team for the details.
 - **Data:** everything you scouted with every answer, as a list or a table. Filter it by event, kind or a search.
-- **FTC Scout:** type a team number to see its official matches, scores and penalties. In Match, **Get official score** fills in the result.
-- **FTC Events:** open any BIOBUZZ event to see its rankings, matches and scores, with links to its official pages.
+- **FTC Scout + Events:** type a team number or an event. The live FTC Events page opens inside the scouter, with the FTCScout numbers under it. In Match, **Get official score** fills in the result.
 - **Us:** type your own team number, add your autos and run them next to another team's to see if they fit.
 - **Share:** entries stay on your device until you tap **Make a room**. Type the 8-character room code on your other devices and they all share the same entries. Anyone with the code can see and change them. **New code** copies everything to a new room.
 - **Backup:** match and pit CSV, and a full backup you can import again. It saves offline and sends when you are back online.

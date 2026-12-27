@@ -3,8 +3,8 @@
 import { MATCH, PIT, QUICK, allQs } from './questions.js';
 import { createSync, moveOld } from './sync.js';
 import { vault } from './vault.js';
-import { official, officialView, label, fouls } from './official.js';
-import { eventsView } from './events.js';
+import { official, label, fouls } from './official.js';
+import { ftcTab } from './ftc.js';
 import { fieldView, compare, timelineOf } from './field.js';
 
 const LS = 'gforce-scout:';
@@ -268,7 +268,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     watchViews(tab === 'admin');
     const on = $('.tabs button.on'), bar = on && on.parentElement; if (bar) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2; // on a phone the tabs scroll sideways
     if (tab === 'data') renderMine();
-    if (tab === 'events') eventsTab.open();
+    if (tab === 'official') results.open();
     if (tab === 'sync') renderSync();
     if (tab === 'us') renderUs();
     if (tab === 'pit') pitView && pitView.refresh();
@@ -319,7 +319,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   // groups: question groups; a: answers object (changed in place); quick: show only the Quick list
   function qForm(box, groups, a, onChange, quick) {
     const qs = allQs(groups);
-    if (quick) box.innerHTML = `<section class="card qs"><h3><i>Q</i>Quick pit interview <small>15 questions · 2–3 minutes</small></h3>${QUICK.map((q, k) => qHtml(q, a, `${k + 1}. ${q.quickT || q.t}`)).join('')}</section>`;
+    if (quick) box.innerHTML = `<section class="card qs"><h3><i>Q</i>Quick pit interview <small>${QUICK.length} questions · about 3 minutes</small></h3>${QUICK.map((q, k) => qHtml(q, a, `${k + 1}. ${q.quickT || q.t}`)).join('')}</section>`;
     else box.innerHTML = groups.map(g => `<section class="card qs" id="sec-${g.id}"><h3><i>${g.icon}</i>${esc(g.title)}<small class="cnt"></small></h3>${g.qs.map(q => qHtml(q, a)).join('')}</section>`).join('');
     const vis = () => {
       $$('.q', box).forEach(el => { const q = qs.find(x => x.id === el.dataset.q); el.hidden = !!(q.show && !q.show(a)); });
@@ -510,7 +510,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   /* ---------- auto map ---------- */
   pitView = fieldView($('#pField'), { editable: true });
   pitView.onChange = () => { savePDraft(); autoInfo(); };
-  pitView.onTime = (t, d) => { $('#aTime').textContent = t == null ? timeText() : `${t.toFixed(1)} / ${d.toFixed(1)} s`; $('#aPlay').textContent = t == null ? '▶ Run auto' : '■ Stop'; };
+  pitView.onTime = (t, d) => { $('#aTime').textContent = t == null ? timeText() : `${t.toFixed(1)} / ${d.toFixed(1)} s · ${pitView.doing(t)}`; $('#aPlay').textContent = t == null ? '▶ Run auto' : '■ Stop'; };
   const timeText = () => { const d = pitView.duration(); return d ? `about ${d.toFixed(1)} s at ${pitView.speed} in/s` : ''; };
   function cur() { return pd.autos[selAuto]; }
   function renderAutos() {
@@ -531,6 +531,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   function autoInfo() {
     const a = cur(); if (!a) return;
     $('#aTime').textContent = timeText();
+    $('#aWarn').innerHTML = pitView.notes().map(n => `<span class="cmp warn">${esc(n)}</span>`).join('');
     if (a.kind === 'draw') $('#aMsg').textContent = (a.pts || []).length ? `${a.pts.length} points` : 'Tap the field to place the start point, then each place the robot drives to.';
     else {
       const p = pitView.parsed();
@@ -570,8 +571,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   renderPit();
 
   /* ================= OFFICIAL RESULTS (FTCScout) ================= */
-  const results = officialView({ form: $('#oForm'), input: $('#oTeam'), out: $('#oOut'), esc, fmt });
-  const eventsTab = eventsView({ form: $('#eForm'), input: $('#eFind'), quick: $('#eQuick'), out: $('#eOut'), esc, fmt, onTeam: n => { go('official'); results.show(n); } });
+  const results = ftcTab({ form: $('#oForm'), input: $('#oTeam'), quick: $('#eQuick'), team: $('#oOut'), event: $('#eOut'), esc, fmt });
 
   /* ================= TEAM NUMBERS ================= */
   function stats(reg = 'All', strict) {
@@ -664,7 +664,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     ['pa1', 'Max AUTO'], ['pa2', 'Avg AUTO'], ['pt1', 'Max TeleOp'], ['pt2', 'Avg TeleOp'], ['pt5', 'Cycles / match'], ['pt4', 'Cycle time'],
     ['ptHeld', 'Elements held'], ['peRate', 'Endgame success'], ['ps7', 'Best match'],
   ];
-  const UFACTS = [['pa3', 'Better AUTO side'], ['pt7', 'Better collecting side'], ['ps1', 'Preferred start'], ['pt9', 'Most reliable strategy'], ['pe1', 'Endgame strategy'], ['ps4', 'Offense / defense'], ['ps2', 'Partner that suits us'], ['ps5', 'Backup plan']];
+  const UFACTS = [['paSide', 'Better AUTO side'], ['ptSide', 'Better side to play'], ['ps1', 'Preferred start'], ['ptNectar', 'Scores NECTAR'], ['ptFlower', 'Scores in a FLOWER'], ['pt9', 'Most reliable strategy'], ['pe1', 'Endgame strategy'], ['ps4', 'Offense / defense'], ['ps2', 'Partner that suits us'], ['ps5', 'Backup plan']];
 
   function renderUs() {
     if ($('#v-us').hidden) return;
@@ -694,6 +694,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     $('#uNote').textContent = it.auto ? (it.auto.notes || '') : it.slot ? `No ${it.slot.name} auto yet.${mine ? ' Paste its code below.' : ''}` : '';
     $('#uSlot').hidden = !it.slot || !mine;
     if (it.slot && mine && document.activeElement !== $('#uSrc')) { $('#uSlotName').textContent = it.slot.name; $('#uSrc').value = cdraft[ckey()] ?? (it.auto ? it.auto.code || '' : ''); $('#uRot').value = String((it.auto && it.auto.rrRot) || 0); $('#uSlotDel').hidden = !it.auto; $('#uMsg').textContent = ''; }
+    $('#uWarn').innerHTML = usView.notes().map(n => `<span class="cmp warn">${esc(n)}</span>`).join('');
     $('#uTime').textContent = usView.duration() ? `about ${usView.duration().toFixed(1)} s` : '';
     renderCompat();
   }
@@ -769,7 +770,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     if (!isBlocked()) toast(`Team info saved for ${usT}` + (sent ? ` · sent to ${sent} relay${sent > 1 ? 's' : ''}` : ' · will sync when online'));
     te = null; renderUs();
   };
-  usView.onTime = (t, d) => { $('#uPlay').textContent = t == null ? '▶ Run our auto' : '■ Stop'; $('#uTime').textContent = t == null ? (d ? '' : `about ${usView.duration().toFixed(1)} s`) : `${t.toFixed(1)} / ${d.toFixed(1)} s`; };
+  usView.onTime = (t, d) => { $('#uPlay').textContent = t == null ? '▶ Run our auto' : '■ Stop'; $('#uTime').textContent = t == null ? (d ? '' : `about ${usView.duration().toFixed(1)} s`) : `${t.toFixed(1)} / ${d.toFixed(1)} s · ${usView.doing(t)}`; };
   $('#uPlay').onclick = () => usView.playing() ? usView.stop() : (usView.play() || toast('No auto to run yet', true));
   $('#uEdit').onclick = () => { go('pit'); if (!loadPitFor(usT)) { pd = { ...blankPit(), team: usT, quick: false }; savePDraft(); renderPit(); lookup(usT).then(v => { if (v && pd.team === usT) { pd.teamName = v.name; pd.loc = v.loc; savePDraft(); renderPit(); } }); } };
   $('#uPresent').onclick = () => {
@@ -826,13 +827,13 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
       if (flip) msgs.push(['info', `Their auto was drawn for ${theirs.alliance}; it is shown turned around for ${ours.alliance}, the same alliance as ours.`]);
     }
     const ua = (pitOf(usT) || { a: {} }).a, ta = tp ? tp.a : {};
-    if (ua.pa3 && ua.pa3 === ta.pa3 && ua.pa3 !== 'Both') msgs.push(['warn', `Both teams prefer the ${ua.pa3} side in AUTO.`]);
-    else if (ua.pa3 && ta.pa3 && ua.pa3 !== ta.pa3) msgs.push(['good', `AUTO sides fit: we prefer ${ua.pa3}, they prefer ${ta.pa3}.`]);
-    out.innerHTML = msgs.map(([k, m]) => `<p class="cmp ${k}">${esc(m)}</p>`).join('') + '<p class="fine">Both robots are run at the same constant speed from the start of AUTO, as 18 in squares. Real robots speed up, slow down and wait, so use this as a first check and then talk it through.</p>';
+    if (ua.paSide && ua.paSide === ta.paSide && ua.paSide !== 'Both') msgs.push(['warn', `Both teams prefer the ${ua.paSide.toLowerCase()} in AUTO.`]);
+    else if (ua.paSide && ta.paSide && ua.paSide !== ta.paSide && ua.paSide !== 'Both' && ta.paSide !== 'Both') msgs.push(['good', `AUTO sides fit: we prefer the ${ua.paSide.toLowerCase()}, they prefer the ${ta.paSide.toLowerCase()}.`]);
+    out.innerHTML = msgs.map(([k, m]) => `<p class="cmp ${k}">${esc(m)}</p>`).join('') + '<p class="fine">Both robots start together and run by our simulator’s rules, at the same top speed and as 18 in squares. Your real robot moves differently, so use this as a first check and then talk it through.</p>';
   }
   function compareTable(team) {
     const us = pitOf(usT), them = pitOf(team), su = statOf(usT), sth = statOf(team);
-    const rows = [...UROWS, ...UFACTS.slice(0, 3), ['ps4', 'Offense / defense']].map(([k, l]) => [l, unitOf(PQ[k], us && us.a[k]), unitOf(PQ[k], them && them.a[k])]);
+    const rows = [...UROWS, ...UFACTS.slice(0, 5), ['ps4', 'Offense / defense']].map(([k, l]) => [l, unitOf(PQ[k], us && us.a[k]), unitOf(PQ[k], them && them.a[k])]);
     rows.push(['Scouted avg contribution', su ? fmt(su.total) : '–', sth ? fmt(sth.total) : '–']);
     rows.push(['Scouted matches', su ? su.n : 0, sth ? sth.n : 0]);
     return `<table class="cmpt"><thead><tr><th></th><th>${usT} · us</th><th>${esc(team)}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>`;
@@ -1023,6 +1024,6 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   $('#xLock').onclick = () => { if (!confirm('Lock the scouter on this device? Type scout.active in the website contact form to open it again.')) return; localStorage.removeItem(LS + 'ok'); location.reload(); };
 
   const t0 = sessionStorage.getItem(LS + 'tab') || 'match';
-  go(t0 === 'teams' ? 'data' : ['match', 'pit', 'data', 'official', 'events', 'us', 'sync', ...(me.admin ? ['admin'] : [])].includes(t0) ? t0 : 'match');
+  go(t0 === 'teams' ? 'data' : ['match', 'pit', 'data', 'official', 'us', 'sync', ...(me.admin ? ['admin'] : [])].includes(t0) ? t0 : 'match');
   window.scout = { recs, stats, sync: () => sync };
 }

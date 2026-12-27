@@ -87,8 +87,7 @@
   <button data-tab="match" class="on">Match</button>
   <button data-tab="pit">Pit</button>
   <button data-tab="data">Teams</button>
-  <button data-tab="official">FTC Scout</button>
-  <button data-tab="events">FTC Events</button>
+  <button data-tab="official">FTC Scout + Events</button>
   <button data-tab="us">Us</button>
   <button data-tab="sync">Sync</button>
   <button data-tab="admin" class="admin-only" hidden>Dev</button>
@@ -132,7 +131,7 @@
     <p class="note" id="pSaved" hidden></p>
     <div class="row wrap">
       <label class="ghost file">📷 Robot photo<input type="file" id="pPhotoIn" accept="image/*" capture="environment" hidden></label>
-      <div class="chips" id="pMode"><button type="button" data-v="quick">Quick 15</button><button type="button" data-v="full">All questions</button></div>
+      <div class="chips" id="pMode"><button type="button" data-v="quick">Quick 17</button><button type="button" data-v="full">All questions</button></div>
     </div>
     <div class="photo" id="pPhoto"></div>
   </div>
@@ -145,7 +144,7 @@
     <p class="mut" id="aEmpty">No autos yet for this team.</p>
     <div id="aEdit" hidden>
       <div class="grid2">
-        <label class="f">Name<input class="in" id="aName" maxlength="40" placeholder="e.g. Near side 3 + park"></label>
+        <label class="f">Name<input class="in" id="aName" maxlength="40" placeholder="e.g. Audience side 3 + park"></label>
         <div class="f">Alliance<div class="chips" id="aAll"><button type="button" data-v="red" class="red">Red</button><button type="button" data-v="blue" class="blue">Blue</button></div></div>
       </div>
       <div id="aCode" hidden>
@@ -160,6 +159,7 @@
       <div id="aDraw" class="row wrap"><button class="ghost" id="aUndo">Undo last point</button><button class="ghost" id="aWipe">Clear points</button><span class="mut">Tap to add · drag to move · double-tap a point to delete</span></div>
       <p class="mut" id="aMsg"></p>
       <div class="fieldwrap"><canvas id="pField" aria-label="BIOBUZZ field map"></canvas></div>
+      <p class="warns" id="aWarn"></p>
       <div class="row wrap">
         <button class="pri" id="aPlay">▶ Run auto</button>
         <label class="f inline">Speed <input type="range" id="aSpeed" min="15" max="80" step="5" value="40"> <span id="aSpeedT">40 in/s</span></label>
@@ -167,7 +167,7 @@
       </div>
       <label class="f">Notes on this auto<textarea class="in" id="aNotes" rows="2" maxlength="500" placeholder="e.g. scores 4 POLLEN, tips HIVE, parks"></textarea></label>
       <button class="ghost bad sm" id="aDel">Delete this auto</button>
-      <p class="fine">Field parts are approximate, measured off the BIOBUZZ manual figures (as in the G-Force simulator). Robot runs at a constant speed, not your real motion profile. Code is only read, never run.</p>
+      <p class="fine">Field parts are approximate, measured off the BIOBUZZ manual figures (as in the G-Force simulator). The robot runs by our simulator’s rules: it speeds up, slows down, turns, shoots and waits as the code says, and bumps into the HIVE frame, FLOWERS and walls. It is a practice robot, not yours, so times are a guide. Code is only read, never run.</p>
     </div>
   </div>
 
@@ -197,20 +197,11 @@
 <!-- ============ OFFICIAL RESULTS (FTCScout) ============ -->
 <section class="view" id="v-official" hidden>
   <div class="card">
-    <h2 class="d">Official results</h2>
-    <p class="mut">Type a team number to see every official BIOBUZZ match they played: score, win or loss, and penalties.</p>
-    <form class="row wrap" id="oForm" autocomplete="off"><input class="in grow" id="oTeam" type="text" inputmode="numeric" maxlength="6" placeholder="Team number, e.g. 25100" aria-label="Team number"><button class="pri" type="submit">Show results</button></form>
-    <div id="oOut" aria-live="polite"></div>
-  </div>
-</section>
-
-<!-- ============ FTC EVENTS ============ -->
-<section class="view" id="v-events" hidden>
-  <div class="card">
-    <h2 class="d">FTC Events</h2>
-    <p class="mut">Pick an event in India, or search any BIOBUZZ event by name, city or code, to see its rankings, matches and scores.</p>
-    <form class="row wrap" id="eForm" autocomplete="off"><input class="in grow" id="eFind" type="search" maxlength="60" placeholder="Event, city or code" aria-label="Find an event"><button class="pri" type="submit">Find event</button></form>
+    <h2 class="d">FTC Scout + Events</h2>
+    <p class="mut">Type a team number, or an event name, city or code. You get the live FTC Events page and the FTCScout numbers together.</p>
+    <form class="row wrap" id="oForm" autocomplete="off"><input class="in grow" id="oTeam" type="search" maxlength="60" placeholder="Team or event, e.g. 25100 or Pune" aria-label="Team number or event"><button class="pri" type="submit">Show</button></form>
     <div class="chips wrap" id="eQuick"></div>
+    <div id="oOut" aria-live="polite"></div>
     <div id="eOut" aria-live="polite"></div>
   </div>
 </section>
@@ -249,6 +240,7 @@
       <div class="chips wrap" id="uAutos"></div>
       <div class="fieldwrap"><canvas id="uField" aria-label="Our auto on the BIOBUZZ field"></canvas></div>
       <div class="row wrap"><button class="pri" id="uPlay">▶ Run our auto</button><button class="ghost" id="uSim">▶ Run in the 3D simulator</button><span class="mut" id="uTime"></span></div>
+      <p class="warns" id="uWarn"></p>
       <p class="mut" id="uNote"></p>
       <div id="uSlot" class="slotbox" hidden>
         <h4>Code for <span id="uSlotName"></span></h4>

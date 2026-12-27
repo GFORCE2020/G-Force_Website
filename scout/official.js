@@ -1,3 +1,4 @@
+import { livePanel } from './live.js';
 // official.js — a team's official BIOBUZZ results from FTCScout: events, qualification matches, playoffs, scores and penalties.
 const SEASON = 2026; // 2026–27, BIOBUZZ
 const SIDE = 'autoLeavePoints autoHivePoints autoParkPoints autoPoints dcHivePoints dcFlowerPoints dcGardenPoints dcParkPoints dcPoints tips swarmRp pollinator1Rp pollinator2Rp minorsCommitted majorsCommitted penaltyPointsCommitted penaltyPointsByOpp totalPoints';
@@ -47,7 +48,7 @@ const ROWS = [
 ];
 
 export function officialView({ form, input, out, esc, fmt }) {
-  let ask = 0;
+  let ask = 0, now = '';
   const who = L => L.map(q => `<button type="button" class="linkbtn" data-o="${esc(q.teamNumber)}">${esc(q.teamNumber)}</button> ${esc((q.team || {}).name || '')}`).join(' · ') || '–';
   const day = d => d ? new Date(d + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   const place = n => n ? n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th') : '';
@@ -63,20 +64,22 @@ export function officialView({ form, input, out, esc, fmt }) {
   }
   function draw(t) {
     const L = t.matches.filter(m => m.us), st = t.stats, tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
-    const head = `<div class="row wrap ohead"><div class="grow"><h3 class="d"><em>${esc(t.number)}</em> ${esc(t.name)}</h3><p class="mut">${esc(t.loc)}</p></div><button type="button" class="ghost sm" data-o="again">Refresh</button><a class="link" href="https://ftcscout.org/teams/${esc(t.number)}" target="_blank" rel="noopener">FTCScout page ↗</a><a class="link" href="https://ftc-events.firstinspires.org/2026/team/${esc(t.number)}" target="_blank" rel="noopener">FTC Events page ↗</a></div>`;
+    const head = `<div class="row wrap ohead"><div class="grow"><h3 class="d"><em>${esc(t.number)}</em> ${esc(t.name)}</h3><p class="mut">${esc(t.loc)}</p></div><button type="button" class="ghost sm" data-o="again">Refresh</button><a class="link" href="https://ftcscout.org/teams/${esc(t.number)}" target="_blank" rel="noopener">FTCScout page ↗</a></div><div data-live></div>`;
+    const live = () => livePanel(out.querySelector('[data-live]'), [['Team', 'team/' + t.number]]);
     if (!t.matches.length) {
-      out.innerHTML = head + `<div class="empty"><div class="hex"></div><p>${esc(t.name)} has no official BIOBUZZ matches on FTCScout yet.${t.events.length ? '<br>Signed up for: ' + t.events.map(e => `${esc(e.name || e.code)} (${esc(day(e.start))})`).join(', ') + '.' : ''}<br>Their matches show up here after they play.</p></div>`; return;
+      out.innerHTML = head + `<div class="empty"><div class="hex"></div><p>${esc(t.name)} has no official BIOBUZZ matches on FTCScout yet.${t.events.length ? '<br>Signed up for: ' + t.events.map(e => `${esc(e.name || e.code)} (${esc(day(e.start))})`).join(', ') + '.' : ''}<br>Their matches show up here after they play. FTC Events above can have them first.</p></div>`; live(); return;
     }
     const mine = L.map(m => m.us.totalPoints);
-    out.innerHTML = head + `<div class="tiles">${tile(record(L), 'Won – lost – tied')}${tile(fmt(avg(mine)), 'Avg alliance score')}${tile(mine.length ? Math.max(...mine) : '–', 'Best alliance score')}${tile(st && st.tot ? fmt(st.tot.value) : '–', st && st.tot ? `OPR · ${place(st.tot.rank)} of ${st.count}` : 'OPR')}</div>
+    out.innerHTML = head + `<h4 class="lsrc">From FTCScout</h4><div class="tiles">${tile(record(L), 'Won – lost – tied')}${tile(fmt(avg(mine)), 'Avg alliance score')}${tile(mine.length ? Math.max(...mine) : '–', 'Best alliance score')}${tile(st && st.tot ? fmt(st.tot.value) : '–', st && st.tot ? `OPR · ${place(st.tot.rank)} of ${st.count}` : 'OPR')}</div>
       ${st && st.tot ? `<p class="fine">OPR is FTCScout's estimate of the points this team adds by itself: ${fmt(st.auto && st.auto.value)} in auto and ${fmt(st.dc && st.dc.value)} in TeleOp.</p>` : ''}
       ${t.events.map(e => { const q = e.matches.filter(m => m.quals), p = e.matches.filter(m => !m.quals), done = l => l.filter(m => m.us);
         return `<section class="oev"><h3>${esc(e.name || e.code)}</h3><p class="mut">${esc(day(e.start))}${e.rank ? ` · ranked ${place(e.rank)}` : ''}${e.awards.length ? ' · ' + e.awards.map(a => esc(String(a.type).replace(/([a-z])([A-Z])/g, '$1 $2') + (a.placement ? ' ' + place(a.placement) : ''))).join(', ') : ''}</p>
         ${[['Qualification', q], ['Playoffs', p]].map(([n, l]) => l.length ? `<h4>${n} · ${l.length} match${l.length > 1 ? 'es' : ''} · ${record(done(l))}</h4>${l.map(row).join('')}` : '').join('') || '<p class="mut">No matches yet.</p>'}</section>`; }).join('')}
       <p class="fine">Official results from FTCScout, BIOBUZZ 2026–27 only. Scores and penalties belong to the whole alliance, not one robot. Tap a match to see how the points were scored.</p>`;
+    live();
   }
   async function show(team, fresh) {
-    team = String(team || '').trim(); input.value = team;
+    team = String(team || '').trim(); input.value = now = team;
     if (!/^\d{1,6}$/.test(team) || !+team) { out.innerHTML = '<p class="note">Type a team number, for example 25100.</p>'; return; }
     const id = ++ask; out.innerHTML = '<p class="mut"><span class="spin"></span> Getting official results from FTCScout…</p>';
     try {
@@ -84,7 +87,6 @@ export function officialView({ form, input, out, esc, fmt }) {
       if (t) draw(t); else out.innerHTML = `<p class="note">FTCScout has no team ${esc(team)}.</p>`;
     } catch (e) { if (id === ask) out.innerHTML = '<p class="note">Could not reach FTCScout. Check the internet and try again. <button type="button" class="linkbtn" data-o="again">Try again</button></p>'; }
   }
-  form.onsubmit = e => { e.preventDefault(); input.blur(); show(input.value, true); };
-  out.onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; if (b.dataset.o === 'again') show(input.value, true); else { show(b.dataset.o); form.scrollIntoView({ block: 'center' }); } };
-  return { show };
+  out.onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; if (b.dataset.o === 'again') show(now, true); else { show(b.dataset.o); form.scrollIntoView({ block: 'center' }); } };
+  return { show, clear: () => { ask++; out.innerHTML = ''; } };
 }

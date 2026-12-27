@@ -320,3 +320,9 @@ body.present #uDev,body.present #uSlot{display:none}
 /* FTC Events tab */
 #eForm{margin:12px 0}#eForm .in{min-width:150px}#eQuick{margin-bottom:16px}#eQuick small{font-size:12px}.evl{text-decoration:none;display:inline-flex;align-items:center}.evs{display:grid;gap:8px}.evb{width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:14px}.evb b,.evb small{display:block}.evb small{color:var(--mut);margin-top:4px}.evb:hover{border-color:var(--lime)}
 .evm .linkbtn{color:inherit;font-size:14px;padding:8px 2px}.evm td{white-space:normal}.evr .linkbtn{color:#ff8a96}.evu .linkbtn{color:#8fbcff}.evr.w .linkbtn,.evu.w .linkbtn{font-weight:700}.evs2{white-space:nowrap!important;text-align:center}.evm th:nth-child(3){text-align:center}
+/* live FTC Events page inside the tab */
+.live{margin:6px 0 22px}.lhead{align-items:center;gap:10px;margin:0 0 10px}.lhead h4,.lsrc{flex:1;margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--lime)}h4.lsrc{margin:0 0 10px}.lhead h4.lsrc{margin:0}.live .chips{margin-bottom:10px}
+.lframe{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}.lframe iframe{display:block;width:100%;height:min(70vh,620px);border:0}
+.warns{margin:0 0 10px}.warns .cmp{display:block}.warns:empty{display:none}
+@media(max-width:620px),(pointer:coarse) and (max-width:900px){.simbtn{display:none}}
+@media(max-width:620px){.lhead h4{flex:1 0 100%}}

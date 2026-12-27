@@ -5,8 +5,8 @@
 import { MATCH, PIT, QUICK, allQs } from '../scout/questions.js';
 import { createSync } from './sync.js';
 import { fieldView, compare, timelineOf } from '../scout/field.js';
-import { official, officialView, label, fouls } from '../scout/official.js';
-import { eventsView } from '../scout/events.js';
+import { official, label, fouls } from '../scout/official.js';
+import { ftcTab } from '../scout/ftc.js';
 
 const LS = 'gforce-scouter:'; // separate from the team's own scouter
 const UA = navigator.userAgent, iPadOS = navigator.maxTouchPoints > 1 && /Macintosh/.test(UA);
@@ -150,7 +150,7 @@ function main(me) {
     const on = $('.tabs button.on'), bar = on && on.parentElement; if (bar) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2; // on a phone the tabs scroll sideways
     if (tab === 'teams') renderTeams();
     if (tab === 'data') renderMine();
-    if (tab === 'events') eventsTab.open();
+    if (tab === 'official') results.open();
     if (tab === 'sync') renderSync();
     if (tab === 'us') renderUs();
     if (tab === 'pit') pitView && pitView.refresh();
@@ -201,7 +201,7 @@ function main(me) {
   // groups: question groups; a: answers object (changed in place); quick: show only the Quick list
   function qForm(box, groups, a, onChange, quick) {
     const qs = allQs(groups);
-    if (quick) box.innerHTML = `<section class="card qs"><h3><i>Q</i>Quick pit interview <small>15 questions · 2–3 minutes</small></h3>${QUICK.map((q, k) => qHtml(q, a, `${k + 1}. ${q.quickT || q.t}`)).join('')}</section>`;
+    if (quick) box.innerHTML = `<section class="card qs"><h3><i>Q</i>Quick pit interview <small>${QUICK.length} questions · about 3 minutes</small></h3>${QUICK.map((q, k) => qHtml(q, a, `${k + 1}. ${q.quickT || q.t}`)).join('')}</section>`;
     else box.innerHTML = groups.map(g => `<section class="card qs" id="sec-${g.id}"><h3><i>${g.icon}</i>${esc(g.title)}<small class="cnt"></small></h3>${g.qs.map(q => qHtml(q, a)).join('')}</section>`).join('');
     const vis = () => {
       $$('.q', box).forEach(el => { const q = qs.find(x => x.id === el.dataset.q); el.hidden = !!(q.show && !q.show(a)); });
@@ -368,10 +368,29 @@ function main(me) {
     pd = { ...blankPit(), quick: pd.quick }; selAuto = 0; savePDraft(); renderPit(); scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  /* Run any auto code in the 3D simulator: it opens BIOBUZZ "Run my code" with this code.
+     The simulator keeps one code box per season on this device, so it asks before replacing it. */
+  function runInSim(code, rrRot, alliance) {
+    code = String(code || '').trim();
+    if (!code) { toast('Paste the auto code first', true); return; }
+    const K = 'gforce-sim:pathcode:biobuzz';
+    let old = ''; try { old = JSON.parse(localStorage.getItem(K) || '""') || ''; } catch { }
+    if (old.trim() && old.trim() !== code && !confirm('This replaces the code in the simulator\'s Run my code box on this device. Go on?')) return;
+    try { localStorage.setItem(K, JSON.stringify(code)); localStorage.setItem('gforce-sim:rrrot:biobuzz', JSON.stringify(rrRot || 0)); }
+    catch { toast('Could not hand the code to the simulator (storage is full or blocked)', true); return; }
+    const url = `../simulator/seasons/biobuzz.html?mode=code&run=1&alliance=${alliance === 'blue' ? 'blue' : 'red'}`;
+    // the simulator opens right here, on top of the scout, and drives the code straight away
+    $('#simFrame').src = url; $('#simNew').href = url; $('#simBox').hidden = false; document.body.classList.add('noscroll');
+  }
+  function closeSim() { $('#simBox').hidden = true; $('#simFrame').src = 'about:blank'; document.body.classList.remove('noscroll'); }
+  $('#simClose').onclick = closeSim;
+  $('#simNew').onclick = () => closeSim();
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#simBox').hidden) closeSim(); });
+
   /* ---------- auto map ---------- */
   pitView = fieldView($('#pField'), { editable: true });
   pitView.onChange = () => { savePDraft(); autoInfo(); };
-  pitView.onTime = (t, d) => { $('#aTime').textContent = t == null ? timeText() : `${t.toFixed(1)} / ${d.toFixed(1)} s`; $('#aPlay').textContent = t == null ? '▶ Run auto' : '■ Stop'; };
+  pitView.onTime = (t, d) => { $('#aTime').textContent = t == null ? timeText() : `${t.toFixed(1)} / ${d.toFixed(1)} s · ${pitView.doing(t)}`; $('#aPlay').textContent = t == null ? '▶ Run auto' : '■ Stop'; };
   const timeText = () => { const d = pitView.duration(); return d ? `about ${d.toFixed(1)} s at ${pitView.speed} in/s` : ''; };
   function cur() { return pd.autos[selAuto]; }
   function renderAutos() {
@@ -392,6 +411,7 @@ function main(me) {
   function autoInfo() {
     const a = cur(); if (!a) return;
     $('#aTime').textContent = timeText();
+    $('#aWarn').innerHTML = pitView.notes().map(n => `<span class="cmp warn">${esc(n)}</span>`).join('');
     if (a.kind === 'draw') $('#aMsg').textContent = (a.pts || []).length ? `${a.pts.length} points` : 'Tap the field to place the start point, then each place the robot drives to.';
     else {
       const p = pitView.parsed();
@@ -419,6 +439,7 @@ function main(me) {
   $('#aWipe').onclick = () => { const a = cur(); if (a.pts && a.pts.length && confirm('Remove all points of this auto?')) { a.pts = []; savePDraft(); pitView.refresh(); autoInfo(); } };
   $('#aRead').onclick = () => { const a = cur(); a.code = $('#aSrc').value; a.rrRot = +$('#aRot').value; savePDraft(); pitView.refresh(); autoInfo(); };
   $('#aRot').onchange = () => $('#aRead').click();
+  $('#aSim').onclick = () => runInSim($('#aSrc').value, +$('#aRot').value, cur().alliance);
   $('#aFile').onchange = async e => {
     const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return;
     const txt = (await Promise.all(fs.map(f => f.text()))).join('\n\n');
@@ -430,8 +451,7 @@ function main(me) {
   renderPit();
 
   /* ================= OFFICIAL RESULTS (FTCScout) ================= */
-  const results = officialView({ form: $('#oForm'), input: $('#oTeam'), out: $('#oOut'), esc, fmt });
-  const eventsTab = eventsView({ form: $('#eForm'), input: $('#eFind'), quick: $('#eQuick'), out: $('#eOut'), esc, fmt, onTeam: n => { go('official'); results.show(n); } });
+  const results = ftcTab({ form: $('#oForm'), input: $('#oTeam'), quick: $('#eQuick'), team: $('#oOut'), event: $('#eOut'), esc, fmt });
 
   /* ================= TEAMS ================= */
   function stats(reg = 'All', strict) {
@@ -550,7 +570,7 @@ function main(me) {
     ['pa1', 'Max AUTO'], ['pa2', 'Avg AUTO'], ['pt1', 'Max TeleOp'], ['pt2', 'Avg TeleOp'], ['pt5', 'Cycles / match'], ['pt4', 'Cycle time'],
     ['ptHeld', 'Elements held'], ['peRate', 'Endgame success'], ['ps7', 'Best match'],
   ];
-  const UFACTS = [['pa3', 'Better AUTO side'], ['pt7', 'Better collecting side'], ['ps1', 'Preferred start'], ['pt9', 'Most reliable strategy'], ['pe1', 'Endgame strategy'], ['ps4', 'Offense / defense'], ['ps2', 'Partner that suits us'], ['ps5', 'Backup plan']];
+  const UFACTS = [['paSide', 'Better AUTO side'], ['ptSide', 'Better side to play'], ['ps1', 'Preferred start'], ['ptNectar', 'Scores NECTAR'], ['ptFlower', 'Scores in a FLOWER'], ['pt9', 'Most reliable strategy'], ['pe1', 'Endgame strategy'], ['ps4', 'Offense / defense'], ['ps2', 'Partner that suits us'], ['ps5', 'Backup plan']];
 
   function renderUs() {
     if ($('#v-us').hidden) return;
@@ -579,6 +599,7 @@ function main(me) {
     $('#uNote').textContent = it.auto ? (it.auto.notes || '') : it.slot ? `No ${it.slot.name} auto yet.${mine ? ' Paste its code below.' : ''}` : '';
     $('#uSlot').hidden = !it.slot || !mine;
     if (it.slot && mine && document.activeElement !== $('#uSrc')) { $('#uSlotName').textContent = it.slot.name; $('#uSrc').value = cdraft[ckey()] ?? (it.auto ? it.auto.code || '' : ''); $('#uRot').value = String((it.auto && it.auto.rrRot) || 0); $('#uSlotDel').hidden = !it.auto; $('#uMsg').textContent = ''; }
+    $('#uWarn').innerHTML = usView.notes().map(n => `<span class="cmp warn">${esc(n)}</span>`).join('');
     $('#uTime').textContent = usView.duration() ? `about ${usView.duration().toFixed(1)} s` : '';
     renderCompat();
   }
@@ -606,10 +627,16 @@ function main(me) {
     $('#uSrc').blur(); renderUs();
   }
   $('#uSlotSave').onclick = () => saveSlot(false);
+  $('#uSim').onclick = () => {
+    const it = uItems[uSel] || {}, typed = !$('#uSlot').hidden && $('#uSrc').value.trim();
+    const code = typed || (it.auto && it.auto.kind === 'code' ? it.auto.code : '');
+    if (!code) { toast(it.auto ? 'This auto was drawn, not pasted as code' : 'Paste the auto code first', true); return; }
+    runInSim(code, typed ? +$('#uRot').value : it.auto.rrRot || 0, (it.slot && it.slot.al) || (it.auto && it.auto.alliance) || 'red');
+  };
   $('#uSlotDel').onclick = () => saveSlot(true);
   $('#uFile').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; $('#uSrc').value = (await Promise.all(fs.map(f => f.text()))).join('\n\n'); $('#uSrc').oninput(); };
 
-  usView.onTime = (t, d) => { $('#uPlay').textContent = t == null ? '▶ Run our auto' : '■ Stop'; $('#uTime').textContent = t == null ? (d ? '' : `about ${usView.duration().toFixed(1)} s`) : `${t.toFixed(1)} / ${d.toFixed(1)} s`; };
+  usView.onTime = (t, d) => { $('#uPlay').textContent = t == null ? '▶ Run our auto' : '■ Stop'; $('#uTime').textContent = t == null ? (d ? '' : `about ${usView.duration().toFixed(1)} s`) : `${t.toFixed(1)} / ${d.toFixed(1)} s · ${usView.doing(t)}`; };
   $('#uPlay').onclick = () => usView.playing() ? usView.stop() : (usView.play() || toast('No auto to run yet', true));
   $('#uEdit').onclick = () => { go('pit'); if (!loadPitFor(usT)) { pd = { ...blankPit(), team: usT, quick: false }; savePDraft(); renderPit(); lookup(usT).then(v => { if (v && pd.team === usT) { pd.teamName = v.name; pd.loc = v.loc; savePDraft(); renderPit(); } }); } };
   $('#uPresent').onclick = () => {
@@ -666,13 +693,13 @@ function main(me) {
       if (flip) msgs.push(['info', `Their auto was drawn for ${theirs.alliance}; it is shown turned around for ${ours.alliance}, the same alliance as ours.`]);
     }
     const ua = (pitOf(usT) || { a: {} }).a, ta = tp ? tp.a : {};
-    if (ua.pa3 && ua.pa3 === ta.pa3 && ua.pa3 !== 'Both') msgs.push(['warn', `Both teams prefer the ${ua.pa3} side in AUTO.`]);
-    else if (ua.pa3 && ta.pa3 && ua.pa3 !== ta.pa3) msgs.push(['good', `AUTO sides fit: we prefer ${ua.pa3}, they prefer ${ta.pa3}.`]);
-    out.innerHTML = msgs.map(([k, m]) => `<p class="cmp ${k}">${esc(m)}</p>`).join('') + '<p class="fine">Both robots are run at the same constant speed from the start of AUTO, as 18 in squares. Real robots speed up, slow down and wait, so use this as a first check and then talk it through.</p>';
+    if (ua.paSide && ua.paSide === ta.paSide && ua.paSide !== 'Both') msgs.push(['warn', `Both teams prefer the ${ua.paSide.toLowerCase()} in AUTO.`]);
+    else if (ua.paSide && ta.paSide && ua.paSide !== ta.paSide && ua.paSide !== 'Both' && ta.paSide !== 'Both') msgs.push(['good', `AUTO sides fit: we prefer the ${ua.paSide.toLowerCase()}, they prefer the ${ta.paSide.toLowerCase()}.`]);
+    out.innerHTML = msgs.map(([k, m]) => `<p class="cmp ${k}">${esc(m)}</p>`).join('') + '<p class="fine">Both robots start together and run by our simulator’s rules, at the same top speed and as 18 in squares. Your real robot moves differently, so use this as a first check and then talk it through.</p>';
   }
   function compareTable(team) {
     const us = pitOf(usT), them = pitOf(team), su = statOf(usT), sth = statOf(team);
-    const rows = [...UROWS, ...UFACTS.slice(0, 3), ['ps4', 'Offense / defense']].map(([k, l]) => [l, unitOf(PQ[k], us && us.a[k]), unitOf(PQ[k], them && them.a[k])]);
+    const rows = [...UROWS, ...UFACTS.slice(0, 5), ['ps4', 'Offense / defense']].map(([k, l]) => [l, unitOf(PQ[k], us && us.a[k]), unitOf(PQ[k], them && them.a[k])]);
     rows.push(['Scouted avg contribution', su ? fmt(su.total) : '–', sth ? fmt(sth.total) : '–']);
     rows.push(['Scouted matches', su ? su.n : 0, sth ? sth.n : 0]);
     return `<table class="cmpt"><thead><tr><th></th><th>${usT} · us</th><th>${esc(team)}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>`;
@@ -803,6 +830,6 @@ function main(me) {
     renderSync(); renderTeams(); renderMine(); renderUs(); toast('This device\'s copy was cleared');
   };
   const t0 = sessionStorage.getItem(LS + 'tab') || 'match';
-  go(['match', 'pit', 'teams', 'data', 'official', 'events', 'us', 'sync'].includes(t0) ? t0 : 'match');
+  go(['match', 'pit', 'teams', 'data', 'official', 'us', 'sync'].includes(t0) ? t0 : 'match');
   if (okRoom(HASH) && HASH !== room && confirm(`Join scouting room ${HASH}?`)) { join(HASH); go('sync'); }
 }
