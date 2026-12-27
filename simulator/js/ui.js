@@ -1,6 +1,7 @@
 // ui.js — shared UI pieces: modal dialogs, toasts, the settings screen (with key and
 // gamepad remapping) and the live gamepad test screen. Used by the menu and season pages.
 import { loadSettings, saveSettings, DEFAULT_KEYS, DEFAULT_PAD, KEY_LABELS, PAD_BUTTON_LABELS } from './storage.js';
+import { keyboardPicture, bindKeyboardPicture } from './settings-screen.js';
 import { keyName } from './keyboard.js';
 import { nice } from './text.js';
 import { buttonName, padKind } from './gamepad.js';
@@ -77,7 +78,8 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
         <p class="hint">Settings are saved in this browser only (LocalStorage).</p>
       </section>
       <section data-pane="keys"${ctl ? '' : ' hidden'}>
-        <p class="hint">Click a key box, then press the new key. Esc cancels. Each action can have two keys.</p>
+        ${keyboardPicture(s.keys)}
+        <p class="hint">Click a black key, or a box below, then press the new key. Esc cancels. Each action can have two keys.</p>
         <table class="map">${Object.keys(DEFAULT_KEYS).map(a => `<tr><th>${KEY_LABELS[a]}</th>${[0, 1].map(i => `<td><button type="button" class="keycap" data-key="${a}" data-i="${i}">${keyName(s.keys[a][i])}</button></td>`).join('')}</tr>`).join('')}</table>
         <button type="button" data-act="reset-keys" class="ghost">Reset keyboard to defaults</button>
       </section>
@@ -224,6 +226,7 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
       setTimeout(upd, 800);
     };
     upd();
+    if (ctl) bindKeyboardPicture(body, () => s.keys);
     bindPadPicture(body, () => s, save, gamepads);
   };
   render();
@@ -295,33 +298,55 @@ function padSvg(kind, buttons) {
 }
 const BUTTON_NAMES_FOR = kind => Array.from({ length: 17 }, (_, i) => buttonName(kind, i).replace(/ \(\d+\)$/, ''));
 
-// Draw the picture when a controller is connected; click a button on it to choose its action.
-function bindPadPicture(body, getS, save, gamepads) {
+// The 3D controller (pad.html) with the player's own buttons on it. A PlayStation controller, or a browser
+// without 3D, gets the drawing. Click a button on either one to choose its action.
+const PAD_TAGS = { left: [10], right: [11], dpad: [12, 13, 14, 15], A: [0], B: [1], X: [2], Y: [3], LB: [4], RB: [5], LT: [6], RT: [7], View: [8], Start: [9] };
+let has3d = null;
+const can3d = () => { if (has3d === null) { try { has3d = innerWidth >= 900 && !!document.createElement('canvas').getContext('webgl2'); } catch { has3d = false; } } return has3d; };
+function padWords({ axes, buttons }) {
+  const on = i => Object.keys(buttons).filter(a => buttons[a] === i).map(a => PAD_SHORT[a] || a).join(' + ') || 'Nothing', w = {};
+  for (const n in PAD_TAGS) w[n] = on(PAD_TAGS[n][0]);
+  w.dpad = PAD_TAGS.dpad.every(i => on(i) === 'Nothing') ? 'Nothing' : 'Four actions';
+  const stick = x => [axes.moveX === x || axes.moveY === x + 1 ? 'Drive' : '', axes.rot === x ? 'Turn' : ''].filter(Boolean).join(' and ') || 'Nothing';
+  w.left = stick(0); w.right = stick(2); return w;
+}
+export function bindPadPicture(body, getS, save, gamepads) {
   const box = body.querySelector('.pad-pic');
   if (!box) return;
-  let shownFor = null, picked = null, raf = 0;
+  let shownFor = null, picked = null, raf = 0, frame = null;
+  const tell = () => { if (frame && frame.contentWindow) frame.contentWindow.postMessage({ run: true, map: padWords(getS().pad) }, location.origin); };
+  const heard = e => { if (!frame || e.source !== frame.contentWindow || !e.data) return; if (e.data.gfPadReady) tell(); if (Object.hasOwn(PAD_TAGS, e.data.gfPadPick)) { pick(PAD_TAGS[e.data.gfPadPick]); box.querySelector('[data-pp-act]')?.focus(); } };
+  window.addEventListener('message', heard);
   const kindNow = () => { const p = gamepads && gamepads.active(); return p ? padKind(p.id) : null; };
   const draw = () => {
     const kind = kindNow();
     shownFor = kind;
-    if (!kind) { box.innerHTML = '<p class="small">Connect a controller and press any button: a picture of it appears here, and you can click any button on the picture to change what it does.</p>'; return; }
+    if (can3d() && !/Dual/.test(kind || '')) {
+      if (frame && box.contains(frame)) tell();
+      else {
+        box.innerHTML = '<p class="small"><b>Click a label</b> to choose what that button does. Drag the controller to turn it round. Yours moves this one too.</p><div class="pad3d"><iframe title="A 3D game controller with what each button does" tabindex="-1" allow="gamepad"></iframe></div><div class="pp-pick" hidden></div>';
+        frame = box.querySelector('iframe'); frame.src = new URL('../pad.html', import.meta.url).href;
+      }
+      if (picked != null) pick(picked);
+      return;
+    }
+    frame = null;
     const s = getS();
-    box.innerHTML = `<p class="small"><b>Click a button on the picture</b> to choose what it does. Buttons light up when you press them.</p>${padSvg(kind, s.pad.buttons)}<div class="pp-pick" hidden></div>`;
-    box.querySelectorAll('.pp-btn').forEach(g => g.addEventListener('click', () => pick(+g.dataset.btn)));
+    box.innerHTML = `<p class="small"><b>Click a button on the picture</b> to choose what it does. Buttons light up when you press them.</p>${padSvg(kind || 'Xbox', s.pad.buttons)}<div class="pp-pick" hidden></div>`;
+    box.querySelectorAll('.pp-btn').forEach(g => g.addEventListener('click', () => pick([+g.dataset.btn])));
     if (picked != null) pick(picked);
   };
-  const pick = i => {
-    picked = i;
+  const pick = list => {
+    picked = list;
     const s = getS(), kind = kindNow() || 'Xbox';
-    const cur = Object.keys(s.pad.buttons).filter(a => s.pad.buttons[a] === i);
-    box.querySelectorAll('.pp-shape').forEach(g => g.classList.toggle('sel', +g.dataset.btn === i));
+    box.querySelectorAll('.pp-shape').forEach(g => g.classList.toggle('sel', list.includes(+g.dataset.btn)));
     const el2 = box.querySelector('.pp-pick'); if (!el2) return;
     el2.hidden = false;
-    el2.innerHTML = `<label><b>${esc(buttonName(kind, i))}</b> does
-      <select data-pp-act>${['', ...Object.keys(DEFAULT_PAD.buttons)].map(a => `<option value="${a}" ${(a ? cur[0] === a : !cur.length) ? 'selected' : ''}>${a ? esc(PAD_SHORT[a] || a) + (s.pad.buttons[a] >= 0 && s.pad.buttons[a] !== i ? ` (now on ${esc(buttonName(kind, s.pad.buttons[a]).replace(/ \(\d+\)$/, ''))})` : '') : '— nothing —'}</option>`).join('')}</select></label>
+    el2.innerHTML = `${list.map(i => { const cur = Object.keys(s.pad.buttons).filter(a => s.pad.buttons[a] === i); return `<label><b>${esc(buttonName(kind, i))}</b> does
+      <select data-pp-act="${i}">${['', ...Object.keys(DEFAULT_PAD.buttons)].map(a => `<option value="${a}" ${(a ? cur[0] === a : !cur.length) ? 'selected' : ''}>${a ? esc(PAD_SHORT[a] || a) + (s.pad.buttons[a] >= 0 && s.pad.buttons[a] !== i ? ` (now on ${esc(buttonName(kind, s.pad.buttons[a]).replace(/ \(\d+\)$/, ''))})` : '') : '— nothing —'}</option>`).join('')}</select></label>`; }).join('')}
       <p class="small">Picking an action moves it here from any other button. Menus always use the D-pad, A and B.</p>`;
-    el2.querySelector('[data-pp-act]').onchange = e => {
-      const a = e.target.value, st = getS();
+    el2.querySelectorAll('[data-pp-act]').forEach(sel => sel.onchange = e => {
+      const i = +sel.dataset.ppAct, a = e.target.value, st = getS();
       for (const k of Object.keys(st.pad.buttons)) if (st.pad.buttons[k] === i) st.pad.buttons[k] = -1;
       if (a) st.pad.buttons[a] = i;
       save();
@@ -329,13 +354,14 @@ function bindPadPicture(body, getS, save, gamepads) {
       body.querySelectorAll('[data-pad]').forEach(b => { b.textContent = buttonName(kind, st.pad.buttons[b.dataset.pad]); });
       draw();
       toast(a ? `${buttonName(kind, i).replace(/ \(\d+\)$/, '')} now: ${PAD_SHORT[a] || a}` : `${buttonName(kind, i).replace(/ \(\d+\)$/, '')} now does nothing`, 'ok', 1500);
-    };
+      box.querySelector(`[data-pp-act="${i}"]`)?.focus();
+    });
   };
   let attached = false;
   const live = () => {
     // runs from before the dialog is on the page until it is closed
     if (document.body.contains(box)) attached = true;
-    else if (attached) { cancelAnimationFrame(raf); return; }
+    else if (attached) { cancelAnimationFrame(raf); window.removeEventListener('message', heard); return; }
     if (kindNow() !== shownFor) draw();
     const p = gamepads && gamepads.active();
     if (p && !box.closest('[hidden]')) {

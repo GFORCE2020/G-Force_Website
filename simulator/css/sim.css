@@ -725,3 +725,14 @@ html:has(body.in-intro), body.in-intro { overflow: hidden !important; }
 .panel > button.big ~ p { position: relative; z-index: 3; margin: 22px 0 0; }
 .panel > button.big:disabled { opacity: 1; background: #33332f; border-color: #33332f; color: #8a8a82; }
 @media (prefers-reduced-motion: reduce) { .panel .seg button, .panel label.chk input, .panel label.chk input::after { transition: none; } }
+
+/* the 3D controller in Settings */
+.pad3d { position: relative; height: clamp(380px, 44vw, 520px); border-radius: 22px; overflow: hidden; background: #d4ff1a; padding: 18px; box-sizing: border-box; margin: 10px 0 14px; } .pad3d iframe { width: 100%; height: 100%; border: 0; display: block; color-scheme: light; }
+.pp-pick:has(label + label) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; } .pp-pick:has(label + label) label { margin: 0; } .pp-pick:has(label + label) p { grid-column: 1 / -1; } .pp-pick[hidden] { display: none; } .controls-edit .kb { max-width: none; } .controls-edit .kb span { height: 42px; }
+/* the lime keyboard, the same look as on the homepage */
+.kb { box-sizing: border-box; background: #d4ff1a; border-radius: 22px; padding: clamp(12px, 2vw, 26px); gap: 8px; } .kb > div { gap: 8px; }
+.kb span, .controls-edit .kb span { height: 58px; border-radius: 13px; background: none; border: 2px solid #0b0b0b2e; color: #0b0b0b73; box-sizing: border-box; } .controls-edit .kb span { height: 50px; }
+:is(.kb, .controls-edit .kb) :is(.on, .use) { background: #0b0b0b; border-color: #0b0b0b; color: #fff; box-shadow: 0 4px 0 #7f9d00; } .kb .on small, .kb .use small { color: #d4ff1a; }
+.modal:has(> .controls-edit), .modal:has(.controls-edit) { width: min(1120px, 95vw); max-width: none; }
+.controls-edit .pad3d { height: clamp(340px, calc(92vh - 270px), 560px); }
+.kb [data-code] { cursor: pointer; transition: transform .15s; } .kb [data-code]:hover { transform: translateY(-3px); } .kb .ask, .kb .ask small { color: #0b0b0b !important; } .kb .ask { background: #fff !important; }

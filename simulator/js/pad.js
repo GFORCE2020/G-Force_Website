@@ -1,109 +1,97 @@
-// pad.js — our own 3D game controller on the homepage (pad.html, in an iframe). Modelled in code for this site.
-// The homepage says which control to show: postMessage({ gfPad: 0..7 or -1, run: true }). A real controller moves it too.
+// pad.js — a 3D game controller on the homepage (pad.html, in an iframe), with a line from every button to what it does.
+// The model is assets/pads/gforce.bin, our own design, made from formulas: one block of triangles per part, so each can press and light up.
+// The homepage says when to run: postMessage({ run: true }). A real controller moves this one too.
+// Settings sends { map: { A: 'Interact', ... } } with the player's own buttons, and gets { gfPadPick: 'A' } when a label is pressed.
 import * as THREE from 'three';
+import { DEFAULT_PAD } from './storage.js';
 
-const LIME = 0xd4ff1a, PI = Math.PI, V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
-const renderer = new THREE.WebGLRenderer({ antialias: true }); document.body.append(renderer.domElement); const dom = renderer.domElement;
-renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.2; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const LIME = 0xd4ff1a, HOT = new THREE.Color(0xff6a13),  PI = Math.PI, V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
+const renderer = new THREE.WebGLRenderer({ antialias: true }); document.body.prepend(renderer.domElement); const dom = renderer.domElement;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.15; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 200); scene.background = new THREE.Color(LIME);
 { // soft studio light for the plastic
   const room = new THREE.Scene(); room.add(new THREE.Mesh(new THREE.SphereGeometry(50, 16, 10), new THREE.MeshBasicMaterial({ color: 0x4c5046, side: THREE.BackSide })));
   for (const [x, y, z, w, h, c] of [[-24, 30, 18, 26, 16, 5], [26, 22, 22, 18, 22, 3], [0, -30, 10, 40, 10, 1.2]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c, c, c) })); p.position.set(x, y, z); p.lookAt(0, 0, 0); room.add(p); }
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(room, 0.04).texture; pm.dispose();
 }
-const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(-7, 13, 18); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03; Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 50 }); scene.add(sun); scene.add(new THREE.HemisphereLight(0xffffff, 0xd9e6a0, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(-7, 13, 18); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03; Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 50 }); scene.add(sun, new THREE.HemisphereLight(0xffffff, 0xd9e6a0, 0.7));
 
+/* ---------- the model ---------- */
 const pad = new THREE.Group(); scene.add(pad);
-const plastic = (color, roughness = 0.42) => new THREE.MeshStandardMaterial({ color, roughness });
-const shell = plastic(0xe9e9e0, 0.42), dark = plastic(0x161715, 0.45), mid = plastic(0x2b2d28, 0.4), rubber = plastic(0x1c1d1b, 0.8), limeM = plastic(LIME, 0.4);
-const mesh = (g, m, x = 0, y = 0, z = 0, to = pad) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; to.add(o); return o; };
+const buf = await fetch(new URL('../assets/pads/gforce.bin', import.meta.url)).then(r => { if (!r.ok) throw new Error('controller model ' + r.status); return r.arrayBuffer(); });
+const hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), geo = {};
+for (const b of head) {
+  const at = 4 + hl + b.at, q = new Uint16Array(buf, at, b.v * 4), m = new Int8Array(buf, at + b.v * 8, b.v * 4), I = new (b.big ? Uint32Array : Uint16Array)(buf, at + b.v * 12, b.i), P = new Float32Array(b.v * 3), N = new Float32Array(b.v * 3);
+  for (let i = 0; i < b.v; i++) for (let k = 0; k < 3; k++) { P[i * 3 + k] = b.lo[k] + q[i * 4 + k] / 65535 * (b.hi[k] - b.lo[k]); N[i * 3 + k] = m[i * 4 + k] / 127; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); geo[b.n] = { g, lo: b.lo, hi: b.hi, mid: V(...b.lo.map((v, k) => (v + b.hi[k]) / 2)) };
+}
+const COLOR = { shell: [0xf1f1ea, 0.34], grips: [0x1b1c1a, 0.8], back: [0x191a17, 0.55], bridge: [0x121311, 0.18], left: [0x222320, 0.7], right: [0x222320, 0.7], wellL: [0x121311, 0.22], wellR: [0x121311, 0.22], dish: [0x121311, 0.22], dpad: [0x2a2c27, 0.4], guide: [0x20221e, 0.4], View: [0x2b2d28, 0.4], Start: [0x2b2d28, 0.4] };
+const parts = {}; // name: { g: group that moves, m: material, axis: which way it faces, home }
+for (const n in geo) {
+  const { g, mid, lo, hi } = geo[n], [c, r] = COLOR[n] || [0x161715, 0.36], m = new THREE.MeshStandardMaterial({ color: c, roughness: r, emissive: HOT, emissiveIntensity: 0, side: n === 'shell' || n === 'back' ? THREE.DoubleSide : THREE.FrontSide }), o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true;
+  // sticks turn about their base, triggers about their top edge, everything else sits on its middle
+  const home = n === 'left' || n === 'right' ? V(mid.x, mid.y + (n === 'left' ? 0.2 : 0.2), lo[2]) : n === 'LT' || n === 'RT' ? V(mid.x, hi[1] - 0.5, hi[2] - 0.2) : mid.clone(), G = new THREE.Group(); G.position.copy(home); o.position.copy(home).negate(); G.add(o); pad.add(G);
+  const axis = V(0, 0, 0), a = g.attributes.normal; for (let i = 0; i < a.count; i++) if (a.getZ(i) > 0.55) axis.add(V(a.getX(i), a.getY(i), a.getZ(i))); axis.lengthSq() ? axis.normalize() : axis.set(0, 0, 1);
+  let far = 0; const p = g.attributes.position, d = V(0, 0); for (let i = 0; i < p.count; i++) far = Math.max(far, d.set(p.getX(i), p.getY(i), p.getZ(i)).sub(mid).dot(axis)); parts[n] = { g: G, m, cold: new THREE.Color(c), axis, home, mid, far };
+}
+const flat = (n, tex, size, up = 0.02) => { const q = parts[n], o = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false })); o.quaternion.setFromUnitVectors(V(0, 0, 1), q.axis); o.position.copy(q.mid).sub(q.home).addScaledVector(q.axis, q.far + up); q.g.add(o); return o; };
+await document.fonts.load('400 40px Anton').catch(() => { });
+const ink = (text, color) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = color; g.font = '400 180px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 138); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+for (const n of ['A', 'B', 'X', 'Y']) parts[n].letter = flat(n, ink(n, '#ffffff'), 0.72);
+new THREE.TextureLoader().load(new URL('../assets/gforce-logo.png', import.meta.url).href, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const o = flat('guide', t, 1.16, 0.06), q = parts.guide; o.geometry = new THREE.CircleGeometry(0.58, 48);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.64, 0.5, 48), new THREE.MeshStandardMaterial({ color: 0x161715, roughness: 0.4 })); cap.quaternion.setFromUnitVectors(V(0, 1, 0), q.axis); cap.position.copy(q.mid).sub(q.home).addScaledVector(q.axis, q.far + 0.04 - 0.25); q.g.add(cap); });
 
-/* the shell: an outline puffed up from a curved spine, so it is round everywhere like a real one */
-const half = [[0, 3.05], [2.2, 3.1], [4.2, 3.5], [6.1, 3.15], [7.35, 1.7], [8.15, -0.7], [8.75, -3.3], [8.55, -5.1], [7.35, -5.8], [6.05, -5.0], [4.95, -3.35], [3.6, -2.45], [1.8, -2.25], [0, -2.25]];
-const edge = new THREE.CatmullRomCurve3([...half, ...half.slice(1, -1).reverse().map(([x, y]) => [-x, y])].map(p => V(...p)), true, 'centripetal').getSpacedPoints(260).slice(0, 260);
-const spine = new THREE.CatmullRomCurve3([[-7.35, -4.3], [-6.7, -1.9], [-5.0, 0.35], [-2.4, 0.5], [0, 0.45], [2.4, 0.5], [5.0, 0.35], [6.7, -1.9], [7.35, -4.3]].map(p => V(...p))).getSpacedPoints(500);
-function puff(top, scale = 1) {
-  const RINGS = 26, pos = [], idx = [], n = edge.length;
-  let at = edge.map(p => { let b = 0; spine.forEach((q, i) => { if (q.distanceToSquared(p) < spine[b].distanceToSquared(p)) b = i; }); return b; });
-  for (let k = 0; k < 60; k++) at = at.map((v, i) => (at[(i + n - 1) % n] + v * 2 + at[(i + 1) % n]) / 4); // no jumps along the spine, so no gaps
-  const mid = at.map(v => spine[Math.round(v)]);
-  for (let r = 0; r <= RINGS; r++) { const s = Math.sin(r / RINGS * PI / 2); edge.forEach((p, i) => { const q = mid[i], x = q.x + (p.x - q.x) * s, y = q.y + (p.y - q.y) * s, grip = Math.max(0, -y - 0.6), h = top ? 1.25 : -(1.05 + grip * 0.16); pos.push(x * scale, y * scale, h * Math.pow(1 - Math.pow(s, 3.2), 1 / 2.1) - grip * grip * 0.035); }); }
-  for (let r = 0; r < RINGS; r++) for (let i = 0; i < n; i++) { const a = r * n + i, b = r * n + (i + 1) % n, c = a + n, d = b + n; top ? idx.push(a, c, b, b, c, d) : idx.push(a, b, c, b, d, c); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
-}
-shell.side = THREE.DoubleSide; const face = mesh(puff(true), shell); face.castShadow = false; mesh(puff(false), dark).material.side = THREE.DoubleSide;
-mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge.filter((_, i) => i % 4 === 0).map(p => V(p.x, p.y, -Math.pow(Math.max(0, -p.y - 0.6), 2) * 0.035)), true), 260, 0.07, 6, true), limeM); // the lime seam
-mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spine.filter((_, i) => i % 10 === 0).map(p => V(p.x, p.y, 0.94 - Math.pow(Math.max(0, -p.y - 0.6), 2) * 0.035))), 160, 0.3, 14), shell).castShadow = false; // closes the hairline along the middle
-const ray = new THREE.Raycaster(); pad.updateMatrixWorld(true);
-const top = (x, y) => { ray.set(V(x, y, 20), V(0, 0, -1)); const h = ray.intersectObject(face)[0]; return h ? h.point.z : 0; };
+/* ---------- what each one does: the simulator's own default buttons ---------- */
+const DOES = { interact: 'Interact', back: 'Back', mechanism: 'Use mechanism', camera: 'Change camera', prevMech: 'Previous mechanism', boost: 'Boost', reverse: 'Reverse or brake', accel: 'Accelerate', estop: 'Emergency stop', pause: 'Pause menu' };
+const NUM = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, View: 8, Start: 9 }, act = n => DOES[Object.keys(DEFAULT_PAD.buttons).find(k => DEFAULT_PAD.buttons[k] === NUM[n])] || '';
+// name, button, side of the picture, height (0 top to 1 bottom), tilt that shows it best, and where the line ends
+let mapped = false;
+const LABELS = [
+  ['left', 'Left stick', 'Drive', 'L', 0.5, [0.2, 0.22]], ['right', 'Right stick', 'Turn', 'R', 0.94, [0.2, -0.2]], ['RT', 'RT', act('RT'), 'R', 0.05, [0.95, -0.15]], ['LT', 'LT', act('LT'), 'L', 0.05, [0.95, 0.15]],
+  ['A', 'A', act('A'), 'R', 0.79, [0.2, -0.24]], ['B', 'B', act('B'), 'R', 0.64, [0.2, -0.24]], ['X', 'X', act('X'), 'R', 0.49, [0.2, -0.24]], ['Y', 'Y', act('Y'), 'R', 0.345, [0.2, -0.24]],
+  ['LB', 'LB', act('LB'), 'L', 0.24, [0.7, 0.2]], ['RB', 'RB', act('RB'), 'R', 0.2, [0.7, -0.2]], ['dpad', 'D-pad', 'Mechanism controls', 'L', 0.8, [0.2, 0.2]], ['View', 'View', act('View'), 'TL', 0, [0.24, 0.05]], ['Start', 'Menu', act('Start'), 'TR', 0, [0.24, -0.05]]];
+const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), box = document.createElement('div'); svg.setAttribute('aria-hidden', 'true'); box.className = 'tags'; document.body.append(svg, box);
+const tags = LABELS.map(([n, key, does, side, y, tilt], i) => {
+  const b = document.createElement('button'), line = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle'); b.type = 'button'; b.className = 'tag ' + side; if (side.length === 1) b.style.top = `calc(${(y * 100).toFixed(1)}% - ${(y * 46).toFixed(0)}px)`; b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = key; b.lastChild.textContent = does; box.append(b); svg.append(line, dot); dot.setAttribute('r', 5);
+  b.onpointerenter = b.onfocus = () => { if (!mapped) pick(i, 7); }; b.onclick = () => { pick(i, mapped ? 1e9 : 7); if (mapped) parent.postMessage({ gfPadPick: n }, location.origin); }; const q = parts[n], end = n === 'LT' || n === 'RT' ? V(q.mid.x, geo[n].hi[1] - 0.35, geo[n].lo[2] * 0.62) : n === 'LB' || n === 'RB' ? V(q.mid.x * 1.06, q.mid.y + 0.45, q.mid.z + 0.45) : q.mid.clone().addScaledVector(q.axis, q.far);
+  if (q.letter) end.add(V(0.42, -0.02, -0.12)); // beside the letter, not on it
+  return { n, b, line, dot, side, tilt, end: end.sub(q.home), q };
+});
 
-function label(text, w, h, ink = '#d4ff1a', px = 150) {
-  const c = document.createElement('canvas'); c.width = 256 * Math.max(1, w / h); c.height = 256; const g = c.getContext('2d'); g.fillStyle = ink; g.font = `400 ${px}px Anton, Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, c.width / 2, 138);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-}
-const controls = {}; // name: { move(k), glow: [materials] }
-const own = (m, light = LIME) => { const c = m.clone(); c.emissive = new THREE.Color(light); c.emissiveIntensity = 0; return c; };
-const dome = (r, h, m, x, y, z, to) => { const pts = [[0, h], [r * 0.6, h * 0.98], [r * 0.88, h * 0.86], [r, h * 0.62], [r, -0.3]].map(p => new THREE.Vector2(...p)); const o = mesh(new THREE.LatheGeometry(pts, 40), m, x, y, z, to); o.rotation.x = PI / 2; return o; };
-
-/* sticks */
-for (const [name, x, y] of [['left', -4.75, 1.25], ['right', 2.55, -0.95]]) {
-  const z = Math.max(...[0, 1, 2, 3, 4, 5, 6, 7].map(i => top(x + Math.cos(i * PI / 4) * 1.1, y + Math.sin(i * PI / 4) * 1.1))); mesh(new THREE.TorusGeometry(1.12, 0.13, 14, 48), mid, x, y, z + 0.02); mesh(new THREE.CylinderGeometry(1.16, 1.2, 0.6, 44), dark, x, y, z - 0.28).rotation.x = PI / 2;
-  const g = new THREE.Group(); g.position.set(x, y, z - 0.25); pad.add(g); const cap = own(rubber), ring = own(mid);
-  mesh(new THREE.SphereGeometry(0.72, 30, 14, 0, PI * 2, 0, PI / 2), dark, 0, 0, 0.05, g).rotation.x = PI / 2; mesh(new THREE.CylinderGeometry(0.34, 0.42, 1.0, 24), dark, 0, 0, 0.75, g).rotation.x = PI / 2;
-  mesh(new THREE.LatheGeometry([[0, 0.1], [0.55, 0.12], [0.68, 0.24], [0.8, 0.22], [0.84, 0.08], [0.78, -0.08], [0.3, -0.14]].map(p => new THREE.Vector2(...p)), 44), cap, 0, 0, 1.3, g).rotation.x = PI / 2;
-  mesh(new THREE.TorusGeometry(0.72, 0.035, 8, 48), ring, 0, 0, 1.55, g);
-  controls[name] = { glow: [cap, ring], move: (k, t) => { g.rotation.x = -Math.sin(t * 3) * 0.32 * k; g.rotation.y = Math.cos(t * 3) * 0.32 * k; }, stick: (a, b) => { g.rotation.y = a * 0.34; g.rotation.x = b * 0.34; } };
-}
-/* A B X Y */
-for (const [n, x, y] of [['A', 0, -1], ['B', 1, 0], ['X', -1, 0], ['Y', 0, 1]]) {
-  const X = 4.75 + x * 0.86, Y = 1.25 + y * 0.86, z = top(X, Y), m = own(dark), g = new THREE.Group(); g.position.set(X, Y, z); pad.add(g);
-  mesh(new THREE.TorusGeometry(0.44, 0.05, 10, 36), mid, X, Y, z + 0.01); dome(0.4, 0.34, m, 0, 0, 0, g); const t = label(n, 0.56, 0.56, '#d4ff1a', 180); t.position.z = 0.36; g.add(t);
-  controls[n] = { glow: [m], letter: t, move: k => { g.position.z = z - 0.17 * k; } };
-}
-/* D-pad */
-{ const x = -2.55, y = -0.95, z = top(x, y), g = new THREE.Group(); g.position.set(x, y, z); pad.add(g); mesh(new THREE.CylinderGeometry(1.0, 1.06, 0.16, 44), mid, x, y, z + 0.02).rotation.x = PI / 2;
-  const s = new THREE.Shape(), a = 0.29, b = 0.84; [[-a, b], [a, b], [a, a], [b, a], [b, -a], [a, -a], [a, -b], [-a, -b], [-a, -a], [-b, -a], [-b, a], [-a, a]].forEach(([u, v], i) => i ? s.lineTo(u, v) : s.moveTo(u, v));
-  mesh(new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelSize: 0.05, bevelThickness: 0.06, bevelSegments: 4 }), dark, 0, 0, 0.1, g); }
-/* middle: our logo, View and Menu */
-new THREE.TextureLoader().load(new URL('../assets/gforce-logo.png', import.meta.url).href, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const o = new THREE.Mesh(new THREE.CircleGeometry(0.7, 48), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); o.position.set(0, 1.75, top(0, 1.75) + 0.13); pad.add(o); });
-mesh(new THREE.CylinderGeometry(0.76, 0.82, 0.2, 48), mid, 0, 1.75, top(0, 1.75) + 0.02).rotation.x = PI / 2;
-for (const [n, x] of [['View', -1.45], ['Start', 1.45]]) { const z = top(x, 0.95), m = own(mid), g = new THREE.Group(); g.position.set(x, 0.95, z); pad.add(g); const o = mesh(new THREE.CapsuleGeometry(0.17, 0.32, 8, 18), m, 0, 0, 0.02, g); o.rotation.z = PI / 2; controls[n] = { glow: [m], move: k => { g.position.z = z - 0.1 * k; } }; }
-/* bumpers and triggers */
-for (const s of [-1, 1]) {
-  const bar = (pts, r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => V(x * s, y, z))), 40, r, 18), caps = (g, pts, r, m) => pts.forEach(([x, y, z]) => mesh(new THREE.SphereGeometry(r, 18, 14), m, x * s, y, z, g));
-  const bp = [[2.75, 3.2, 0.12], [4.3, 3.52, 0.12], [5.9, 3.2, 0.1], [6.85, 2.4, 0.02]], bm = own(mid, 0xffffff), bg = new THREE.Group(); pad.add(bg); mesh(bar(bp, 0.42), bm, 0, 0, 0, bg); caps(bg, [bp[0], bp[3]], 0.42, bm);
-  const bl = label(s > 0 ? 'RB' : 'LB', 1.1, 0.7, '#d4ff1a', 190); bl.position.set(4.4 * s, 3.97, 0.14); bl.rotation.x = -PI / 2; bg.add(bl);
-  controls[s > 0 ? 'RB' : 'LB'] = { glow: [bm], letter: bl, move: k => { bg.position.y = -0.16 * k; } };
-  const tg = new THREE.Group(); tg.position.set(4.7 * s, 2.7, -0.75); pad.add(tg); const tm = own(dark, 0xffffff), sh = new THREE.Shape(); sh.moveTo(-0.95, 0); sh.lineTo(0.95, 0); sh.quadraticCurveTo(1.15, 0.9, 0.75, 1.55); sh.quadraticCurveTo(0, 1.95, -0.75, 1.55); sh.quadraticCurveTo(-1.15, 0.9, -0.95, 0);
-  const o = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.55, bevelSize: 0.16, bevelThickness: 0.2, bevelSegments: 6, curveSegments: 18 }), tm, 0, 0, -0.75, tg); o.rotation.x = -0.18;
-  const tl = label(s > 0 ? 'RT' : 'LT', 1.1, 0.7, '#d4ff1a', 190); tl.position.set(0, 1.22, 0.24); tl.rotation.x = -0.18; tg.add(tl);
-  controls[s > 0 ? 'RT' : 'LT'] = { glow: [tm], letter: tl, move: k => { tg.rotation.x = -0.42 * k; } };
-}
-
-/* the eight cards under the picture, in order */
-const CARDS = [['left'], ['right'], ['RT', 'LT'], ['A'], ['X'], ['RB'], ['Y'], ['Start']], PADMAP = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Start'];
-const VIEW = [[0.34, 0.24], [0.34, -0.2], [0.95, 0], [0.3, -0.28], [0.3, -0.28], [0.85, -0.25], [0.3, -0.28], [0.3, -0.1]]; // the tilt that shows each one best
-let card = -1, run = true, last = 0, time = 0, tx = 0, ty = 0, drag = null, dx = 0, dy = 0; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, amount = {};
-addEventListener('message', e => { if (e.source !== parent || !e.data || typeof e.data !== 'object') return; if (Number.isInteger(e.data.gfPad)) card = e.data.gfPad; if ('run' in e.data) { run = !!e.data.run; } });
+/* ---------- moving it ---------- */
+let on = 0, hold = 2.4, run = true, last = 0, time = 0, tx = 0.3, ty = 0, drag = null, dx = 0, dy = 0, W = 1, H = 1; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, amount = {};
+const pick = (i, s) => { if (i !== on) { tags[on].b.classList.remove('on'); tags[on].line.classList.remove('on'); tags[on].dot.classList.remove('on'); } on = i; hold = s; const t = tags[i]; for (const e of [t.b, t.line, t.dot]) e.classList.add('on'); svg.append(t.line, t.dot); };
+addEventListener('message', e => { if (e.source !== parent || !e.data || typeof e.data !== 'object') return; if ('run' in e.data) run = !!e.data.run;
+  if (e.data.map) { mapped = true; for (const t of tags) if (typeof e.data.map[t.n] === 'string') t.b.lastChild.textContent = e.data.map[t.n]; size(); } });
 dom.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, dx, dy]; dom.setPointerCapture(e.pointerId); });
 dom.addEventListener('pointermove', e => { if (drag) { dx = drag[2] + (e.clientX - drag[0]) * 0.008; dy = Math.max(-1.2, Math.min(1.2, drag[3] + (e.clientY - drag[1]) * 0.006)); } });
 for (const n of ['pointerup', 'pointercancel']) dom.addEventListener(n, () => { drag = null; });
+const move = { // k: how far it is pressed, 0 to 1
+  stick: (q, a, b) => { q.g.rotation.set(b * 0.3, a * 0.3, 0); }, LT: (q, k) => { q.g.rotation.x = -0.3 * k; }, LB: (q, k) => { q.g.position.y = q.home.y - 0.13 * k; }, dpad: (q, k, t) => { q.g.rotation.set(-Math.sin(t * 2.4) * 0.09 * k, Math.cos(t * 2.4) * 0.09 * k, 0); }, push: (q, k) => { q.g.position.copy(q.home).addScaledVector(q.axis, -0.16 * k); }
+}; move.RT = move.LT; move.RB = move.LB;
+const at = V(0, 0);
 function draw(dt) {
-  time += dt; const live = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g && g.connected) : null, ease = 1 - Math.exp(-dt * 9), on = CARDS[card] || [];
-  const v = VIEW[card] || [0.34, 0], slow = 1 - Math.exp(-dt * 4); if (!drag) { dx *= 1 - Math.min(1, dt * 1.6); dy *= 1 - Math.min(1, dt * 1.6); }
-  tx += (v[0] - tx) * slow; ty += (v[1] - ty) * slow; pad.rotation.set(tx + dy + (calm ? 0 : Math.sin(time * 0.9) * 0.03), ty + dx + (calm ? 0 : Math.sin(time * 0.6) * 0.07), 0); pad.position.y = 0.55 + (calm ? 0 : Math.sin(time * 1.3) * 0.09);
-  let hit = -1;
-  for (const n in controls) {
-    const c = controls[n], i = PADMAP.indexOf(n), real = live && i >= 0 && live.buttons[i] ? live.buttons[i].value : 0, shown = on.includes(n), stick = !!c.stick;
-    const press = Math.max(real, shown ? (stick || calm ? 1 : 0.5 - 0.5 * Math.cos(time * 4.2)) : 0), a = amount[n] || (amount[n] = { p: 0, g: 0 }); a.p += (press - a.p) * Math.min(1, ease * 2.2); a.g += ((shown || real > 0.1 ? 1 : 0) - a.g) * ease;
-    c.move(a.p, calm ? 0.5 : time); if (stick && live) { const o = n === 'left' ? 0 : 2, x = live.axes[o] || 0, y = live.axes[o + 1] || 0; if (Math.hypot(x, y) > 0.12) { c.stick(x, y); a.g = 1; hit = o ? 1 : 0; } }
-    if (real > 0.3) { const k = CARDS.findIndex(q => q.includes(n)); if (k >= 0) hit = k; }
-    c.glow.forEach(m => { m.emissiveIntensity = a.g * 0.95; }); if (c.letter) c.letter.material.color.setScalar(1 - a.g * 0.96);
+  time += dt; const live = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g && g.connected) : null, ease = 1 - Math.exp(-dt * 9), slow = 1 - Math.exp(-dt * 4);
+  if (!drag) { hold -= dt; if (hold <= 0) pick((on + 1) % tags.length, 2.4); dx *= 1 - Math.min(1, dt * 1.6); dy *= 1 - Math.min(1, dt * 1.6); }
+  const v = tags[on].tilt; tx += (v[0] - tx) * slow; ty += (v[1] - ty) * slow; pad.rotation.set(tx + dy + (calm ? 0 : Math.sin(time * 0.9) * 0.02), ty + dx + (calm ? 0 : Math.sin(time * 0.6) * 0.04), 0); pad.position.y = -0.35 + (calm ? 0 : Math.sin(time * 1.3) * 0.06);
+  tags.forEach((t, i) => {
+    const { n, q } = t, b = NUM[n], axis = n === 'left' ? 0 : n === 'right' ? 2 : -1, a = amount[n] || (amount[n] = { p: 0, g: 0 });
+    const sx = live && axis >= 0 ? live.axes[axis] || 0 : 0, sy = live && axis >= 0 ? live.axes[axis + 1] || 0 : 0, real = !live ? 0 : axis >= 0 ? (Math.hypot(sx, sy) > 0.15 ? 1 : 0) : n === 'dpad' ? (live.buttons.slice(12, 16).some(x => x.pressed) ? 1 : 0) : live.buttons[b] ? live.buttons[b].value : 0;
+    if (real > 0.3 && !drag) { if (i !== on) pick(i, 3); else hold = 3; }
+    const shown = i === on, press = Math.max(real, shown ? (axis >= 0 || n === 'dpad' || calm ? 1 : 0.5 - 0.5 * Math.cos(time * 4.2)) : 0); a.p += (press - a.p) * Math.min(1, ease * 2.2); a.g += ((shown || real > 0.1 ? 1 : 0) - a.g) * ease;
+    if (axis >= 0) real ? move.stick(q, sx, sy) : move.stick(q, n === 'right' ? Math.sin(time * 2.4) * a.p : Math.cos(time * 2.6) * a.p, n === 'right' ? 0 : Math.sin(time * 2.6) * a.p); else (move[n] || move.push)(q, a.p, calm ? 0.5 : time);
+    q.m.color.copy(q.cold).lerp(HOT, a.g); q.m.emissiveIntensity = a.g * 0.35;
+  });
+  pad.updateMatrixWorld(true);
+  for (const t of tags) { // the line from the label to the button
+    at.copy(t.end); t.q.g.localToWorld(at).project(cam); const x = (at.x + 1) / 2 * W, y = (1 - at.y) / 2 * H, [lx, ly] = t.from; t.line.setAttribute('d', `M${lx.toFixed(1)} ${ly.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`); t.dot.setAttribute('cx', x.toFixed(1)); t.dot.setAttribute('cy', y.toFixed(1));
   }
-  if (hit >= 0 && hit !== card && parent !== window) parent.postMessage({ gfPadHit: hit }, location.origin);
   renderer.render(scene, cam);
 }
-function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; if (run && !document.hidden) draw(dt); }
-function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.position.set(0, 0, Math.max(24, 38 / cam.aspect)); cam.updateProjectionMatrix(); }
-addEventListener('resize', size); size();
-await renderer.compileAsync(scene, cam); draw(0.001); requestAnimationFrame(frame); parent !== window && parent.postMessage({ gfPadReady: 1 }, location.origin);
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; if (run && W && H && !document.hidden) draw(dt); }
+function size() {
+  W = innerWidth; H = innerHeight; if (!W || !H) return; renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.setSize(W, H, false); cam.aspect = W / H; cam.position.set(0, 0, Math.max(27, 56 / cam.aspect)); cam.updateProjectionMatrix(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  for (const t of tags) { const r = t.b.getBoundingClientRect(); t.from = t.side === 'L' ? [r.right, r.top + r.height / 2] : t.side === 'R' ? [r.left, r.top + r.height / 2] : [r.left + r.width / 2, r.bottom]; }
+}
+addEventListener('resize', size); size(); document.fonts.ready.then(size); pick(0, 2.4);
+await renderer.compileAsync(scene, cam); if (W && H) draw(0.001); requestAnimationFrame(frame); parent !== window && parent.postMessage({ gfPadReady: 1 }, location.origin);

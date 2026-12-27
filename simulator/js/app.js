@@ -611,10 +611,10 @@ export function boot(season) {
       ${season.tip && !blank ? `<p class="tip">${esc(nice(season.tip))}</p>` : ''}
       ${allianceSelect()}
       <div class="row"><button data-x="refield">Reset field</button></div>
-      <details class="tuck"><summary>Controls</summary><ul class="small">${season.controls.map(c => `<li>${esc(nice(c))}</li>`).join('')}</ul>
-      <p class="small">WASD / arrows drive, Q/E rotate, Space stops, Shift boosts, R resets, C changes camera. X interacts, M / N use and pick mechanisms, U/J lift, I/K arm, V claw, T attachment, B emergency stop.</p></details>
+      <div class="row"><button data-x="ctl">Keyboard and controller</button></div>
       ${doc ? `<p class="small">Custom field: <b>${esc(doc.name)}</b> · ${doc.objects.length} object${doc.objects.length === 1 ? '' : 's'}. Edit it in <b>Build field</b>.</p>` : ''}`;
     bindAlliance(panel, () => { resetField(); renderDrivePanel(); });
+    panel.querySelector('[data-x="ctl"]').onclick = () => openControls();
     panel.querySelector('[data-x="refield"]').onclick = () => { resetField(); match.reset('free'); toast('Field reset.'); setPanel(false); };
   }
 

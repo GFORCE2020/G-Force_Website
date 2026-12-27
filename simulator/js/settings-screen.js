@@ -1,8 +1,8 @@
 // settings-screen.js — Settings as a full screen in the menu: controls with a picture of the keyboard, graphics,
-// gameplay and sound. Every change is saved at once, in this browser. The controller page is the one from ui.js.
+// gameplay and sound. Every change is saved at once, in this browser. The controller picture is the one from ui.js.
 import { loadSettings, saveSettings, DEFAULT_KEYS, DEFAULT_SETTINGS, KEY_LABELS } from './storage.js';
 import { keyName } from './keyboard.js';
-import { openSettings, toast, esc } from './ui.js';
+import { openSettings, bindPadPicture, toast, esc } from './ui.js';
 import { sfx } from './sound.js';
 
 const ROWS = [
@@ -14,7 +14,10 @@ const ROWS = [
 ];
 const MAIN = ['forward', 'back', 'left', 'right', 'rotL', 'rotR', 'boost', 'stop', 'intake', 'autoIntake', 'score', 'scoreAlt', 'camera', 'reset', 'pause'];
 const SHORT = { forward: 'Forward', back: 'Back', left: 'Left', right: 'Right', rotL: 'Turn left', rotR: 'Turn right', stop: 'Stop', boost: 'Boost', intake: 'Intake', autoIntake: 'Auto intake', score: 'Launch', scoreAlt: 'Drop', camera: 'Camera', reset: 'Reset', pause: 'Menu' };
-export const keyboardPicture = keys => { const by = {}; for (const [a, l] of Object.entries(keys)) l.forEach(c => { by[c] = a; }); return `<div class="kb" aria-hidden="true">${ROWS.map(r => `<div>${r.map(([c, t, w = 1]) => { const a = by[c]; return `<span class="${a ? MAIN.includes(a) ? 'on' : 'use' : ''}" style="flex:${w}" ${a ? `data-act="${a}"` : ''}><b>${esc(t)}</b>${a && SHORT[a] ? `<small>${SHORT[a]}</small>` : ''}</span>`; }).join('')}</div>`).join('')}</div>`; };
+export const keyboardPicture = keys => { const by = {}; for (const [a, l] of Object.entries(keys)) l.forEach(c => { by[c] = a; }); return `<div class="kb" aria-hidden="true">${ROWS.map(r => `<div>${r.map(([c, t, w = 1]) => { const a = by[c]; return `<span class="${a ? MAIN.includes(a) ? 'on' : 'use' : ''}" style="flex:${w}" ${a ? `data-act="${a}" data-code="${c}"` : ''}><b>${esc(t)}</b>${a && SHORT[a] ? `<small>${SHORT[a]}</small>` : ''}</span>`; }).join('')}</div>`).join('')}</div>`; };
+
+// a click on a key in the picture is a click on its box in the list
+export const bindKeyboardPicture = (root, keys) => root.querySelectorAll('.kb [data-code]').forEach(k => { k.onclick = () => { const a = k.dataset.act, b = root.querySelector(`.keycap[data-key="${a}"][data-i="${Math.max(0, keys()[a].indexOf(k.dataset.code))}"]`); if (!b || root.querySelector('.kb .ask')) return; b.click(); if (b.classList.contains('wait')) { k.classList.add('ask'); k.innerHTML = '<small>Press a key</small>'; } }; });
 
 let tab = 'controls';
 export function settingsPane(pane, BACK, { keyboard, gamepads, start }) {
@@ -25,9 +28,10 @@ export function settingsPane(pane, BACK, { keyboard, gamepads, start }) {
   const row = (t, d, c) => `<div class="st-row"><div><b>${t}</b>${d ? `<small>${d}</small>` : ''}</div>${c}</div>`, yes = k => pills(k, [[true, 'On'], [false, 'Off']]);
   const slide = (k, a, b, st = 0.05) => `<label class="st-sl"><input type="range" data-sl="${k}" min="${a}" max="${b}" step="${st}" value="${s[k]}" aria-label="${k}"><output>${Math.round(s[k] * 100)}%</output></label>`;
   const T = {
-    controls: ['Controls', () => `${keyboardPicture(s.keys)}<p class="hint">Click a key below, then press the new one. Esc cancels. One key does one thing.</p>
+    controls: ['Keyboard', () => `${keyboardPicture(s.keys)}<p class="hint">Click a black key, or a box below, then press the new key. Esc cancels. One key does one thing.</p>
       <div class="st-keys">${[...MAIN, ...Object.keys(DEFAULT_KEYS).filter(k => !MAIN.includes(k))].map(a => `<div><span>${esc(KEY_LABELS[a])}</span><span>${[0, 1].map(i => `<button type="button" class="keycap" data-key="${a}" data-i="${i}" aria-label="${esc(KEY_LABELS[a])}, key ${i + 1}">${keyName(s.keys[a][i])}</button>`).join('')}</span></div>`).join('')}</div>
-      <div class="row wrap"><button type="button" data-pad>Controller, turning and turret…</button><button type="button" data-rk>Reset the keyboard</button></div>`],
+      <div class="row wrap"><button type="button" data-more>Turning, intake and turret…</button><button type="button" data-rk>Reset the keyboard</button></div>`],
+    pad: ['Controller', () => `<div class="pad-pic"></div><div class="row wrap"><button type="button" data-more>Dead zones, turning and more…</button><button type="button" data-rp>Reset the controller</button></div>`],
     graphics: ['Graphics', () => row('Quality', 'High has glow and soft shadows. Pick Medium or Low if the picture stutters.', pills('graphics', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']])) + row('Shadows', '', yes('shadows')) + row('Crowd and camera effects', 'Cheers, end confetti and small camera moves, on Medium and High.', yes('effects')) + row('Performance mode', 'Lower resolution, no shadows, 30 pictures a second.', yes('performance'))],
     gameplay: ['Gameplay', () => row('Camera at the start', '', pills('camera', [['third', 'Third person'], ['follow', 'Follow'], ['top', 'Top'], ['free', 'Free'], ['cinematic', 'Cinematic']])) + row('Launcher turns to the goal by itself', 'BIOBUZZ and DECODE.', yes('autoAim')) + row('Auto intake', 'Picks up in front of the robot without a key.', yes('autoIntake')) + row('Intake key', '', pills('intakeMode', [['toggle', 'On, then off'], ['tap', 'One grab']])) + row('Drive sensitivity', '', slide('sensitivity', 0.4, 1.6)) + row('Turn speed', '', slide('turnSpeed', 0.3, 1)) + row('Small stick turns', 'Smooth is easier for aiming.', pills('turnCurve', [['linear', 'Straight'], ['smooth', 'Smooth']]))],
     audio: ['Audio', () => row('Sound', '', yes('sound')) + row('Volume', '', slide('volume', 0, 1))],
@@ -40,7 +44,10 @@ export function settingsPane(pane, BACK, { keyboard, gamepads, start }) {
   all('[data-key]', b => b.onclick = () => { all('.keycap.wait', x => x.classList.remove('wait')); b.textContent = 'Press…'; b.classList.add('wait'); pane.dataset.capturing = '1';
     keyboard.captureNext(code => { setTimeout(() => delete pane.dataset.capturing, 0); if (code) { for (const a in s.keys) s.keys[a] = s.keys[a].filter(c => c !== code); const l = s.keys[b.dataset.key]; l[+b.dataset.i] = code; s.keys[b.dataset.key] = l.filter(Boolean); keep(); } draw(); pane.querySelector(`[data-key="${b.dataset.key}"]`)?.focus(); }); });
   const on = (q, f) => { const b = pane.querySelector(q); if (b) b.onclick = f; };
-  on('[data-pad]', () => openSettings({ keyboard, gamepads, section: 'controls', onChange: () => { s = loadSettings(); draw(); } }));
+  if (tab === 'controls') bindKeyboardPicture(pane, () => s.keys);
+  if (tab === 'pad') bindPadPicture(pane, () => s, keep, gamepads);
+  on('[data-more]', () => openSettings({ keyboard, gamepads, section: 'controls', onChange: () => { s = loadSettings(); draw(); } }));
+  on('[data-rp]', () => { s.pad = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.pad)); keep(); draw(); toast('Controller reset.', 'ok'); });
   on('[data-rk]', () => { s.keys = JSON.parse(JSON.stringify(DEFAULT_KEYS)); keep(); draw(); toast('Keyboard reset.', 'ok'); });
   on('[data-all]', () => { if (!confirm('Reset all simulator settings to the defaults?')) return; const n = s.playerName; s = { ...JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), playerName: n }; keep(); draw(); });
 }
