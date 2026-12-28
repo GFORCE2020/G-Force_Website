@@ -87,7 +87,7 @@ function main(me) {
   const saveRecs = () => { for (const r of Object.values(load(RKEY(room), {}))) if (!recs[r.id] || (recs[r.id].upd || 0) < r.upd) recs[r.id] = r; return save(RKEY(room), recs); };
   const persist = () => { clearTimeout(saveT); saveT = setTimeout(saveRecs, 150); };
   let viewT;
-  const later = () => { clearTimeout(viewT); viewT = setTimeout(() => { renderTeams(); renderMine(); renderSync(); renderUs(); }, 250); };
+  const later = () => { clearTimeout(viewT); viewT = setTimeout(() => { renderTeams(); renderSync(); renderUs(); }, 250); };
 
   function merge(raw) {
     const rec = clean(raw); if (!rec) return false;
@@ -134,7 +134,7 @@ function main(me) {
     if (bring) for (const r of mine) if (!recs[r.id] || recs[r.id].upd < r.upd) recs[r.id] = r;
     md = blankMatch(md); saveMDraft(); renderMatch(); /* a form opened from the other set of entries must not be saved into this one */
     const kept = saveRecs(); if (bring && kept !== false && was !== room) try { localStorage.removeItem(LS + RKEY(was)); } catch (e) {} /* moved over, so no need for two copies in this browser */
-    connect(); renderSync(); renderTeams(); renderMine(); renderUs();
+    connect(); renderSync(); renderTeams(); renderUs();
   }
   function paintMe() { $('#heroKick').textContent = [me.team ? `Team ${me.team} ${sisName(me.team)}`.trim() : 'Free for every FTC team', me.region].filter(Boolean).join(' · '); }
   connect(); paintMe();
@@ -149,7 +149,6 @@ function main(me) {
     curTab = tab; sync && sync.hello();
     const on = $('.tabs button.on'), bar = on && on.parentElement; if (bar) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2; // on a phone the tabs scroll sideways
     if (tab === 'teams') renderTeams();
-    if (tab === 'data') renderMine();
     if (tab === 'official') results.open();
     if (tab === 'sync') renderSync();
     if (tab === 'us') renderUs();
@@ -722,58 +721,6 @@ function main(me) {
   addEventListener('resize', applyLayout);
   applyLayout();
 
-  /* ================= DATA: everything scouted on this device or in the room, with every answer ================= */
-  let yWho = 'all', yKind = 'all', yView = 'list', yReg = 'All'; const yOpened = new Set();
-  const isMine = r => r.dev === devId;
-  const yWHO = [['all', 'Everyone', () => true], ['me', 'This device', isMine]];
-  const yIn = r => yReg === 'All' || evOf(r) === yReg;
-  $('#yReg').onchange = () => { yReg = $('#yReg').value; renderMine(); };
-  const yMatch = r => (r.mtype === 'p' ? 'P' : 'Q') + r.match;
-  const yAll = () => Object.values(recs).filter(r => !r.del && (r.kind === 'm' || r.kind === 'p'));
-  const evOf = r => r.region || 'No event name';
-  function yShown(kind = yKind) {
-    const f = $('#yFind').value.trim().toLowerCase(), own = yWHO.find(w => w[0] === yWho)[2];
-    return yAll().filter(r => own(r) && yIn(r) && (kind === 'all' || r.kind === kind) && (!f || [r.team, r.teamName, r.scout, r.region, r.by, sisName(r.by), r.kind === 'm' ? yMatch(r) : 'pit'].some(x => String(x ?? '').toLowerCase().includes(f)))).sort((a, b) => b.upd - a.upd);
-  }
-  function renderMine() {
-    if ($('#v-data').hidden) return;
-    const evs = [...new Set(yAll().map(evOf))].sort(); if (yReg !== 'All' && !evs.includes(yReg)) yReg = 'All';
-    $('#yReg').hidden = evs.length < 2; $('#yReg').innerHTML = ['All', ...evs].map(r => `<option value="${esc(r)}"${r === yReg ? ' selected' : ''}>${r === 'All' ? 'All events' : esc(r)}</option>`).join('');
-    $('#yWho').hidden = !room && yAll().every(isMine); if ($('#yWho').hidden) yWho = 'all';
-    const all = yAll().filter(yIn), L = yShown(), M = L.filter(r => r.kind === 'm'), P = L.filter(r => r.kind === 'p');
-    $('#yWho').innerHTML = yWHO.map(([k, t, f]) => `<button type="button" data-v="${k}" class="${k === yWho ? 'on' : ''}">${t} · ${all.filter(f).length}</button>`).join('');
-    $$('#yKind button').forEach(b => b.classList.toggle('on', b.dataset.v === yKind)); $$('#yView button').forEach(b => b.classList.toggle('on', b.dataset.v === yView));
-    $('#yCount').textContent = `${L.length} entr${L.length === 1 ? 'y' : 'ies'}`;
-    const pts = M.map(r => num((r.a || {}).xContrib)).filter(v => v != null);
-    $('#yTiles').innerHTML = [[M.length, 'Matches'], [P.length, 'Pit interviews'], [new Set(L.map(r => String(r.team))).size, 'Teams'], [pts.length ? fmt(pts.reduce((a, b) => a + b, 0) / pts.length) : '–', 'Avg contribution']].map(([v, t]) => `<div class="tile"><b>${v}</b><span>${t}</span></div>`).join('');
-    $('#yOpen').hidden = yView === 'table' || !L.length; $('#yMcsv').hidden = !M.length; $('#yPcsv').hidden = !P.length;
-    $('#yOpen').textContent = L.length && L.every(r => yOpened.has(r.id)) ? 'Close all' : 'Open all';
-    if (!L.length) { $('#yList').innerHTML = `<div class="empty"><div class="hex"></div><p>${!yAll().length ? 'Nothing scouted yet. Save a match or a pit interview and it shows up here.' : 'Nothing matches.'}</p></div>`; return; }
-    const who = r => `${esc(r.scout || '?')}${r.by ? ' · ' + esc(sisName(r.by) || r.by) : ''}${r.region ? ' · ' + esc(r.region) : ''}`;
-    if (yView === 'table') {
-      const box = $('#yList'), at = $$('.tablewrap', box).map(t => t.scrollLeft);
-      const tab = (title, R, groups, extra) => { if (!R.length) return ''; const qs = allQs(groups).filter(q => R.some(r => (r.a || {})[q.id] !== undefined && r.a[q.id] !== ''));
-        return `<h3>${title}</h3><div class="tablewrap" tabindex="0"><table class="cmpt adt"><thead><tr><th>Team</th>${extra ? '<th>Match</th><th>Alliance</th>' : ''}<th>Scout</th><th>Saved</th>${qs.map(q => `<th>${esc(q.t)}</th>`).join('')}</tr></thead><tbody>${R.map(r => `<tr><td><b>${esc(r.team)}</b><br><small>${esc(r.teamName || '')}</small></td>${extra ? `<td>${esc(yMatch(r))}</td><td>${esc(r.alliance || '')}</td>` : ''}<td>${who(r)}</td><td>${esc(when(r.upd))}</td>${qs.map(q => `<td>${esc((r.a || {})[q.id] ?? '') || '–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; };
-      box.innerHTML = tab('Matches', M, MATCH, true) + tab('Pit interviews', P, PIT, false); $$('.tablewrap', box).forEach((t, i) => { t.scrollLeft = at[i] || 0; }); return;
-    }
-    $('#yList').innerHTML = L.map(r => { const m = r.kind === 'm', a = r.a || {}, n = Object.values(a).filter(v => v !== '').length;
-      return `<details class="mrow yrow" data-id="${esc(r.id)}"${yOpened.has(r.id) ? ' open' : ''}><summary><b>${m ? esc(yMatch(r)) : 'Pit'}</b>${m ? `<i class="al ${r.alliance === 'blue' ? 'blue' : 'red'}">${esc(r.alliance)}</i>` : ''}<span><strong>${esc(r.team)}</strong> ${esc(r.teamName || '')}${m ? ` · ${fmt(num(a.xContrib))} pts${a.xResult ? ' · ' + esc(a.xResult) : ''}` : ` · ${n} answer${n === 1 ? '' : 's'}`}</span><small>${who(r)}<br>${esc(when(r.upd))}</small></summary>
-        ${!m && r.photo ? `<img src="${r.photo}" alt="Robot of team ${esc(r.team)}" loading="lazy">` : ''}${answersHtml(m ? MATCH : PIT, a)}${!m && (r.autos || []).length ? `<h4>Autos</h4><p>${r.autos.map(x => esc(x.name)).join(' · ')}</p>` : ''}
-        <div class="row wrap"><button class="ghost" type="button" data-y="team">Open team ${esc(r.team)}</button><button class="ghost" type="button" data-y="edit">Edit</button><button class="ghost bad" type="button" data-y="del">Delete</button></div></details>`; }).join('');
-  }
-  const yPick = (sel, set) => { $(sel).onclick = e => { const b = e.target.closest('button'); if (b) { set(b.dataset.v); renderMine(); } }; };
-  yPick('#yWho', v => { yWho = v; }); yPick('#yKind', v => { yKind = v; }); yPick('#yView', v => { yView = v; });
-  $('#yFind').oninput = () => renderMine();
-  $('#yList').addEventListener('toggle', e => { const id = e.target.dataset && e.target.dataset.id; if (!id || !e.target.isConnected) return; yOpened[e.target.open ? 'add' : 'delete'](id); $('#yOpen').textContent = yShown().every(r => yOpened.has(r.id)) ? 'Close all' : 'Open all'; }, true);
-  $('#yOpen').onclick = () => { const L = yShown(), shut = L.every(r => yOpened.has(r.id)); L.forEach(r => yOpened[shut ? 'delete' : 'add'](r.id)); renderMine(); };
-  $('#yList').onclick = e => {
-    const b = e.target.closest('[data-y]'), r = b && recs[b.closest('.yrow').dataset.id]; if (!r) return;
-    if (b.dataset.y === 'team') openTeam(String(r.team));
-    if (b.dataset.y === 'edit') { if (r.kind === 'm') editMatch(r.id); else { go('pit'); loadPitFor(r.team); } }
-    if (b.dataset.y === 'del' && confirm(`Delete this ${r.kind === 'm' ? 'match entry' : 'pit interview'}${room ? ' on every device in the room' : ''}?`)) { commit({ id: r.id, kind: r.kind, del: 1 }); toast('Deleted'); renderMine(); }
-  };
-  $('#yMcsv').onclick = () => matchCsv(yShown('m')); $('#yPcsv').onclick = () => pitCsv(yShown('p'));
-
   /* ================= SYNC & DATA ================= */
   function renderSync() {
     $('#sSolo').hidden = !!room; $('#sRoom').hidden = !room;
@@ -820,16 +767,16 @@ function main(me) {
     try {
       const j = JSON.parse(await f.text()); let n = 0;
       for (const r of (j.recs || [])) if (merge(r)) { sync && sync.put(recs[r.id]); n++; }
-      save(RKEY(room), recs); toast(`${n} entr${n === 1 ? 'y' : 'ies'} added or updated`); renderSync(); renderTeams(); renderMine();
+      save(RKEY(room), recs); toast(`${n} entr${n === 1 ? 'y' : 'ies'} added or updated`); renderSync(); renderTeams();
     } catch (err) { toast('That file is not a scouter backup', true); }
   };
   $('#xWipe').onclick = () => {
     if (!confirm(room ? 'Leave the room and remove its entries from THIS device? The other devices and the relays keep their copies.' : 'Remove all scouting data from this device? Download a backup first if you need it. This cannot be undone.')) return;
     for (const k of Object.keys(recs)) delete recs[k];
     clearTimeout(saveT); save(RKEY(room), recs); if (room) setRoom('', false);
-    renderSync(); renderTeams(); renderMine(); renderUs(); toast('This device\'s copy was cleared');
+    renderSync(); renderTeams(); renderUs(); toast('This device\'s copy was cleared');
   };
   const t0 = sessionStorage.getItem(LS + 'tab') || 'match';
-  go(['match', 'pit', 'teams', 'data', 'official', 'us', 'sync'].includes(t0) ? t0 : 'match');
+  go(['match', 'pit', 'teams', 'official', 'us', 'sync'].includes(t0) ? t0 : 'match');
   if (okRoom(HASH) && HASH !== room && confirm(`Join scouting room ${HASH}?`)) { join(HASH); go('sync'); }
 }

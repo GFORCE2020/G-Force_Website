@@ -235,7 +235,6 @@ A free BIOBUZZ scouting tool for every FTC team. No login and nothing to install
 - **Match:** watch one robot and answer what you can about its Auto, TeleOp, endgame and fouls. Every question can be skipped.
 - **Pit:** a quick 17-question interview or the full list, a robot photo, and the team's autos (drawn on the field, or read from Pedro Pathing or Road Runner code). Autos run by the simulator's rules, with shots, intakes and waits, and it warns about hitting the HIVE frame, a FLOWER or a wall.
 - **Teams:** everyone you scouted, ranked by average. Tap a team for the details.
-- **Data:** everything you scouted with every answer, as a list or a table. Filter it by event, kind or a search.
 - **FTC Scout + Events:** type a team number or an event. The live FTC Events page opens inside the scouter, with the FTCScout numbers under it. In Match, **Get official score** fills in the result.
 - **Us:** type your own team number, add your autos and run them next to another team's to see if they fit.
 - **Share:** entries stay on your device until you tap **Make a room**. Type the 8-character room code on your other devices and they all share the same entries. Anyone with the code can see and change them. **New code** copies everything to a new room.
