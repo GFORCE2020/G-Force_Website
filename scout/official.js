@@ -2,7 +2,7 @@ import { livePanel } from './live.js';
 // official.js — a team's official BIOBUZZ results from FTCScout: events, qualification matches, playoffs, scores and penalties.
 const SEASON = 2026; // 2026–27, BIOBUZZ
 const SIDE = 'autoLeavePoints autoHivePoints autoParkPoints autoPoints dcHivePoints dcFlowerPoints dcGardenPoints dcParkPoints dcPoints tips swarmRp pollinator1Rp pollinator2Rp minorsCommitted majorsCommitted penaltyPointsCommitted penaltyPointsByOpp totalPoints';
-const QUERY = `query($n:Int!,$s:Int!){teamByNumber(number:$n){number name location{city state country}
+const QUERY = `query($n:Int!,$s:Int!){teamByNumber(number:$n){number name updatedAt location{city state country}
   quickStats(season:$s){count tot{value rank} auto{value rank} dc{value rank}}
   awards(season:$s){type placement eventCode}
   events(season:$s){eventCode event{name start end} stats{... on TeamEventStats2026{rank rp}}}
@@ -34,7 +34,9 @@ function tidy(t) {
   }).sort((a, b) => (b.quals - a.quals) || a.no - b.no || a.again - b.again);
   const events = (t.events || []).map(e => ({ code: e.eventCode, ...(e.event || {}), rank: e.stats && e.stats.rank, awards: (t.awards || []).filter(a => a.eventCode === e.eventCode), matches: matches.filter(m => m.event === e.eventCode) }))
     .sort((a, b) => String(b.start || '').localeCompare(String(a.start || '')));
-  return { number: t.number, name: t.name, loc: t.location ? [t.location.city, t.location.state, t.location.country].filter(Boolean).join(', ') : '', stats: t.quickStats, events, matches };
+  // FTC Events only has a page for teams signed up this season; this is the best sign of that FTCScout gives
+  const signed = events.length > 0 || String(t.updatedAt || '') >= SEASON + '-08';
+  return { number: t.number, name: t.name, signed, loc: t.location ? [t.location.city, t.location.state, t.location.country].filter(Boolean).join(', ') : '', stats: t.quickStats, events, matches };
 }
 export const label = m => (m.quals ? 'Q' : 'P') + m.no + (m.again ? '-' + m.again : '');
 export const fouls = s => { const a = s.minorsCommitted || 0, b = s.majorsCommitted || 0; return a + b ? [a && `${a} minor`, b && `${b} major`].filter(Boolean).join(', ') : 'none'; };
@@ -65,9 +67,9 @@ export function officialView({ form, input, out, esc, fmt }) {
   function draw(t) {
     const L = t.matches.filter(m => m.us), st = t.stats, tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
     const head = `<div class="row wrap ohead"><div class="grow"><h3 class="d"><em>${esc(t.number)}</em> ${esc(t.name)}</h3><p class="mut">${esc(t.loc)}</p></div><button type="button" class="ghost sm" data-o="again">Refresh</button><a class="link" href="https://ftcscout.org/teams/${esc(t.number)}" target="_blank" rel="noopener">FTCScout page ↗</a></div><div data-live></div>`;
-    const live = () => livePanel(out.querySelector('[data-live]'), [['Team', 'team/' + t.number]]);
+    const live = () => livePanel(out.querySelector('[data-live]'), [['Team', 'team/' + t.number]], t.signed ? '' : 'This team may not be signed up for BIOBUZZ yet, so FTC Events may have no page for it.');
     if (!t.matches.length) {
-      out.innerHTML = head + `<div class="empty"><div class="hex"></div><p>${esc(t.name)} has no official BIOBUZZ matches on FTCScout yet.${t.events.length ? '<br>Signed up for: ' + t.events.map(e => `${esc(e.name || e.code)} (${esc(day(e.start))})`).join(', ') + '.' : ''}<br>Their matches show up here after they play. FTC Events above can have them first.</p></div>`; live(); return;
+      out.innerHTML = head + `<div class="empty"><div class="hex"></div><p>${esc(t.name)} has no official BIOBUZZ matches on FTCScout yet.${t.events.length ? '<br>Signed up for: ' + t.events.map(e => `${esc(e.name || e.code)} (${esc(day(e.start))})`).join(', ') + '.' : ''}<br>Their matches show up here after they play. ${t.signed ? 'FTC Events above can have them first.' : ''}</p></div>`; live(); return;
     }
     const mine = L.map(m => m.us.totalPoints);
     out.innerHTML = head + `<h4 class="lsrc">From FTCScout</h4><div class="tiles">${tile(record(L), 'Won – lost – tied')}${tile(fmt(avg(mine)), 'Avg alliance score')}${tile(mine.length ? Math.max(...mine) : '–', 'Best alliance score')}${tile(st && st.tot ? fmt(st.tot.value) : '–', st && st.tot ? `OPR · ${place(st.tot.rank)} of ${st.count}` : 'OPR')}</div>

@@ -2,6 +2,8 @@ import { livePanel } from './live.js';
 // events.js — one BIOBUZZ event: dates, place, rankings, matches and scores, with its live FTC Events page on top.
 // FTC Events has no open data feed for web pages, so the tables come from FTCScout, which copies them a little later.
 const SEASON = 2026; // 2026–27, BIOBUZZ
+const HOME = { INPUQ: 'Pune', INDNQ: 'Delhi NCR', INMUQ: 'Mumbai', INCMP: 'Nationals' }; // the buttons on top, in date order
+const GONE = ['INAHQ']; // still on FTCScout, but FTC Events took its page down (checked 28 December 2026)
 const HEAD = 'code name start end type location{city state country}';
 const LIST = `query($t:String,$r:RegionOption,$l:Int){eventsSearch(season:${SEASON},searchText:$t,region:$r,limit:$l){${HEAD}}}`;
 const ONE = `query($c:String!){eventByCode(season:${SEASON},code:$c){${HEAD}
@@ -34,7 +36,7 @@ export function eventsView({ quick, out, esc, fmt, onTeam }) {
   function draw(e) {
     const c = encodeURIComponent(e.code), nums = tables(e);
     out.innerHTML = `<div class="ohead"><h3 class="d">${esc(e.name)}</h3><p class="mut">${esc(dates(e))} · ${esc(place(e))} · ${esc(e.code)}</p></div><div data-live></div><div data-nums>${nums}</div>`;
-    livePanel(out.querySelector('[data-live]'), [['Rankings', c + '/rankings'], ['Matches', c + '/qualifications'], ['Playoffs', c + '/playoffs'], ['Event', c]]);
+    livePanel(out.querySelector('[data-live]'), [['Rankings', c + '/rankings'], ['Matches', c + '/qualifications'], ['Playoffs', c + '/playoffs'], ['Event', c]], GONE.includes(e.code) ? 'FTC Events has taken this event down, so it may be cancelled.' : '');
     // on the event days the FTCScout tables update by themselves every minute, while this tab is on screen
     clearInterval(timer); const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     if (today >= e.start && today <= e.end) timer = setInterval(() => { if (!document.hidden && out.offsetParent && now === e.code) renew(); }, 60000);
@@ -68,11 +70,11 @@ export function eventsView({ quick, out, esc, fmt, onTeam }) {
       out.innerHTML = L.length ? (L.some(hit) ? '' : '<p class="mut">No exact match. The closest events:</p>') + pick(L) : '<p class="note">No BIOBUZZ event found. Try the city, like Pune, or the event code, like INMUQ.</p>';
     } catch (x) { if (n === id) sorry(); }
   }
-  const open = () => { // the India events, loaded the first time the tab opens
+  const open = () => { // Pune, Delhi NCR, Mumbai and Nationals, loaded the first time the tab opens
     if (home) return;
     home = ask(LIST, { r: 'IN', l: 40 }).then(d => {
-      const L = d.eventsSearch.slice().sort((a, b) => a.start.localeCompare(b.start));
-      quick.innerHTML = L.map(e => `<button type="button" data-c="${esc(e.code)}">${esc(e.name.replace(/ Qualifier$/, ''))}<small>${esc(day(e.start).replace(/,? \d{4}$/, ''))}</small></button>`).join('');
+      const L = d.eventsSearch.filter(e => HOME[e.code]).sort((a, b) => a.start.localeCompare(b.start));
+      quick.innerHTML = L.map(e => `<button type="button" data-c="${esc(e.code)}">${HOME[e.code]}<small>${esc(day(e.start).replace(/,? \d{4}$/, ''))}</small></button>`).join('');
       [...quick.children].forEach(b => b.classList.toggle('on', b.dataset.c === now));
     }).catch(() => { home = null; if (!out.innerHTML) sorry(); });
   };
