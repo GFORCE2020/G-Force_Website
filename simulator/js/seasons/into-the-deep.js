@@ -25,6 +25,7 @@ export default {
   timing: { auto: 30, transition: 8, teleop: 120 },
   cues: [{ at: 30, label: 'Last 30 s — ASCENT ZONES are alliance-specific' }],
   capacity: 1,
+  thirdView: { back: 66, up: 36, ahead: 34, y: 22 }, // far enough back to see the HIGH BASKET and the slides
   touch: { scoreAlt: 'Low / drop' },
   facts: [
     'Field ~12 × 12 ft, 36 tiles of 24 in (9.1). ALLIANCE AREA 120 × 42 in (9.2).',
