@@ -4,11 +4,12 @@
 import * as THREE from 'three';
 import { spotTexture } from './venue.js';
 import { boxPoly } from './physics.js';
-import { DEFAULT_ROBOT, normalizeRobot } from './robot-config.js';
+import { DEFAULT_ROBOT, normalizeRobot, robotSeason } from './robot-config.js';
+import { SEASON_BODIES } from './season-bots.js';
 
 // a box with small bevelled edges, so edges catch the light like machined parts (shared per size)
 const boxes = new Map();
-function bevelBox(w, h, d) {
+export function bevelBox(w, h, d) {
   const key = [w, h, d].map(v => v.toFixed(2)).join();
   if (!boxes.has(key)) {
     const b = Math.min(0.16, Math.min(w, h, d) * 0.22), x = w / 2 - b, y = h / 2 - b, s = new THREE.Shape();
@@ -32,13 +33,13 @@ const WHEEL_W = 1.8;
 const TURN_ACCEL = 14;       // rad/s^2
 
 // n copies round a wheel, drawn together in one call
-function ring(geo, mat, n, place) {
+export function ring(geo, mat, n, place) {
   const m = new THREE.InstancedMesh(geo, mat, n), o = new THREE.Object3D();
   for (let i = 0; i < n; i++) { place(o, (i / n) * Math.PI * 2); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }
   return m;
 }
 
-function rollerWheel(mecanum, side, front, R, accent) {
+export function rollerWheel(mecanum, side, front, R, accent) {
   const g = new THREE.Group();
   const hub = new THREE.Mesh(
     new THREE.CylinderGeometry(R * 0.55, R * 0.55, WHEEL_W, 16),
@@ -72,7 +73,7 @@ function rollerWheel(mecanum, side, front, R, accent) {
 }
 
 const numTex = new Map(); // the number plates
-function plateTex(text) {
+export function plateTex(text) {
   if (numTex.has(text)) return numTex.get(text);
   const c = document.createElement('canvas'); c.width = 512; c.height = 160; const x = c.getContext('2d');
   x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `900 ${text.length > 6 ? 110 : 150}px "Arial Black", Arial, sans-serif`; x.fillText(text, 256, 88, 490);
@@ -82,7 +83,8 @@ let spotTex = null;
 const spot = () => spotTex || (spotTex = spotTexture());
 
 export class Robot {
-  constructor(scene, { logoUrl, shooter = false, drivetrain, allianceColor = 0xd4ff1a, config, label } = {}) {
+  constructor(scene, { logoUrl, shooter = false, drivetrain, allianceColor = 0xd4ff1a, config, label, season = robotSeason() } = {}) {
+    this.season = season;     // each season has its own robot body (season-bots.js)
     this.scene = scene; this.label = label; // what the number plates say
     this.x = 0; this.z = 0; this.h = 0;       // h = heading (rad). forward = (-sin h, -cos h)
     this.vx = 0; this.vz = 0; this.w = 0;
@@ -93,6 +95,7 @@ export class Robot {
     this.lift = 0;          // whole-robot lift (season hanging/ascent animations)
     this.liftTarget = 0;
     this.groundY = 0;       // height of a custom ramp/platform under the robot
+    this.aimLift = 0;       // height a season wants the game piece at (in), so the slides go up by themselves
     this.liftExt = 0;       // lift mechanism extension (in)
     this.armAngle = 0;      // arm angle (rad, 0 = level/forward, up to ~1.7)
     this.clawClosed = false;
@@ -167,6 +170,8 @@ export class Robot {
     const plate = new THREE.MeshStandardMaterial({ color: 0x24272c, metalness: 0.35, roughness: 0.45 });
     const acc = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.36, metalness: 0.1 });
     const deckY = Math.max(3.4, R * 2 + 0.6);
+    this.rig = this.dronePart = null;
+    if (W >= 12 && L >= 12 && SEASON_BODIES[this.season]) return SEASON_BODIES[this.season](this, g, body, { W, L, R, deckY, accent, metal, plate, acc });
     if (W >= 12 && L >= 12) return this.buildGforce(g, body, { W, L, R, deckY, accent, metal, plate, acc });
     // side rails and cross members
     for (const sx of [-1, 1]) {
@@ -265,7 +270,7 @@ export class Robot {
     this.syncMesh();
   }
 
-  // Every robot has the G-Force 19013 body: open truss side plates, a clear ball tunnel and a hooded turret.
+  // In BIOBUZZ every robot has the G-Force 19013 body (past seasons: season-bots.js): open truss side plates, a clear ball tunnel and a hooded turret.
   // Our own is white with lime; the others have plates in their own colour. With a back intake it is the same at both ends.
   buildGforce(g, body, { W, L, R, deckY, accent, metal, acc }) {
     const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, to = body) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; to.add(m); return m; };
@@ -392,8 +397,8 @@ export class Robot {
   buildMechs(body, { W, L, deckY, metal, acc }) {
     const c = this.config;
     // lift: two rails with a carriage that rises
-    this.liftCarriage = null;
-    if (c.lift.on) {
+    if (this.rig && this.liftCarriage); // this body has its own slides
+    else if (c.lift.on) {
       const lh = Math.max(6, c.height - deckY);
       for (const sx of [-1, 1]) {
         const r = new THREE.Mesh(bevelBox(0.8, lh, 0.8), metal);
@@ -537,12 +542,13 @@ export class Robot {
     if (this.intakeRoller && this.intakeOn) this.intakeRoller.rotation.x += dt * 20;
     if (this.backRoller && this.intakeOn) this.backRoller.rotation.x -= dt * 20;
     if (this.turretBase) this.turretBase.rotation.y = this.turretYaw;
+    this.fireT = Math.max(0, this.fireT - dt);
     if (this.barrel) {
-      this.fireT = Math.max(0, this.fireT - dt);
       this.barrel.position.set(0, -this.fireT * 2, this.fireT * 5); // recoil
       this.flywheel.rotation.x -= dt * (this.fireT ? 45 : this.held.length ? 12 : 0);
     }
-    if (this.liftCarriage) this.liftCarriage.position.y = this.liftBaseY + this.liftExt;
+    if (this.rig) this.rig(dt);
+    else if (this.liftCarriage) this.liftCarriage.position.y = this.liftBaseY + this.liftExt;
     if (this.armPivot) this.armPivot.rotation.x = this.armAngle;
     if (this.clawL) { const o = this.clawClosed ? 1.0 : 2.6; this.clawL.position.x = -o; this.clawR.position.x = o; }
     if (this.attachMesh) {

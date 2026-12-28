@@ -29,11 +29,17 @@ export const DEFAULT_ROBOT = {
 /* Built-in robots to pick from. They are made up for this simulator: not models of any team's robot,
    and the numbers are simulator stats, not real-world measurements. All of them fit the global
    leaderboard limits (12 to 18 in, at most 70 in/s and 250 in/s²). */
+// by: what is different about a robot in a past season, where it gets that season's body
 export const PRESETS = [
   { id: 'p-gforce', name: 'G-Force 19013', type: 'Turret scorer', style: 'gforce', color: '#d4ff1a',
     about: 'Our 19013 simulator robot: POLLEN goes in at the front, up the clear tunnel and out of a turret that turns to the HIVE by itself. Drawn by us for this simulator.',
     width: 17, length: 17.5, height: 17, drivetrain: 'mecanum', wheelDiameter: 4.1, maxSpeed: 62, turnSpeed: 215, strafe: 0.85, accel: 200, weight: 32,
-    intake: { on: true, capacity: 4 }, outtake: true, turret: true },
+    intake: { on: true, capacity: 4 }, outtake: true, turret: true,
+    by: {
+      decode: { type: 'Twin flywheel shooter', about: 'Made for DECODE: balls ride a belt ramp up to two big flywheels on a turret that turns to the GOAL by itself. Drawn by us for this simulator.' },
+      'into-the-deep': { type: 'Slides and bucket', turret: false, lift: { on: true, maxHeight: 38, speed: 34 }, about: 'Made for INTO THE DEEP: the intake slides out to grab a SAMPLE, then the tall slides lift it and the bucket tips it into the BASKET. Drawn by us for this simulator.' },
+      centerstage: { type: 'Pixel placer', turret: false, lift: { on: true, maxHeight: 26, speed: 30 }, about: 'Made for CENTERSTAGE: a wide sweeper picks up Pixels and leaning slides place them on the Backdrop. It has hooks for the Rigging and a paper Drone. Drawn by us for this simulator.' },
+    } },
   { id: 'p-dart', name: 'Dart', type: 'Fast mecanum scorer', style: 'dart', color: '#ff4fa3',
     about: 'Small and light. The quickest across the field and it turns fast, but it gets pushed around easily.',
     width: 14, length: 15, height: 12, drivetrain: 'mecanum', wheelDiameter: 3.8, maxSpeed: 70, turnSpeed: 260, strafe: 0.85, accel: 240, weight: 24,
@@ -45,7 +51,8 @@ export const PRESETS = [
   { id: 'p-swivel', name: 'Swivel', type: 'Turret shooter', style: 'swivel', color: '#38d8ff',
     about: 'Its launcher turns to the goal by itself, so it can shoot while facing any way. Average speed and weight.',
     width: 16, length: 17, height: 16, drivetrain: 'mecanum', wheelDiameter: 4.1, maxSpeed: 60, turnSpeed: 200, strafe: 0.85, accel: 190, weight: 32,
-    intake: { on: true, capacity: 2 }, outtake: true, turret: true },
+    intake: { on: true, capacity: 2 }, outtake: true, turret: true,
+    by: Object.fromEntries(['into-the-deep', 'centerstage'].map(s => [s, { type: 'All-round scorer', turret: false, about: 'Average speed and weight. A good pick when you are not sure what you want.' }])) },
   { id: 'p-reach', name: 'Reach', type: 'Slides, arm and claw', style: 'reach', color: '#c58bff',
     about: 'Linear slides with an arm and a claw for high goals. Slower and top-heavy, but it reaches the highest.',
     width: 17, length: 17, height: 16, drivetrain: 'mecanum', wheelDiameter: 4.1, maxSpeed: 52, turnSpeed: 180, strafe: 0.85, accel: 170, weight: 34,
@@ -59,7 +66,12 @@ export const STYLES = ['classic', 'dart', 'anvil', 'swivel', 'reach', 'twin', 'g
 // the other robots in a match: the same body as our 19013 in their own colour, without slides, arm, claw or plow
 export const sameBody = p => { const g = PRESETS[0]; return { ...DEFAULT_ROBOT, ...p, width: g.width, length: g.length, height: g.height, drivetrain: 'mecanum', lift: { on: false }, arm: { on: false }, claw: { on: false }, attachment: { on: false } }; };
 export const isBuiltIn = id => id === 'default' || PRESETS.some(p => p.id === id);
-export const presetInfo = id => PRESETS.find(p => p.id === id) || null;
+// the season being played: robots get that season's body, text and mechanisms
+let seasonNow = 'biobuzz';
+export const setRobotSeason = id => { seasonNow = id; };
+export const robotSeason = () => seasonNow;
+const forSeason = p => ({ ...p, ...((p.by || {})[seasonNow] || {}) });
+export const presetInfo = id => { const p = PRESETS.find(x => x.id === id); return p ? forSeason(p) : null; };
 
 const num = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(String(v)) ? String(v) : d);
@@ -100,7 +112,7 @@ export function normalizeRobot(c = {}) {
 export function loadRobots() {
   const list = store.get('robots', []).map(normalizeRobot);
   if (!list.some(r => r.id === 'default')) list.unshift(normalizeRobot(DEFAULT_ROBOT));
-  PRESETS.forEach((p, i) => { if (!list.some(r => r.id === p.id)) list.splice(1 + i, 0, normalizeRobot({ ...DEFAULT_ROBOT, ...p })); });
+  PRESETS.forEach((p, i) => { if (!list.some(r => r.id === p.id)) list.splice(1 + i, 0, normalizeRobot({ ...DEFAULT_ROBOT, ...forSeason(p) })); });
   return list;
 }
 export function saveRobots(list) { return store.set('robots', list.filter(r => !isBuiltIn(r.id))); }

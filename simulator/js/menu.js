@@ -7,7 +7,7 @@ import { Keyboard } from './keyboard.js';
 import { GamepadManager } from './gamepad.js';
 import { loadSettings } from './storage.js';
 import { loadFields } from './custom/fields.js';
-import { openRobotEditor, loadRobots, activeRobotId, setActiveRobot, presetInfo } from './robot-config.js';
+import { setRobotSeason, openRobotEditor, loadRobots, activeRobotId, setActiveRobot, presetInfo } from './robot-config.js';
 import { settingsPane } from './settings-screen.js';
 import { AWARDS, GROUPS, stats, has, count } from './awards.js';
 import { okCode } from './net.js';
@@ -30,7 +30,7 @@ let open = null; // the pane on show, or null for the home screen
 
 // one season picker for the whole menu
 function setSeason(id) {
-  current = id; store.set('season', id);
+  current = id; store.set('season', id); setRobotSeason(id);
   if (arena) arena.then(a => a && a.setSeason(current)).catch(() => { });
   if (open) PANES[open](); else list();
 }

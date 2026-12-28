@@ -51,7 +51,7 @@ export function openRobotSelect({ shooter = false, practise = null } = {}) {
       if (robot.config.turret) robot.turretYaw = Math.sin(t / 900) * 0.9;
       if (robot.armPivot) robot.armAngle = 0.5 + Math.sin(t / 1300) * 0.4;
       if (robot.liftCarriage) robot.liftExt = (Math.sin(t / 1600) * 0.5 + 0.5) * robot.config.lift.maxHeight * 0.6;
-      robot.syncMesh(dt);
+      robot.aimLift = robot.rig && Math.sin(t / 1500) > 0 ? 26 : 0; robot.intakeOn = Math.sin(t / 1500) < -0.2; robot.syncMesh(dt);
       const H = Math.max(10, robot.config.height);
       cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist + H * 0.3, Math.cos(yaw) * Math.cos(pitch) * dist);
       cam.lookAt(0, H * 0.45, 0);

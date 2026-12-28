@@ -42,7 +42,7 @@ export function garagePane(pane, BACK, { shooter = true } = {}) {
       const dt = Math.min(0.05, (t - last) / 1000); last = t; const w = canvas.clientWidth || 300, h = canvas.clientHeight || 300;
       renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
       if (!drag && (idle += dt) > 1.5) yaw += dt * 0.35;
-      if (robot.config.turret) robot.turretYaw = Math.sin(t / 900) * 0.9; robot.syncMesh(dt);
+      if (robot.config.turret) robot.turretYaw = Math.sin(t / 900) * 0.9; robot.aimLift = robot.rig && Math.sin(t / 1500) > 0 ? 26 : 0; robot.intakeOn = Math.sin(t / 1500) < -0.2; robot.syncMesh(dt);
       const H = robot.config.height, d = dist * Math.max(1, 1.05 / cam.aspect); cam.position.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d + H * 0.3, Math.cos(yaw) * Math.cos(pitch) * d); cam.lookAt(0, H * 0.42, 0);
       renderer.render(scene, cam); raf = requestAnimationFrame(loop);
     };

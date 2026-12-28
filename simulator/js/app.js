@@ -26,7 +26,7 @@ import { SEASONS } from './season-list.js';
 import { store } from './storage.js';
 import { openRobotSelect } from './robot-select.js';
 import { PartnerRun, readPartnerCode, holdCmd } from './partner.js';
-import { loadRobots, activeRobot, openRobotEditor, downloadJSON, pickJSON, setRobotSize, useVizRobot } from './robot-config.js';
+import { setRobotSeason, loadRobots, activeRobot, openRobotEditor, downloadJSON, pickJSON, setRobotSize, useVizRobot } from './robot-config.js';
 import { CustomLayer } from './custom/layer.js';
 import { FieldBuilder } from './custom/builder.js';
 import { footprint } from './custom/objects.js';
@@ -35,6 +35,7 @@ import { newField, getField, putField, deleteField, loadFields, loadDraft, saveD
 const LOGO = '../assets/gforce-logo.png';
 
 export function boot(season) {
+  setRobotSeason(season.id);
   let settings = loadSettings();
   setSound(settings.sound, settings.volume);
   const params = new URLSearchParams(location.search);

@@ -179,7 +179,7 @@ export default {
         if (dist(robot, bx, bz) < 30 && angleTo(robot, bx, bz) < 0.6) {
           if (p.meta.specimen) return 'SPECIMENS score on CHAMBERS, not in BASKETS.';
           const which = alt ? 'LOW' : 'HIGH';
-          takeHeld(robot);
+          takeHeld(robot); robot.fire();
           const period = match.scorePeriod;
           pieces.flyTo(p, [bx, which === 'HIGH' ? 42 : 24.5, bz], { dur: 0.5, arc: 6, done: () => {
             p.locked = true; st.baskets[which]++;
@@ -192,7 +192,7 @@ export default {
         if (Math.abs(robot.z) < 14 && Math.abs(robot.x - chx) < 18 && angleTo(robot, chx, robot.z) < 0.6) {
           if (!p.meta.specimen) return 'Only a SPECIMEN (alliance SAMPLE + CLIP) can hang on a CHAMBER. Bring it to your OBSERVATION ZONE first.';
           const which = alt ? 'LOW' : 'HIGH';
-          takeHeld(robot);
+          takeHeld(robot); robot.fire();
           const period = match.scorePeriod;
           const z = Math.max(-12, Math.min(12, robot.z));
           pieces.flyTo(p, [chx, which === 'HIGH' ? 26.5 : 13.5, z], { dur: 0.35, arc: 3, done: () => {
@@ -220,6 +220,13 @@ export default {
           else if (nearLowRung(robot)) match.add('ASCENT level 1', 3, 'TELEOP');
           else if (obs) match.add('PARK: OBSERVATION ZONE', 3, 'TELEOP');
         }
+      },
+
+      // the slides go up by themselves in front of your BASKETS or your CHAMBER
+      tick() {
+        const r = ctx.robot, a = own(), s = sgn(a), p = r.held[0], bx = NET[a][0] + s * 6.5, bz = NET[a][1] + s * 6.5, chx = (a === 'blue' ? -1 : 1) * (hx + 0.6);
+        r.aimLift = !p ? 0 : !p.meta.specimen && dist(r, bx, bz) < 40 && angleTo(r, bx, bz) < 0.9 ? 46
+          : p.meta.specimen && Math.abs(r.z) < 16 && Math.abs(r.x - chx) < 26 && angleTo(r, chx, r.z) < 0.9 ? 28 : 0;
       },
 
       hud() {

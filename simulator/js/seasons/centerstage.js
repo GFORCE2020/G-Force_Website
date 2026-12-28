@@ -228,7 +228,7 @@ export default {
         const bx = BACKDROP_X[a];
         if (ctx.fractionIn(robot, kit.zones['backstage' + a]) <= 0 || Math.abs(robot.x - bx) > 16 || angleTo(robot, robot.x, -H) > 0.6)
           return 'Drive into your Backstage, line up with your Backdrop and face it to place a Pixel.';
-        const p = takeHeld(robot);
+        const p = takeHeld(robot); robot.fire();
         const board = st.board[a];
         // fill rows of 6 / 7, choosing the slot nearest the robot's lateral position
         let row = 0, count = board.length, slots = 6;
@@ -272,6 +272,14 @@ export default {
           else if (inBack) match.add('Parked Backstage', 5, 'TELEOP');
           if (st.drone && st.drone.zone) match.add(`Drone in Landing Zone ${st.drone.zone}`, [0, 30, 20, 10][st.drone.zone], 'TELEOP');
         }
+      },
+
+      // the slides go up by themselves in front of your Backdrop, to the next free row
+      tick() {
+        const r = ctx.robot, a = own();
+        let row = 0, n = st.board[a].length; for (let slots = 6; n >= slots; slots = row % 2 ? 7 : 6) { n -= slots; row++; }
+        r.aimLift = r.held.length && Math.abs(r.x - BACKDROP_X[a]) < 20 && r.z < -H + 48 && angleTo(r, r.x, -H) < 0.8 ? ROW0 + row * ROW_STEP + 7 : 0;
+        if (r.dronePart) r.dronePart.visible = !st.drone;
       },
 
       hud() {
