@@ -1,0 +1,28 @@
+# Mails the website views to the team every night, just after 12 am India time.
+name: Nightly views mail
+on:
+  schedule:
+    - cron: '35 18 * * *'   # 18:35 UTC = 12:05 am India time
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: views-mail
+jobs:
+  mail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # Keeps last night's counts, so a relay losing its numbers can't lose ours.
+      - uses: actions/cache@v6
+        with:
+          path: .github/views/history.json
+          key: views-history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: views-history-
+      - name: Read the view counters
+        run: python3 .github/views/views_csv.py || (sleep 60 && python3 .github/views/views_csv.py)
+      - name: Send the mail
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python3 .github/views/send_mail.py
