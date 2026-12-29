@@ -2,6 +2,16 @@
 // Robots are oriented boxes; field structures are convex polygons or circles;
 // game pieces are circles that robots can push around.
 
+// Real gravity. The other numbers are our estimates for hollow polyethylene balls on foam TILES:
+// the manual gives the ball sizes but not their weight or bounce.
+export const GRAVITY = 386; // in/s²
+const BOUNCE = { floor: 0.5, wall: 0.5, robot: 0.3, ball: 0.6 }, ROLL = 30, DRAG = 0.25;
+// a thrown ball: up, over the top and down to the target. over = how far the top is above the higher end
+export function lob(from, to, over = 9) {
+  const top = Math.max(from[1], to[1]) + over, vy = Math.sqrt(2 * GRAVITY * (top - from[1])), dur = vy / GRAVITY + Math.sqrt(2 * (top - to[1]) / GRAVITY);
+  return { dur, vy, at: t => [from[0] + (to[0] - from[0]) * t, from[1] + vy * dur * t - GRAVITY * (dur * t) ** 2 / 2, from[2] + (to[2] - from[2]) * t] };
+}
+
 export const FIELD_HALF = 72; // 144 in field, origin at centre
 
 export function boxPoly(x, z, w, d, rot = 0) {
@@ -160,47 +170,66 @@ export class World {
   stepPieces(dt, robots) {
     const H = FIELD_HALF;
     const live = this.pieces.filter(p => !p.held && !p.removed && !p.locked);
+    // hit a surface facing n that moves at speed s along n: bounce back by e
+    const hit = (p, nx, nz, s, e) => { const v = p.vx * nx + p.vz * nz - s; if (v < 0) { p.vx -= (1 + e) * v * nx; p.vz -= (1 + e) * v * nz; } };
     for (const p of live) {
-      // robot pushes
+      const ball = p.kind.startsWith('ball'); p.vy ||= 0;
       for (const r of robots) {
-        const c = circlePoly(p.x, p.z, p.r, r.poly());
-        if (c) {
-          p.x += c.nx * c.depth; p.z += c.nz * c.depth;
-          const rv = r.vx * c.nx + r.vz * c.nz;
-          if (rv > 0) { p.vx += c.nx * rv * 1.1; p.vz += c.nz * rv * 1.1; }
+        if (Math.abs(p.x - r.x) > 22 || Math.abs(p.z - r.z) > 22) continue;
+        const c = circlePoly(p.x, p.z, p.r, r.poly()); if (!c) continue;
+        const top = r.height || 14;
+        if (ball && p.y > top) { // it landed on the robot: bounce and roll off
+          if (p.y - p.r < top) { p.y = top + p.r; p.vy = Math.abs(p.vy) * 0.4; const ox = p.x - r.x, oz = p.z - r.z, d = Math.hypot(ox, oz) || 1; p.vx += ox / d * 4; p.vz += oz / d * 4; }
+          continue;
         }
+        p.x += c.nx * c.depth; p.z += c.nz * c.depth;
+        // the speed of the robot's side where it touches, with its turning
+        const vx = r.vx + r.w * (p.z - r.z), vz = r.vz - r.w * (p.x - r.x);
+        hit(p, c.nx, c.nz, Math.min(120, vx * c.nx + vz * c.nz), ball ? BOUNCE.robot : 0);
       }
       p.x += p.vx * dt; p.z += p.vz * dt;
-      const fr = Math.exp(-dt * (p.friction ?? 4));
-      p.vx *= fr; p.vz *= fr;
+      if (ball) {
+        const air = p.y > p.r + 0.05 || p.vy > 0;
+        if (air) {
+          p.vy -= GRAVITY * dt; p.y += p.vy * dt;
+          if (p.y <= p.r) { p.y = p.r; p.vy = p.vy < -26 ? -p.vy * BOUNCE.floor : 0; p.vx *= 0.85; p.vz *= 0.85; }
+        } else { p.y = p.r; p.vy = 0; }
+        const s = Math.hypot(p.vx, p.vz), k = s ? Math.max(0, s - (air ? 0 : ROLL * dt)) / s * Math.exp(-dt * DRAG) : 0;
+        p.vx *= k; p.vz *= k;
+      } else { const fr = Math.exp(-dt * (p.friction ?? 4)); p.vx *= fr; p.vz *= fr; } // flat pieces slide and stop
       if (Math.hypot(p.vx, p.vz) < 0.3) { p.vx = 0; p.vz = 0; }
       // walls
-      if (p.x < -H + p.r) { p.x = -H + p.r; p.vx = Math.abs(p.vx) * 0.3; }
-      if (p.x > H - p.r) { p.x = H - p.r; p.vx = -Math.abs(p.vx) * 0.3; }
-      if (p.z < -H + p.r) { p.z = -H + p.r; p.vz = Math.abs(p.vz) * 0.3; }
-      if (p.z > H - p.r) { p.z = H - p.r; p.vz = -Math.abs(p.vz) * 0.3; }
+      const e = ball ? BOUNCE.wall : 0.3, lim = H - p.r;
+      if (p.x < -lim) { p.x = -lim; hit(p, 1, 0, 0, e); }
+      if (p.x > lim) { p.x = lim; hit(p, -1, 0, 0, e); }
+      if (p.z < -lim) { p.z = -lim; hit(p, 0, 1, 0, e); }
+      if (p.z > lim) { p.z = lim; hit(p, 0, -1, 0, e); }
       // structures
       for (const o of this.obstacles) {
         if (p.ignoreObstacles && p.ignoreObstacles.includes(o.name)) continue;
         if (o.kind === 'poly') {
           const c = circlePoly(p.x, p.z, p.r, o.pts);
-          if (c) { p.x += c.nx * c.depth; p.z += c.nz * c.depth; }
+          if (c) { p.x += c.nx * c.depth; p.z += c.nz * c.depth; hit(p, c.nx, c.nz, 0, ball ? BOUNCE.wall : 0); }
         } else {
           const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), m = p.r + o.r;
-          if (d < m && d > 1e-6) { p.x += dx / d * (m - d); p.z += dz / d * (m - d); }
+          if (d < m && d > 1e-6) { p.x += dx / d * (m - d); p.z += dz / d * (m - d); hit(p, dx / d, dz / d, 0, ball ? BOUNCE.wall : 0); }
         }
       }
     }
-    // piece vs piece (cheap, O(n^2) on live pieces near each other)
+    // piece vs piece: the heavier one moves less, and balls knock each other away
     for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
       const a = live[i], b = live[j];
       const dx = b.x - a.x, dz = b.z - a.z, m = a.r + b.r;
       if (Math.abs(dx) > m || Math.abs(dz) > m) continue;
-      const d = Math.hypot(dx, dz);
-      if (d < m && d > 1e-6) {
-        const push = (m - d) / 2, nx = dx / d, nz = dz / d;
-        a.x -= nx * push; a.z -= nz * push; b.x += nx * push; b.z += nz * push;
-      }
+      const balls = a.kind.startsWith('ball') && b.kind.startsWith('ball'), dy = balls ? b.y - a.y : 0, d = Math.hypot(dx, dy, dz);
+      if (d >= m || d < 1e-6) continue;
+      const nx = dx / d, ny = dy / d, nz = dz / d, wa = a.r * a.r, wb = b.r * b.r, ka = wb / (wa + wb), kb = 1 - ka, push = m - d;
+      a.x -= nx * push * ka; a.z -= nz * push * ka; b.x += nx * push * kb; b.z += nz * push * kb;
+      if (!balls) continue;
+      a.y = Math.max(a.r, a.y - ny * push * ka); b.y = Math.max(b.r, b.y + ny * push * kb);
+      const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz; if (v >= 0) continue;
+      const J = -(1 + BOUNCE.ball) * v;
+      a.vx -= J * ka * nx; a.vy -= J * ka * ny; a.vz -= J * ka * nz; b.vx += J * kb * nx; b.vy += J * kb * ny; b.vz += J * kb * nz;
     }
   }
 }

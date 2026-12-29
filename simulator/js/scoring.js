@@ -3,10 +3,11 @@
 // HOW actions are simulated (e.g. "press Score near the goal") is a simulator simplification.
 import * as THREE from 'three';
 import { pieceMesh } from './scene.js';
-import { pointInPoly, circlePoly } from './physics.js';
+import { pointInPoly, circlePoly, lob } from './physics.js';
 
 /* ---------------- Pieces ---------------- */
 
+const AXIS = new THREE.Vector3();
 export class PieceSet {
   constructor(scene, world) {
     this.scene = scene; this.world = world;
@@ -38,19 +39,22 @@ export class PieceSet {
     if (p.held || p.removed) return;
     p.mesh.position.set(p.x, p.y, p.z);
     if (p.kind.startsWith('ball') && !p.locked) {
-      // roll the ball visually
-      p.mesh.rotation.x += p.vz * 0.016 / p.r; p.mesh.rotation.z -= p.vx * 0.016 / p.r;
+      // roll the ball as far as it moved
+      const dx = p.x - (p.rx ?? p.x), dz = p.z - (p.rz ?? p.z), d = Math.hypot(dx, dz); p.rx = p.x; p.rz = p.z;
+      if (d > 1e-3 && d < 20) p.mesh.rotateOnWorldAxis(AXIS.set(dz / d, 0, -dx / d), d / p.r);
     }
   }
 
   // Animate a piece along an arc to a 3D point, then call done().
-  flyTo(p, to, { dur = 0.6, arc = 18, done } = {}) {
-    p.held = false; p.locked = true;
+  // lob: how far above the target a real throw goes (it falls with gravity; dur and arc are not used).
+  flyTo(p, to, { dur = 0.6, arc = 18, lob: over, done } = {}) {
+    p.held = false; p.locked = true; p.vx = p.vy = p.vz = 0;
     if (p.mesh.parent !== this.group) {
       const wp = new THREE.Vector3(); p.mesh.getWorldPosition(wp);
       this.group.attach(p.mesh); p.x = wp.x; p.y = wp.y; p.z = wp.z;
     }
     this.flying.push({ p, from: new THREE.Vector3(p.x, p.y, p.z), to: new THREE.Vector3(...to), t: 0, dur, arc, done });
+    if (over) { const f = this.flying[this.flying.length - 1]; f.path = lob([p.x, p.y, p.z], to, over); f.dur = f.path.dur; }
   }
 
   update(dt) {
@@ -59,7 +63,7 @@ export class PieceSet {
       f.t += dt / f.dur;
       const k = Math.min(1, f.t);
       const pos = f.from.clone().lerp(f.to, k);
-      pos.y += Math.sin(Math.PI * k) * f.arc;
+      if (f.path) { pos.set(...f.path.at(k)); f.p.mesh.rotation.x -= dt * 14; } else pos.y += Math.sin(Math.PI * k) * f.arc; // launched balls spin
       f.p.mesh.position.copy(pos);
       f.p.x = pos.x; f.p.y = pos.y; f.p.z = pos.z;
       if (k >= 1) { this.flying.splice(i, 1); f.done && f.done(f.p); }
@@ -79,7 +83,7 @@ export function piecesInReach(robot, pieces, reach = 9, filter = () => true) {
   const half = robot.size / 2;
   const out = [];
   for (const p of pieces.free()) {
-    if (!filter(p)) continue;
+    if (!filter(p) || (p.kind.startsWith('ball') && p.y > p.r + 7)) continue; // still in the air
     const dx = p.x - robot.x, dz = p.z - robot.z;
     const ahead = dx * fx + dz * fz, side = dx * rx + dz * rz, along = both ? Math.abs(ahead) : ahead;
     if (along > half - 3 && along < half + reach + p.r && Math.abs(side) < half - 1 + p.r * 0.6) out.push({ p, d: along });
@@ -118,7 +122,7 @@ export function dropPiece(robot, pieces, p) {
   pieces.group.attach(p.mesh);
   p.x = robot.x + fx * d; p.z = robot.z + fz * d;
   p.y = p.kind === 'hex' ? 0.25 : p.kind === 'sample' ? 0.75 : p.r;
-  p.held = false; p.locked = false; p.vx = fx * 10; p.vz = fz * 10;
+  p.held = false; p.locked = false; p.vy = 0; p.vx = robot.vx + fx * 10; p.vz = robot.vz + fz * 10;
   p.mesh.rotation.set(0, robot.h, 0);
   return p;
 }

@@ -106,7 +106,7 @@ export class Robot {
     this.shooter = shooter;  // draw a launcher (seasons where the outtake launches pieces)
     this.fireT = 0;
     this.allianceColor = allianceColor;
-    this.group = new THREE.Group();
+    this.group = new THREE.Group(); this.group.rotation.order = 'YXZ';
     scene.add(this.group);
     this.applyConfig(config || { ...DEFAULT_ROBOT, drivetrain: drivetrain || DEFAULT_ROBOT.drivetrain }, { rebuild: false });
     this.build();
@@ -538,6 +538,12 @@ export class Robot {
   syncMesh(dt = 0) {
     this.group.position.set(this.x, this.lift + this.groundY, this.z);
     this.group.rotation.y = this.h;
+    if (dt > 0) { // the body leans when it speeds up, brakes or slides sideways
+      const L = this.lean ||= { x: 0, z: 0, vx: this.vx, vz: this.vz }, [fx, fz] = this.forward(), [rx, rz] = this.right(), lim = v => Math.max(-0.035, Math.min(0.035, v * 0.00013)), k = Math.min(1, dt * 10);
+      const ax = (this.vx - L.vx) / dt, az = (this.vz - L.vz) / dt; L.vx = this.vx; L.vz = this.vz;
+      L.x += (lim(ax * fx + az * fz) - L.x) * k; L.z += (lim(ax * rx + az * rz) - L.z) * k;
+      this.group.rotation.x = L.x; this.group.rotation.z = L.z;
+    }
     if (this.wheels) this.wheels.forEach((w, i) => { w.rotation.x = this.wheelAngles[i]; });
     if (this.intakeRoller && this.intakeOn) this.intakeRoller.rotation.x += dt * 20;
     if (this.backRoller && this.intakeOn) this.backRoller.rotation.x -= dt * 20;

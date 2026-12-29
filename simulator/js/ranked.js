@@ -2,7 +2,7 @@
 // It notes what scored and where the robot was. Every device that shows the board counts the score
 // again from that, so the number shown here is never trusted by itself.
 
-import { LIMITS, send, player, setPlayer, EVENT_NAMES } from './global.js';
+import { LIMITS, send, player, setPlayer, EVENT_NAMES, AI_NAMES } from './global.js';
 
 // Why this robot or field cannot be ranked, or '' when it can.
 export function whyNot(robot, custom) {
@@ -21,11 +21,12 @@ export function createRanked({ season, robot, match, isCustom }) {
     if (last && (force ? t - last[0] < 0.005 : t - last[0] < run.gap)) return;
     run.trace.push([+t.toFixed(3), +robot.x.toFixed(1), +robot.z.toFixed(1)]);
   };
-  const readLog = () => { for (; run.seen < match.log.length; run.seen++) { const e = match.log[run.seen]; run.log.push([+run.clock.toFixed(2), e.period, e.label, e.pts]); } };
+  const readLog = () => { for (; run.seen < match.log.length; run.seen++) { const e = match.log[run.seen]; run.log.push([+run.clock.toFixed(2), e.period, e.label, e.pts]); }
+    if (run.opp) for (; run.seenOpp < match.opp.length; run.seenOpp++) { const e = match.opp[run.seenOpp]; run.opp.push([+run.clock.toFixed(2), e.period, e.label, e.pts]); } };
 
   return {
     start(event, alliance) {
-      run = { event, alliance, clock: 0, gap: event === 'sprint' || event === 'park' ? 0.1 : 0.5, trace: [], log: [], seen: 0, began: performance.now(), why: whyNot(robot, isCustom()) };
+      run = { event, alliance, clock: 0, gap: event === 'sprint' || event === 'park' ? 0.1 : 0.5, trace: [], log: [], seen: 0, opp: event in AI_NAMES ? [] : null, seenOpp: 0, began: performance.now(), why: whyNot(robot, isCustom()) };
     },
     stop() { run = null; },
     tick(dt) { if (!run || run.over || match.period === 'COUNTDOWN') return; run.clock += dt; sample(); readLog(); },
@@ -47,7 +48,7 @@ export function createRanked({ season, robot, match, isCustom }) {
           ${saveLocal ? '<div class="row wrap" style="gap:8px;align-items:end"><label class="small">Name<br><input data-n maxlength="20" autocomplete="nickname"></label><button type="button" class="primary" data-local>Save on this device</button></div>' : ''}<p class="small" role="status" data-s></p>`;
       } else {
         box.innerHTML = `<h3>Put this on the global leaderboard?</h3>
-          <p class="small">${EVENT_NAMES[r.event]}. Everyone can see the name and team number.</p>
+          <p class="small">${EVENT_NAMES[r.event] || AI_NAMES[r.event]}${r.opp ? ': your alliance’s points count, won or lost' : ''}. Everyone can see the name and team number.</p>
           <div class="row wrap" style="gap:8px;align-items:end"><label class="small">Name<br><input data-n maxlength="20" autocomplete="nickname" placeholder="Not your full real name"></label>
           <label class="small">Team number<br><input data-t maxlength="5" inputmode="numeric" style="width:7em"></label></div>
           <div class="row wrap" style="gap:8px;margin-top:8px"><button type="button" class="primary" data-go>Send to the global leaderboard</button>${saveLocal ? '<button type="button" class="ghost" data-local>Only save on this device</button>' : ''}</div><p class="small" role="status" data-s></p>`;
@@ -58,7 +59,7 @@ export function createRanked({ season, robot, match, isCustom }) {
       const local = () => { if (!saveLocal) return; saveLocal((n && n.value.trim()) || 'Driver'); };
       const done = (msg, link) => {
         const q = document.createElement('p'); q.className = 'small ok'; q.setAttribute('role', 'status'); q.textContent = msg;
-        if (link) { const a = document.createElement('a'); a.href = new URL('../index.html?pane=board' + (link === 'global' ? '&global=1' : ''), import.meta.url).href; a.textContent = 'See the leaderboard'; q.append(' ', a); }
+        if (link) { const a = document.createElement('a'); a.href = new URL('../index.html?pane=board' + (link === 'global' ? '&global=1' + (r.opp ? '&event=' + r.event : '') : ''), import.meta.url).href; a.textContent = 'See the leaderboard'; q.append(' ', a); }
         box.querySelectorAll('.row').forEach(x => x.remove()); box.append(q); s.remove();
       };
       const lb = box.querySelector('[data-local]');
@@ -69,7 +70,7 @@ export function createRanked({ season, robot, match, isCustom }) {
         b.disabled = true; b.textContent = 'Sending…'; if (lb) lb.hidden = true;
         local();
         try {
-          const x = await send({ season, event: r.event, alliance: r.alliance, score: score(), time: r.extra.time ?? null, penalties: r.extra.penalties || 0, log: r.log, trace: r.trace, real: +r.real.toFixed(1), robot: { speed: robot.maxSpeed, accel: robot.accel, w: robot.config.width, l: robot.config.length } });
+          const x = await send({ season, event: r.event, alliance: r.alliance, score: score(), time: r.extra.time ?? null, penalties: r.extra.penalties || 0, log: r.log, ...(r.opp ? { opp: r.opp } : {}), trace: r.trace, real: +r.real.toFixed(1), robot: { speed: robot.maxSpeed, accel: robot.accel, w: robot.config.width, l: robot.config.length } });
           if (x.topics === undefined) done('Your best run on the global leaderboard is already better, so it stays. This run was saved on this device.', 'global');
           else if (!x.sent) { b.disabled = false; b.textContent = 'Try again'; if (lb) lb.hidden = false; s.textContent = 'No relay answered. Check your internet and try again. (It was saved on this device.)'; }
           else done(`Sent to the global leaderboard through ${x.sent} of 3 relays.`, 'global');

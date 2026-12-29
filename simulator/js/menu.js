@@ -17,7 +17,7 @@ import { sfx, setSound } from './sound.js';
 
 import { SEASONS } from './season-list.js';
 import { careerPane, cupPane } from './season-modes.js';
-import { watch, removeMine, player, setPlayer, EVENT_NAMES, periodKey } from './global.js';
+import { watch, removeMine, player, setPlayer, EVENT_NAMES, AI_NAMES, periodKey } from './global.js';
 let live = null;   // the open connection of the global leaderboard
 const seasonById = id => SEASONS.find(s => s.id === id);
 let current = seasonById(store.get('season', 'biobuzz')) ? store.get('season', 'biobuzz') : 'biobuzz';
@@ -171,16 +171,18 @@ const TABS = on => `<div class="row" role="group" aria-label="Which leaderboard"
 const tabs = () => pane.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { store.set('boardTab', b.dataset.tab); PANES.board(); });
 function globalBoard() {
   const f = { season: 'overall', event: 'match', period: 'all', ...store.get('globalFilter', {}) }, me = player();
+  if (f.event in AI_NAMES && f.season !== 'biobuzz') f.event = 'match';
   const timed = f.season !== 'overall' && (f.event === 'sprint' || f.event === 'park');
   pane.innerHTML = `${BACK}<h2>Leaderboard</h2>${TABS('global')}
     <p class="hint">The best drivers from every team. Scores travel through three free public relays, with no accounts. Every device counts each score again from its run log and robot path, and hides the ones that do not add up.</p>
     <div class="row wrap" style="gap:8px;margin:10px 0">
       <select data-f="season" aria-label="Season"><option value="overall">Overall: best full match of each season, added</option>${SEASONS.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select>
-      <select data-f="event" aria-label="Event"${f.season === 'overall' ? ' hidden' : ''}>${Object.entries(EVENT_NAMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+      <select data-f="event" aria-label="Event"${f.season === 'overall' ? ' hidden' : ''}>${Object.entries(EVENT_NAMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}${f.season === 'biobuzz' ? `<optgroup label="Matches against the AI">${Object.entries(AI_NAMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</optgroup>` : ''}</select>
       <select data-f="period" aria-label="Time"><option value="all">All time</option><option value="month">This month</option><option value="week">This week</option></select></div>
     <p class="small" role="status" data-st>Connecting to the relays…</p><div data-rows><p class="small">Loading…</p></div>
     <details style="margin-top:18px"><summary><b>How to get on it, and the limits</b></summary><ul class="small">
-      <li>Finish a full match, a 60 s blitz, a 30 s autonomous, the checkpoint sprint or the precision park, then press “Send to the global leaderboard”.</li>
+      <li>Finish a full match, a 60 s blitz, a 30 s autonomous, the checkpoint sprint, the precision park or a quick match against the AI (BIOBUZZ), then press “Send to the global leaderboard”.</li>
+      <li>Matches against the AI have their own board for each level, for 1 v 1 and 2 v 2. Your alliance’s points decide the place, so in 2 v 2 your AI partner helps.</li>
       <li>Official fields only. Robot: at most 70 in/s, at most 250 in/s², 12 to 18 in wide and long.</li>
       <li>Only your best run on each board is kept. Timed events score 1000 − 10 × seconds.</li>
       <li>The relays are free public servers. They can forget old messages, and a skilled programmer could still fake a run. These are practice scores, not real FTC results, and have nothing to do with our Scorer or Scouter.</li>
@@ -196,8 +198,8 @@ function globalBoard() {
     let rows;
     if (f.season === 'overall') { const by = {}; list.forEach(e => { const p = by[e.pid] = by[e.pid] || { ...e, score: 0, seasons: 0, at: 0 }; p.score += e.score; p.seasons++; p.at = Math.max(p.at, e.at); }); rows = Object.values(by).sort((a, b) => b.score - a.score || a.at - b.at); }
     else rows = list.sort((a, b) => timed ? a.time - b.time || a.at - b.at : b.score - a.score || a.at - b.at);
-    box.innerHTML = rows.length ? `<div style="overflow-x:auto"><table class="lb-table"><tr><th>#</th><th>Name</th><th>Team</th><th>${timed ? 'Time' : 'Score'}</th>${f.season === 'overall' ? '<th>Seasons</th>' : ''}<th>Date</th></tr>
-      ${rows.slice(0, 100).map((e, i) => `<tr${e.pid === me.id ? ' style="outline:2px solid currentColor"' : ''}><td>${i + 1}</td><td>${esc(e.name)}</td><td>${esc(e.team || '—')}</td><td class="n">${timed ? e.time.toFixed(2) + ' s' : e.score}</td>${f.season === 'overall' ? `<td>${e.seasons}</td>` : ''}<td>${new Date(e.at).toISOString().slice(0, 10)}</td></tr>`).join('')}</table></div>`
+    box.innerHTML = rows.length ? `<div style="overflow-x:auto"><table class="lb-table"><tr><th>#</th><th>Name</th><th>Team</th><th>${timed ? 'Time' : 'Score'}</th>${f.event in AI_NAMES ? '<th>Result</th>' : ''}${f.season === 'overall' ? '<th>Seasons</th>' : ''}<th>Date</th></tr>
+      ${rows.slice(0, 100).map((e, i) => `<tr${e.pid === me.id ? ' style="outline:2px solid currentColor"' : ''}><td>${i + 1}</td><td>${esc(e.name)}</td><td>${esc(e.team || '—')}</td><td class="n">${timed ? e.time.toFixed(2) + ' s' : e.score}</td>${f.event in AI_NAMES ? `<td>${e.score > e.opp ? 'Won' : e.score === e.opp ? 'Tie' : 'Lost'} ${e.score}–${e.opp}</td>` : ''}${f.season === 'overall' ? `<td>${e.seasons}</td>` : ''}<td>${new Date(e.at).toISOString().slice(0, 10)}</td></tr>`).join('')}</table></div>`
       : '<p class="small">No scores here yet. The first place is free.</p>';
   }, (up, all) => { st.textContent = up ? `Live. Connected to ${up} of ${all} relays.` : 'No relay answers yet. Check your internet.'; });
 }
@@ -273,6 +275,7 @@ document.getElementById('full').onclick = toggleFullscreen;
 // drive, path and code go to the field
 const want = new URLSearchParams(location.search).get('pane');
 if (new URLSearchParams(location.search).get('global')) store.set('boardTab', 'global');
+{ const e = new URLSearchParams(location.search).get('event'); if (e in AI_NAMES) store.set('globalFilter', { period: 'all', ...store.get('globalFilter', {}), season: 'biobuzz', event: e }); }
 if (['drive', 'path', 'code', 'match', 'replay'].includes(want)) location.replace(href(want === 'replay' ? 'biobuzz' : current, want));
 else if (want) show(want);
 

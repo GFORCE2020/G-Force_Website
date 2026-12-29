@@ -3,7 +3,7 @@
 // sections 9 (ARENA) and 10 (Game Details), including Figure 9-2 and Figure 10-2.
 import * as THREE from 'three';
 import { COLORS } from '../scene.js';
-import { boxPoly } from '../physics.js';
+import { boxPoly, lob } from '../physics.js';
 import { piecesInReach, holdPiece, takeHeld, dropPiece, inZone, angleTo, dist, pieceTouchesZone } from '../scoring.js';
 
 const H = 72;
@@ -222,16 +222,16 @@ export default {
       for (const p of spill) {
         pieces.group.attach(p.mesh);
         p.locked = false; p.held = false;
-        p.x = HIVE_X[a] + (Math.random() - 0.5) * 14; p.z = sz * (CELL_Z + 6 + Math.random() * 6); p.y = p.r;
-        p.vx = (Math.random() - 0.5) * 20; p.vz = sz * (10 + Math.random() * 20);
+        // they slide out of the CELL from where they lay, then fall
+        p.x = p.mesh.position.x; p.y = p.mesh.position.y; p.z = p.mesh.position.z; p.rx = p.x; p.rz = p.z;
+        p.vx = (Math.random() - 0.5) * 16; p.vy = 0; p.vz = sz * (22 + Math.random() * 22);
       }
     }
 
-    // a shot that cannot stay in the CELL drops to the field under the HIVE
+    // a shot that hits the edge, or a HIVE that is still moving, bounces off and falls
     function bounce(a, p) {
       pieces.group.attach(p.mesh); p.locked = false; p.held = false;
-      p.x = HIVE_X[a] + (Math.random() - 0.5) * 10; p.z = (Math.random() - 0.5) * 30; p.y = p.r;
-      p.vx = (Math.random() - 0.5) * 30; p.vz = (Math.random() - 0.5) * 30;
+      p.vx = (Math.random() - 0.5) * 34; p.vy = 25 + Math.random() * 35; p.vz = Math.sign(p.z || 1) * (12 + Math.random() * 30);
       p.mesh.position.set(p.x, p.y, p.z);
     }
     // the FLOWER the robot's front is at (its real front, also while a turret aims elsewhere)
@@ -251,7 +251,7 @@ export default {
       const range = robot.perk ? robot.perk.range : 80;
       if (d > range) return { state: 'zone', text: `Get within ${range} in of the ${name} (${Math.round(d)} in now)` };
       const from = [robot.x, 16, robot.z], to = [mx, my, mz];
-      const arc = t => [0, 1, 2].map(i => from[i] + (to[i] - from[i]) * t + (i === 1 ? Math.sin(Math.PI * t) * 22 : 0));
+      const arc = lob(from, to).at;
       const e = angleTo(robot, mx, mz);
       if (e > 0.3) return { state: 'aim', text: `Face the ${name}'s raised CELL (${Math.round(e * 180 / Math.PI)}° off)`, arc };
       if (hv.swing > 0) return { state: 'aim', text: `Wait: the ${name} is still swinging`, arc };
@@ -317,7 +317,8 @@ export default {
         for (const a of ['red', 'blue']) {
           const hv = hives[a]; if (!hv) continue;
           // a damped swing that overshoots a little and settles on the damper, like a real tip
-          const target = hv.up === 1 ? -TILT : TILT; // up cell rises
+          // the raised CELL sinks a little as it fills
+          const target = (hv.up === 1 ? -1 : 1) * (TILT - (hv.swing > 0 ? 0 : hv.contents[hv.up].length * 0.014));
           const h = Math.min(dt, 0.05);
           hv.vel += ((target - hv.angle) * 38 - hv.vel * 5.5) * h;
           hv.angle += hv.vel * h;
@@ -380,7 +381,14 @@ export default {
         const p = takeHeld(robot);
         const period = match.scorePeriod;
         const cellIdx = hv.up;
-        pieces.flyTo(p, [mx, my, mz], { dur: 0.5 + dist(robot, mx, mz) / 250, arc: 22, done: () => {
+        hv.air = (hv.air || 0) + 1; // shots on their way
+        // no launcher is perfect: shots spread more from far away and while driving
+        const wide = 0.35 + dist(robot, mx, mz) * 0.017 + Math.hypot(robot.vx, robot.vz) * 0.014, rnd = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 1.73 * wide;
+        const ex = rnd(), ez = rnd(), out = Math.abs(ex) > 10 - p.r || Math.abs(ez) > 7 - p.r; // the opening is about 20 x 14 in
+        pieces.flyTo(p, [mx + ex, my + (out ? 2 : 0), mz + ez], { lob: 9, done: () => {
+          hv.air = Math.max(0, hv.air - 1);
+          if (out) { bounce(a, p); if (a === ctx.alliance) ctx.pop('Off the edge'); return; }
+          hv.vel += (cellIdx ? 1 : -1) * 0.22; // the hit rocks the HIVE
           if (hv.up !== cellIdx || hv.swing > 0) { bounce(a, p); if (a === ctx.alliance) ctx.pop('Bounced off the moving HIVE'); return; }
           p.locked = true;
           hv.contents[cellIdx].push(p); layoutCell(a, cellIdx);
@@ -406,7 +414,7 @@ export default {
       // for AI robots: what is where (positions are where the robot should go)
       scout(a) {
         return {
-          mouth: hives[a].up, flowers: FLOWERS.map((f, i) => ({ x: f.x, z: f.z, i, pollen: st.flowers[i].filter(p => p.type === 'pollen').length, top: (st.flowers[i].filter(p => p.type.startsWith('nectar')).pop() || {}).type })),
+          mouth: hives[a].up, count: hives[a].contents[hives[a].up].length, air: hives[a].air || 0, flowers: FLOWERS.map((f, i) => ({ x: f.x, z: f.z, i, pollen: st.flowers[i].filter(p => p.type === 'pollen').length, top: (st.flowers[i].filter(p => p.type.startsWith('nectar')).pop() || {}).type })),
           load: a === 'red' ? [-H + 9, -35] : [H - 9, 35], nectar: st.nectarPool[a], given: st.nectarUnlocked[a],
           garden: p => pieceTouchesZone(p, kit.zones['garden' + a]),
         };

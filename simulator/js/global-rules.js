@@ -30,12 +30,14 @@ const SEASONS = {
     park: null
   }
 };
-const EVENTS = { match: 158, blitz: 60, auto: 30, sprint: 0, park: 0 };   // seconds of simulator time; 0 = fastest time wins
+// Matches against the AI robots: ai<robots on each side>-<level>. The score is the whole alliance's.
+const AI = {}; for (const n of [1, 2]) for (const l of ["easy", "normal", "hard", "expert"]) AI[`ai${n}-${l}`] = 158;
+const EVENTS = { ...AI, match: 158, blitz: 60, auto: 30, sprint: 0, park: 0 };   // seconds of simulator time; 0 = fastest time wins
 const TOP_SPEED = 100;   // inches per second. Ranked robots reach 94.5 with boost.
 
 /* Counts the score again from the list of things that happened. Returns the points or refuses. */
 function countScore(season, event, log) {
-  const S = SEASONS[season], len = EVENTS[event], seen = {};
+  const S = SEASONS[season], len = EVENTS[event], seen = {}, full = len === 158, pair = event.startsWith("ai2");
   if (!Array.isArray(log) || log.length > 500) no(422, "The run log is not valid.");
   let total = 0, prev = 0;
   for (const e of log) {
@@ -44,7 +46,7 @@ function countScore(season, event, log) {
     if (!Number.isFinite(t) || t < prev - .01 || t > len + 1 || typeof label !== "string" || label.length > 90) no(422, "The run log is not valid.");
     prev = t;
     const want = event === "blitz" ? ["TELEOP"] : event === "auto" ? ["AUTO"] : ["AUTO", "TELEOP"];
-    if (!want.includes(period) || (event === "match" && period === "AUTO" && t > 39) || (event === "match" && period === "TELEOP" && t < 29)) no(422, "Points were logged in the wrong period.");
+    if (!want.includes(period) || (full && period === "AUTO" && t > 39) || (full && period === "TELEOP" && t < 29)) no(422, "Points were logged in the wrong period.");
     const n = +(label.match(/\((\d+)/) || [])[1];
     const r = S.rules.find(x => label.startsWith(x[0].split("#")[0].trimEnd()) && (!x[0].startsWith("FLOWER") || label.includes(x[0].split(": ")[1])));
     if (!r || (r[4] && r[4] !== period)) no(422, "This run has points that the season does not have.");
@@ -53,7 +55,7 @@ function countScore(season, event, log) {
     if (typeof each === "object") each = each[period] ?? each[label.slice(-1)];
     if (many) { count = r[0].startsWith("FLOWER") ? +(label.match(/(\d+) elements/) || [])[1] : n; if (!(count >= 1 && count <= r[2])) no(422, "This run has more points than is possible."); }
     const s = seen[id] = seen[id] || { n: 0, t: -99 }; s.n++;
-    if (s.n > (many ? 1 : r[2]) || (r[3] && s.n > 1 && t - s.t < r[3] - .05)) no(422, "This run has more points than is possible.");
+    if (s.n > (many ? 1 : pair && /^(LEAVE|PARK)/.test(r[0]) ? 2 : r[2]) || (r[3] && s.n > 1 && t - s.t < r[3] - .05)) no(422, "This run has more points than is possible.");
     s.t = t;
     if (pts !== each * count) no(422, "The points do not match the season's rules.");
     total += pts;
@@ -78,7 +80,7 @@ function checkTrace(tr, end, gap, jumps) {
 }
 function judge(season, event, alliance, b) {
   const S = SEASONS[season], len = EVENTS[event];
-  if (len) { checkTrace(b.trace, len, .5, event === "match" ? 4 : 2); return { score: countScore(season, event, b.log), time: null, real: len }; }
+  if (len) { checkTrace(b.trace, len, .5, len === 158 ? 4 : 2); const ai = event in AI; if (ai && season !== "biobuzz") no(422, "There are no AI matches in this season."); return { score: countScore(season, event, b.log), opp: ai ? countScore(season, event, b.opp) : null, time: null, real: len }; }
   const time = Number(b.time), extra = Number(b.penalties || 0);
   if (!(time > .5 && time < 300) || !Number.isInteger(extra) || extra < 0 || extra > 200) no(422, "That time is not possible.");
   const drive = time - extra; checkTrace(b.trace, drive, .1, 0);

@@ -20,6 +20,7 @@ export const BROKERS = [
 ];
 export const LIMITS = { speed: 70, accel: 250, min: 12, max: 18 };
 export const EVENT_NAMES = { match: 'Full match', blitz: '60 s TeleOp blitz', auto: '30 s autonomous', sprint: 'Checkpoint sprint', park: 'Precision park' };
+export const AI_NAMES = Object.fromEntries([1, 2].flatMap(n => [['expert', 'Expert'], ['hard', 'Hard'], ['normal', 'Normal'], ['easy', 'Easy']].map(([k, t]) => [`ai${n}-${k}`, `Against ${t} AI, ${n} v ${n}`])));
 const MAX = 60000;   // longest message we accept, in characters
 
 /* ---------- a small MQTT 3.1.1 client over WebSocket (QoS 0, retained messages) ---------- */
@@ -90,7 +91,7 @@ export function check(topic, text) {
     const j = judge(season, event, e.alliance, e);                     // counts the score again from the log and the path
     if (j.score !== e.score || (j.time ?? null) !== (e.time ?? null)) return null;
     if (!(e.real >= j.real - 5)) return null;                           // the run took at least as long in real life
-    return { pid, season, event, period, name: e.name, team: e.team || '', score: j.score, time: j.time, at: e.at, msg: text };
+    return { pid, season, event, period, name: e.name, team: e.team || '', score: j.score, opp: j.opp ?? null, time: j.time, at: e.at, msg: text };
   } catch { return null; }
 }
 

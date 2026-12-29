@@ -188,7 +188,7 @@ export function boot(season) {
     toast('Robot reset to the start position.');
   }
 
-  const versus = VS ? createVersus({
+  const versus = VS ? createVersus({ ranked, playerName: name => { settings.playerName = name; saveSettings(settings); },
     scene, robot, pieces, match, world, rules, season, state, bots, panel, params, startPoses: fieldInfo.startPoses,
     setMode: (...a) => setMode(...a), start: p => startMatch(p || ''), newField: () => resetField({ preload: false }), camera: m => setCamera(m), panelOpen: o => setPanel(o),
     turret: () => hasTurret(), autoPicker: () => autoPicker(), bindAuto: () => bindAutoPicker(),
@@ -1146,7 +1146,7 @@ export function boot(season) {
     // the first "3" waits (at most 0.4 s) for the sounds to be ready
     Promise.race([loadMatchSounds(), new Promise(ok => setTimeout(ok, 400))]).then(() => { if (match.period === 'COUNTDOWN') clip('cd3', sfx.countdown); });
     if (state.versus) versus.begin();
-    if (state.versus || state.practice || partnerOn()) ranked.stop(); else ranked.start('match', state.alliance);
+    if (state.versus && versus.board) ranked.start(versus.board, state.alliance); else if (state.versus || state.practice || partnerOn()) ranked.stop(); else ranked.start('match', state.alliance);
     const goBtn = panel.querySelector('[data-go]'); if (goBtn) goBtn.disabled = true;
     robot.frozen = true; setPanel(false);
   }
@@ -1487,8 +1487,8 @@ export function boot(season) {
       if (match.autoOnly) { robot.frozen = true; match.running = false; finishChallenge({ points: match.total }); return; }
       match.period = 'TRANSITION'; match.t -= T.auto; robot.frozen = true; state.transCue = 0;
     } else if (match.period === 'TRANSITION' && match.t < T.transition) {
-      // like the scorer: "drivers pick up" 2 s in, then 3-2-1 before TeleOp
-      const marks = [[1.95, 'pickup'], [T.transition - 3.05, 'cd3'], [T.transition - 2.05, 'cd2'], [T.transition - 1.05, 'cd1']];
+      // like the scorer: "pick up", then 3-2-1 before TeleOp. The auto end sound says "drivers" until 2.84 s, so "pick up" waits for it
+      const marks = [[2.88, 'pickup'], [T.transition - 3.05, 'cd3'], [T.transition - 2.05, 'cd2'], [T.transition - 1.05, 'cd1']];
       while (state.transCue < marks.length && match.t >= marks[state.transCue][0]) { const [at, k] = marks[state.transCue++]; if (match.t < at + 1) clip(k, k === 'pickup' ? null : sfx.countdown); }
     } else if (match.period === 'TRANSITION' && match.t >= T.transition) {
       match.period = 'TELEOP'; match.t -= T.transition; robot.frozen = false; clip('telestart', sfx.teleop);

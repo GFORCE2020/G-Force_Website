@@ -6,9 +6,9 @@ import { PRESETS, sameBody, normalizeRobot, activeRobot } from './robot-config.j
 import { Brain, LEVELS } from './ai.js';
 import { Snapper, Viewer } from './live.js';
 import { joinRoom, newCode, okCode } from './net.js';
-import { player, setPlayer, LIMITS } from './global.js';
+import { player, setPlayer, LIMITS, AI_NAMES } from './global.js';
 import { downloadJSON, pickJSON } from './robot-config.js';
-import { store } from './storage.js';
+import { store, addBoardEntry } from './storage.js';
 import { el, esc, modal, toast } from './ui.js';
 import { openRobotSelect } from './robot-select.js';
 import { teamNames } from './names.js';
@@ -61,7 +61,8 @@ export function createVersus(d) {
     if (!guest() && kind !== 'replay') robots().forEach(r => { r.brain && r.brain.reset(); rules.preload(r, true); });
   }
   const looks = ['p-dart', 'p-swivel', 'p-twin', 'p-reach'].map(id => sameBody(PRESETS.find(p => p.id === id)));
-  const ai = (i, level, name) => ({ name: name || names[i % 3], cfg: looks[i % looks.length], level });
+  // Hard and Expert robots get a turret; Expert ones also drive at the leaderboard's limits, like the best robots people build here
+  const ai = (i, level, name) => ({ name: name || names[i % 3], cfg: level === 'expert' ? { ...looks[i % looks.length], maxSpeed: LIMITS.speed, accel: LIMITS.accel, turnSpeed: 300, turret: true } : { ...looks[i % looks.length], turret: level === 'hard' || looks[i % looks.length].turret }, level });
 
   /* ---------- quick, career and tournament matches ---------- */
   function quickList() {
@@ -107,6 +108,7 @@ export function createVersus(d) {
   }
 
   /* ---------- results ---------- */
+  const board = () => kind === 'versus' && !saved && season.id === 'biobuzz' ? `ai${cfg.fmt[0]}-${cfg.level}` : null; // its leaderboard
   function rpRows() {
     const r = rules.rankingPoints('red'), b = rules.rankingPoints('blue'), R = side('red'), B = side('blue'), w = (x, y) => x > y ? 3 : x === y ? 1 : 0;
     const rows = [['Win (tie 1)', w(R, B), w(B, R)], ...r.map((x, i) => [x.name.replace(' RP', ''), x.got ? 1 : 0, b[i].got ? 1 : 0])];
@@ -126,6 +128,7 @@ export function createVersus(d) {
     const body = el(`<div class="results">${first ? `<p class="vs-best">New best in ${cfg.fmt === '1v1' ? '1 v 1' : '2 v 2'}${was.best ? `: ${us - was.best} more than before` : ''}.</p>` : ''}${sheet({ red, blue, rp, names: [sideName('red'), sideName('blue')] })}
       <p class="small">Practice scores counted by the simulator, with no fouls. FIRST’s referees decide real matches.</p>
       <div class="row wrap">${saved ? `<a class="btn primary" href="../index.html?pane=${esc(saved.back)}">Go on with your ${saved.back === 'cup' ? 'tournament' : 'career'}</a>` : net ? '' : '<button class="primary" data-again>Play again</button>'}${rec && rec.snaps.length ? '<button data-watch>Watch the replay</button><button data-file>Save the replay file</button>' : ''}</div></div>`);
+    if (board()) body.querySelector('.vs-score').after(d.ranked.panel(() => us, name => { d.playerName(name); addBoardEntry({ season: season.id, kind: board(), label: `${AI_NAMES[board()]} (${us > them ? 'won' : us === them ? 'tie' : 'lost'} ${us}–${them})`, name, score: us, alliance: state.alliance }); }));
     const m = modal(us > them ? 'You won' : us === them ? 'A tie' : 'You lost', body, { wide: true });
     const on = (k, f) => { const b = body.querySelector(`[data-${k}]`); if (b) b.onclick = f; };
     on('again', () => { m.close(); d.setMode('versus'); }); on('watch', () => { const r = rec; m.close(); if (net) leaveRoom(); play(r); });
@@ -245,7 +248,7 @@ export function createVersus(d) {
         <section class="pcard"><h3>Robots</h3>${seg('fmt', [['1v1', '1 v 1'], ['2v2', '2 v 2']], cfg.fmt)}<h3>AI level</h3>${seg('lvl', levels, cfg.level)}<p class="small">${LEVELS[cfg.level].about}</p><label class="chk"><input type="checkbox" data-gh${cfg.ghost ? ' checked' : ''}> Ghost of your best match</label></section>
         <section class="pcard"><h3>Your side and robot</h3>${seg('side', [['red', 'Red'], ['blue', 'Blue']], state.alliance)}<p class="small">${esc(robot.config.name)} <button type="button" data-bot="1">Change robot</button></p></section>
         <section class="pcard"><h3>Auto period</h3>${d.autoPicker()}</section><button class="primary big" data-go>Start match</button>
-        <p class="small">Not saved on a leaderboard. You can watch the replay after the match.</p>`;
+        <p class="small">After the match you can put your score on the leaderboard for this AI level, or watch the replay. <a href="../index.html?pane=board&global=1&event=${board()}">See the leaderboard</a></p>`;
       click('fmt', v => { cfg.fmt = v; keep(); d.setMode('versus'); }); click('lvl', v => { cfg.level = v; keep(); d.setMode('versus'); });
       const gh = panel.querySelector('[data-gh]'); gh.onchange = () => { cfg.ghost = gh.checked; store.set('versus', { ...store.get('versus', {}), ghost: cfg.ghost }); };
       click('side', v => { state.alliance = v; d.setMode('versus'); }); click('bot', () => { const m = openRobotSelect({ shooter: true }); addEventListener('sim-robot', () => setTimeout(() => d.setMode('versus'), 0), { once: true }); return m; });
@@ -295,5 +298,6 @@ export function createVersus(d) {
     leave() { leaveRoom(true); clear(); match.side = undefined; giveBack(); rep = null; kind = 'versus'; },
     get still() { return guest() || kind === 'replay'; }, get kind() { return kind; }, get rec() { return rec; }, play, openRoom, get net() { return net; }, hostGo,
     names: () => [sideName('red'), sideName('blue')],
+    get board() { return board(); },
   };
 }

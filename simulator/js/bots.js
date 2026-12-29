@@ -106,7 +106,9 @@ export class Bots {
       A.x += m.nx * m.depth * ka; A.z += m.nz * m.depth * ka; B.x -= m.nx * m.depth * kb; B.z -= m.nz * m.depth * kb;
       const rel = (A.vx - B.vx) * m.nx + (A.vz - B.vz) * m.nz;
       if (rel < 0) {
-        A.vx -= rel * ka * m.nx; A.vz -= rel * ka * m.nz; B.vx += rel * kb * m.nx; B.vz += rel * kb * m.nz;
+        const hit2 = rel * 1.15, ox = (B.x - A.x) / 2, oz = (B.z - A.z) / 2, spin = (oz * m.nx - ox * m.nz) * 0.018; // bumpers give a little; an off-centre hit turns both
+        A.vx -= hit2 * ka * m.nx; A.vz -= hit2 * ka * m.nz; B.vx += hit2 * kb * m.nx; B.vz += hit2 * kb * m.nz;
+        const turn = v => Math.max(-1.6, Math.min(1.6, v)); A.w += turn(-hit2 * ka * spin); B.w += turn(-hit2 * kb * spin);
         if (i === 0 && rel < -14) hit = true;
       }
       for (const r of [A, B]) { this.world.resolveRobot(() => r.poly(), (x, z) => { r.x += x; r.z += z; }); r.syncMesh(0); }
