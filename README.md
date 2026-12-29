@@ -17,17 +17,27 @@ We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our web
 
 ## Our free tools
 
-Everything here is under **Artifacts** in the website's menu. It's all free, works in the browser, and needs no account. The simulator needs a computer; everything else also works on a phone. Click a picture to open the tool.
+Everything here is under **Artifacts** in the website's menu. It's all free, works in the browser, and needs no account. The simulator needs a computer; everything else also works on a phone. Each tool can be [installed as an app and used without internet](#install-as-an-app-and-use-without-internet). Click a picture to open the tool.
 
 | [![The scorer on a big screen](assets/readme/scorer-tv.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer) | [![The simulator menu](assets/readme/sim-menu.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/) |
 |:---:|:---:|
-| **[Scorer](https://g-force-website.omotecgforce.workers.dev/scorer)**<br>Score a BIOBUZZ match live, with the timer and a big screen view. [More](#the-scorer) | **[Simulator](https://g-force-website.omotecgforce.workers.dev/simulator/)**<br>Drive on a 3D field, play against AI robots or friends, and watch your own auto code run. [More](#the-simulator) |
+| **[Scorer](https://g-force-website.omotecgforce.workers.dev/scorer)**<br>Score a BIOBUZZ match live, with the timer, a big screen view, a foul helper and graphs. [More](#the-scorer) | **[Simulator](https://g-force-website.omotecgforce.workers.dev/simulator/)**<br>Drive on a 3D field, play against AI robots or friends, and watch your own auto code run. [More](#the-simulator) |
 | [![The scouter](assets/readme/scouter.jpg)](https://g-force-website.omotecgforce.workers.dev/scouter/) | [![The How To home page](assets/readme/howto.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/) |
 | **[Scouter](https://g-force-website.omotecgforce.workers.dev/scouter/)**<br>Match and pit scouting, shared with your team. [More](#the-scouter) | **[How To](https://g-force-website.omotecgforce.workers.dev/howto/)**<br>Courses and guides to build, wire and code a robot, with a rookie coding course. [More](#how-to) |
 | [![The blog](assets/readme/blog.jpg)](https://g-force-website.omotecgforce.workers.dev/#blog) | [![The rules page](assets/readme/rules.jpg)](https://g-force-website.omotecgforce.workers.dev/#rules) |
-| **[Blog](https://g-force-website.omotecgforce.workers.dev/#blog)**<br>What changed in each new manual. [More](#the-blog) | **[Rules](https://g-force-website.omotecgforce.workers.dev/#rules)**<br>All 171 BIOBUZZ rules, in FIRST's words and then ours. [More](#the-rules) |
+| **[Blog](https://g-force-website.omotecgforce.workers.dev/#blog)**<br>What changed in each new manual. [More](#the-blog) | **[Rules](https://g-force-website.omotecgforce.workers.dev/#rules)**<br>The Rule Finder: type what happened, see what to do and the penalty. All 171 rules, also in simple words. [More](#the-rules) |
 
 These tools are unofficial. The official game manual and the Head Referee always have the final say.
+
+### Install as an app, and use without internet
+
+The Scorer, Simulator, Scouter, Rule Finder and How To can each be installed as their own app.
+
+1. Open the tool in Chrome or Edge.
+2. Press **Install app** (or **Install as app**). If your browser can't do it from the button, it shows the steps for your device.
+3. Open it from your home screen or desktop.
+
+After you open a tool once with internet, a copy stays on your device, so it also opens without internet. When you are online you always get the newest version, so open it once before an event. Linked devices, scouting rooms, online matches, the global leaderboard and team look-ups still need internet.
 
 ---
 
@@ -159,7 +169,8 @@ Then open `http://localhost:8000`.
 | Scouting rooms | Entries are encrypted on your device first, with a key made from the room code. |
 | 3D fields and robots | Drawn in the browser with [Three.js](https://threejs.org/). |
 | Rookie coding course | A small Java reader, written in JavaScript, runs your code and moves the robot on the screen. |
-| Rule search | The rules are in one file, and the search runs in your browser. |
+| Rule search and foul helper | The rules and answers are in a few files in `blog/`, and the search runs in your browser. |
+| Use without internet | `sw.js` keeps a copy of each tool's files in your browser. |
 | View counts | Anonymous counters on the same relay servers. See [View counts](#view-counts). |
 
 ---
@@ -173,11 +184,11 @@ What's in it:
 - **Know G-Force:** about us, the awards "trophy room", a season-by-season calendar where tapping an event shows what we won there (from FTC Scout, through [ftc-embeds](https://ftc-embeds.com)), the team and our mentors.
   - **Team:** everyone is in one grid with the same size of card, and captains and the seven department leads (CAD, Mechanical, Coding, Documentation, Electronics, Outreach, Media) are in green and come first. Click a card to open that person's page.
 - **Our robots** (in the Know G-Force menu): Orbitron and Cheetah, our two DECODE robots. Spin the CAD, read the engineering breakdown, see the specs.
-- **This year's game:** BIOBUZZ explained in a full-screen 3D film that moves as you scroll, from the POLLEN to the last minute of the match. It shows the simulator robot in pieces, how a HIVE tips and who gets the points in a FLOWER. Under it are the points, the match times and a FLOWER example, ball by ball. Phones get pictures instead of the film.
+- **This year's game:** BIOBUZZ explained in a full-screen 3D film that moves as you scroll, from the POLLEN to the last minute of the match. It shows the simulator robot in pieces, how a HIVE tips and who gets the points in a FLOWER. The HIVE and FLOWERS are drawn by us from the real sizes: the HIVE from the official field CAD, the FLOWERS from the manual. Under it are the points, the match times and a FLOWER example, ball by ball. Phones get pictures instead of the film.
 
-  | [![The simulator robot in pieces](assets/readme/game-robot.jpg)](https://g-force-website.omotecgforce.workers.dev/#game) | [![Who owns the FLOWER](assets/readme/game-flower.jpg)](https://g-force-website.omotecgforce.workers.dev/#game) |
-  |:---:|:---:|
-  | The simulator robot in pieces | Who owns the FLOWER |
+  | [![The simulator robot in pieces](assets/readme/game-robot.jpg)](https://g-force-website.omotecgforce.workers.dev/#game) | [![Shoot the HIVE](assets/readme/game-hive.jpg)](https://g-force-website.omotecgforce.workers.dev/#game) | [![Who owns the FLOWER](assets/readme/game-flower.jpg)](https://g-force-website.omotecgforce.workers.dev/#game) |
+  |:---:|:---:|:---:|
+  | The simulator robot in pieces | Shoot the HIVE | Who owns the FLOWER |
 
 - **Artifacts:**
   - **Scorer:** what the scorer can do, with a picture for each part, the steps to use it, how to link a laptop and two phones, and a button to open it. It's an estimate, not an official score.
@@ -201,9 +212,17 @@ What's in it:
 |:---:|:---:|
 | The Total tab: every line, for Red and Blue | The full screen timer, for a TV or projector |
 
-`scorer.html` is the scorer on its own page, so it can be opened full screen. It needs `scorer.js` and `gf-link.js` next to it, and the pictures in `assets/scorer/` and `assets/img/` in the main folder. It also works from a `scorrer` subfolder. The GF logo tab icon is built into `scorer.html`. If a file is missing, the scorer shows a box saying which one instead of a blank page.
+`scorer.html` is the scorer on its own page, so it can be opened full screen. It needs `scorer.js` and `gf-link.js` next to it, the pictures in `assets/scorer/` and `assets/img/`, and its helper files in `assets/app/` and `blog/`. The GF logo tab icon is built into `scorer.html`. If a file is missing, the scorer shows a box saying which one instead of a blank page.
 
-- **Scoring:** Auto, TeleOp, Fouls and the Field tabs, ranking-point meters, team stats, undo (`Ctrl+Z`), CSV download and sharing.
+[![Which foul is it? Type what happened and see the call](assets/readme/scorer-foul.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer)
+
+- **Scoring:** the Auto, TeleOp, Fouls, Field and Total tabs, ranking-point meters, undo (`Ctrl+Z`), CSV download and sharing. The FLOWERS and GARDENS are together on the Field tab.
+- **Which foul is it?** In the Fouls tab, pick who broke the rule and type what happened, like "pinned a robot" or "5 balls".
+  - It shows no foul, a warning, a minor foul (5 points) or a major foul (20 points), depending on how it happened.
+  - One tap adds the points to the other alliance or gives the card. You can undo it.
+  - It is a guide. The Head Referee decides.
+- **Analytics:** once you have saved matches, open the Total tab and tap **Analytics** for averages, score graphs and a comparison of the alliances. You can filter by team or driver.
+- **Driver names:** when you save a match, the scorer asks who drove. You can leave it empty. If you link devices, the names go to them too, so use first names or nicknames.
 - **Timer:** buttons for **Full match**, **Auto** (0:30), **Drivers pick up** (0:08), **TeleOp** (2:00) and **Break** (1–15 minutes).
   - Turn on more than one part and they run back-to-back: Auto + Drivers pick up (0:38), Drivers pick up + TeleOp (2:08), or all three (Full match, 2:38). A line under the buttons says what will run.
   - Every timer starts with a spoken 3-2-1.
@@ -234,7 +253,7 @@ A free BIOBUZZ scouting tool for every FTC team. No login and nothing to install
 
 - **Match:** watch one robot and answer what you can about its Auto, TeleOp, endgame and fouls. Every question can be skipped.
 - **Pit:** a quick 17-question interview or the full list, a robot photo, and the team's autos (drawn on the field, or read from Pedro Pathing or Road Runner code). Autos run by the simulator's rules, with shots, intakes and waits, and it warns about hitting the HIVE frame, a FLOWER or a wall.
-- **Teams:** everyone you scouted, ranked by average. Tap a team for the details.
+- **Teams:** everyone you scouted, ranked by average. Tap a team for score graphs, auto success, consistency, reliability and stats by driver. You can also compare up to six teams side by side.
 - **FTC Scout + Events:** type a team number or an event. The live FTC Events page opens inside the scouter, with the FTCScout numbers under it. In Match, **Get official score** fills in the result.
 - **Us:** type your own team number, add your autos and run them next to another team's to see if they fit.
 - **Share:** entries stay on your device until you tap **Make a room**. Type the 8-character room code on your other devices and they all share the same entries. Anyone with the code can see and change them. **New code** copies everything to a new room.
@@ -284,13 +303,15 @@ FTC news and rule changes, explained: https://g-force-website.omotecgforce.worke
 
 ### The rules
 
-All 171 BIOBUZZ rules from the TU15 manual on one page: https://g-force-website.omotecgforce.workers.dev/#rules
+The Rule Finder has all 171 BIOBUZZ rules from the TU15 manual on one page: https://g-force-website.omotecgforce.workers.dev/#rules
 
-[![The rules page](assets/readme/rules.jpg)](https://g-force-website.omotecgforce.workers.dev/#rules)
+[![The Rule Finder: type what happened and see what to do](assets/readme/rules.jpg)](https://g-force-website.omotecgforce.workers.dev/#rules)
 
-- Each rule shows *FIRST*'s own statement, then what it means in plain words, and its page number in the manual.
-- Type what happened in your own words, like "pollen out of the field", or a rule number like G417.
-- Only the rule statement is *FIRST*'s wording. Read the full rule in the official manual before a match or an argument.
+- **Type what happened** in your own words, like "pollen out". You get what to do now, the penalty and the rule.
+- **Every rule** shows *FIRST*'s own statement, then the same thing in simple words, and its page number in the manual. Game rules also show what you get for breaking them.
+- **The search helps you:** it fixes spelling mistakes and suggests what you may mean. A rule number like G417 works too. "Minor fouls" or "yellow cards" lists every rule that can give one.
+- **Ask about the game too:** points, match times, ranking points and how many balls there are.
+- Only the rule statement is *FIRST*'s wording. Read the full rule in the official manual before a match or an argument. The Head Referee decides.
 
 ### View counts
 
@@ -398,13 +419,20 @@ There are five: **top-down**, **third-person**, **follow**, **free** and **cinem
 
 ### What you can do
 
+#### 🐝 A realistic field (BIOBUZZ)
+- **HIVE:** drawn by us from sizes measured in the official field CAD, with its frame, dampers, clear panels and screws. When it is full, it swings down and the balls roll out.
+- **FLOWERS:** drawn to the sizes in the manual, with four pipes and the rings.
+- **POLLEN and NECTAR:** balls with holes that fly, spin, bounce, roll and hit each other. Their weight and bounce are our estimates.
+
+If it runs slowly, pick **Low** graphics. It leaves out the smallest parts and the extra light effects.
+
 #### 🏁 Play a match
 A countdown, then **30 s AUTO**, an **8 s transition** and **2:00 TELEOP**, with each season's own scoring and end-game cues. The results screen shows a points breakdown and a practice ranking-point check.
 
 **Practice match** puts other robots on the field, a partner and two opponents, and can start at any part of the match. They drive and get in the way, but don't score, except a partner running its own code. It isn't saved or ranked.
 
 #### 🤖 Quick match (BIOBUZZ)
-**1 v 1** or **2 v 2** against robots that really collect, launch, tip the HIVE and fill FLOWERS. Four levels: Easy, Normal, Hard and Expert. Both alliances are scored, and the result is shown in the same style as our scorer.
+**1 v 1** or **2 v 2** against robots that really collect, launch, tip the HIVE and fill FLOWERS. Four levels: Easy, Normal, Hard and Expert. Hard and Expert robots shoot while driving, plan the next HIVE tip and share the work with their partner. Each level has its own leaderboard. Both alliances are scored, and the result is shown in the same style as our scorer.
 
 #### 🌐 Play online (BIOBUZZ)
 Open a room and send the 6-letter code or the link to a friend. There's no sign-in: your friend only types the code. Up to four people can drive, and AI robots take the empty places. The host's computer runs the match, and it goes through the three free public relay servers, so no account is needed. Everybody drives inside the same speed limits.
@@ -568,9 +596,10 @@ Field layouts and scoring come from the official manuals. Each season page links
 - **Measurements:** positions the manuals only give as drawings were measured off those drawings, so expect a few inches of difference from a real field.
 - **Default robot:** a generic 17.5 in square practice robot, not a model of any real G-Force robot.
 - **Physics:**
-  - it's 2D, on the floor plane, with no climbing physics or real ball flight;
+  - robots drive in 2D on the floor plane, with no climbing physics;
+  - in BIOBUZZ, balls and the HIVE move by calculated physics, but the weights, the bounce and the damper are our estimates;
   - robot height limits under official structures aren't enforced;
-  - launches, scoring and climbs are animations triggered by position and facing rules.
+  - scoring and climbs follow position and facing rules.
 - **Custom objects** use the same 2D floor physics:
   - they slide, get pushed and block, but don't tip over, roll, bounce or stack physically;
   - they keep their rotation when pushed;
@@ -586,7 +615,7 @@ Field layouts and scoring come from the official manuals. Each season page links
 
 | Season | Approximations |
 |---|---|
-| **BIOBUZZ** | The number of elements that tips a HIVE (6) is a simulator assumption, because the manual describes a physical tip. The manual defines no launch zone, so launches count from your own half of the field, within 80 in of your HIVE and from the side its raised CELL opens to. HIVE geometry is simplified. |
+| **BIOBUZZ** | The number of elements that tips a HIVE (6) is a simulator assumption, because the manual describes a physical tip. The manual defines no launch zone, so launches count from your own half of the field, within 80 in of your HIVE and from the side its raised CELL opens to. A shot that lands while the HIVE is still swinging bounces off and does not count. The HIVE is drawn from sizes measured in the official field CAD, with a few small parts left out. |
 | **DECODE** | GOAL, RAMP, GATE, BASE and SPIKE MARK positions were measured from the reference drawing. The GOAL is a corner prism. Any launch from a LAUNCH ZONE while facing your GOAL counts as entering it. |
 | **INTO THE DEEP** | Basket mounting, the observation zone outline and the outriggers were placed from drawings. Submersible samples are scattered randomly. ASCENT is an animation. Clipping a specimen is done by a "human player" in the observation zone. |
 | **CENTERSTAGE** | Measured from the Appendix B/C drawings ("for reference only"). Backdrop slots are simple rows of 6 and 7. The drone always flies 100 in straight ahead. Mosaics and the Team Prop aren't detected. |
@@ -629,7 +658,12 @@ assets/img/team/    team member photos (see "Team photos" below)
 assets/img/         the website's pictures and the scorer's logo
 assets/readme/      the pictures in this README
 assets/game/, assets/sponsors/   the game explainer pictures and the sponsor logos
-blog/rules.js, blog/finder.js   the rules page: all the rules, and the search
+blog/rules.js, blog/easy.js     all the rules, and the simple words and quick answers
+blog/whatnow.js, blog/fouls.js  the "What now?" answers, and the foul calls
+blog/finder.js, blog/search.js  the Rule Finder page, and its search
+rules/              the Rule Finder on its own page, for the app
+sw.js, assets/app/  installing the tools as apps and using them without internet
+                    offline.json lists the files kept for each tool, foulhelp.js is "Which foul is it?"
 howto/              the How To hub (content/ has the guides, one .md file per category)
                     content/rookie.js has the rookie lessons, js/minijava.js runs their code
 privacy.html, terms.html   privacy policy, and terms and conditions
@@ -637,7 +671,7 @@ CNAME               the site's address, used by GitHub Pages (don't change it)
 favicon.ico, favicon.png, apple-touch-icon.png   the team logo for browser tabs, phones and Google
 sitemap.xml, robots.txt    help search engines find the pages
 scorer.html         BIOBUZZ scorer: page layout, styles and the GF tab icon
-scorer.js           BIOBUZZ scorer: scoring, timer, full screen timer, match sounds
+scorer.js           BIOBUZZ scorer: scoring, timer, full screen timer, analytics, match sounds
 gf-link.js          linking the laptop and phones through the relay servers
 assets/scorer/      the scorer's pictures
 scouter/            the public scouter (index.html, app.js, sync.js)
@@ -678,14 +712,15 @@ README.md           you're reading it (website and simulator)
 ## Updating things
 
 - **Uploading:** on GitHub use **Add file → Upload files** and drag in the files themselves. Don't open a big file and paste its code into GitHub's editor: a long file can get cut off partway, and then the page stops working. After you commit, wait a minute and press `Ctrl + F5`.
-- **Website:** everything is inside `index.html`, so changing the site means replacing that one file. The only exception is the rules page, which lives in `blog/rules.js` and `blog/finder.js`. `blog/posts.js` does not change the blog; it feeds the rule update tracker in How To, so add each new manual's changes there too.
+- **Website:** everything is inside `index.html`, so changing the site means replacing that one file. The only exception is the rules page, which lives in `blog/`: when a new manual comes out, check `rules.js`, `easy.js`, `whatnow.js` and `fouls.js`. `blog/posts.js` does not change the blog; it feeds the rule update tracker in How To, so add each new manual's changes there too.
 - **Team photos:** upload one photo per member to `assets/img/team/`, named after them in lowercase with a dash for a space. For example `neev.png`, `arnav-n.png`, `arhaan-s.png`. `.jpg` also works.
   - **Best look:** a PNG with the background removed (for example with remove.bg), so the person shows on their own without a box behind them.
   - **No re-upload needed:** you don't have to upload `index.html` again; each card picks up its photo by itself. Until a photo is there, the card shows a dotted outline.
 - **New blog article:** the articles are built into `index.html`. Write the new article (title, date, category and text) and have `index.html` rebuilt with it. Always compare a new manual with the version just before it (TU14 against TU13), pictures included. Never change an old article's published date; mark it as updated when you correct one. When a new manual or Team Update comes out, add it to the version history and mark the old one "Previous".
 - **How To:** open the category's file in `howto/content/` and copy an existing block that starts with `=== `.
 - **README pictures:** replace the file in `assets/readme/` with the same name.
-- **Scorer:** upload `scorer.html`, `scorer.js` and `gf-link.js` together into the main folder, so they always match.
+- **Scorer:** upload `scorer.html`, `scorer.js` and `gf-link.js` together into the main folder, so they always match. `scorer.html` also needs the files in `blog/` and `assets/app/`.
+- **New files for a tool:** add them to `assets/app/offline.json`, or they won't load without internet.
 - **New season in the simulator:** see [Adding a future season to the simulator](#adding-a-future-season-to-the-simulator).
 - **Scores and rules:** always check the latest official game manual. The scorer and simulator are only as right as the manual version they were built from.
 
