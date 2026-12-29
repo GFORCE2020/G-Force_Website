@@ -119,8 +119,8 @@
   function cmodeSum(md) { return md === 'brk' ? 'Break \u00b7 ' + brkLen() / 60 + ' min' : MODES[md].t + ' \u00b7 ' + mmss(MODES[md].to - MODES[md].from); }
   function cmodeBtns(md, cls) { return ['full', 'auto', 'pick', 'tele', 'brk'].map(function (k) { var on = partOn(md, k); return '<button aria-pressed="' + on + '" class="' + (cls && on ? cls : '') + '" data-act="cmode" data-v="' + k + '"' + (typeof fk === 'function' && !cls ? fk('cmode', k) : '') + '>' + PART_T[k] + '</button>'; }).join(''); }
   var A_END = 30, T_END = 38, M_END = 158;
-  /* cue times follow the FTC match sound track (match time in seconds) */
-  var CUES = [{ at: 0, k: 'start' }, { at: 29.95, k: 'autoend' }, { at: 30, k: 'pickup', first: 1 }, { at: 31.95, k: 'pickup', afterAuto: 1 }, { at: 34.95, k: 'cd3' }, { at: 35.95, k: 'cd2' }, { at: 36.95, k: 'cd1' }, { at: 38, k: 'telestart' }, { at: 98, k: 'flowers' }, { at: 138, k: 'endgame' }];
+  /* cue times follow the FTC match sound track (match time in seconds). The auto end sound ends with "drivers" at 32.79, so "pick up" comes right after it */
+  var CUES = [{ at: 0, k: 'start' }, { at: 29.95, k: 'autoend' }, { at: 30, k: 'pickup', first: 1 }, { at: 32.83, k: 'pickup', afterAuto: 1 }, { at: 34.95, k: 'cd3' }, { at: 35.95, k: 'cd2' }, { at: 36.95, k: 'cd1' }, { at: 38, k: 'telestart' }, { at: 98, k: 'flowers' }, { at: 138, k: 'endgame' }];
   var SYN = { cd3: [[520, .14]], cd2: [[520, .14]], cd1: [[520, .14]], start: [[880, .55]], telestart: [[880, .55]], pickup: [[600, .25, .1], [600, .25]], flowers: [[740, .3, .1], [740, .3]], autoend: [[440, 1]], endgame: [[660, .16, .1], [660, .16, .1], [660, .16]], matchend: [[330, 1.3]], brkwarn: [[660, .2, .15], [660, .2]] };
   function synth(k) {
     var seq = SYN[k], c = snd.ctx; if (!seq || !c) return;
@@ -431,10 +431,10 @@
       st('Hive tips', '20 points each \u00b7 TeleOp tips only', 'm.' + c + '.teleTips', { max: 20 }) +
       st('Left in upward CELL', '2 points each \u00b7 POLLEN or NECTAR', 'm.' + c + '.cell', { max: 30 }) +
       st('In ' + cap(c) + ' Garden', '1 point each \u00b7 either alliance can place them', 'm.garden.' + c, { max: 56 }) + '</div>' +
-      '<h3 class="gt">Flowers \u00b7 set on the Flower tab</h3><div class="group">' +
+      '<h3 class="gt">Flowers \u00b7 set on the Field tab</h3><div class="group">' +
       '<div class="row"><div class="t"><b>Owned flowers</b><small>' + ev.ownedCount + ' owned \u00b7 ' + ev.ownedEls + ' elements \u00d7 2 points</small></div><span class="val">' + ev.flowerPts + '</span></div>' +
       '<div class="row"><div class="t"><b>Bottom NECTAR bonus</b><small>' + ev.bottomCount + ' flower' + (ev.bottomCount === 1 ? '' : 's') + ' \u00d7 5 points</small></div><span class="val">' + ev.bottomPts + '</span></div>' +
-      '<div class="row"><button class="btn" style="width:100%" data-act="tab" data-v="flower"' + fk('goField') + '>Edit flowers</button></div></div>' +
+      '<div class="row"><button class="btn" style="width:100%" data-act="tab" data-v="field"' + fk('goField') + '>Edit flowers</button></div></div>' +
       sub('TeleOp total \u00b7 ' + cap(c), ev.tele) + rpBox(c) + foot();
   }
   var RULES = [
@@ -483,7 +483,7 @@
       '<li class="eg">Here Blue owns it: 5 balls \u00d7 2 = 10. Red gets the 5 bonus.</li></ul></div>' +
       '<p class="note">FLOWER pipes can be green or yellow (Team Update 15). They score the same.</p></details>';
   }
-  function viewFlower() {
+  function viewField() {
     var m = app.m, c = clk();
     var own = [{ v: 'red', t: 'Red', cls: 'red' }, { v: 'blue', t: 'Blue', cls: 'blue' }];
     var cards = m.flowers.map(function (f, i) {
@@ -494,13 +494,9 @@
         '<div class="group" style="padding-block:0;background:var(--surface-2)">' + st('Elements that count', '2 points each to the owner \u00b7 between the top and middle rings', p + '.count', { max: 30 }) + '</div>' +
         '<div><div class="lab">Bottom NECTAR bonus \u00b7 5 points</div>' + seg(p + '.bottom', own, '') + '</div></div>';
     }).join('');
-    return '<div class="stack"><div><p class="eyebrow">Shared field</p><p class="status">Flowers</p></div>' +
+    return '<div class="stack"><div><p class="eyebrow">Shared field</p><p class="status">Flowers and gardens</p></div>' +
       '<div><span class="chip ' + (c.open ? 'on' : '') + '">' + (c.open ? 'FLOWER scoring is open' : 'FLOWER scoring opens at 1:00 left') + '</span></div></div>' +
-      cards + flowerHelp() +
-      '<button class="btn" style="width:100%" data-act="tab" data-v="field"' + fk('goGarden') + '>Next: gardens</button>' + foot();
-  }
-  function viewField() {
-    return '<div class="stack"><div><p class="eyebrow">Shared field</p><p class="status">Gardens</p></div></div>' +
+      cards + flowerHelp() + '<h3 class="gt">Gardens</h3>' +
       '<div class="group">' +
       st('Red Garden', '1 point each to Red, whoever placed them', 'm.garden.red', { max: 56 }) +
       st('Blue Garden', '1 point each to Blue, whoever placed them', 'm.garden.blue', { max: 56 }) + '</div>' +
@@ -511,7 +507,7 @@
     return '<div class="stack"><div><p class="eyebrow">Meet the team</p><p class="status">About Us</p></div>' +
       '<div class="group" id="howto" style="padding:14px 16px"><h3 class="gt" style="margin-top:0">How to use it</h3>' +
       '<ol style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li><b>Set up:</b> on the Auto tab, open Match setup and type the team numbers.</li>' +
-      '<li><b>Score:</b> start the timer, pick Red or Blue, and tap + as they score. Flowers are on the Flower tab, gardens on the Field tab.</li>' +
+      '<li><b>Score:</b> start the timer, pick Red or Blue, and tap + as they score. Flowers and gardens are on the Field tab.</li>' +
       '<li><b>Save:</b> check the Total tab, then tap Save and next match.</li></ol>' +
       '<h3 class="gt" style="margin-top:18px">Score with 2 phones</h3>' +
       '<ol style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li>On the laptop, open Full screen timer and tap Link 2 scorer phones. It shows a code.</li>' +
@@ -587,7 +583,7 @@
     else if (e.winner === 'review') banner = '<div class="banner" style="--c:var(--warn)"><small>Result</small><b>Both alliances disqualified</b><small>See rule T705 and ask the Head REFEREE.</small></div>';
     else banner = '<div class="banner ' + e.winner + '"><small>Result' + (q ? ' \u00b7 +' + e[e.winner].win + ' RP for the win' : '') + '</small><b>' + cap(e.winner) + ' wins ' + Math.max(R.total, B.total) + '\u2013' + Math.min(R.total, B.total) + '</b></div>';
     var warns = [];
-    if (e.elements > 56) warns.push('You counted ' + e.elements + ' elements but only 56 exist (40 POLLEN and 16 NECTAR). Check the Flower and Field tabs.');
+    if (e.elements > 56) warns.push('You counted ' + e.elements + ' elements but only 56 exist (40 POLLEN and 16 NECTAR). Check the Field tab.');
     m.flowers.forEach(function (f, i) { if (f.count > 0 && !f.owner) warns.push('Flower ' + (i + 1) + ' has elements but no owner, so nobody scores them yet.'); });
     ['red', 'blue'].forEach(function (c) { if (e[c].dq) warns.push(cap(c) + ' has a disqualified team. ' + (q ? 'That team gets 0 match points and 0 RP; the partner is not affected.' : 'In Playoffs the whole alliance scores 0 and loses.')); });
     var table = '<div class="tbl">' +
@@ -691,7 +687,7 @@
       setTimeout(function () { URL.revokeObjectURL(u); }, 3000); toast('CSV file downloaded');
     } catch (e) { copyText(csv(), 'CSV copied'); }
   }
-  var KEYTABS = { '1': 'auto', '2': 'tele', '3': 'fouls', '4': 'flower', '5': 'field', '6': 'total', '7': 'about' };
+  var KEYTABS = { '1': 'auto', '2': 'tele', '3': 'fouls', '4': 'field', '5': 'total', '6': 'about' };
   document.addEventListener('keydown', function (ev) {
     if (tmp.tv) return;
     var t = ev.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
@@ -704,8 +700,8 @@
   });
 
   /* ---------- render ---------- */
-  var TABS = [['auto', 'Auto', 'zap'], ['tele', 'TeleOp', 'clock'], ['fouls', 'Fouls', 'alert'], ['flower', 'Flower', 'flower'], ['field', 'Field', 'field'], ['total', 'Total', 'trophy'], ['about', 'About Us', 'users']];
-  var VIEWS = { auto: viewAuto, tele: viewTele, fouls: viewFouls, flower: viewFlower, field: viewField, about: viewAbout, total: viewTotal };
+  var TABS = [['auto', 'Auto', 'zap'], ['tele', 'TeleOp', 'clock'], ['fouls', 'Fouls', 'alert'], ['field', 'Field', 'flower'], ['total', 'Total', 'trophy'], ['about', 'About Us', 'users']];
+  var VIEWS = { auto: viewAuto, tele: viewTele, fouls: viewFouls, field: viewField, about: viewAbout, total: viewTotal };
   function renderHeader() {
     var e = evaluate(app.m, app.thr), q = app.m.type === 'qual', c = clk();
     $('#board').innerHTML = ['red', 'blue'].map(function (s) {

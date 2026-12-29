@@ -341,7 +341,7 @@ body{background:radial-gradient(1100px 520px at 50% -200px,color-mix(in srgb,var
 .btn{transition:transform .12s,filter .2s,background .2s}.btn:active{transform:scale(.97)}.btn:hover{filter:brightness(1.08)}
 .btn.primary{box-shadow:0 10px 26px -14px var(--accent)}
 nav.tabs{background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-nav.tabs div{grid-template-columns:repeat(7,minmax(0,1fr))}@media (max-width:420px){nav.tabs div{gap:1px}}
+nav.tabs div{grid-template-columns:repeat(6,minmax(0,1fr))}@media (max-width:420px){nav.tabs div{gap:1px}}
 nav.tabs button{font-size:11.5px;transition:color .2s,background .25s,transform .15s}nav.tabs button:active{transform:scale(.93)}
 nav.tabs button[aria-current="page"] svg{animation:nbump .45s cubic-bezier(.2,1.5,.4,1)}
 @keyframes nbump{50%{transform:translateY(-4px)}}
@@ -560,4 +560,5 @@ function evaluate(m, thr) {
 
 
 <script src="/assets/app/install.js" data-app="scorer" data-name="BIOBUZZ Scorer"></script>
+<script src="/assets/app/offline.js" data-app="scorer"></script>
 </body></html>
