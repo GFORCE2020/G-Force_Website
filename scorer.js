@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var KEY = 'gforce-biobuzz-scorer-v1';
-  var IMG = { gforce: (window.GF_ROOT || '') + 'assets/scorer/31ba7a221b.png', lotus: (window.GF_ROOT || '') + 'assets/scorer/120d5a72ff.png', biobuzz: (window.GF_ROOT || '') + 'assets/scorer/47533dc516.png', robot: (window.GF_ROOT || '') + 'assets/scorer/0a62a2bf74.jpg' };
+  var IMG = { gforce: (window.GF_ROOT || '') + 'assets/scorer/gforce-logo.png', lotus: (window.GF_ROOT || '') + 'assets/scorer/lotus-logo.png', biobuzz: (window.GF_ROOT || '') + 'assets/scorer/biobuzz-banner.png', robot: (window.GF_ROOT || '') + 'assets/scorer/0a62a2bf74.jpg' };
   /* detect the screen this is running on and adapt the layout to fill it */
   function isTV() {
     return /SMART-TV|SmartTV|Tizen|Web0S|WebOS|NetCast|BRAVIA|AFTT|AFTM|AFTB|Android TV|GoogleTV|CrKey|HbbTV|Roku|VIDAA|Viera/i.test(navigator.userAgent || '') || /[?&]mode=tv\b/.test(location.search);
@@ -57,7 +57,8 @@
     plus: svg('<path d="M5 12h14"/><path d="M12 5v14"/>'),
     minus: svg('<path d="M5 12h14"/>'),
     undo: svg('<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'),
-    flower: svg('<circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="5.6" r="2.6"/><circle cx="17.5" cy="8.8" r="2.6"/><circle cx="17.5" cy="15.2" r="2.6"/><circle cx="12" cy="18.4" r="2.6"/><circle cx="6.5" cy="15.2" r="2.6"/><circle cx="6.5" cy="8.8" r="2.6"/>')
+    flower: svg('<path d="M12 9.3C8.1 7.4 8.4 2.2 12 1.5c3.6.7 3.9 5.9 0 7.8Z"/><path d="M12 9.3C8.1 7.4 8.4 2.2 12 1.5c3.6.7 3.9 5.9 0 7.8Z" transform="rotate(72 12 12.4)"/><path d="M12 9.3C8.1 7.4 8.4 2.2 12 1.5c3.6.7 3.9 5.9 0 7.8Z" transform="rotate(144 12 12.4)"/><path d="M12 9.3C8.1 7.4 8.4 2.2 12 1.5c3.6.7 3.9 5.9 0 7.8Z" transform="rotate(216 12 12.4)"/><path d="M12 9.3C8.1 7.4 8.4 2.2 12 1.5c3.6.7 3.9 5.9 0 7.8Z" transform="rotate(288 12 12.4)"/><circle cx="12" cy="12.4" r="2.1" fill="currentColor"/>'),
+    field: svg('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h3v6H3"/><path d="M21 9h-3v6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M12 3v6"/><path d="M12 15v6"/>')
   };
 
   var sync = { on: false, code: '', role: '', last: {}, msg: '' };
@@ -430,10 +431,10 @@
       st('Hive tips', '20 points each \u00b7 TeleOp tips only', 'm.' + c + '.teleTips', { max: 20 }) +
       st('Left in upward CELL', '2 points each \u00b7 POLLEN or NECTAR', 'm.' + c + '.cell', { max: 30 }) +
       st('In ' + cap(c) + ' Garden', '1 point each \u00b7 either alliance can place them', 'm.garden.' + c, { max: 56 }) + '</div>' +
-      '<h3 class="gt">Flowers \u00b7 set on the Field tab</h3><div class="group">' +
+      '<h3 class="gt">Flowers \u00b7 set on the Flower tab</h3><div class="group">' +
       '<div class="row"><div class="t"><b>Owned flowers</b><small>' + ev.ownedCount + ' owned \u00b7 ' + ev.ownedEls + ' elements \u00d7 2 points</small></div><span class="val">' + ev.flowerPts + '</span></div>' +
       '<div class="row"><div class="t"><b>Bottom NECTAR bonus</b><small>' + ev.bottomCount + ' flower' + (ev.bottomCount === 1 ? '' : 's') + ' \u00d7 5 points</small></div><span class="val">' + ev.bottomPts + '</span></div>' +
-      '<div class="row"><button class="btn" style="width:100%" data-act="tab" data-v="field"' + fk('goField') + '>Edit flowers</button></div></div>' +
+      '<div class="row"><button class="btn" style="width:100%" data-act="tab" data-v="flower"' + fk('goField') + '>Edit flowers</button></div></div>' +
       sub('TeleOp total \u00b7 ' + cap(c), ev.tele) + rpBox(c) + foot();
   }
   var RULES = [
@@ -466,7 +467,23 @@
       }).join('') + '<p class="note" style="padding-top:10px">Most rules that start with a verbal warning in the manual are left out. The Head REFEREE makes the call.</p></div></details>' +
       '<button class="btn primary" data-act="tab" data-v="total"' + fk('review') + '>Review match</button>' + foot();
   }
-  function viewField() {
+  // the FLOWER from the side, to the sizes in manual Figure 9-12 (7.6 px = 1 in), with an example of what counts
+  function flowerHelp() {
+    var ball = function (y, r, k) { return '<circle cx="48" cy="' + y + '" r="' + r + '" class="' + k + '"/>'; };
+    return '<details class="fhelp" open><summary>What counts in a FLOWER</summary><div class="fbody">' +
+      '<svg viewBox="17 6 62 178" role="img" aria-label="A FLOWER from the side. The part between the top ring and the middle ring counts. The lowest POLLEN, below the middle ring, does not.">' +
+      '<rect x="30" y="17" width="36" height="131" class="zone"/>' +
+      ball(164, 10.6, 'pol out') + ball(139.7, 13.7, 'nr') + ball(115.4, 10.6, 'pol') + ball(94.2, 10.6, 'pol') + ball(69.9, 13.7, 'nb') + ball(45.6, 10.6, 'pol') +
+      '<rect x="25" y="17" width="6" height="132" rx="2" class="pipe"/><rect x="65" y="17" width="6" height="132" rx="2" class="pipe"/>' +
+      '<rect x="21" y="11" width="54" height="7" rx="3" class="ring"/><rect x="21" y="148" width="54" height="5" rx="2" class="mid"/><rect x="66" y="153" width="5" height="22" class="mid"/><rect x="21" y="175" width="54" height="4" rx="2" class="mid"/></svg>' +
+      '<ul><li><b>Between the top and middle rings:</b> counts, even if only partly inside.</li>' +
+      '<li><b>Below the middle ring:</b> does not count, like the lowest POLLEN here.</li>' +
+      '<li><b>Top-most NECTAR:</b> that alliance owns the FLOWER and gets 2 for every ball that counts.</li>' +
+      '<li><b>Bottom-most NECTAR:</b> 5 bonus points for its alliance.</li>' +
+      '<li class="eg">Here Blue owns it: 5 balls \u00d7 2 = 10. Red gets the 5 bonus.</li></ul></div>' +
+      '<p class="note">FLOWER pipes can be green or yellow (Team Update 15). They score the same.</p></details>';
+  }
+  function viewFlower() {
     var m = app.m, c = clk();
     var own = [{ v: 'red', t: 'Red', cls: 'red' }, { v: 'blue', t: 'Blue', cls: 'blue' }];
     var cards = m.flowers.map(function (f, i) {
@@ -477,20 +494,24 @@
         '<div class="group" style="padding-block:0;background:var(--surface-2)">' + st('Elements that count', '2 points each to the owner \u00b7 between the top and middle rings', p + '.count', { max: 30 }) + '</div>' +
         '<div><div class="lab">Bottom NECTAR bonus \u00b7 5 points</div>' + seg(p + '.bottom', own, '') + '</div></div>';
     }).join('');
-    return '<div class="stack"><div><p class="eyebrow">Shared field</p><p class="status">Flowers and gardens</p></div>' +
+    return '<div class="stack"><div><p class="eyebrow">Shared field</p><p class="status">Flowers</p></div>' +
       '<div><span class="chip ' + (c.open ? 'on' : '') + '">' + (c.open ? 'FLOWER scoring is open' : 'FLOWER scoring opens at 1:00 left') + '</span></div></div>' +
-      cards +
-      '<h3 class="gt">Gardens</h3><div class="group">' +
+      cards + flowerHelp() +
+      '<button class="btn" style="width:100%" data-act="tab" data-v="field"' + fk('goGarden') + '>Next: gardens</button>' + foot();
+  }
+  function viewField() {
+    return '<div class="stack"><div><p class="eyebrow">Shared field</p><p class="status">Gardens</p></div></div>' +
+      '<div class="group">' +
       st('Red Garden', '1 point each to Red, whoever placed them', 'm.garden.red', { max: 56 }) +
       st('Blue Garden', '1 point each to Blue, whoever placed them', 'm.garden.blue', { max: 56 }) + '</div>' +
-      '<p class="note">The match has 40 POLLEN, 8 red NECTAR and 8 blue NECTAR. The FLOWER owner scores every POLLEN and NECTAR at least partly between the top and middle rings, even ones the other alliance placed. A ball fully below the middle ring, like the lowest POLLEN at the start, does not count. Points follow manual TU15.</p>' + foot();
+      '<p class="note">The match has 40 POLLEN, 8 red NECTAR and 8 blue NECTAR. Points follow manual TU15.</p>' + foot();
   }
 
   function viewAbout() {
     return '<div class="stack"><div><p class="eyebrow">Meet the team</p><p class="status">About Us</p></div>' +
       '<div class="group" id="howto" style="padding:14px 16px"><h3 class="gt" style="margin-top:0">How to use it</h3>' +
       '<ol style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li><b>Set up:</b> on the Auto tab, open Match setup and type the team numbers.</li>' +
-      '<li><b>Score:</b> start the timer, pick Red or Blue, and tap + as they score. Flowers are on the Field tab.</li>' +
+      '<li><b>Score:</b> start the timer, pick Red or Blue, and tap + as they score. Flowers are on the Flower tab, gardens on the Field tab.</li>' +
       '<li><b>Save:</b> check the Total tab, then tap Save and next match.</li></ol>' +
       '<h3 class="gt" style="margin-top:18px">Score with 2 phones</h3>' +
       '<ol style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li>On the laptop, open Full screen timer and tap Link 2 scorer phones. It shows a code.</li>' +
@@ -566,7 +587,7 @@
     else if (e.winner === 'review') banner = '<div class="banner" style="--c:var(--warn)"><small>Result</small><b>Both alliances disqualified</b><small>See rule T705 and ask the Head REFEREE.</small></div>';
     else banner = '<div class="banner ' + e.winner + '"><small>Result' + (q ? ' \u00b7 +' + e[e.winner].win + ' RP for the win' : '') + '</small><b>' + cap(e.winner) + ' wins ' + Math.max(R.total, B.total) + '\u2013' + Math.min(R.total, B.total) + '</b></div>';
     var warns = [];
-    if (e.elements > 56) warns.push('You counted ' + e.elements + ' elements but only 56 exist (40 POLLEN and 16 NECTAR). Check the Field tab.');
+    if (e.elements > 56) warns.push('You counted ' + e.elements + ' elements but only 56 exist (40 POLLEN and 16 NECTAR). Check the Flower and Field tabs.');
     m.flowers.forEach(function (f, i) { if (f.count > 0 && !f.owner) warns.push('Flower ' + (i + 1) + ' has elements but no owner, so nobody scores them yet.'); });
     ['red', 'blue'].forEach(function (c) { if (e[c].dq) warns.push(cap(c) + ' has a disqualified team. ' + (q ? 'That team gets 0 match points and 0 RP; the partner is not affected.' : 'In Playoffs the whole alliance scores 0 and loses.')); });
     var table = '<div class="tbl">' +
@@ -600,7 +621,7 @@
         '<button data-act="hview" data-i="' + i + '" aria-label="View saved match ' + h.no + '"' + fk('hview', i) + '>View</button>' + '<button data-act="del" data-i="' + i + '" aria-label="Delete saved match ' + h.no + '"' + fk('del', i) + '>Delete</button></div>';
     }).join('') + '</div></div><div class="btns"><button class="btn" data-act="csv"' + fk('csv') + '>Copy as CSV</button><button class="btn" data-act="csvdl"' + fk('csvdl') + '>Download CSV file</button></div>' : '';
     var about = '<section class="about" id="about"><h3 class="gt">About and credits</h3>' +
-      '<img class="banner-img" src="' + IMG.biobuzz + '" alt="BIOBUZZ presented by RTX, FIRST Tech Challenge, FIRST CANOPY" width="430" height="256">' +
+      '<img class="banner-img" src="' + IMG.biobuzz + '" alt="BIOBUZZ presented by RTX, FIRST Tech Challenge, FIRST CANOPY" width="406" height="252">' +
       '<div class="marks"><img src="' + IMG.gforce + '" alt="G-FORCE team logo"><img src="' + IMG.lotus + '" alt="Lotus logo"><img class="robot" src="' + IMG.robot + '" alt="CAD render of the G-FORCE robot, number 19013"></div>' +
       '<p>This scorer is outreach for the <strong>FIRST&reg; Tech Challenge</strong> community, made by G-FORCE. Thank you to FIRST and to RTX, the 2026\u20132027 season presenting sponsor, for BIOBUZZ&trade; and the Competition Manual it follows.</p>' +
       '<p>Gracious Professionalism&reg; is the point: compete hard, score honestly, and celebrate the other alliance.</p>' +
@@ -670,7 +691,7 @@
       setTimeout(function () { URL.revokeObjectURL(u); }, 3000); toast('CSV file downloaded');
     } catch (e) { copyText(csv(), 'CSV copied'); }
   }
-  var KEYTABS = { '1': 'auto', '2': 'tele', '3': 'fouls', '4': 'field', '5': 'total', '6': 'about' };
+  var KEYTABS = { '1': 'auto', '2': 'tele', '3': 'fouls', '4': 'flower', '5': 'field', '6': 'total', '7': 'about' };
   document.addEventListener('keydown', function (ev) {
     if (tmp.tv) return;
     var t = ev.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
@@ -683,8 +704,8 @@
   });
 
   /* ---------- render ---------- */
-  var TABS = [['auto', 'Auto', 'zap'], ['tele', 'TeleOp', 'clock'], ['fouls', 'Fouls', 'alert'], ['field', 'Field', 'flower'], ['total', 'Total', 'trophy'], ['about', 'About Us', 'users']];
-  var VIEWS = { auto: viewAuto, tele: viewTele, fouls: viewFouls, field: viewField, about: viewAbout, total: viewTotal };
+  var TABS = [['auto', 'Auto', 'zap'], ['tele', 'TeleOp', 'clock'], ['fouls', 'Fouls', 'alert'], ['flower', 'Flower', 'flower'], ['field', 'Field', 'field'], ['total', 'Total', 'trophy'], ['about', 'About Us', 'users']];
+  var VIEWS = { auto: viewAuto, tele: viewTele, fouls: viewFouls, flower: viewFlower, field: viewField, about: viewAbout, total: viewTotal };
   function renderHeader() {
     var e = evaluate(app.m, app.thr), q = app.m.type === 'qual', c = clk();
     $('#board').innerHTML = ['red', 'blue'].map(function (s) {
