@@ -1,5 +1,6 @@
 /* BIOBUZZ rule finder. Search the TU15 rules in plain words ("pollen out of the field")
-   and get the matching rules, each explained. Data: blog/rules.js (window.GF_RULES).
+   and get "What now?" answers and the matching rules, each explained.
+   Data: blog/rules.js (window.GF_RULES) and blog/whatnow.js (window.GF_NOW).
    Routes: #rules, #rules?q=words, #rule-G405 */
 (function () {
   const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -75,6 +76,35 @@
     return scored.filter(x => x[0] >= top * 0.3).slice(0, 25).map(x => x[1]);
   }
 
+  // "What now?" answers: what happened, what to do next, the cost and the rules
+  let NDX = null;
+  const FILL = new Set("our us they them their was were went go got get has have had this that there out up off on another other someone something did does happened happen happens what now then he she you your me robot match came come here".split(" "));
+  const BUILD = new Set("size servo motor wire gauge legal wiring camera weight cube battery sensor hub inspire".split(" ")); // building questions go straight to the rules
+  function nowIndex() {
+    return NDX || (NDX = (window.GF_NOW || []).map(n => ({ n, qW: new Set(words(n.q)), kW: new Set(words(n.kw)), aW: new Set(words(n.a)), ph: n.kw.toLowerCase().split(",").map(s => words(s).join(" ")) })));
+  }
+  function nowSearch(q) {
+    const all = words(q), qs = all.filter(w => !STOP.has(w)), key = qs.filter(w => !FILL.has(w)), flat = " " + all.join(" ") + " ";
+    if (!qs.length || (key.length && key.every(w => BUILD.has(w) || w === "limit"))) return [];
+    const same = nowIndex().filter(x => words(x.n.q).join(" ") === all.join(" ")); // tapped on the list
+    if (same.length) return same.map(x => x.n);
+    const S = nowIndex().map(x => {
+      let s = 0, hit = 0;
+      qs.forEach(w => { const v = x.qW.has(w) ? 3 : x.kW.has(w) ? 2.5 : x.aW.has(w) ? 0.6 : 0, small = FILL.has(w); if (v >= 2.5 && !small) hit++; s += small ? v * 0.25 : v; });
+      x.ph.forEach(p => { if (p && flat.includes(" " + p + " ")) s += p.includes(" ") ? 5 : 2; });
+      return [key.length ? s * (0.4 + 0.6 * hit / key.length) : s, x.n, hit];
+    }).filter(x => x[0] >= 2.4 && x[2]).sort((a, b) => b[0] - a[0]);
+    return S.length ? S.filter(x => x[0] >= S[0][0] * 0.55).slice(0, 4).map(x => x[1]) : [];
+  }
+  const VERD = { ok: "No foul", dep: "It depends", foul: "Foul" };
+  function nowCard(n, open) {
+    const src = window.GF_RULES.source;
+    return '<details class="nw nw-' + n.v + '"' + (open ? " open" : "") + '><summary><b>' + esc(n.q) + '</b><i>' + esc(n.b || VERD[n.v]) + '</i></summary>' +
+      '<p class="nwa">' + esc(n.a) + '</p><h4>What now?</h4><ol>' + n.now.map(t => "<li>" + esc(t) + "</li>").join("") + '</ol>' +
+      '<h4>The penalty</h4><p>' + esc(n.cost) + '</p><div class="nwr"><span>Rules</span>' + n.r.map(id => '<a class="rid" href="#rule-' + id + '">' + id + '</a>').join("") +
+      (n.p || []).map(p => '<a class="rpg" href="' + esc(src) + '" target="_blank" rel="noopener">' + esc(p[0]) + ' · manual page ' + p[1] + ' ↗</a>').join("") + '</div></details>';
+  }
+
   function mark(text, qs) {
     let h = esc(text);
     if (!qs.length) return h;
@@ -99,7 +129,7 @@
   }
 
   let sec = "all";
-  const EX = ["pollen out of the field", "how many balls can I hold", "pinning", "robot size", "legal motors", "when can humans add nectar", "tipping the hive", "servo limits", "portfolio", "red card"];
+  const EX = ["pollen out, what now?", "we are pinned", "robot tipped over", "holding 5 balls", "robot disconnected", "nectar too early", "robot size", "legal motors", "servo limits", "portfolio"];
 
   function render(V, hash) {
     const D = window.GF_RULES;
@@ -111,10 +141,10 @@
     const own = !!window.GF_RULES_PAGE; // true on /rules/, the page of the Rule Finder app
     let h = own ? '' : '<a class="bback" href="#blog">← All updates</a>';
     h += '<h2 class="d">The <em>rules</em></h2>';
-    h += '<p class="note">Every rule shows FIRST’s rule statement first, then our explanation in plain words. Type what happened, in your own words, to find the right rule. All ' + D.rules.length + ' rules from the ' + esc(D.manual) + ', version ' + esc(D.version) + ' (' + esc(D.season) + ').</p>';
+    h += '<p class="note">Something happened in a match? Type it in your own words, or tap it below, and see what to do now, the penalty and the rule. All ' + D.rules.length + ' rules from the ' + esc(D.manual) + ', version ' + esc(D.version) + ' (' + esc(D.season) + ').</p>';
     if (!own) h += '<a class="gi" href="rules/?install=1" target="_blank" rel="noopener">Install as app</a>';
-    h += '<div class="rwarn"><b>Only the rule statement is FIRST’s wording.</b> We wrote every title and explanation ourselves to help you find the right rule fast. Before a match or an argument, read the rule in the <a href="' + esc(D.source) + '" target="_blank" rel="noopener">official manual ↗</a> (the page number is on each rule) and check the <a href="' + esc(D.qa) + '" target="_blank" rel="noopener">official Q&amp;A ↗</a>. The Head Referee decides.</div>';
-    h += '<div class="btools"><input id="rq" type="search" placeholder="e.g. pollen out of the field, robot size, G417…" aria-label="Search the rules" value="' + esc(q) + '" autocomplete="off"></div>';
+    h += '<div class="rwarn"><b>Only the rule statement is FIRST’s wording.</b> We wrote every answer, title and explanation ourselves to help you fast. Before a match or an argument, read the rule in the <a href="' + esc(D.source) + '" target="_blank" rel="noopener">official manual ↗</a> (the page number is on each rule) and check the <a href="' + esc(D.qa) + '" target="_blank" rel="noopener">official Q&amp;A ↗</a>. The Head Referee decides.</div>';
+    h += '<div class="btools"><input id="rq" type="search" placeholder="What happened? e.g. pollen out, G417" aria-label="Type what happened or a rule number" value="' + esc(q) + '" autocomplete="off"></div>';
     h += '<div class="rex" aria-label="Example searches">Try: ' + EX.map(e => '<button type="button" data-q="' + esc(e) + '">' + esc(e) + '</button>').join("") + '</div>';
     h += '<div id="rout" aria-live="polite"></div>';
     V.innerHTML = h;
@@ -128,13 +158,18 @@
         const r = index().find(x => x.id === focus);
         o += r ? '<div class="bh"><h3>Rule ' + r.id + '</h3><small><a href="#rules" style="color:#d4ff1a">Show all rules</a></small></div>' + card(r, [], true)
           : '<div class="bempty">There is no rule ' + esc(focus) + ' in manual ' + esc(D.version) + '.</div>';
+        if (r) { const about = (window.GF_NOW || []).filter(n => n.r.includes(r.id)); if (about.length) o += '<div class="bh"><h3>What now?</h3><small>When this rule comes up in a match</small></div>' + about.map(n => nowCard(n)).join(""); }
         if (r) { const near = index().filter(x => x.sec === r.sec && x.id !== r.id && x.id.slice(0, 2) === r.id.slice(0, 2)).slice(0, 6); if (near.length) o += '<div class="bh"><h3>Nearby rules</h3></div>' + near.map(x => card(x, [])).join(""); }
       } else if (q.trim()) {
-        const res = search(q), tm = terms(qs);
+        const nows = /^\s*[iegartc]\s?\d{1,3}\s*$/i.test(q) ? [] : nowSearch(q), own = nows.length ? index().filter(r => nows[0].r.includes(r.id)) : [], tm = terms(qs);
+        const res = own.concat(search(q).filter(r => !own.includes(r))); // the answer's own rules first
+        if (nows.length) o += nowCard(nows[0], true) + (nows.length > 1 ? '<div class="nwm">Or did you mean</div>' + nows.slice(1).map(n => nowCard(n)).join("") : "");
         if (tm.length) o += '<div class="rterms">' + tm.map(t => '<div><b>' + esc(t[0]) + '</b> ' + esc(t[1]) + '</div>').join("") + '</div>';
         o += '<div class="bh"><h3>Rules that match</h3><small>' + res.length + ' rule' + (res.length === 1 ? "" : "s") + ' · best match first</small></div>';
         o += res.length ? res.map(r => card(r, qs)).join("") : '<div class="bempty">No rule matched. Try other words (for example "ball" instead of "pollen"), or a rule number like G405.</div>';
       } else {
+        const G = []; (window.GF_NOW || []).forEach(n => { let g = G.find(x => x[0] === n.g); if (!g) G.push(g = [n.g, []]); g[1].push(n); });
+        if (G.length && sec === "all") o += '<div class="bh"><h3>What happened?</h3><small>' + GF_NOW.length + ' answers · tap one</small></div><div class="nwg">' + G.map(g => '<details><summary>' + esc(g[0]) + '<i>' + g[1].length + '</i></summary>' + g[1].map(n => '<button type="button" data-q="' + esc(n.q) + '">' + esc(n.q) + '</button>').join("") + '</details>').join("") + '</div><div class="bh"><h3>All the rules</h3></div>';
         const counts = {}; index().forEach(r => counts[r.sec] = (counts[r.sec] || 0) + 1);
         o += '<div class="bcats" role="group" aria-label="Filter by section"><button type="button" data-s="all" aria-pressed="' + (sec === "all") + '">All<i>' + index().length + '</i></button>' +
           Object.keys(S).map(k => '<button type="button" data-s="' + k + '" aria-pressed="' + (sec === k) + '">' + esc(S[k][0]) + ' (' + k + ')<i>' + (counts[k] || 0) + '</i></button>').join("") + '</div>';
@@ -162,6 +197,8 @@
     ".rtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.rid{background:#d4ff1a;color:#000;border-radius:8px;padding:3px 9px;text-decoration:none;font-size:13px}.rsec{border:1px solid #3a3a36;border-radius:99px;padding:3px 9px;color:#a3a39a}.rpg{color:#a3a39a}" +
     ".rkw{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.rkw button{font-size:11.5px;padding:3px 9px;color:#a3a39a}" +
     ".rcard mark{background:rgba(212,255,26,.22);color:inherit;border-radius:3px;padding:0 2px}" +
+    ".nw{background:#141413;border:1px solid #2f2f2b;border-radius:20px;margin:0 0 10px;padding:0 20px}.nw[open]{padding-bottom:18px}.nw summary{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:15px 0;cursor:pointer;list-style:none}.nw summary::-webkit-details-marker{display:none}.nw summary b{font:700 19px/1.3 'Space Grotesk',sans-serif}.nw summary i{flex:none;font:700 13px 'Space Grotesk',sans-serif;border-radius:99px;padding:5px 12px;color:#000;background:#ffc247}.nw-ok summary i{background:#d4ff1a}.nw-foul summary i{background:#ff7a70}.nw p{margin:0;line-height:1.55;color:#e6e6df;max-width:760px}.nw .nwa{font-size:18px;color:#f4f4ee}.nw h4{margin:16px 0 5px;font:700 15px 'Space Grotesk',sans-serif;color:#d4ff1a}.nw ol{margin:0;padding-left:22px;max-width:760px}.nw li{margin:0 0 6px;line-height:1.5}.nw li::marker{color:#d4ff1a;font-weight:700}.nwr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;font-size:13px;font-weight:700}.nwr span,.nwr .rpg{color:#a3a39a}.nwm{margin:16px 0 8px;color:#a3a39a;font-size:14px}" +
+    ".nwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:10px;align-items:start}.nwg details{background:#141413;border:1px solid #2f2f2b;border-radius:20px;padding:0 16px}.nwg details[open]{padding-bottom:10px}.nwg summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;padding:15px 0;font:700 18px 'Space Grotesk',sans-serif}.nwg summary::-webkit-details-marker{display:none}.nwg summary i{font-style:normal;color:#d4ff1a}.nwg button{display:block;width:100%;text-align:left;cursor:pointer;background:none;color:#e6e6df;border:0;border-top:1px solid #2a2a27;padding:12px 0;min-height:44px;font:500 16px/1.35 'Space Grotesk',sans-serif}.nwg button:hover{color:#d4ff1a}.nw summary:focus-visible,.nwg summary:focus-visible,.nwg button:focus-visible{outline:2px solid #d4ff1a;outline-offset:2px}" +
     ".rterms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:8px;margin:4px 0 16px}.rterms div{background:#10100f;border:1px dashed #2a2a27;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}.rterms b{color:#d4ff1a;margin-right:4px}" +
     ".rfind{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#141413;border:1px solid #d4ff1a;border-radius:22px;padding:18px 22px;margin:0 0 18px;text-decoration:none;color:#f4f4ee}.rfind b{font:400 28px/1 Anton,Impact,sans-serif;text-transform:uppercase}.rfind span{color:#a3a39a;font-size:14px}.rfind i{font-style:normal;color:#d4ff1a;font-weight:700;text-transform:uppercase;font-size:13px}";
   document.head.appendChild(css);
