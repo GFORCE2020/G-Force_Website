@@ -1,48 +1,44 @@
 /* BIOBUZZ rule finder. Search the TU15 rules in plain words ("pollen out of the field")
    and get "What now?" answers and the matching rules, each explained.
-   Data: blog/rules.js (window.GF_RULES) and blog/whatnow.js (window.GF_NOW).
+   Data: blog/rules.js (GF_RULES), blog/easy.js (GF_EASY: simple words, GF_FACTS: quick answers), blog/fouls.js (GF_FOULS:
+   game rules in simple words with their penalties), blog/whatnow.js (GF_NOW). Search helpers: blog/search.js (GF_WORDS).
    Routes: #rules, #rules?q=words, #rule-G405 */
 (function () {
   const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const STOP = new Set("a an the of to in on at is are be can i we my our it its for and or with what when how do does from by if into out-of not no".split(" "));
-  // Words that mean the same thing in FTC talk. Each group is searched together.
-  const SYN = [
-    ["pollen", "nectar", "ball", "element", "scoring", "artifact", "pixel", "sample"],
-    ["out", "eject", "leave", "outside", "launch", "throw", "shoot", "bounds", "fly"],
-    ["field", "arena", "tile", "floor"],
-    ["touch", "contact", "reach", "grab", "hold"],
-    ["size", "dimension", "big", "tall", "height", "wide", "extend", "expansion", "inch", "cube"],
-    ["penalty", "foul", "card", "violation", "warning", "disqualified", "dq"],
-    ["human", "player", "drive", "team", "coach", "driver"],
-    ["auto", "autonomous"],
-    ["teleop", "driver-controlled"],
-    ["pin", "pinning", "trap", "block"],
-    ["damage", "break", "broke", "ram"],
-    ["wire", "wiring", "cable", "awg", "gauge"],
-    ["battery", "power", "volt", "12v"],
-    ["camera", "webcam", "vision", "limelight"],
-    ["phone", "android", "hub", "controller"],
-    ["award", "judge", "judging", "portfolio", "interview"],
-    ["inspection", "inspect", "inspector", "legal"],
-    ["many", "limit", "max", "maximum", "number"],
-    ["endgame", "60", "minute", "last"],
-    ["hive", "tip", "tipped", "cell"],
-    ["flower", "garden"],
-  ];
-  const stem = w => w.length > 4 && w.endsWith("es") && !w.endsWith("ses") ? w.slice(0, -2) : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
-  const words = s => String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(" ").filter(Boolean).map(stem);
-  const synOf = w => { const out = new Set(); SYN.forEach(g => { if (g.map(stem).includes(w)) g.forEach(x => out.add(stem(x))); }); out.delete(w); return out; };
+  const W = window.GF_WORDS, STOP = { has: w => W.STOP[w] === 1 }, words = W.words, synOf = W.syn; // blog/search.js
+  const easyOf = id => (window.GF_FOULS || {})[id] || (window.GF_EASY || {})[id] || { s: "", k: "" }; // simple words and more search words
 
   let IDX = null;
   function index() {
     if (IDX) return IDX;
     const D = window.GF_RULES;
-    IDX = D.rules.map(r => ({
+    IDX = D.rules.map(r => { const E = easyOf(r[0]), kw = r[4] + ", " + E.k; return {
       id: r[0], page: r[1], title: r[2], text: r[3], kw: r[4], stmt: r[5] || "", sec: r[0][0],
-      tW: new Set(words(r[2])), kW: new Set(words(r[4])), xW: new Set(words(r[3] + " " + (r[5] || ""))),
-      kwPhr: r[4].toLowerCase().split(",").map(s => s.trim()),
-    }));
+      tW: new Set(words(r[2])), kW: new Set(words(kw)), xW: new Set(words(r[3] + " " + (r[5] || "") + " " + E.s + " " + (E.t || ""))), easy: E.s, out: E.o || null,
+      kwPhr: kw.split(",").map(s => words(s).join(" ")).filter(Boolean),
+    }; });
     return IDX;
+  }
+
+  // every word the finder knows, so a misspelled one can be corrected ("polen" is searched as "pollen")
+  let VOC = null;
+  function vocab() {
+    if (VOC) return VOC;
+    VOC = Object.create(null);
+    const add = (s, n) => words(s).forEach(w => VOC[w] = (VOC[w] || 0) + n);
+    index().forEach(r => { add(r.title + " " + r.kwPhr.join(" "), 3); add(r.text + " " + r.stmt + " " + r.easy, 1); });
+    (window.GF_NOW || []).forEach(n => add(n.q + " " + n.kw, 3)); (window.GF_FACTS || []).forEach(n => add(n.q + " " + n.k, 3));
+    window.GF_RULES.terms.forEach(x => add(x[0], 3));
+    return VOC;
+  }
+  const correct = q => /\d/.test(q) && q.trim().length < 6 ? q : String(q).replace(/[a-z]+/gi, x => { const w = words(x)[0]; if (!w) return x; const f = W.fix(w, vocab()); return f === w ? x : f; });
+
+  // "minor foul", "yellow cards": list every rule that can give it
+  const CODE = [["minor", "m", "a minor foul"], ["major", "M", "a major foul"], ["yellow", "Y", "a yellow card"], ["red", "R", "a red card"], ["warning", "W", "a warning"], ["disabled", "D", "a disabled robot"]];
+  function byPenalty(q) {
+    const qs = words(q).filter(w => !STOP.has(w)), hit = CODE.filter(c => qs.includes(c[0]));
+    if (hit.length !== 1 || !qs.every(w => /^(minor|major|yellow|red|warning|disabled|foul|card|list|all|which|get|give|for|robot)$/.test(w)) || (/yellow|red/.test(hit[0][0]) && !qs.includes("card"))) return null;
+    return { name: hit[0][2], rules: index().filter(r => r.out && r.out.some(o => o.r.includes(hit[0][1]))) };
   }
 
   function search(q) {
@@ -56,6 +52,7 @@
     }
     const qs = words(raw).filter(w => !STOP.has(w));
     if (!qs.length) return [];
+    const flat = " " + words(raw).join(" ") + " ";
     const scored = R.map(r => {
       let s = 0, hit = 0;
       qs.forEach(w => {
@@ -65,8 +62,8 @@
         if (best) hit++;
         s += best;
       });
-      if (r.kwPhr.some(p => p && raw.includes(p) && p.length > 3)) s += 6;
-      if (r.kwPhr.includes(raw)) s += 6;
+      let ph = 0; r.kwPhr.forEach(p => { if (flat.includes(" " + p + " ")) ph = Math.max(ph, p.includes(" ") ? 6 : 2.5); });
+      s += ph + (r.kwPhr.includes(flat.trim()) ? 6 : 0);
       s *= 0.5 + 0.5 * hit / qs.length;
       return [s, r];
     }).filter(x => x[0] >= 2);
@@ -81,13 +78,14 @@
   const FILL = new Set("our us they them their was were went go got get has have had this that there out up off on another other someone something did does happened happen happens what now then he she you your me robot match came come here".split(" "));
   const BUILD = new Set("size servo motor wire gauge legal wiring camera weight cube battery sensor hub inspire".split(" ")); // building questions go straight to the rules
   function nowIndex() {
-    return NDX || (NDX = (window.GF_NOW || []).map(n => ({ n, qW: new Set(words(n.q)), kW: new Set(words(n.kw)), aW: new Set(words(n.a)), ph: n.kw.toLowerCase().split(",").map(s => words(s).join(" ")) })));
+    return NDX || (NDX = (window.GF_NOW || []).concat((window.GF_FACTS || []).map(f => ({ fact: 1, q: f.q, a: f.a, p: f.p, kw: f.k }))).map(n => ({ n, qW: new Set(words(n.q)), kW: new Set(words(n.kw)), aW: new Set(words(n.a)), ph: n.kw.toLowerCase().split(",").map(s => words(s).join(" ")) })));
   }
   function nowSearch(q) {
     const all = words(q), qs = all.filter(w => !STOP.has(w)), key = qs.filter(w => !FILL.has(w)), flat = " " + all.join(" ") + " ";
-    if (!qs.length || (key.length && key.every(w => BUILD.has(w) || w === "limit"))) return [];
+    if (key.length && key.every(w => BUILD.has(w) || w === "limit")) return [];
     const same = nowIndex().filter(x => words(x.n.q).join(" ") === all.join(" ")); // tapped on the list
     if (same.length) return same.map(x => x.n);
+    if (!qs.length) return [];
     const S = nowIndex().map(x => {
       let s = 0, hit = 0;
       qs.forEach(w => { const v = x.qW.has(w) ? 3 : x.kW.has(w) ? 2.5 : x.aW.has(w) ? 0.6 : 0, small = FILL.has(w); if (v >= 2.5 && !small) hit++; s += small ? v * 0.25 : v; });
@@ -98,6 +96,7 @@
   }
   const VERD = { ok: "No foul", dep: "It depends", foul: "Foul" };
   function nowCard(n, open) {
+    if (n.fact) return '<details class="nw nw-fact"' + (open ? " open" : "") + '><summary><b>' + esc(n.q) + '</b><i>Quick answer</i></summary><p class="nwa">' + esc(n.a) + '</p><div class="nwr"><a class="rpg" href="' + esc(window.GF_RULES.source) + '" target="_blank" rel="noopener">Manual page ' + n.p + ' ↗</a></div></details>';
     const src = window.GF_RULES.source;
     return '<details class="nw nw-' + n.v + '"' + (open ? " open" : "") + '><summary><b>' + esc(n.q) + '</b><i>' + esc(n.b || VERD[n.v]) + '</i></summary>' +
       '<p class="nwa">' + esc(n.a) + '</p><h4>What now?</h4><ol>' + n.now.map(t => "<li>" + esc(t) + "</li>").join("") + '</ol>' +
@@ -112,13 +111,21 @@
     return re.source.includes("()") ? h : h.replace(re, "<mark>$&</mark>");
   }
 
+  const PTS = { m: "5 points to the other alliance", M: "20 points to the other alliance" };
+  function outs(r) {
+    if (!r.out) return "";
+    return '<div class="rcost"><small>What you get for it</small>' + r.out.map(o => { const c = o.r.split(""), k = c.find(x => PTS[x]), top = ["R", "Q", "M", "Y", "D", "m", "W", "X", "N"].find(x => c.includes(x));
+      return '<div><span>' + esc(o.when) + '</span><b class="o' + top + '">' + c.map((x, i) => i ? GF_RESULT[x].toLowerCase() : GF_RESULT[x]).join(" + ") + '</b>' + (k || o.per ? '<i>' + esc([k ? PTS[k] : "", o.per].filter(Boolean).join(", ")) + '</i>' : "") + '</div>'; }).join("") + '</div>';
+  }
   function card(r, qs, open) {
     const D = window.GF_RULES, sec = D.sections[r.sec];
     return '<article class="rcard" id="r-' + r.id + '"' + (open ? ' data-open="1"' : '') + '>' +
       '<div class="rtop"><a class="rid" href="#rule-' + r.id + '" title="Link to this rule">' + r.id + '</a>' +
       '<span class="rsec">' + esc(sec[0]) + '</span><span class="rpg">Manual ' + esc(D.version) + ' · page ' + r.page + '</span></div>' +
-      (r.stmt ? '<div class="rstm"><small>Rule statement · from FIRST</small>' + mark(r.stmt, qs) + '</div>' : '') +
-      '<div class="rours"><small>In our words</small><h3>' + mark(r.title, qs) + '</h3><p>' + mark(r.text, qs) + '</p></div>' +
+      '<h3 class="rt">' + mark(r.title, qs) + '</h3>' +
+      (r.stmt ? '<div class="rstm"><small>What the rule says, in FIRST’s words</small>' + mark(r.stmt, qs) + '</div>' : '') +
+      (r.easy ? '<div class="reasy"><small>In simple words</small><p>' + mark(r.easy, qs) + '</p></div>' : '') + outs(r) +
+      '<details class="rmore"' + (open || !r.easy ? ' open' : '') + '><summary>All the details</summary><p>' + mark(r.text, qs) + '</p></details>' +
       '<div class="rkw">' + r.kw.split(",").map(k => '<button type="button" data-q="' + esc(k.trim()) + '">' + esc(k.trim()) + '</button>').join("") + '</div></article>';
   }
 
@@ -129,7 +136,7 @@
   }
 
   let sec = "all";
-  const EX = ["pollen out, what now?", "we are pinned", "robot tipped over", "holding 5 balls", "robot disconnected", "nectar too early", "robot size", "legal motors", "servo limits", "portfolio"];
+  const EX = ["pollen out, what now?", "we are pinned", "robot tipped over", "holding 5 balls", "robot disconnected", "nectar too early", "minor fouls", "how many points is a tip", "robot size", "how many servos", "portfolio pages"];
 
   function render(V, hash) {
     const D = window.GF_RULES;
@@ -141,18 +148,30 @@
     const own = !!window.GF_RULES_PAGE; // true on /rules/, the page of the Rule Finder app
     let h = own ? '' : '<a class="bback" href="#blog">← All updates</a>';
     h += '<h2 class="d">The <em>rules</em></h2>';
-    h += '<p class="note">Something happened in a match? Type it in your own words, or tap it below, and see what to do now, the penalty and the rule. All ' + D.rules.length + ' rules from the ' + esc(D.manual) + ', version ' + esc(D.version) + ' (' + esc(D.season) + ').</p>';
+    h += '<p class="note">Something happened in a match? Type it in your own words, or tap it below, and see what to do now, the penalty and the rule. You can also ask about points, robot parts, judging and the event. All ' + D.rules.length + ' rules from the ' + esc(D.manual) + ', version ' + esc(D.version) + ' (' + esc(D.season) + ').</p>';
     if (!own) h += '<a class="gi" href="rules/?install=1" target="_blank" rel="noopener">Install as app</a>';
-    h += '<div class="rwarn"><b>Only the rule statement is FIRST’s wording.</b> We wrote every answer, title and explanation ourselves to help you fast. Before a match or an argument, read the rule in the <a href="' + esc(D.source) + '" target="_blank" rel="noopener">official manual ↗</a> (the page number is on each rule) and check the <a href="' + esc(D.qa) + '" target="_blank" rel="noopener">official Q&amp;A ↗</a>. The Head Referee decides.</div>';
-    h += '<div class="btools"><input id="rq" type="search" placeholder="What happened? e.g. pollen out, G417" aria-label="Type what happened or a rule number" value="' + esc(q) + '" autocomplete="off"></div>';
-    h += '<div class="rex" aria-label="Example searches">Try: ' + EX.map(e => '<button type="button" data-q="' + esc(e) + '">' + esc(e) + '</button>').join("") + '</div>';
+    h += '<div class="btools"><input id="rq" type="search" placeholder="Ask anything: pollen out, motors, G417" aria-label="Type what happened, a question or a rule number" value="' + esc(q) + '" autocomplete="off"></div>';
+    h += '<div class="rex" id="rsug" aria-label="Suggested searches"></div>';
+    h += '<div class="rwarn"><b>Only the rule statement is FIRST’s wording.</b> We wrote every answer, title, simple version and explanation ourselves to help you fast. Before a match or an argument, read the rule in the <a href="' + esc(D.source) + '" target="_blank" rel="noopener">official manual ↗</a> (the page number is on each rule) and check the <a href="' + esc(D.qa) + '" target="_blank" rel="noopener">official Q&amp;A ↗</a>. The Head Referee decides.</div>';
     h += '<div id="rout" aria-live="polite"></div>';
     V.innerHTML = h;
     document.title = "BIOBUZZ Rules · G-FORCE #19013";
     const out = V.querySelector("#rout"), inp = V.querySelector("#rq");
 
-    function show(q) {
-      const qs = words(q).filter(w => !STOP.has(w));
+    // under the box: examples, and while you type, questions and rules you may mean
+    function suggest(q) {
+      let L = EX, head = "Try:";
+      if (q.trim().length > 1 && !/^\s*[iegartc]\s?\d/i.test(q)) {
+        const same = words(q).join(" "), A = nowSearch(q).map(n => n.q), B = search(q).slice(0, 6).map(r => r.id + " " + r.title);
+        const M = A.slice(0, 3).concat(B).filter(x => words(x).join(" ") !== same).slice(0, 5);
+        if (M.length) { L = M; head = "Do you mean:"; }
+      }
+      V.querySelector("#rsug").innerHTML = head + " " + L.map(e => '<button type="button" data-q="' + esc(L === EX ? e : e.replace(/^([IEGARTC]\d+) .*/, "$1")) + '">' + esc(e) + '</button>').join("");
+    }
+    function show(typed) {
+      let q = correct(typed);
+      suggest(q);
+      const qs = words(q).filter(w => !STOP.has(w)), fixed = q !== typed ? '<p class="rfix">Showing results for <b>' + esc(q) + '</b></p>' : "";
       let o = "";
       if (focus && !q) {
         const r = index().find(x => x.id === focus);
@@ -160,16 +179,22 @@
           : '<div class="bempty">There is no rule ' + esc(focus) + ' in manual ' + esc(D.version) + '.</div>';
         if (r) { const about = (window.GF_NOW || []).filter(n => n.r.includes(r.id)); if (about.length) o += '<div class="bh"><h3>What now?</h3><small>When this rule comes up in a match</small></div>' + about.map(n => nowCard(n)).join(""); }
         if (r) { const near = index().filter(x => x.sec === r.sec && x.id !== r.id && x.id.slice(0, 2) === r.id.slice(0, 2)).slice(0, 6); if (near.length) o += '<div class="bh"><h3>Nearby rules</h3></div>' + near.map(x => card(x, [])).join(""); }
+      } else if (q.trim() && byPenalty(q)) {
+        const P = byPenalty(q), F = nowSearch(q).filter(n => n.fact);
+        o += fixed + (F.length ? nowCard(F[0], true) : "") + '<div class="bh"><h3>Rules that can give ' + P.name + '</h3><small>' + P.rules.length + ' rules</small></div>' + P.rules.map(r => card(r, [])).join("");
       } else if (q.trim()) {
-        const nows = /^\s*[iegartc]\s?\d{1,3}\s*$/i.test(q) ? [] : nowSearch(q), own = nows.length ? index().filter(r => nows[0].r.includes(r.id)) : [], tm = terms(qs);
-        const res = own.concat(search(q).filter(r => !own.includes(r))); // the answer's own rules first
+        o += fixed;
+        const nows = /^\s*[iegartc]\s?\d{1,3}\s*$/i.test(q) ? [] : nowSearch(q), own = nows.length && nows[0].r ? nows[0].r.map(id => index().find(r => r.id === id)).filter(Boolean) : [], tm = terms(qs);
+        const res = own.concat(search(q).filter(r => !own.includes(r))).slice(0, nows.length && nows[0].fact ? 3 : 25); // the answer's own rules first
         if (nows.length) o += nowCard(nows[0], true) + (nows.length > 1 ? '<div class="nwm">Or did you mean</div>' + nows.slice(1).map(n => nowCard(n)).join("") : "");
         if (tm.length) o += '<div class="rterms">' + tm.map(t => '<div><b>' + esc(t[0]) + '</b> ' + esc(t[1]) + '</div>').join("") + '</div>';
-        o += '<div class="bh"><h3>Rules that match</h3><small>' + res.length + ' rule' + (res.length === 1 ? "" : "s") + ' · best match first</small></div>';
-        o += res.length ? res.map(r => card(r, qs)).join("") : '<div class="bempty">No rule matched. Try other words (for example "ball" instead of "pollen"), or a rule number like G405.</div>';
+        if (res.length || !nows.length) o += '<div class="bh"><h3>Rules that match</h3><small>' + res.length + ' rule' + (res.length === 1 ? "" : "s") + ' · best match first</small></div>';
+        if (res.length || !nows.length) o += res.length ? res.map((r, i) => card(r, qs, i === 0 && !nows.length)).join("") : '<div class="bempty">No rule matched. Try fewer or other words, or a rule number like G405.</div>';
       } else {
         const G = []; (window.GF_NOW || []).forEach(n => { let g = G.find(x => x[0] === n.g); if (!g) G.push(g = [n.g, []]); g[1].push(n); });
-        if (G.length && sec === "all") o += '<div class="bh"><h3>What happened?</h3><small>' + GF_NOW.length + ' answers · tap one</small></div><div class="nwg">' + G.map(g => '<details><summary>' + esc(g[0]) + '<i>' + g[1].length + '</i></summary>' + g[1].map(n => '<button type="button" data-q="' + esc(n.q) + '">' + esc(n.q) + '</button>').join("") + '</details>').join("") + '</div><div class="bh"><h3>All the rules</h3></div>';
+        if (window.GF_FACTS) G.push(["Points and numbers", GF_FACTS]);
+        if (G.length && sec === "all") o += '<div class="bh"><h3>What happened?</h3><small>' + (GF_NOW.length + (window.GF_FACTS || []).length) + ' answers · tap one</small></div><div class="nwg">' + G.map(g => '<details><summary>' + esc(g[0]) + '<i>' + g[1].length + '</i></summary>' + g[1].map(n => '<button type="button" data-q="' + esc(n.q) + '">' + esc(n.q) + '</button>').join("") + '</details>').join("") + '</div><div class="bh"><h3>All the rules</h3></div>';
+        if (G.length && sec === "all") o += '<div class="rex">By penalty: ' + ["minor fouls", "major fouls", "yellow cards", "red cards", "robot disabled"].map(e => '<button type="button" data-q="' + e + '">' + e[0].toUpperCase() + e.slice(1) + '</button>').join("") + '</div>';
         const counts = {}; index().forEach(r => counts[r.sec] = (counts[r.sec] || 0) + 1);
         o += '<div class="bcats" role="group" aria-label="Filter by section"><button type="button" data-s="all" aria-pressed="' + (sec === "all") + '">All<i>' + index().length + '</i></button>' +
           Object.keys(S).map(k => '<button type="button" data-s="' + k + '" aria-pressed="' + (sec === k) + '">' + esc(S[k][0]) + ' (' + k + ')<i>' + (counts[k] || 0) + '</i></button>').join("") + '</div>';
@@ -193,7 +218,8 @@
     "#rq{flex:1 1 260px;background:#141413;color:#f4f4ee;border:1px solid #d4ff1a;border-radius:99px;padding:14px 20px;font:500 17px 'Space Grotesk',sans-serif}#rq:focus{outline:2px solid #d4ff1a;outline-offset:2px}" +
     ".rwarn{background:#1a1a12;border:1px solid #3a3a1a;border-left:4px solid #ffc247;border-radius:14px;padding:12px 16px;margin:10px 0 16px;font-size:14px;line-height:1.5}.rwarn b{display:block;color:#ffc247}.rwarn a{color:#d4ff1a}" +
     ".rex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 20px;font-size:13px;color:#a3a39a}.rex button,.rkw button{cursor:pointer;background:#141413;color:#f4f4ee;border:1px solid #2a2a27;border-radius:99px;padding:5px 11px;font:500 12.5px 'Space Grotesk',sans-serif}.rex button:hover,.rkw button:hover{border-color:#d4ff1a}" +
-    ".rcard{background:#141413;border:1px solid #252523;border-radius:20px;padding:18px 20px;margin-bottom:10px}.rcard[data-open]{border-color:#d4ff1a}.rcard h3{margin:8px 0 6px;font:700 19px 'Space Grotesk',sans-serif}.rcard p{margin:0;line-height:1.6;color:#e6e6df}.rstm{margin:12px 0 10px;padding:10px 14px;border-left:3px solid #d4ff1a;background:#151a08;border-radius:0 12px 12px 0;color:#eef5cf;font-weight:600;line-height:1.5}.rstm small,.rours small{display:block;font:700 10.5px 'Space Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#d4ff1a;margin-bottom:3px}.rours small{color:#9a9a92}.rours h3{margin-top:2px}" +
+    ".rcard{background:#141413;border:1px solid #252523;border-radius:20px;padding:18px 20px;margin-bottom:10px}.rcard[data-open]{border-color:#d4ff1a}.rcard h3{margin:8px 0 6px;font:700 19px 'Space Grotesk',sans-serif}.rcard p{margin:0;line-height:1.6;color:#e6e6df}.rcard h3.rt{margin:12px 0 10px;font-size:22px;line-height:1.25}.rcard small{display:block;font:700 13px 'Space Grotesk',sans-serif;color:#d4ff1a;margin-bottom:3px}.rstm{margin:0 0 14px;color:#d2d2ca;line-height:1.5;max-width:760px}.reasy{max-width:760px}.reasy p{font-size:18px;line-height:1.5;color:#fff}" +
+    ".rcost{margin:16px 0 0;max-width:760px}.rcost div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid #2a2a27}.rcost span{flex:1 1 240px;line-height:1.4}.rcost b{font:700 13px 'Space Grotesk',sans-serif;border-radius:99px;padding:4px 11px;color:#000;background:#ffc247}.rcost .oN{background:#d4ff1a}.rcost .oW,.rcost .oX{background:#d2d2ca}.rcost .oM,.rcost .oR,.rcost .oQ,.rcost .oD{background:#ff7a70}.rcost i{flex-basis:100%;font-style:normal;font-size:13.5px;color:#a3a39a}.rmore{margin-top:12px}.rmore summary{cursor:pointer;color:#a3a39a;font-size:14px;font-weight:700;padding:8px 0}.rmore summary:hover{color:#d4ff1a}.rmore p{max-width:760px}.rfix{margin:0 0 12px;color:#a3a39a}.rfix b{color:#f4f4ee}.nw-fact summary i{background:#f4f4ee}" +
     ".rtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.rid{background:#d4ff1a;color:#000;border-radius:8px;padding:3px 9px;text-decoration:none;font-size:13px}.rsec{border:1px solid #3a3a36;border-radius:99px;padding:3px 9px;color:#a3a39a}.rpg{color:#a3a39a}" +
     ".rkw{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.rkw button{font-size:11.5px;padding:3px 9px;color:#a3a39a}" +
     ".rcard mark{background:rgba(212,255,26,.22);color:inherit;border-radius:3px;padding:0 2px}" +

@@ -16,7 +16,10 @@
 "/assets/scorer/lotus-logo.png",
 "/assets/app/scorer.json",
 "/assets/app/scorer-192.png",
-"/assets/app/charts.js"
+"/assets/app/charts.js",
+"/assets/app/foulhelp.js",
+"/blog/fouls.js",
+"/blog/search.js"
 ],
 "simulator": [
 "/simulator/assets/gforce-logo.png",
@@ -144,6 +147,9 @@
 "rules": [
 "/rules/",
 "/blog/rules.js",
+"/blog/easy.js",
+"/blog/fouls.js",
+"/blog/search.js",
 "/blog/whatnow.js",
 "/blog/finder.js",
 "/assets/app/rules.json",

@@ -447,6 +447,17 @@
     ['G427', 'Human enters NECTAR outside the loading zone or with a tool (per NECTAR)', 'minor'],
     ['G428', 'Human removes an element from the field (per element)', 'minor']
   ];
+  // the rule search of assets/app/foulhelp.js, for the alliance that broke the rule
+  function foulHelp() {
+    GFFoulHelp.open({
+      side: function () { return app.ui.side; },
+      setSide: function (c) { if (sync.on && (sync.role === 'red' || sync.role === 'blue') && c !== sync.role) { toast('You are scoring ' + sync.role.toUpperCase() + ' on this match'); return; } app.ui.side = c; render(); },
+      names: function (c) { return [teamName(c, 0), teamName(c, 1)]; },
+      add: function (k) { var f = app.m[app.ui.side].fouls; if (f[k] < 40) { pushUndo(); f[k] += 1; render(); } return f[k]; },
+      card: function (i, v) { var r = app.m[app.ui.side].robots[i]; pushUndo(); r.card = r.card ? 2 : v; render(); return r.card; },
+      undo: doUndo
+    });
+  }
   function viewFouls() {
     var m = app.m, c = app.ui.side, o = other(c), f = m[c].fouls;
     var cards = [0, 1].map(function (i) {
@@ -455,6 +466,7 @@
     }).join('');
     return head() +
       '<div class="banner ' + o + '"><small>Added to opponent</small><b>' + cap(o) + ' alliance</b></div>' +
+      (window.GFFoulHelp ? '<button class="btn primary fhopen" data-act="fhelp"' + fk('fhelp') + '>Which foul is it?<small>Type what happened. See warning, minor or major.</small></button>' : '') +
       '<h3 class="gt">Opponent penalties</h3><div class="group">' +
       st('Minor foul', '+5 points to ' + cap(o), 'm.' + c + '.fouls.minor', { max: 40 }) +
       st('Major foul', '+20 points to ' + cap(o), 'm.' + c + '.fouls.major', { max: 40 }) + '</div>' +
@@ -867,6 +879,7 @@
       case 'tv': tvEnter(); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) {} break;
       case 'tvoff': tvExit(); try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} break;
       case 'preset': app.thr = { swarm: DEFAULT_THR.swarm, p1: DEFAULT_THR.p1, p2: DEFAULT_THR.p2 }; render(); break;
+      case 'fhelp': foulHelp(); break;
       case 'rule': app.m[app.ui.side].fouls[b.dataset.k] += 1; toast(b.dataset.r + ': +1 ' + b.dataset.k + ' foul on ' + cap(app.ui.side)); render(); break;
       case 'save': askDrivers(); break;
       case 'copy': copyText(summaryText(evaluate(app.m, app.thr)), 'Summary copied'); break;
