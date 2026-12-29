@@ -326,3 +326,7 @@ body.present #uDev,body.present #uSlot{display:none}
 .warns{margin:0 0 10px}.warns .cmp{display:block}.warns:empty{display:none}
 @media(max-width:620px),(pointer:coarse) and (max-width:900px){.simbtn{display:none}}
 @media(max-width:620px){.lhead h4{flex:1 0 100%}}
+/* team comparison */
+.anview{margin:0 0 12px}.anpick .in{width:auto;min-width:170px;flex:0 1 240px}.anpick i,.ancmp th i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.ancmp th{min-width:92px;vertical-align:top}.ancmp th button{font:700 15px "Space Grotesk",sans-serif;background:none;border:0;color:var(--ink);cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}.ancmp th small{display:block;color:var(--mut);font-weight:500;text-transform:none;letter-spacing:0}
+.ancmp td{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}.ancmp td:first-child,.ancmp th:first-child{position:sticky;left:0;background:var(--card);white-space:normal;min-width:104px}.ancmp td:nth-child(2){font-weight:500}.ancmp td.best,.ancmp td.best:nth-child(2){font-weight:700;color:var(--lime)}#tCmp h3.d,#yCmp h3.d{font:400 24px Anton,Impact,sans-serif;margin:24px 0 10px;display:block}

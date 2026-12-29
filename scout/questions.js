@@ -25,6 +25,7 @@ export const MATCH = [
     { id: 'aFailWhat', t: 'What went wrong in AUTO?', type: 'text', show: a => a.aFail === 'Yes' },
   ] },
   { id: 'tele', title: 'TeleOp', icon: 'T', qs: [
+    { id: 'tWho', t: 'Who was driving? First name, if you know it', type: 'text' },
     { id: 'tPts', t: 'How many points did the team score in TeleOp?', type: 'num', unit: 'pts', key: 1 },
     { id: 'tElems', t: 'How many game elements did it collect?', type: 'num', show: OLD },
     { id: 'tNectar', t: 'Did it score NECTAR?', type: 'yn' },

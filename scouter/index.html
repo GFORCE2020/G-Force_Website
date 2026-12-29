@@ -142,11 +142,13 @@
 <section class="view" id="v-teams" hidden>
   <div class="tiles" id="tHead"></div>
   <div class="chips" id="tReg"></div>
-  <div class="row wrap tools">
+  <div class="chips anview" id="tView"><button type="button" data-v="list">List</button><button type="button" data-v="compare">Compare teams</button></div>
+  <div class="row wrap tools" id="tTools">
     <input class="in grow" id="tFind" placeholder="Search team number or name" type="search">
     <label class="f inline">Sort<select class="in" id="tSort"></select></label>
   </div>
   <div id="tList"></div>
+  <div class="card" id="tCmp" hidden></div>
   <p class="fine">Averages come from your scouts' answers. "Avg contribution" uses the final score contribution, or AUTO + TeleOp + Endgame points when that is blank.</p>
 </section>
 

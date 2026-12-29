@@ -15,7 +15,8 @@
 "/assets/scorer/gforce-logo.png",
 "/assets/scorer/lotus-logo.png",
 "/assets/app/scorer.json",
-"/assets/app/scorer-192.png"
+"/assets/app/scorer-192.png",
+"/assets/app/charts.js"
 ],
 "simulator": [
 "/simulator/assets/gforce-logo.png",
@@ -99,6 +100,7 @@
 "/assets/app/simulator-192.png"
 ],
 "scout": [
+"/scout/analytics.js",
 "/scout/app.js",
 "/scout/events.js",
 "/scout/field.js",
@@ -114,7 +116,8 @@
 "/scout/runner.js",
 "/scout/scout.css",
 "/scout/sync.js",
-"/scout/vault.js"
+"/scout/vault.js",
+"/assets/app/charts.js"
 ],
 "scouter": [
 "/scouter/app.js",
@@ -122,6 +125,7 @@
 "/scouter/sync.js",
 "/scout/scout.css",
 "/simulator/js/physics.js",
+"/scout/analytics.js",
 "/scout/app.js",
 "/scout/events.js",
 "/scout/field.js",
@@ -134,7 +138,8 @@
 "/scout/sync.js",
 "/scout/vault.js",
 "/assets/app/scouter.json",
-"/assets/app/scouter-192.png"
+"/assets/app/scouter-192.png",
+"/assets/app/charts.js"
 ],
 "rules": [
 "/rules/",

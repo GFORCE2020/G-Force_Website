@@ -6,6 +6,7 @@ import { vault } from './vault.js';
 import { official, label, fouls } from './official.js';
 import { ftcTab } from './ftc.js';
 import { fieldView, compare, timelineOf } from './field.js';
+import { steady, scoreLine, createCompare, pc } from './analytics.js';
 
 const LS = 'gforce-scout:';
 const GF = '19013';
@@ -590,7 +591,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
         best: m.length ? Math.max(...m.map(total).filter(x => x != null), -1) : null,
         cycles: avg(m, r => num(r.a.tCycles)),
         fouls: avg(m, r => r.a.fAny === 'No' ? 0 : (num(r.a.fMinor) == null && num(r.a.fMajor) == null ? null : (num(r.a.fMinor) || 0) + (num(r.a.fMajor) || 0))),
-        autoOk: pct(m, 'aRoutine'), endOk: pct(m, 'eDone'), partner: pct(m, 'xPartner'),
+        autoOk: pct(m, 'aRoutine'), endOk: pct(m, 'eDone'), partner: pct(m, 'xPartner'), ...steady(m, total),
         wins: m.filter(r => r.a.xResult === 'Win').length,
       };
     });
@@ -618,7 +619,8 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
         <div><div class="d big">${esc(team)}</div><div class="nm">${esc(t.name || '—')}</div><div class="mut">${esc((p && p.loc) || n.loc || '')}</div>
         <button class="ghost sm" data-act="off">Official results</button> <a class="link" href="https://ftcscout.org/teams/${esc(team)}" target="_blank" rel="noopener">FTCScout page ↗</a></div>
         <button class="x" data-x="close" aria-label="Close">×</button></div>
-      <div class="tiles">${[[fmt(t.total), 'Avg contribution'], [fmt(t.auto), 'Avg AUTO'], [fmt(t.tele), 'Avg TeleOp'], [fmt(t.end), 'Avg Endgame'], [fmt(t.cycles), 'Avg cycles'], [fmt(t.fouls), 'Fouls / match'], [t.autoOk == null ? '–' : Math.round(t.autoOk) + '%', 'Auto done'], [t.partner == null ? '–' : Math.round(t.partner) + '%', 'Want as partner']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="tiles">${[[fmt(t.total), 'Avg contribution'], [fmt(t.auto), 'Avg AUTO'], [fmt(t.tele), 'Avg TeleOp'], [fmt(t.end), 'Avg Endgame'], [fmt(t.cycles), 'Avg cycles'], [fmt(t.fouls), 'Fouls / match'], [pc(t.autoOk), 'Auto success'], [pc(t.cons), 'Consistency'], [pc(t.rel), 'Reliability'], [t.best == null || t.best < 0 ? '–' : fmt(t.best), 'Best match'], [t.n, 'Matches'], [t.partner == null ? '–' : Math.round(t.partner) + '%', 'Want as partner']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+      ${scoreLine(t, Math.max(280, Math.min(720, innerWidth - 40)))}
       ${byEvent}
       ${p && (p.autos || []).length ? `<h3 class="d">Autos</h3><div class="chips wrap" id="shAutos">${p.autos.map((a, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}">${esc(a.name)}</button>`).join('')}</div>
         <div class="fieldwrap"><canvas id="shField"></canvas></div><div class="row"><button class="pri" id="shPlay">▶ Run auto</button><span class="mut" id="shTime"></span></div><p class="mut" id="shNote"></p>` : ''}
@@ -929,10 +931,12 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   const yInR = (r, reg) => !r.region || r.region === reg || (reg === 'Nationals' && natsOpen());
   const yMatch = r => (r.mtype === 'p' ? 'P' : 'Q') + r.match;
   const yAll = () => Object.values(recs).filter(r => !r.del && (r.kind === 'm' || r.kind === 'p'));
-  const SORTS = { total: 'Avg contribution', auto: 'Avg AUTO', tele: 'Avg TeleOp', end: 'Avg Endgame', cycles: 'Avg cycles', partner: 'Want as partner', n: 'Matches scouted', team: 'Team number' };
+  const SORTS = { total: 'Avg contribution', auto: 'Avg AUTO', tele: 'Avg TeleOp', end: 'Avg Endgame', cycles: 'Avg cycles', autoOk: 'Auto success', cons: 'Consistency', rel: 'Reliability', partner: 'Want as partner', n: 'Matches scouted', team: 'Team number' };
   $('#ySort').innerHTML = Object.entries(SORTS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   $('#ySort').value = load('sort', 'total'); if (!$('#ySort').value) $('#ySort').value = 'total';
   $('#ySort').onchange = () => { save('sort', $('#ySort').value); renderMine(); };
+  const yStats = () => stats(yReg === 'Nationals' && natsOpen() ? 'All' : yReg);
+  const yCmp = createCompare($('#yCmp'), { list: yStats, load, save, open: t => openTeam(t) });
   function yShown(kind = yKind) {
     const f = $('#yFind').value.trim().toLowerCase();
     return yAll().filter(r => yInR(r, yReg) && (kind === 'all' || r.kind === kind) && (!f || [r.team, r.teamName, r.scout, r.region, r.by, sisName(r.by), r.kind === 'm' ? yMatch(r) : 'pit'].some(x => String(x ?? '').toLowerCase().includes(f)))).sort((a, b) => b.upd - a.upd);
@@ -952,12 +956,14 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     $$('#yKind button').forEach(b => b.classList.toggle('on', b.dataset.v === yKind)); $$('#yView button').forEach(b => b.classList.toggle('on', b.dataset.v === yView));
     $('#yNats').hidden = yReg !== 'Nationals' || natsOpen();
     const byT = {}; for (const r of L) (byT[r.team] = byT[r.team] || []).push(r);
-    const st = Object.fromEntries(stats(yReg === 'Nationals' && natsOpen() ? 'All' : yReg).map(t => [t.team, t]));
+    const st = Object.fromEntries(yStats().map(t => [t.team, t]));
     const T = Object.keys(byT).map(n => st[n]).filter(Boolean).sort((a, b) => k === 'team' ? +a.team - +b.team : ((b[k] ?? -1) - (a[k] ?? -1)) || (+a.team - +b.team));
     $('#yCount').textContent = `${T.length} team${T.length === 1 ? '' : 's'}`;
     $('#yTiles').innerHTML = [[T.length, 'Teams'], [M.length, 'Matches'], [P.length, 'Pit interviews'], [new Set(L.map(r => nameNow(r.scout))).size, 'Scouts']].map(([v, t]) => `<div class="tile"><b>${v}</b><span>${t}</span></div>`).join('');
-    $('#yOpen').hidden = yView === 'table' || !L.length; $('#yMcsv').hidden = !M.length; $('#yPcsv').hidden = !P.length;
+    const some = all.some(r => r.kind === 'm' && yInR(r, yReg)); $('#yView [data-v=compare]').hidden = !some; const side = some && yView === 'compare'; $('#yCmp').hidden = !side; $('#yList').hidden = $('#yKind').hidden = $('#yFind').hidden = $('#ySort').parentElement.hidden = side;
+    $('#yOpen').hidden = side || yView === 'table' || !L.length; $('#yMcsv').hidden = !M.length; $('#yPcsv').hidden = !P.length;
     $('#yOpen').textContent = L.length && yIds(L).every(i => yOpened.has(i)) ? 'Close all' : 'Open all';
+    if (side) { yCmp.render(); return; }
     if (!L.length) { $('#yList').innerHTML = `<div class="empty"><div class="hex"></div><p>${all.some(r => yInR(r, yReg)) ? 'Nothing matches.' : `Nothing scouted ${yReg === 'Nationals' ? 'at Nationals' : 'in ' + yReg} yet. Save a match or a pit interview and it shows up here on every device.`}</p></div>`; return; }
     if (yView === 'table') {
       const box = $('#yList'), at = $$('.tablewrap', box).map(t => t.scrollLeft), pos = Object.fromEntries(T.map((t, i) => [t.team, i])), ord = R => R.slice().sort((a, b) => pos[a.team] - pos[b.team] || (a.match || 0) - (b.match || 0));
@@ -966,7 +972,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
       box.innerHTML = tab('Matches', M, MATCH, true) + tab('Pit interviews', P, PIT, false); $$('.tablewrap', box).forEach((t, i) => { t.scrollLeft = at[i] || 0; }); return;
     }
     $('#yList').innerHTML = T.map((t, i) => { const R = byT[t.team], ms = R.filter(r => r.kind === 'm').sort((a, b) => a.mtype === b.mtype ? a.match - b.match : a.mtype === 'q' ? -1 : 1), ps = R.filter(r => r.kind === 'p');
-      return `<details class="mrow ytm" data-id="t-${esc(t.team)}"${yOpened.has('t-' + t.team) ? ' open' : ''}><summary>${k === 'team' ? '' : `<i class="yrk">${i + 1}</i>`}<b>${esc(t.team)}</b><span>${esc(t.name || '')}<small>${[ms.length && `${ms.length} match${ms.length > 1 ? 'es' : ''}`, ps.length && 'Pit done'].filter(Boolean).join(' · ')}</small></span><em>${k === 'team' || k === 'n' ? fmt(t.total) : k === 'partner' ? (t.partner == null ? '–' : Math.round(t.partner) + '%') : fmt(t[k])}<small>${{ auto: 'auto', tele: 'teleop', end: 'endgame', cycles: 'cycles', partner: 'pick' }[k] || 'avg'}</small></em></summary>
+      return `<details class="mrow ytm" data-id="t-${esc(t.team)}"${yOpened.has('t-' + t.team) ? ' open' : ''}><summary>${k === 'team' ? '' : `<i class="yrk">${i + 1}</i>`}<b>${esc(t.team)}</b><span>${esc(t.name || '')}<small>${[ms.length && `${ms.length} match${ms.length > 1 ? 'es' : ''}`, ps.length && 'Pit done'].filter(Boolean).join(' · ')}</small></span><em>${k === 'team' || k === 'n' ? fmt(t.total) : ['partner', 'autoOk', 'cons', 'rel'].includes(k) ? pc(t[k]) : fmt(t[k])}<small>${{ auto: 'auto', tele: 'teleop', end: 'endgame', cycles: 'cycles', partner: 'pick', autoOk: 'auto ok', cons: 'steady', rel: 'reliable' }[k] || 'avg'}</small></em></summary>
         <div class="row wrap"><button class="ghost" type="button" data-y="team" data-t="${esc(t.team)}">Open team ${esc(t.team)}</button></div>${[...ps, ...ms].map(yRow).join('')}</details>`; }).join('');
   }
   const yPick = (sel, set) => { $(sel).onclick = e => { const b = e.target.closest('button'); if (b) { set(b.dataset.v); renderMine(); } }; };

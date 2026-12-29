@@ -7,6 +7,7 @@ import { createSync } from './sync.js';
 import { fieldView, compare, timelineOf } from '../scout/field.js';
 import { official, label, fouls } from '../scout/official.js';
 import { ftcTab } from '../scout/ftc.js';
+import { steady, scoreLine, createCompare, pc } from '../scout/analytics.js';
 
 const LS = 'gforce-scouter:'; // separate from the team's own scouter
 const UA = navigator.userAgent, iPadOS = navigator.maxTouchPoints > 1 && /Macintosh/.test(UA);
@@ -469,17 +470,19 @@ function main(me) {
         best: m.length ? Math.max(...m.map(total).filter(x => x != null), -1) : null,
         cycles: avg(m, r => num(r.a.tCycles)),
         fouls: avg(m, r => r.a.fAny === 'No' ? 0 : (num(r.a.fMinor) == null && num(r.a.fMajor) == null ? null : (num(r.a.fMinor) || 0) + (num(r.a.fMajor) || 0))),
-        autoOk: pct(m, 'aRoutine'), endOk: pct(m, 'eDone'), partner: pct(m, 'xPartner'),
+        autoOk: pct(m, 'aRoutine'), endOk: pct(m, 'eDone'), partner: pct(m, 'xPartner'), ...steady(m, total),
         wins: m.filter(r => r.a.xResult === 'Win').length,
       };
     });
   }
-  const SORTS = { total: 'Avg contribution', auto: 'Avg AUTO', tele: 'Avg TeleOp', end: 'Avg Endgame', cycles: 'Avg cycles', partner: 'Want as partner', n: 'Matches scouted', team: 'Team number' };
+  const SORTS = { total: 'Avg contribution', auto: 'Avg AUTO', tele: 'Avg TeleOp', end: 'Avg Endgame', cycles: 'Avg cycles', autoOk: 'Auto success', cons: 'Consistency', rel: 'Reliability', partner: 'Want as partner', n: 'Matches scouted', team: 'Team number' };
   $('#tSort').innerHTML = Object.entries(SORTS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   $('#tSort').value = load('sort', 'total');
   $('#tSort').onchange = () => { save('sort', $('#tSort').value); renderTeams(); };
   $('#tFind').oninput = renderTeams;
-  let treg = 'All';
+  let treg = 'All', tview = 'list';
+  const cmpTeams = createCompare($('#tCmp'), { list: () => stats(treg), load, save, open: t => openTeam(t) });
+  $('#tView').onclick = e => { const b = e.target.closest('button'); if (b) { tview = b.dataset.v; renderTeams(); } };
   $('#tReg').onclick = e => { const b = e.target.closest('button'); if (!b) return; treg = b.dataset.v; renderTeams(); };
   function renderTeams() {
     const box = $('#tList'); if ($('#v-teams').hidden) return;
@@ -487,17 +490,21 @@ function main(me) {
     const ev = events(); if (treg !== 'All' && !ev.includes(treg)) treg = 'All';
     $('#tReg').hidden = ev.length < 2;
     $('#tReg').innerHTML = ['All', ...ev].map(r => `<button type="button" data-v="${esc(r)}" class="${r === treg ? 'on' : ''}">${r === 'All' ? 'All events' : esc(r)}</button>`).join('');
+    const some = live('m').some(r => treg === 'All' || r.region === treg); if (!some) tview = 'list'; $('#tView').hidden = !some;
+    $$('#tView button').forEach(b => b.classList.toggle('on', b.dataset.v === tview));
+    $('#tCmp').hidden = tview !== 'compare'; box.hidden = $('#tTools').hidden = tview === 'compare';
     const all = stats(treg), inR = r => treg === 'All' || r.region === treg;
     let L = all.filter(t => !f || t.team.includes(f) || (t.name || '').toLowerCase().includes(f));
     L.sort((a, b) => k === 'team' ? +a.team - +b.team : ((b[k] ?? -1) - (a[k] ?? -1)) || (+a.team - +b.team));
     const lm = live('m').filter(inR), lp = live('p').filter(inR);
     $('#tHead').innerHTML = [[all.length, 'Teams'], [lm.length, 'Matches scouted'], [lp.length, 'Pit interviews'], [new Set([...lm, ...lp].map(r => r.scout)).size, 'Scouts']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+    if (tview === 'compare') { cmpTeams.render(); return; }
     if (!L.length) { box.innerHTML = `<div class="empty"><div class="hex"></div><p>${f ? 'No team matches that search.' : 'No scouting data yet. Save a match or a pit interview and it shows up here on every device.'}</p></div>`; return; }
     box.innerHTML = L.map((t, i) => `<button class="team${t.team === me.team ? ' us' : ''}" data-t="${esc(t.team)}">
       <div class="rk">${k === 'team' ? '' : i + 1}</div>
       <div class="tn"><b>${esc(t.team)}${t.team === me.team ? ' <em>US</em>' : ''}</b><span>${esc(t.name || '—')}</span>
         <div class="tags">${t.n ? `<i>${t.n} match${t.n > 1 ? 'es' : ''}</i>` : ''}${events().filter(r => t.m.some(x => x.region === r)).map(r => `<i>${esc(r)}</i>`).join('')}${t.pit ? '<i class="g">Pit</i>' : ''}${t.pit && (t.pit.autos || []).length ? `<i class="y">${t.pit.autos.length} auto${t.pit.autos.length > 1 ? 's' : ''}</i>` : ''}${t.pit && t.pit.photo ? '<i>Photo</i>' : ''}</div></div>
-      <div class="ts"><div><b>${fmt(t.total)}</b><span>avg</span></div><div><b>${fmt(t.auto)}</b><span>auto</span></div><div><b>${fmt(t.tele)}</b><span>tele</span></div><div><b>${fmt(t.end)}</b><span>end</span></div><div><b>${t.partner == null ? '–' : Math.round(t.partner) + '%'}</b><span>pick</span></div></div>
+      <div class="ts"><div><b>${fmt(t.total)}</b><span>avg</span></div><div><b>${fmt(t.auto)}</b><span>auto</span></div><div><b>${fmt(t.tele)}</b><span>tele</span></div><div><b>${fmt(t.end)}</b><span>end</span></div><div>${({ autoOk: 1, cons: 1, rel: 1 })[k] ? `<b>${pc(t[k])}</b><span>${{ autoOk: 'auto ok', cons: 'steady', rel: 'reliable' }[k]}</span>` : `<b>${pc(t.partner)}</b><span>pick</span>`}</div></div>
     </button>`).join('');
   }
   $('#tList').onclick = e => { const b = e.target.closest('.team'); if (b) openTeam(b.dataset.t); };
@@ -525,7 +532,8 @@ function main(me) {
         <div><div class="d big">${esc(team)}</div><div class="nm">${esc(t.name || '—')}</div><div class="mut">${esc((p && p.loc) || n.loc || '')}</div>
         <button class="ghost sm" data-act="off">Official results</button> <a class="link" href="https://ftcscout.org/teams/${esc(team)}" target="_blank" rel="noopener">FTCScout page ↗</a></div>
         <button class="x" data-x="close" aria-label="Close">×</button></div>
-      <div class="tiles">${[[fmt(t.total), 'Avg contribution'], [fmt(t.auto), 'Avg AUTO'], [fmt(t.tele), 'Avg TeleOp'], [fmt(t.end), 'Avg Endgame'], [fmt(t.cycles), 'Avg cycles'], [fmt(t.fouls), 'Fouls / match'], [t.autoOk == null ? '–' : Math.round(t.autoOk) + '%', 'Auto done'], [t.partner == null ? '–' : Math.round(t.partner) + '%', 'Want as partner']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="tiles">${[[fmt(t.total), 'Avg contribution'], [fmt(t.auto), 'Avg AUTO'], [fmt(t.tele), 'Avg TeleOp'], [fmt(t.end), 'Avg Endgame'], [fmt(t.cycles), 'Avg cycles'], [fmt(t.fouls), 'Fouls / match'], [pc(t.autoOk), 'Auto success'], [pc(t.cons), 'Consistency'], [pc(t.rel), 'Reliability'], [t.best == null || t.best < 0 ? '–' : fmt(t.best), 'Best match'], [t.n, 'Matches'], [t.partner == null ? '–' : Math.round(t.partner) + '%', 'Want as partner']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+      ${scoreLine(t, Math.max(280, Math.min(720, innerWidth - 40)))}
       ${byEvent}
       ${p && (p.autos || []).length ? `<h3 class="d">Autos</h3><div class="chips wrap" id="shAutos">${p.autos.map((a, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}">${esc(a.name)}</button>`).join('')}</div>
         <div class="fieldwrap"><canvas id="shField"></canvas></div><div class="row"><button class="pri" id="shPlay">▶ Run auto</button><span class="mut" id="shTime"></span></div><p class="mut" id="shNote"></p>` : ''}

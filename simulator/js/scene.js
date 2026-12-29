@@ -13,6 +13,8 @@ export const COLORS = {
   orange: 0xff7a1a, lime: 0xd4ff1a, tile: 0x6f7377, gray: 0x8a8f96,
 };
 
+const TILE_TINT = 0xc3c7cf; // Medium and High have more light on the floor than Low
+
 export function createRenderer(container, settings) {
   const renderer = new THREE.WebGLRenderer({ antialias: settings.graphics !== 'low', preserveDrawingBuffer: false, alpha: false });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -28,17 +30,17 @@ export function createRenderer(container, settings) {
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
   sun.position.set(60, 220, 120);
   sun.castShadow = true;
-  sun.shadow.camera.left = -110; sun.shadow.camera.right = 110;
-  sun.shadow.camera.top = 110; sun.shadow.camera.bottom = -110;
+  sun.shadow.camera.left = -104; sun.shadow.camera.right = 104;
+  sun.shadow.camera.top = 104; sun.shadow.camera.bottom = -104;
   sun.shadow.camera.near = 50; sun.shadow.camera.far = 500;
-  sun.shadow.bias = -0.0005;
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.12;
   scene.add(sun);
   const fill = new THREE.DirectionalLight(0xffd7b0, 0.35);
   fill.position.set(-120, 90, -80);
   scene.add(fill);
 
   // coloured light from the two alliance sides, low, so it catches edges and not the floor
-  const rims = [[0xff4a38, -160], [0x3f7dff, 160]].map(([c, x]) => { const l = new THREE.DirectionalLight(c, 1.1); l.position.set(x, 26, -50); scene.add(l); return l; });
+  const rims = [[0xff4a38, -160], [0x3f7dff, 160]].map(([c, x]) => { const l = new THREE.DirectionalLight(c, 0.4); l.position.set(x, 18, -50); scene.add(l); return l; });
 
   // soft venue reflections for metal parts (medium and high): a tiny made-up room, blurred by PMREM
   let envTex = null;
@@ -46,7 +48,7 @@ export function createRenderer(container, settings) {
     if (envTex) return envTex;
     const room = new THREE.Scene();
     const geo = new THREE.SphereGeometry(100, 24, 12), col = [];
-    for (let i = 0; i < geo.attributes.position.count; i++) { const y = geo.attributes.position.getY(i) / 100; const v = 0.03 + Math.max(0, y) * 0.22; col.push(v, v, v * 1.15); }
+    for (let i = 0; i < geo.attributes.position.count; i++) { const y = geo.attributes.position.getY(i) / 100; const v = y < -0.15 ? 0.1 : 0.34 + Math.max(0, y) * 0.2; col.push(v, v, v * 1.05); }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     room.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
     // a few ceiling light panels
@@ -96,21 +98,21 @@ export function createRenderer(container, settings) {
     // Low: no shadows, no reflections, no tone mapping, so mid-range phones stay smooth.
     const low = perf || s.graphics === 'low';
     const shadows = s.shadows && !low;
-    renderer.toneMapping = low ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMapping = low ? THREE.NoToneMapping : THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1.06;
     if (!low && !venue) { venue = buildVenue(new URL('../assets/gforce-logo.png', import.meta.url).href); scene.add(venue); floor.material.map = floorTexture(); }
     if (venue) venue.visible = !low;
     floor.material.color.setHex(low ? 0x1a1a19 : 0x3a3d43); floor.material.roughness = low ? 1 : 0.6;
-    scene.background.setHex(low ? 0x0d0d0c : 0x0b0d12); scene.fog.color.copy(scene.background);
+    scene.background.setHex(low ? 0x0d0d0c : 0x12151c); scene.fog.color.copy(scene.background);
     glow = !low && s.graphics === 'high'; lively = s.effects !== false;
     rims.forEach(l => { l.visible = !low; }); if (low && fx) fx.visible = false;
     scene.userData.fine = !low; // small robot parts
-    scene.traverse(o => { if (o.userData.fine) o.visible = !low; const t = o.userData.relief; if (t) { t.bumpMap = low ? null : t.map; t.color.setHex(low ? 0xffffff : 0xb4b9c4); } });
+    scene.traverse(o => { if (o.userData.fine) o.visible = !low; const t = o.userData.relief; if (t) { t.bumpMap = low ? null : t.userData.bump; t.color.setHex(low ? 0xffffff : TILE_TINT); } });
     scene.environment = low ? null : venueEnv();
-    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.75;
-    fill.intensity = low ? 0.35 : 0.8; fill.position.set(low ? -120 : -40, 90, low ? -80 : 160);
-    hemi.intensity = low ? 1.1 : 0.42; hemi.color.setHex(low ? 0xffffff : 0xc9d8ff);
-    sun.intensity = low ? 1.6 : 2.5; sun.color.setHex(low ? 0xffffff : 0xfff2e0);
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 1.15;
+    fill.intensity = low ? 0.35 : 0.7; fill.position.set(low ? -120 : -40, 90, low ? -80 : 160);
+    hemi.intensity = low ? 1.1 : 1.0; hemi.color.setHex(low ? 0xffffff : 0xf1f4ff); hemi.groundColor.setHex(low ? 0x2a2a2a : 0x4a4c50);
+    sun.intensity = low ? 1.6 : 2.7; sun.color.setHex(low ? 0xffffff : 0xfff6ea);
     renderer.shadowMap.type = s.graphics === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     sun.castShadow = shadows;
     renderer.shadowMap.enabled = shadows;
@@ -162,43 +164,37 @@ export function textSprite(text, { size = 5, color = '#ffffff', bg = 'rgba(0,0,0
   return s;
 }
 
-function tileTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 1024;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#6c7074';
-  ctx.fillRect(0, 0, 1024, 1024);
-  // subtle foam speckle
-  for (let i = 0; i < 9000; i++) {
-    ctx.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${Math.random() * 0.05})`;
-    ctx.fillRect(Math.random() * 1024, Math.random() * 1024, 2, 2);
-  }
-  // tile seams with interlocking tabs (6 x 6 tiles)
-  ctx.strokeStyle = 'rgba(25,25,25,0.75)';
-  ctx.lineWidth = 3;
-  const t = 1024 / 6;
-  for (let i = 1; i < 6; i++) {
-    for (const vertical of [true, false]) {
-      ctx.beginPath();
-      for (let k = 0; k <= 48; k++) {
-        const along = (k / 48) * 1024;
-        const off = (k % 2 === 0 ? -1 : 1) * 4;
-        const x = vertical ? i * t + off : along, y = vertical ? along : i * t + off;
-        k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.stroke();
+// The foam floor: 6 x 6 grey mats that lock together with square teeth. Returns the colour picture and a
+// height picture (pebbled foam, dipped seams) for the light to catch on Medium and High.
+function tileTextures() {
+  const N = 2048, t = N / 6, mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return [c, c.getContext('2d')]; };
+  const [c, x] = mk(), [hc, h] = mk();
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  x.fillStyle = '#74787c'; x.fillRect(0, 0, N, N); h.fillStyle = '#b4b4b4'; h.fillRect(0, 0, N, N);
+  // every mat a slightly different shade
+  for (let i = 0; i < 6; i++) for (let k = 0; k < 6; k++) { const v = rnd() - 0.5; x.fillStyle = v < 0 ? `rgba(0,0,0,${-v * 0.09})` : `rgba(255,255,255,${v * 0.07})`; x.fillRect(i * t, k * t, t, t); }
+  // foam grain: one small patch, repeated
+  const g = document.createElement('canvas'); g.width = g.height = 256; const q = g.getContext('2d'), gh = document.createElement('canvas'); gh.width = gh.height = 256; const w = gh.getContext('2d');
+  for (let i = 0; i < 5200; i++) { const a = rnd() * 256, b = rnd() * 256, dark = rnd() < 0.5; q.fillStyle = dark ? `rgba(0,0,0,${rnd() * 0.07})` : `rgba(255,255,255,${rnd() * 0.06})`; q.fillRect(a, b, 2, 2); w.fillStyle = dark ? 'rgba(0,0,0,.16)' : 'rgba(255,255,255,.2)'; w.beginPath(); w.arc(a, b, 1.7, 0, 7); w.fill(); }
+  x.fillStyle = x.createPattern(g, 'repeat'); x.fillRect(0, 0, N, N); h.fillStyle = h.createPattern(gh, 'repeat'); h.fillRect(0, 0, N, N);
+  // light scuffs from wheels
+  x.lineCap = 'round';
+  for (let i = 0; i < 46; i++) { const a = rnd() * N, b = rnd() * N, d = rnd() * 6.3, l = 40 + rnd() * 170; x.strokeStyle = `rgba(${rnd() < 0.6 ? '25,25,28' : '225,228,232'},${0.02 + rnd() * 0.035})`; x.lineWidth = 5 + rnd() * 11; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + Math.cos(d + 0.5) * l * 0.5, b + Math.sin(d + 0.5) * l * 0.5, a + Math.cos(d) * l, b + Math.sin(d) * l); x.stroke(); }
+  // the locking teeth, 1.5 in wide
+  const step = N / 96, deep = 7;
+  for (let i = 1; i < 6; i++) for (const up of [true, false]) {
+    const path = new Path2D();
+    for (let k = 0; k <= 96; k++) {
+      const off = i * t + (k % 2 ? deep : -deep), a = k * step, b = Math.min(N, a + step), P = (u, v) => up ? [u, v] : [v, u];
+      if (k) path.lineTo(...P(off, a)); else path.moveTo(...P(off, a)); path.lineTo(...P(off, b));
     }
+    x.lineJoin = 'round'; x.strokeStyle = 'rgba(20,21,24,.16)'; x.lineWidth = 7; x.stroke(path); x.strokeStyle = 'rgba(20,21,24,.55)'; x.lineWidth = 2.2; x.stroke(path);
+    h.strokeStyle = 'rgba(0,0,0,.35)'; h.lineWidth = 7; h.stroke(path); h.strokeStyle = '#000'; h.lineWidth = 3; h.stroke(path);
   }
-  // every tile a slightly different shade, like used mats
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { ctx.fillStyle = `rgba(${(i * 7 + j * 5) % 3 ? '0,0,0' : '255,255,255'},${0.015 + ((i * 5 + j * 3) % 4) * 0.012})`; ctx.fillRect(i * t, j * t, t, t); }
-  // pool of stage light in the middle, and soft shade along the walls
-  const pool = ctx.createRadialGradient(512, 512, 120, 512, 512, 720); pool.addColorStop(0, 'rgba(255,255,255,.10)'); pool.addColorStop(0.55, 'rgba(255,255,255,0)'); pool.addColorStop(1, 'rgba(0,0,0,.28)');
-  ctx.fillStyle = pool; ctx.fillRect(0, 0, 1024, 1024);
-  for (const [x0, y0, x1, y1] of [[0, 0, 34, 0], [1024, 0, 990, 0], [0, 0, 0, 34], [0, 1024, 0, 990]]) { const e = ctx.createLinearGradient(x0, y0, x1, y1); e.addColorStop(0, 'rgba(0,0,0,.42)'); e.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = e; ctx.fillRect(0, 0, 1024, 1024); }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
+  // soft shade along the walls
+  for (const [x0, y0, x1, y1] of [[0, 0, 60, 0], [N, 0, N - 60, 0], [0, 0, 0, 60], [0, N, 0, N - 60]]) { const e = x.createLinearGradient(x0, y0, x1, y1); e.addColorStop(0, 'rgba(0,0,0,.34)'); e.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = e; x.fillRect(0, 0, N, N); }
+  const map = new THREE.CanvasTexture(c), bump = new THREE.CanvasTexture(hc); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = bump.anisotropy = 8;
+  return { map, bump };
 }
 
 /* ---------------- Field kit ---------------- */
@@ -225,8 +221,8 @@ export class FieldKit {
   // Common base: 6x6 tiles, 12 in walls, alliance areas.
   base({ left = 'red', right = 'blue', allianceArea = { w: 96, d: 54 }, allianceZ = 0 } = {}) {
     const H = FIELD_HALF;
-    const top = new THREE.MeshStandardMaterial({ map: tileTexture(), roughness: 0.9, bumpScale: 1.8 });
-    if (this.scene.userData.fine) { top.bumpMap = top.map; top.color.setHex(0xb4b9c4); }
+    const foam = tileTextures(), top = new THREE.MeshStandardMaterial({ map: foam.map, roughness: 0.82, bumpScale: 1.4 });
+    top.userData.bump = foam.bump; if (this.scene.userData.fine) { top.bumpMap = foam.bump; top.color.setHex(TILE_TINT); }
     const tiles = new THREE.Mesh(new THREE.BoxGeometry(2 * H, 0.6, 2 * H),
       [this.mat(0x5f6366), this.mat(0x5f6366), top,
         this.mat(0x5f6366), this.mat(0x5f6366), this.mat(0x5f6366)]);
@@ -399,11 +395,11 @@ let seamTex = null;
 // a light ball texture: a moulding seam and a few dimples, tinted by the material colour
 function seamTexture() {
   if (seamTex) return seamTex;
-  const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
   const x = c.getContext('2d');
-  x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 64);
-  x.fillStyle = 'rgba(0,0,0,0.18)'; x.fillRect(0, 30, 128, 4);
-  for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(0,0,0,0.07)'; x.beginPath(); x.arc((i * 37) % 128, 6 + ((i * 53) % 52), 2.2, 0, Math.PI * 2); x.fill(); }
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 128);
+  x.scale(2, 2); x.fillStyle = 'rgba(0,0,0,0.2)'; x.fillRect(0, 31, 128, 1.6); x.fillStyle = 'rgba(255,255,255,0.5)'; x.fillRect(0, 32.6, 128, 0.8);
+  for (let i = 0; i < 90; i++) { const u = (i * 37) % 128, v = 6 + ((i * 53) % 52); if (Math.abs(v - 32) < 4) continue; x.fillStyle = 'rgba(0,0,0,0.1)'; x.beginPath(); x.arc(u, v, 1.7, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(255,255,255,0.35)'; x.beginPath(); x.arc(u + 0.4, v + 0.6, 1.1, 0, Math.PI * 2); x.fill(); }
   seamTex = new THREE.CanvasTexture(c); seamTex.colorSpace = THREE.SRGBColorSpace;
   return seamTex;
 }
@@ -413,13 +409,13 @@ export function pieceMesh(kind, color) {
   if (!pieceGeoCache.has(key)) {
     if (kind === 'hex') geo = new THREE.CylinderGeometry(1.5 / Math.cos(Math.PI / 6), 1.5 / Math.cos(Math.PI / 6), 0.5, 6);
     else if (kind === 'sample') geo = new THREE.BoxGeometry(1.5, 1.5, 3.5);
-    else if (kind.startsWith('ball')) geo = new THREE.SphereGeometry(parseFloat(kind.slice(4)) / 2, 20, 14);
+    else if (kind.startsWith('ball')) geo = new THREE.SphereGeometry(parseFloat(kind.slice(4)) / 2, 28, 18);
     pieceGeoCache.set(key, geo);
   }
   geo = pieceGeoCache.get(key);
   const mk = kind + ':' + color;
   if (!pieceMatCache.has(mk)) pieceMatCache.set(mk, kind.startsWith('ball')
-    ? new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.02, map: seamTexture() })
+    ? new THREE.MeshStandardMaterial({ color, roughness: 0.34, metalness: 0, map: seamTexture() })
     : new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.05 }));
   const m = new THREE.Mesh(geo, pieceMatCache.get(mk));
   m.castShadow = true;

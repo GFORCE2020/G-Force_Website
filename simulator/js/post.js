@@ -41,10 +41,10 @@ export function createPost(renderer) {
   const mix = mat({ g: { value: null }, h: { value: null }, o: { value: null }, k: { value: 1 } }, `uniform sampler2D g, h, o; uniform float k;
     void main(){ vec3 c = texture2D(t,u).rgb; float l = max(c.r, max(c.g, c.b));
       c *= mix(1., texture2D(o,u).r, k * (1. - smoothstep(.8, 1.5, l)));
-      c += texture2D(g,u).rgb * .5 + texture2D(h,u).rgb * .4; vec2 q = u - .5; c *= 1. - dot(q,q) * .75; gl_FragColor = vec4(c, 1.);
+      c += texture2D(g,u).rgb * .5 + texture2D(h,u).rgb * .4; vec2 q = u - .5; c *= 1. - dot(q,q) * .42; gl_FragColor = vec4(c, 1.);
       #include <tonemapping_fragment>
       c = gl_FragColor.rgb; float y = dot(c, vec3(.2126, .7152, .0722));
-      c = mix(vec3(y), c, 1.14); c = mix(c, c * c * (3. - 2. * c), .22); c += vec3(-.004, .0, .008) * (1. - y);
+      c = mix(vec3(y), c, 1.06); c = mix(c, c * c * (3. - 2. * c), .3);
       gl_FragColor = vec4(max(c, 0.), 1.);
       #include <colorspace_fragment>
       gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;

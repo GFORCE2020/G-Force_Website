@@ -43,7 +43,7 @@ export function buildVenue(logoUrl) {
   };
 
   /* ---- stands on the far, left and right sides (the audience side stays open for the cameras) ---- */
-  const stand = new THREE.MeshStandardMaterial({ color: 0x23262d, roughness: 0.85 });
+  const stand = new THREE.MeshStandardMaterial({ color: 0x333842, roughness: 0.85 });
   const bodies = [], heads = [], sticks = [], twinkles = [], STICK = { l: 0xff2a22, r: 0x2468ff, f: 0xd4ff1a };
   const shirts = [0xd4ff1a, 0x2f6fe4, 0xd83a3a, 0xf2f2ee, 0x3a3f4a, 0xff8a2a, 0x27a35a, 0x6b4fc9, 0x222831, 0x8f99a8];
   const skin = [0x8d5a3b, 0xa86f4a, 0xc68d63, 0x6f452c, 0xe0ac82];
@@ -64,8 +64,8 @@ export function buildVenue(logoUrl) {
   block(5, 420, (s, d) => [s, -212 - d], true);
   block(4, 260, (s, d) => [-232 - d, s - 25], false);
   block(4, 260, (s, d) => [232 + d, s - 25], false);
-  inst(new THREE.CapsuleGeometry(3.3, 7, 3, 8), alive(new THREE.MeshStandardMaterial({ color: 0x4a4f5c, roughness: 0.9 })), bodies);
-  inst(new THREE.SphereGeometry(2.6, 10, 8), alive(new THREE.MeshStandardMaterial({ color: 0x66666c, roughness: 0.8 })), heads);
+  inst(new THREE.CapsuleGeometry(3.3, 7, 3, 8), alive(new THREE.MeshStandardMaterial({ color: 0x8d93a1, roughness: 0.9 })), bodies);
+  inst(new THREE.SphereGeometry(2.6, 10, 8), alive(new THREE.MeshStandardMaterial({ color: 0xa3a3a8, roughness: 0.8 })), heads);
   // light sticks, waving
   const wand = new THREE.CapsuleGeometry(0.42, 6, 2, 6); wand.translate(0, 4, 0);
   inst(wand, alive(new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.9, 1.9) }), 'transformed.x += sin(uT * 2.4 + ph * .2) * position.y * (.3 + uCheer * .5);'), sticks);
