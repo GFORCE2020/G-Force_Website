@@ -52,11 +52,16 @@ if os.path.exists(MARK) and open(MARK).read().strip() == f'{day:%Y-%m-%d}':
     print('Already sent for', nice(day)); sys.exit()
 
 user, pw = os.environ.get('GMAIL_USER', '').strip(), os.environ.get('GMAIL_APP_PASSWORD', '').replace(' ', '').strip()
-if not user or not pw:
-    sys.exit('Not sent: add the secrets GMAIL_USER and GMAIL_APP_PASSWORD in the repo settings.')
+def stop(why):  # shows on the run's page; never print the address or the password
+    print('::error::Not sent: ' + why); sys.exit(1)
+missing = [n for n, v in (('GMAIL_USER', user), ('GMAIL_APP_PASSWORD', pw)) if not v]
+if missing: stop('secret missing or empty: ' + ', '.join(missing))
+if '@' not in user: stop('GMAIL_USER must be the full Gmail address')
+if len(pw) != 16: stop('GMAIL_APP_PASSWORD must be the 16-letter app password')
 m['From'] = user
 with smtplib.SMTP_SSL('smtp.gmail.com', 465, timeout=60) as s:
-    s.login(user, pw)
+    try: s.login(user, pw)
+    except smtplib.SMTPAuthenticationError as e: stop(f'Gmail refused the address and app password (code {e.smtp_code})')
     s.send_message(m)
 with open(MARK, 'w') as f:
     f.write(f'{day:%Y-%m-%d}')
