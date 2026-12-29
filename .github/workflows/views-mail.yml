@@ -9,7 +9,7 @@ on:
     - cron: '20 21 * * *'
     - cron: '50 23 * * *'
   workflow_dispatch:
-  push:   # changing this file runs the job once, as a test
+  push:   # any change to this file runs the job once, as a test
     branches: [main]
     paths: ['.github/workflows/views-mail.yml']
 permissions:
