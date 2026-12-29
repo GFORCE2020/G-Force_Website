@@ -54,7 +54,7 @@
     const off = D.src.filter(r => r.org.tier === 1 && /FIRST/.test(r.org.name)), man = D.src.filter(r => r.org.tier === 1 && /REV|goBILDA|Limelight/.test(r.org.name));
     const ul = rs => `<ul>${rs.map(r => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc([...r.labels][0] || r.url)}</a> <small>· used in ${r.guides.size} guide${r.guides.size > 1 ? "s" : ""}</small></li>`).join("")}</ul>`;
     const sw = (R().software || []), fonts = sw.filter(s => /font/i.test(s.name)), libs = sw.filter(s => !/font/i.test(s.name));
-    let h = "";
+    let h = `<section><h2>Who made this</h2><p><b>Made by Claude and G-FORCE 19013.</b></p></section>`;
     if (off.length) h += `<section><h2>Official documentation</h2>${ul(off)}</section>`;
     if (man.length) h += `<section><h2>Manufacturer references</h2>${ul(man)}</section>`;
     h += `<section><h2>Third-party software</h2><p class="lead">Full list with versions on the <a href="#sources/software">Software</a> tab.</p><ul>${libs.map(s => `<li>${esc(s.name)}, ${esc(s.org)} · ${esc(s.licence)}</li>`).join("")}</ul></section>`;
