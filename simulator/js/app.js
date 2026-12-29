@@ -1453,8 +1453,8 @@ export function boot(season) {
     const mech = { lift: sum(km.lift, sel === 'lift' ? gm : 0, 0), arm: sum(km.arm, sel === 'arm' ? gm : 0, 0) };
     const auto = state.mechAuto;
     if (auto && !mech.lift && !mech.arm) {
-      if (auto.lift != null) { const d = auto.lift - robot.liftExt; mech.lift = Math.abs(d) < 0.5 ? 0 : Math.sign(d); if (!mech.lift) state.mechAuto = null; }
-      if (auto.arm != null) { const d = auto.arm - robot.armAngle; mech.arm = Math.abs(d) < 0.03 ? 0 : Math.sign(d); if (!mech.arm) state.mechAuto = null; }
+      if (auto.lift != null) { const d = auto.lift - robot.liftExt; const s = robot.config.lift.speed; mech.lift = Math.abs(d) < 0.3 ? 0 : Math.sign(d) * Math.min(1, Math.sqrt(7 * Math.abs(d) / s)); if (!mech.lift) state.mechAuto = null; }
+      if (auto.arm != null) { const d = auto.arm - robot.armAngle; mech.arm = Math.abs(d) < 0.03 ? 0 : Math.sign(d) * Math.min(1, Math.sqrt(4 * Math.abs(d))); if (!mech.arm) state.mechAuto = null; }
     } else if (mech.lift || mech.arm) state.mechAuto = null;
     robot.mech = robot.estop || robot.frozen ? { lift: 0, arm: 0 } : mech;
     return {

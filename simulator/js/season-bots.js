@@ -5,6 +5,7 @@
 // All drawn by G-FORCE for this simulator. They are not models of any team's robot. BIOBUZZ keeps the body in robot.js.
 import * as THREE from 'three';
 import { bevelBox, ring, rollerWheel, plateTex } from './robot.js';
+import { glide } from './physics.js';
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.2, ...o });
 const ease = (v, to, dt, k) => v + (to - v) * Math.min(1, dt * k);
@@ -123,11 +124,11 @@ function slides(r, k, o, { to, x, z, len, stages, color }) {
 }
 // how far the slides are out: the driver's lift keys, or by themselves when there is a goal in front
 function reachOut(r, base, slope, max) {
-  let ext = 0, hold = 0, tip = 0, was = 0;
+  let ext = 0, hold = 0, tip = 0, was = 0; const m = { x: 0, v: 0 }; // motors: speed up, run, slow down
   return dt => {
     const want = r.aimLift ? Math.max(0, Math.min(max, (r.aimLift - base) / slope)) : 0;
     if (r.aimLift) { hold = 0.7; was = want; } else hold = Math.max(0, hold - dt);
-    ext = dt ? ease(ext, Math.max(hold ? was : 0, r.liftExt), dt, 7) : Math.max(ext, r.liftExt);
+    ext = dt ? glide(m, Math.max(hold ? was : 0, r.liftExt), dt, 95, 520) : m.x = Math.max(ext, r.liftExt); r.reachOut = ext;
     tip = ease(tip, r.fireT > 0 ? 1 : 0, dt, r.fireT > 0 ? 20 : 6);
     return [ext, tip];
   };
@@ -154,7 +155,7 @@ function deep(r, g, body, o) {
     add(new THREE.TorusGeometry(1.1, 0.28, 8, 18, Math.PI * 1.15), acc, 0, 9.2, -1, 0, Math.PI / 2, 0, h);
   }
   // the intake slides out of the front
-  const out = group(0, 0, 0); let reach = 0;
+  const out = group(0, 0, 0); const reach = { x: 0, v: 0 };
   if (r.config.intake.on) {
     for (const sx of [-1, 1]) { add(bevelBox(0.7, 0.7, 11), metal, sx * 3.1, deckY + 0.5, -2.6); add(bevelBox(0.5, 0.5, 11), blue, sx * 2.4, deckY + 0.5, -2.8, 0, 0, 0, out); }
     const z = -L / 2 + 0.6;
@@ -165,7 +166,7 @@ function deep(r, g, body, o) {
   const step = reachOut(r, base + 1, 1, 40);
   r.rig = dt => {
     const [ext, tip] = step(dt); sl.move(ext, base - deckY + 0.6); cup.rotation.x = -1.15 * tip;
-    reach = ease(reach, r.intakeOn ? 1 : 0, dt, 9); out.position.z = -7 * reach;
+    out.position.z = -glide(reach, r.intakeOn ? 7 : 0, dt, 40, 320);
   };
   r.liftBaseY = base; r.rig(0);
   finish(r, g, body, o, k, [8.4, L / 2 - 1.2]);
@@ -192,7 +193,7 @@ function stage(r, g, body, o) {
   r.holdAnchor = new THREE.Group(); r.holdAnchor.position.set(0, 0.1, -2.4); box.add(r.holdAnchor);
   for (const sx of [-1, 1]) add(bevelBox(0.5, 8.4, 0.5), metal, sx * 5.9, deckY + 3.4, 4.6, 0.32); // braces
   // hooks for the Rigging
-  const hang = group(0, 0, 0); let up = 0;
+  const hang = group(0, 0, 0); const up = { x: 0, v: 0 };
   for (const sx of [-1, 1]) {
     add(bevelBox(0.9, 7, 1.2), metal, sx * 7.4, 8.4, 1.6); add(bevelBox(0.6, 7.4, 0.8), white, sx * 7.4, 9.4, 1.6, 0, 0, 0, hang);
     add(new THREE.TorusGeometry(1.1, 0.3, 8, 18, Math.PI * 1.15), orange, sx * 7.4, 13.3, 0.6, 0, Math.PI / 2, 0, hang);
@@ -204,7 +205,7 @@ function stage(r, g, body, o) {
   const step = reachOut(r, base + 1.5, Math.cos(lean), 30);
   r.rig = dt => {
     const [ext, tip] = step(dt); sl.move(ext, 3); box.rotation.x = lean - 0.7 * tip;
-    up = ease(up, r.liftTarget > 1 ? 1 : 0, dt, 4); hang.position.y = up * 3.4;
+    hang.position.y = glide(up, r.liftTarget > 1 ? 3.4 : 0, dt, 9, 50);
   };
   r.liftBaseY = base; r.rig(0);
   finish(r, g, body, o, k, [6, L / 2 - 0.9]);

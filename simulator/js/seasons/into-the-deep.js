@@ -182,7 +182,7 @@ export default {
           const which = alt ? 'LOW' : 'HIGH';
           takeHeld(robot); robot.fire();
           const period = match.scorePeriod;
-          pieces.flyTo(p, [bx, which === 'HIGH' ? 42 : 24.5, bz], { dur: 0.5, arc: 6, done: () => {
+          pieces.flyTo(p, [bx, which === 'HIGH' ? 42 : 24.5, bz], { lob: 3, done: () => {
             p.locked = true; st.baskets[which]++;
             match.add(`${which} BASKET`, which === 'HIGH' ? 8 : 4, period); ctx.pop(`+${which === 'HIGH' ? 8 : 4} ${which} BASKET`);
           } });

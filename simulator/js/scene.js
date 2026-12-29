@@ -391,17 +391,33 @@ export class FieldKit {
 
 const pieceGeoCache = new Map();
 const pieceMatCache = new Map();
-let seamTex = null;
-// a light ball texture: a moulding seam and a few dimples, tinted by the material colour
-function seamTexture() {
-  if (seamTex) return seamTex;
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
-  const x = c.getContext('2d');
-  x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 128);
-  x.scale(2, 2); x.fillStyle = 'rgba(0,0,0,0.2)'; x.fillRect(0, 31, 128, 1.6); x.fillStyle = 'rgba(255,255,255,0.5)'; x.fillRect(0, 32.6, 128, 0.8);
-  for (let i = 0; i < 90; i++) { const u = (i * 37) % 128, v = 6 + ((i * 53) % 52); if (Math.abs(v - 32) < 4) continue; x.fillStyle = 'rgba(0,0,0,0.1)'; x.beginPath(); x.arc(u, v, 1.7, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(255,255,255,0.35)'; x.beginPath(); x.arc(u + 0.4, v + 0.6, 1.1, 0, Math.PI * 2); x.fill(); }
-  seamTex = new THREE.CanvasTexture(c); seamTex.colorSpace = THREE.SRGBColorSpace;
-  return seamTex;
+// The balls are hollow shells with real holes. The texture says where the holes are: they are spread evenly
+// over the ball, and see-through is really cut away, so you look at the inside of the far side.
+const holeTex = new Map();
+function holeTexture(n) {
+  if (holeTex.has(n)) return holeTex.get(n);
+  const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), img = x.createImageData(W, H), size = 1.02 / Math.sqrt(n), spots = [];
+  for (let i = 0; i < n; i++) { const y = 1 - (2 * i + 1) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996; spots.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
+  for (let j = 0; j < H; j++) {
+    const t = (j + 0.5) / H * Math.PI, y = Math.cos(t), r = Math.sin(t), seam = Math.abs(j - H / 2) < 1.2 ? 0.86 : 1;
+    for (let i = 0; i < W; i++) {
+      const u = (i + 0.5) / W * Math.PI * 2, px = -Math.cos(u) * r, pz = Math.sin(u) * r; let best = -1;
+      for (const s of spots) { const d = px * s[0] + y * s[1] + pz * s[2]; if (d > best) best = d; }
+      const edge = Math.acos(Math.min(1, best)) - size, k = (j * W + i) * 4; // how far from the edge of the nearest hole
+      const g = 255 * Math.min(seam, edge < 0.05 ? 0.72 + Math.max(0, edge) * 5.6 : 1); // the rounded rim is darker
+      img.data[k] = img.data[k + 1] = img.data[k + 2] = g; img.data[k + 3] = Math.max(1, Math.min(255, 128 + edge * 2200));
+    }
+  }
+  x.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4; holeTex.set(n, tex);
+  return tex;
+}
+function shellMaterial(color, holes) {
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.34, metalness: 0, map: holeTexture(holes), alphaTest: 0.5, side: THREE.DoubleSide, shadowSide: THREE.FrontSide });
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb *= 0.38;'); }; // little light gets inside
+  m.customProgramCacheKey = () => 'shell';
+  return m;
 }
 export function pieceMesh(kind, color) {
   let geo;
@@ -415,7 +431,7 @@ export function pieceMesh(kind, color) {
   geo = pieceGeoCache.get(key);
   const mk = kind + ':' + color;
   if (!pieceMatCache.has(mk)) pieceMatCache.set(mk, kind.startsWith('ball')
-    ? new THREE.MeshStandardMaterial({ color, roughness: 0.34, metalness: 0, map: seamTexture() })
+    ? shellMaterial(color, parseFloat(kind.slice(4)) > 4 ? 38 : 26)
     : new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.05 }));
   const m = new THREE.Mesh(geo, pieceMatCache.get(mk));
   m.castShadow = true;

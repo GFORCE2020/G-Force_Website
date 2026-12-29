@@ -3,7 +3,7 @@
 // The default is a generic 17.5 in practice robot. It is NOT a model of Orbitron or Cheetah.
 import * as THREE from 'three';
 import { spotTexture } from './venue.js';
-import { boxPoly } from './physics.js';
+import { boxPoly, glide } from './physics.js';
 import { DEFAULT_ROBOT, normalizeRobot, robotSeason } from './robot-config.js';
 import { SEASON_BODIES } from './season-bots.js';
 
@@ -100,6 +100,8 @@ export class Robot {
     this.armAngle = 0;      // arm angle (rad, 0 = level/forward, up to ~1.7)
     this.clawClosed = false;
     this.attachmentOut = false;
+    // how each moving part is moving now: x = position, v = speed
+    this.liftM = { x: 0, v: 0 }; this.armM = { x: 0, v: 0 }; this.attachM = { x: 0, v: 0 }; this.clawM = { x: 2.6, v: 0 };
     this.contacts = [];
     this.wheelAngles = [0, 0, 0, 0];
     this.logoUrl = logoUrl;
@@ -126,6 +128,7 @@ export class Robot {
     this.liftExt = Math.min(this.liftExt, c.lift.on ? c.lift.maxHeight : 0);
     if (!c.arm.on) this.armAngle = 0;
     if (!c.attachment.on) this.attachmentOut = false;
+    if (!this.attachmentOut) this.attachM.x = this.attachM.v = 0;
     if (rebuild) {
       const held = this.held.slice();
       this.build();
@@ -453,8 +456,8 @@ export class Robot {
   // Collision footprint. A deployed attachment extends it forward.
   poly(x = this.x, z = this.z, h = this.h) {
     let L = this.length, off = 0;
-    if (this.attachmentOut && this.config.attachment.on) {
-      const ext = this.config.attachment.reach;
+    if (this.attachM.x > 0 && this.config.attachment.on) {
+      const ext = this.attachM.x;
       L += ext; off = ext / 2;
     }
     return boxPoly(x - Math.sin(h) * off, z - Math.cos(h) * off, this.width, L, h);
@@ -507,9 +510,11 @@ export class Robot {
     // mechanisms (held commands)
     const cfg = this.config;
     if (!this.estop && !this.frozen) {
-      if (cfg.lift.on) this.liftExt = Math.max(0, Math.min(cfg.lift.maxHeight, this.liftExt + this.mech.lift * cfg.lift.speed * dt));
-      if (cfg.arm.on) this.armAngle = Math.max(-0.2, Math.min(1.7, this.armAngle + this.mech.arm * 1.6 * dt));
-    }
+      if (cfg.lift.on) this.liftExt = this.drive(this.liftM, this.liftExt, this.mech.lift * cfg.lift.speed, cfg.lift.speed * 5, 0, cfg.lift.maxHeight, dt);
+      if (cfg.arm.on) this.armAngle = this.drive(this.armM, this.armAngle, this.mech.arm * 1.6, 7, -0.2, 1.7, dt);
+      if (cfg.attachment.on) glide(this.attachM, this.attachmentOut ? cfg.attachment.reach : 0, dt, 40, 260);
+      glide(this.clawM, this.clawClosed ? 1 : 2.6, dt, 16, 160);
+    } else this.liftM.v = this.armM.v = 0;
 
     const prev = [this.x, this.z, this.h];
     this.x += this.vx * dt; this.z += this.vz * dt; this.h += this.w * dt;
@@ -535,11 +540,19 @@ export class Robot {
     return hits;
   }
 
+  // A lift or arm motor: it needs time to reach its speed and slows down before the end stop.
+  drive(m, x, want, acc, lo, hi, dt) {
+    const room = want > 0 ? hi - x : x - lo; want = Math.sign(want) * Math.min(Math.abs(want), Math.sqrt(2 * acc * Math.max(0, room)));
+    m.v += Math.max(-acc * 1.2 * dt, Math.min(acc * 1.2 * dt, want - m.v)); x += m.v * dt;
+    if (x <= lo || x >= hi) { x = Math.max(lo, Math.min(hi, x)); m.v = 0; }
+    return m.x = x;
+  }
+
   syncMesh(dt = 0) {
     this.group.position.set(this.x, this.lift + this.groundY, this.z);
     this.group.rotation.y = this.h;
-    if (dt > 0) { // the body leans when it speeds up, brakes or slides sideways
-      const L = this.lean ||= { x: 0, z: 0, vx: this.vx, vz: this.vz }, [fx, fz] = this.forward(), [rx, rz] = this.right(), lim = v => Math.max(-0.035, Math.min(0.035, v * 0.00013)), k = Math.min(1, dt * 10);
+    if (dt > 0) { // the body leans when it speeds up, brakes or slides sideways; more with the lift up (weight up high)
+      const L = this.lean ||= { x: 0, z: 0, vx: this.vx, vz: this.vz }, [fx, fz] = this.forward(), [rx, rz] = this.right(), high = 1 + Math.min(1.2, (this.reachOut || this.liftExt) / 32), lim = v => high * Math.max(-0.035, Math.min(0.035, v * 0.00013)), k = Math.min(1, dt * 10);
       const ax = (this.vx - L.vx) / dt, az = (this.vz - L.vz) / dt; L.vx = this.vx; L.vz = this.vz;
       L.x += (lim(ax * fx + az * fz) - L.x) * k; L.z += (lim(ax * rx + az * rz) - L.z) * k;
       this.group.rotation.x = L.x; this.group.rotation.z = L.z;
@@ -556,10 +569,10 @@ export class Robot {
     if (this.rig) this.rig(dt);
     else if (this.liftCarriage) this.liftCarriage.position.y = this.liftBaseY + this.liftExt;
     if (this.armPivot) this.armPivot.rotation.x = this.armAngle;
-    if (this.clawL) { const o = this.clawClosed ? 1.0 : 2.6; this.clawL.position.x = -o; this.clawR.position.x = o; }
+    if (this.clawL) { const o = this.clawM.x; this.clawL.position.x = -o; this.clawR.position.x = o; }
     if (this.attachMesh) {
       const a = this.config.attachment;
-      this.attachMesh.position.z = -this.length / 2 + a.length / 2 - (this.attachmentOut ? a.reach : 0);
+      this.attachMesh.position.z = -this.length / 2 + a.length / 2 - this.attachM.x;
     }
   }
 

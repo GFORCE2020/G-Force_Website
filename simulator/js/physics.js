@@ -5,11 +5,67 @@
 // Real gravity. The other numbers are our estimates for hollow polyethylene balls on foam TILES:
 // the manual gives the ball sizes but not their weight or bounce.
 export const GRAVITY = 386; // in/s²
-const BOUNCE = { floor: 0.5, wall: 0.5, robot: 0.3, ball: 0.6 }, ROLL = 30, DRAG = 0.25;
+const BOUNCE = { floor: 0.5, wall: 0.65, robot: 0.3, ball: 0.6 }, GRIP = { floor: 0.55, wall: 0.3, robot: 0.35, ball: 0.15 }, ROLL = 22;
+const AIR = 0.0012; // air drag, 1/in: about what a light 2.8 in ball gets
+
+// Air on a flying ball: drag against the motion, and lift from its spin (backspin carries, topspin dips).
+export function air(p, dt) {
+  const w = p.w, v = Math.hypot(p.vx, p.vy, p.vz), k = AIR * dt, ax = -v * p.vx + p.r * (w[1] * p.vz - w[2] * p.vy), ay = -v * p.vy + p.r * (w[2] * p.vx - w[0] * p.vz), az = -v * p.vz + p.r * (w[0] * p.vy - w[1] * p.vx);
+  p.vx += ax * k; p.vy += ay * k - GRAVITY * dt; p.vz += az * k;
+}
+// A ball touches a surface that faces n and moves at s. It bounces back by e, and grip (mu) turns
+// sliding into spin and spin into speed. A hollow ball has 2/3 of m·r² as its inertia.
+// press: extra push into the surface (its weight on the floor).
+export function touch(p, nx, ny, nz, e, mu, s = [0, 0, 0], press = 0) {
+  const w = p.w, r = p.r, vn = (p.vx - s[0]) * nx + (p.vy - s[1]) * ny + (p.vz - s[2]) * nz;
+  if (vn > 0 && !press) return 0;
+  const push = vn < 0 ? -(1 + e) * vn : 0; p.vx += push * nx; p.vy += push * ny; p.vz += push * nz;
+  // how fast the touching point slides along the surface
+  let ux = p.vx - s[0] - r * (w[1] * nz - w[2] * ny), uy = p.vy - s[1] - r * (w[2] * nx - w[0] * nz), uz = p.vz - s[2] - r * (w[0] * ny - w[1] * nx);
+  const un = ux * nx + uy * ny + uz * nz; ux -= un * nx; uy -= un * ny; uz -= un * nz;
+  const u = Math.hypot(ux, uy, uz); if (u < 1e-4) return push;
+  const j = -Math.min(mu * (push + press), u * 0.4) / u, jx = ux * j, jy = uy * j, jz = uz * j, k = -1.5 / r;
+  p.vx += jx; p.vy += jy; p.vz += jz;
+  w[0] += k * (ny * jz - nz * jy); w[1] += k * (nz * jx - nx * jz); w[2] += k * (nx * jy - ny * jx);
+  return push;
+}
+// A tipping HIVE, seen in the direction it falls: o.x goes from -stop to +stop, o.v is its speed.
+// load: the pull of the balls in the high CELL. The weight above the pivot holds it first and then throws it over.
+// A soft damper meets the frame at the end. Returns the speed when it hits the stop, otherwise 0.
+export function seesaw(o, load, dt, stop) {
+  o.v += (load * Math.cos(o.x) + 14 * Math.sin(o.x) - 0.5 * o.v) * dt; if (o.x > stop - 0.06 && o.v > 0) o.v -= o.v * Math.min(1, 8 * dt);
+  o.x += o.v * dt; if (o.x < stop) return 0;
+  const hit = o.v; o.x = stop; o.v = hit > 0.25 ? -0.34 * hit : 0; return hit;
+}
+// Something driven by a motor: it speeds up, runs at its top speed and slows down in time to stop at `to`.
+export function glide(o, to, dt, vmax, acc) {
+  const d = to - o.x; if (!dt) return o.x;
+  if (Math.abs(d) < 0.03 && Math.abs(o.v) < acc * dt * 1.5) { o.x = to; o.v = 0; return to; }
+  const want = Math.sign(d) * Math.min(vmax, Math.sqrt(1.7 * acc * Math.abs(d)), Math.abs(d) / dt);
+  o.v += Math.max(-acc * 1.3 * dt, Math.min(acc * 1.3 * dt, want - o.v)); return o.x += o.v * dt;
+}
 // a thrown ball: up, over the top and down to the target. over = how far the top is above the higher end
-export function lob(from, to, over = 9) {
-  const top = Math.max(from[1], to[1]) + over, vy = Math.sqrt(2 * GRAVITY * (top - from[1])), dur = vy / GRAVITY + Math.sqrt(2 * (top - to[1]) / GRAVITY);
-  return { dur, vy, at: t => [from[0] + (to[0] - from[0]) * t, from[1] + vy * dur * t - GRAVITY * (dur * t) ** 2 / 2, from[2] + (to[2] - from[2]) * t] };
+// It flies through real air with backspin, so the launch speed is searched for: try, see where it lands, correct.
+export function lob(from, to, over = 9, r = 1.4) {
+  const top = Math.max(from[1], to[1]) + over, dx = to[0] - from[0], dz = to[2] - from[2], d = Math.hypot(dx, dz), fx = d ? dx / d : 0, fz = d ? dz / d : 0, h = 1 / 90;
+  let vy = Math.sqrt(2 * GRAVITY * (top - from[1])), v = d / (vy / GRAVITY + Math.sqrt(2 * (top - to[1]) / GRAVITY)), path, dur, p, end;
+  for (let n = 0; n < 6; n++) {
+    const spin = 0.4 * Math.hypot(v, vy) / r * Math.min(1, d / 12);
+    p = { r, vx: fx * v, vy, vz: fz * v, w: [-fz * spin, 0, fx * spin] }; path = [[0, from[1]]];
+    let s = 0, y = from[1], apex = y, i = 0;
+    for (; i < 400; i++) {
+      const s0 = s, y0 = y; air(p, h); s += (p.vx * fx + p.vz * fz) * h; y += p.vy * h; apex = Math.max(apex, y);
+      if (p.vy < 0 && y <= to[1]) { const k = (y0 - to[1]) / (y0 - y || 1); end = s0 + (s - s0) * k; path.push([end, to[1]]); dur = (i + k) * h; break; }
+      path.push([s, y]);
+    }
+    if (n === 5 || i === 400) break;
+    vy *= Math.sqrt((top - from[1]) / Math.max(0.5, apex - from[1])); if (d > 0.5) v *= Math.max(0.5, Math.min(2, d / Math.max(0.5, end)));
+  }
+  dur ||= path.length * h; const last = path.length - 1, fix = d - (end ?? d);
+  return { dur, vy, v: [p.vx, p.vy, p.vz], w: p.w, at: t => {
+    const q = t * dur / h, i = Math.min(last - 1, Math.floor(q)), k = i === last - 1 ? Math.min(1, (q - i) / Math.max(1e-6, dur / h - i)) : q - i, a = path[i], b = path[i + 1], s = a[0] + (b[0] - a[0]) * k + fix * t;
+    return [from[0] + fx * s, a[1] + (b[1] - a[1]) * k, from[2] + fz * s];
+  } };
 }
 
 export const FIELD_HALF = 72; // 144 in field, origin at centre
@@ -173,46 +229,50 @@ export class World {
     // hit a surface facing n that moves at speed s along n: bounce back by e
     const hit = (p, nx, nz, s, e) => { const v = p.vx * nx + p.vz * nz - s; if (v < 0) { p.vx -= (1 + e) * v * nx; p.vz -= (1 + e) * v * nz; } };
     for (const p of live) {
-      const ball = p.kind.startsWith('ball'); p.vy ||= 0;
+      const ball = p.kind.startsWith('ball'); p.vy ||= 0; if (ball) p.w ||= [0, 0, 0];
       for (const r of robots) {
         if (Math.abs(p.x - r.x) > 22 || Math.abs(p.z - r.z) > 22) continue;
         const c = circlePoly(p.x, p.z, p.r, r.poly()); if (!c) continue;
         const top = r.height || 14;
         if (ball && p.y > top) { // it landed on the robot: bounce and roll off
-          if (p.y - p.r < top) { p.y = top + p.r; p.vy = Math.abs(p.vy) * 0.4; const ox = p.x - r.x, oz = p.z - r.z, d = Math.hypot(ox, oz) || 1; p.vx += ox / d * 4; p.vz += oz / d * 4; }
+          if (p.y - p.r < top) { p.y = top + p.r; touch(p, 0, 1, 0, 0.4, GRIP.robot, [r.vx, 0, r.vz], GRAVITY * dt); const ox = p.x - r.x, oz = p.z - r.z, d = Math.hypot(ox, oz) || 1; p.vx += ox / d * 4; p.vz += oz / d * 4; }
           continue;
         }
         p.x += c.nx * c.depth; p.z += c.nz * c.depth;
         // the speed of the robot's side where it touches, with its turning
         const vx = r.vx + r.w * (p.z - r.z), vz = r.vz - r.w * (p.x - r.x);
-        hit(p, c.nx, c.nz, Math.min(120, vx * c.nx + vz * c.nz), ball ? BOUNCE.robot : 0);
+        if (ball) { const k = Math.min(1, 120 / (Math.hypot(vx, vz) || 1)); touch(p, c.nx, 0, c.nz, BOUNCE.robot, GRIP.robot, [vx * k, 0, vz * k]); }
+        else hit(p, c.nx, c.nz, Math.min(120, vx * c.nx + vz * c.nz), 0);
       }
       p.x += p.vx * dt; p.z += p.vz * dt;
       if (ball) {
-        const air = p.y > p.r + 0.05 || p.vy > 0;
-        if (air) {
-          p.vy -= GRAVITY * dt; p.y += p.vy * dt;
-          if (p.y <= p.r) { p.y = p.r; p.vy = p.vy < -26 ? -p.vy * BOUNCE.floor : 0; p.vx *= 0.85; p.vz *= 0.85; }
-        } else { p.y = p.r; p.vy = 0; }
-        const s = Math.hypot(p.vx, p.vz), k = s ? Math.max(0, s - (air ? 0 : ROLL * dt)) / s * Math.exp(-dt * DRAG) : 0;
-        p.vx *= k; p.vz *= k;
+        if (p.y > p.r + 0.05 || p.vy > 0) {
+          air(p, dt); p.y += p.vy * dt;
+          if (p.y <= p.r) { p.y = p.r; touch(p, 0, 1, 0, p.vy < -26 ? BOUNCE.floor : 0, GRIP.floor); if (p.vy < 1) p.vy = 0; }
+        } else { // on the foam: it slides until its spin matches, then rolls and slowly stops
+          p.y = p.r; p.vy = 0; touch(p, 0, 1, 0, 0, GRIP.floor, undefined, GRAVITY * dt);
+          const s = Math.hypot(p.vx, p.vz), k = s ? Math.max(0, s - (ROLL + AIR * s * s) * dt) / s : 0, W = p.w;
+          p.vx *= k; p.vz *= k; W[0] *= k; W[1] *= Math.exp(-dt * 3); W[2] *= k;
+          if (s < 0.3) W[0] = W[1] = W[2] = 0;
+        }
       } else { const fr = Math.exp(-dt * (p.friction ?? 4)); p.vx *= fr; p.vz *= fr; } // flat pieces slide and stop
       if (Math.hypot(p.vx, p.vz) < 0.3) { p.vx = 0; p.vz = 0; }
       // walls
       const e = ball ? BOUNCE.wall : 0.3, lim = H - p.r;
-      if (p.x < -lim) { p.x = -lim; hit(p, 1, 0, 0, e); }
-      if (p.x > lim) { p.x = lim; hit(p, -1, 0, 0, e); }
-      if (p.z < -lim) { p.z = -lim; hit(p, 0, 1, 0, e); }
-      if (p.z > lim) { p.z = lim; hit(p, 0, -1, 0, e); }
+      const wall = (nx, nz) => (ball ? touch(p, nx, 0, nz, e, GRIP.wall) : hit(p, nx, nz, 0, e));
+      if (p.x < -lim) { p.x = -lim; wall(1, 0); }
+      if (p.x > lim) { p.x = lim; wall(-1, 0); }
+      if (p.z < -lim) { p.z = -lim; wall(0, 1); }
+      if (p.z > lim) { p.z = lim; wall(0, -1); }
       // structures
       for (const o of this.obstacles) {
         if (p.ignoreObstacles && p.ignoreObstacles.includes(o.name)) continue;
         if (o.kind === 'poly') {
           const c = circlePoly(p.x, p.z, p.r, o.pts);
-          if (c) { p.x += c.nx * c.depth; p.z += c.nz * c.depth; hit(p, c.nx, c.nz, 0, ball ? BOUNCE.wall : 0); }
+          if (c) { p.x += c.nx * c.depth; p.z += c.nz * c.depth; wall(c.nx, c.nz); }
         } else {
           const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), m = p.r + o.r;
-          if (d < m && d > 1e-6) { p.x += dx / d * (m - d); p.z += dz / d * (m - d); hit(p, dx / d, dz / d, 0, ball ? BOUNCE.wall : 0); }
+          if (d < m && d > 1e-6) { p.x += dx / d * (m - d); p.z += dz / d * (m - d); wall(dx / d, dz / d); }
         }
       }
     }
@@ -230,6 +290,13 @@ export class World {
       const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz; if (v >= 0) continue;
       const J = -(1 + BOUNCE.ball) * v;
       a.vx -= J * ka * nx; a.vy -= J * ka * ny; a.vz -= J * ka * nz; b.vx += J * kb * nx; b.vy += J * kb * ny; b.vz += J * kb * nz;
+      // they rub too: a spinning ball passes some spin on
+      const wx = a.w[0] * a.r + b.w[0] * b.r, wy = a.w[1] * a.r + b.w[1] * b.r, wz = a.w[2] * a.r + b.w[2] * b.r;
+      let ux = b.vx - a.vx - (wy * nz - wz * ny), uy = b.vy - a.vy - (wz * nx - wx * nz), uz = b.vz - a.vz - (wx * ny - wy * nx); const un = ux * nx + uy * ny + uz * nz; ux -= un * nx; uy -= un * ny; uz -= un * nz;
+      const u = Math.hypot(ux, uy, uz); if (u < 1e-3) continue;
+      const f = -Math.min(GRIP.ball * J, u * 0.4) / u, fx = ux * f, fy = uy * f, fz = uz * f, tx = ny * fz - nz * fy, ty = nz * fx - nx * fz, tz = nx * fy - ny * fx, ia = -1.5 * ka / a.r, ib = -1.5 * kb / b.r;
+      a.vx -= fx * ka; a.vy -= fy * ka; a.vz -= fz * ka; b.vx += fx * kb; b.vy += fy * kb; b.vz += fz * kb;
+      a.w[0] += ia * tx; a.w[1] += ia * ty; a.w[2] += ia * tz; b.w[0] += ib * tx; b.w[1] += ib * ty; b.w[2] += ib * tz;
     }
   }
 }

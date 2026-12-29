@@ -7,6 +7,7 @@ import { PieceSet, Match } from './scoring.js';
 import { Robot } from './robot.js';
 import { PRESETS, sameBody } from './robot-config.js';
 import season from './seasons/biobuzz.js';
+import { seesaw, lob } from './physics.js';
 
 const $ = id => document.getElementById(id), box = $('v'), PI = Math.PI;
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ez = k => (k = cl(k)) * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k;
@@ -52,7 +53,7 @@ const floor = kit.root.children.find(o => o.userData.relief);
 const Y = 0xffd21a, ball = (c, d = 2.8) => { const m = pieceMesh('ball' + d, c); m.visible = false; scene.add(m); return m; };
 const many = (n, c, d) => Array.from({ length: n }, () => ball(c, d));
 const put = (m, x, y, z, s = 1) => { m.visible = s > 0.01; m.position.set(x, y, z); m.scale.setScalar(Math.max(0.01, s)); };
-const arc = (m, a, b, k, h = 20) => { k = cl(k); put(m, mix(a[0], b[0], k), mix(a[1], b[1], k) + Math.sin(PI * k) * h, mix(a[2], b[2], k)); m.rotation.set(k * 9, k * 5, 0); };
+const arc = (m, a, b, k, h = 20) => { k = cl(k); put(m, ...lob(a, b, Math.max(4, h * .45)).at(k)); m.rotation.set(k * 14, 0, 0); };
 
 // BIOBUZZ spelled in POLLEN (our own 5 x 7 letters)
 const ABC = { B: ['1111.', '1...1', '1...1', '1111.', '1...1', '1...1', '1111.'], I: ['111', '.1.', '.1.', '.1.', '.1.', '.1.', '111'], O: ['.111.', '1...1', '1...1', '1...1', '1...1', '1...1', '.111.'], U: ['1...1', '1...1', '1...1', '1...1', '1...1', '1...1', '.111.'], Z: ['11111', '....1', '...1.', '..1..', '.1...', '1....', '11111'] };
@@ -68,7 +69,10 @@ const FL = [-24, -68.5], stack = [...many(4, Y), ball(COLORS.red, 3.6), ball(Y),
 const rest = [[68.5, -24], [24, 68.5], [-68.5, 24]].flatMap(([x, z]) => many(4, Y).map((m, i) => ({ m, x, z, y: 1.4 + i * 2.8 })));
 const garden = [...many(4, Y), ball(Y), ball(COLORS.blue, 3.6)], loose = many(16, Y).map(m => ({ m, x: mix(-62, 62, rand()), z: mix(-62, 62, rand()) })), shots = many(8, Y), lastN = [ball(COLORS.red, 3.6), ball(COLORS.blue, 3.6)];
 const hv = { red: null, blue: null };
-const local = (a, idx, i, ang, r = 1.6) => { const s = idx ? 1 : -1, sd = a === 'red' ? -1 : 1, x = sd * (7.8 - (i % 5) * 3.7), y = -2 + r + 0.1, z = s * (CZ - 4 + Math.floor(i / 5) * 3.7), c = Math.cos(ang), n = Math.sin(ang); return [(a === 'red' ? -12.5 : 12.5) + x, PIVOT + y * c - z * n, y * n + z * c]; };
+// the tip, worked out with the simulator's own physics: angles at 100 steps a second, scrolling plays them
+const FALL = [], BACK = 6; { const o = { x: -TILT, v: 0 }; for (let i = 0; i < 160; i++) { FALL.push(o.x); if (o.x < TILT || o.v) seesaw(o, o.x < 0 ? 8 : 4, .01, TILT); } }
+const swingAt = s => { const i = Math.min(FALL.length - 1.001, Math.max(0, s * 100)), k = i | 0; return mix(FALL[k], FALL[k + 1], i - k); };
+const local = (a, idx, i, ang, r = 1.6, roll = 0) => { const s = idx ? 1 : -1, sd = a === 'red' ? -1 : 1, x = sd * (7.8 - (i % 5) * 3.7), y = -2 + r + 0.1, z = s * (CZ - 4 + Math.floor(i / 5) * 3.7 + roll), c = Math.cos(ang), n = Math.sin(ang); return [(a === 'red' ? -12.5 : 12.5) + x, PIVOT + y * c - z * n, y * n + z * c]; };
 
 /* ---------- the robot taken apart ---------- */
 const parts = me.body.children.map(o => { const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()).sub(me.group.position); return { o, p: o.position.clone(), c }; });
@@ -166,12 +170,16 @@ function draw(p, dt) {
   const st = F > .5 && grow > .97;
 
   /* the HIVE */
-  const T = p - at('tip'), k0 = T - TIP, swing = k0 <= 0 ? -TILT : TILT - 2 * TILT * Math.exp(-k0 * 14) * Math.cos(k0 * 26), angB = Math.PI * 0 + TILT;
+  const T = p - at('tip'), k0 = T - TIP, sec = k0 * BACK, swing = swingAt(sec), angB = Math.PI * 0 + TILT;
   if (st) rules.netApply([T > TIP ? 0 : 1, swing * 1000, 0, 0, 0, 5, 0, angB * 1000, 0, 0, 0, 5]);
   const fired = [[.14, .28], [.34, .48]], muz = world([0, 19, -1]);
   up.forEach((m, k) => {
     m.visible = false; if (!st || k > 5) return; const R = k < 3 ? 1.8 : 1.4, seat = local('red', 1, k, k0 <= 0 ? -TILT : swing, R);
-    if (k0 > .035) { const f = rise(k0, .035 + k * .008, .2 + k * .012); const a = local('red', 1, k, swing, R), b = [-12.5 + (k - 2.5) * 5.5, R, 26 + (k * 7 % 5) * 3]; if (T < .98 || k < 3 || 1) put(m, mix(a[0], b[0], f), Math.max(R, mix(a[1], b[1], f * f)), mix(a[2], b[2], f)); return; }
+    const go = sec - .5 - k * .03; if (go > 0) { // it rolls down the CELL, drops off the open end, bounces and rolls away
+      const roll = Math.min(10, 45 * go * go), a = local('red', 1, k, swing, R, roll), f = go - .47; if (f <= 0) { put(m, ...a); m.rotation.set(roll / R, 0, 0); return; }
+      const v = 34 + (k * 7 % 5) * 3, drop = a[1] - R, t1 = Math.sqrt(drop / 193), g = f - t1, h2 = drop * .22, t2 = 2 * Math.sqrt(h2 / 193), far = v * Math.min(f, t1) + (g > 0 ? v * .55 * (1 - Math.exp(-g * 1.4)) / 1.4 : 0);
+      put(m, a[0] + (k - 2.5) * Math.min(1.3, f) * 2, R + (g < 0 ? drop - 193 * f * f : g < t2 ? 193 * g * (t2 - g) : 0), a[2] + far); m.rotation.set((roll + far) / R, 0, 0); return;
+    }
     if (k < 3) return put(m, ...seat);
     const h = p - at('hive'), w = k < 5 ? fired[k - 3] : null, q = w ? rise(h, w[0], w[1]) : rise(T, 0, TIP); if (q <= 0) return; if (q >= 1) return put(m, ...seat); arc(m, muz, seat, q, 26);
   });

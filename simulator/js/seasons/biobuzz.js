@@ -3,7 +3,7 @@
 // sections 9 (ARENA) and 10 (Game Details), including Figure 9-2 and Figure 10-2.
 import * as THREE from 'three';
 import { COLORS } from '../scene.js';
-import { boxPoly, lob } from '../physics.js';
+import { boxPoly, lob, touch, seesaw } from '../physics.js';
 import { piecesInReach, holdPiece, takeHeld, dropPiece, inZone, angleTo, dist, pieceTouchesZone } from '../scoring.js';
 
 const H = 72;
@@ -95,7 +95,8 @@ export default {
     'NECTAR from the human player: one per HIVE TIP of that colour, or all remaining once 60 s or less are left (G426).',
   ],
   approximations: [
-    'How many elements make a HIVE tip is NOT a number in the manual (it is a physical tip). The simulator tips a HIVE when its upward CELL holds 6 elements.',
+    'How many elements make a HIVE tip is NOT a number in the manual (it is a physical tip). The simulator tips a HIVE when its upward CELL holds 6 elements. How it then falls is calculated: slow start, faster fall, a knock on the damper, and the balls roll out by themselves. The weights and the damper are our estimates.',
+    'POLLEN and NECTAR fly, spin, bounce and roll by calculated physics (gravity, air, grip). The manual gives their size, not their weight or bounce, so those numbers are our estimates. The holes are drawn, not counted from the real balls.',
     'FLOWER, LOADING ZONE and GARDEN positions were measured off the manual figures (Figure 9-2, 10-2), not from written coordinates.',
     'HIVE geometry is simplified: CELLS are the manual\'s shape and spacing, the tilt angle is read off a figure; the frame plane is treated as solid for driving.',
     'The manual defines no launch zone. The simulator lets you launch only from your own half of the field (red: the left half, blue: the right half), within 80 in of your HIVE and from the side its raised CELL opens to. A CELL is open only at its outer end (Figures 9-7, 9-9), so after a HIVE TIP you shoot from the other end of the field.',
@@ -197,7 +198,20 @@ export default {
       const hv = hives[a], sz = idx ? 1 : -1, side = a === 'red' ? -1 : 1;
       hv.contents[idx].forEach((p, i) => {
         hv.cells[idx].add(p.mesh);
-        p.mesh.position.set(side * (7.8 - (i % 5) * 3.7), HOUSE[0][1] + p.r, sz * (-CELL_D / 2 + 2 + Math.floor(i / 5) * 3.7));
+        p.mesh.position.set(side * (7.8 - (i % 5) * 3.7), HOUSE[0][1] + p.r, sz * slotZ(i));
+      });
+    }
+    const slotZ = i => -CELL_D / 2 + 2 + Math.floor(i / 5) * 3.7, FALL = 386, SLOPE = FALL * 0.6; // a hollow ball rolls down a slope at 3/5 of a slide
+    // a ball that just flew in: it drops to the floor of the CELL, rolls down to the back wall and comes to rest
+    function settle(a, dt) {
+      const hv = hives[a], idx = hv.up, sz = idx ? 1 : -1, side = a === 'red' ? -1 : 1;
+      hv.contents[idx].forEach((p, i) => {
+        const c = p.cell; if (!c) return;
+        const m = p.mesh.position, low = HOUSE[0][1] + p.r, tx = side * (7.8 - (i % 5) * 3.7), tz = slotZ(i), z0 = m.z;
+        c.vy -= FALL * dt; m.y += c.vy * dt; if (m.y < low) { m.y = low; c.vy = c.vy < -20 ? -c.vy * 0.38 : 0; }
+        c.vz += SLOPE * Math.sin(hv.angle) * sz * dt; let z = m.z * sz + c.vz * dt; if (z < tz) { z = tz; c.vz = c.vz < -5 ? -c.vz * 0.35 : 0; }
+        m.z = z * sz; m.x += (tx - m.x) * Math.min(1, dt * 6); p.mesh.rotateX((m.z - z0) / p.r);
+        if (z - tz < 0.03 && !c.vz && !c.vy && Math.abs(tx - m.x) < 0.05) p.cell = null;
       });
     }
 
@@ -205,33 +219,38 @@ export default {
       const hv = hives[a];
       const spillIdx = hv.up;
       hv.up = 1 - hv.up;
-      hv.swing = 1.2;                         // seconds the HIVE is moving: shots that land now bounce off
-      hv.vel = (hv.up === 1 ? -1 : 1) * 1.5;  // a push to start the swing
-      hv.spillIdx = spillIdx;                 // that CELL empties when the HIVE passes the middle
+      if (hv.spillIdx != null) spill(a, 0, true);
+      hv.swing = 3;                           // more than 0 while the HIVE is moving: shots that land now bounce off
+      hv.spillIdx = spillIdx;                 // that CELL pours out once it points down
+      hv.load = hv.contents[spillIdx].length; hv.contents[spillIdx].forEach(p => { p.cell = null; p.pour = 0; p.slip = 0.85 + Math.random() * 0.3; });
       st.tips[a]++;
       st.nectarUnlocked[a]++;
       ctx.pop(a === ctx.alliance ? 'HIVE TIP +20' : `${a} HIVE TIP`);
       ctx.sfx.unlock();
     }
 
-    function spill(a) {
-      const hv = hives[a], spillIdx = hv.spillIdx; hv.spillIdx = null;
-      // contents of the cell that turned downward fall onto the field below it
-      const spill = hv.contents[spillIdx].splice(0);
-      const sz = spillIdx === 0 ? -1 : 1;
-      for (const p of spill) {
-        pieces.group.attach(p.mesh);
-        p.locked = false; p.held = false;
-        // they slide out of the CELL from where they lay, then fall
-        p.x = p.mesh.position.x; p.y = p.mesh.position.y; p.z = p.mesh.position.z; p.rx = p.x; p.rz = p.z;
-        p.vx = (Math.random() - 0.5) * 16; p.vy = 0; p.vz = sz * (22 + Math.random() * 22);
+    // the balls roll down the tilted CELL, leave it at the open end and fall
+    function spill(a, dt, now) {
+      const hv = hives[a], idx = hv.spillIdx, sz = idx ? 1 : -1, sin = Math.sin(hv.angle), cos = Math.cos(hv.angle), list = hv.contents[idx];
+      for (let i = list.length - 1; i >= 0; i--) {
+        const p = list[i], m = p.mesh.position, pull = SLOPE * sin * sz; // more than 0: the open end is lower
+        if (pull > 12) p.pour += (pull - 6) * p.slip * dt; else p.pour = Math.max(0, p.pour - 40 * dt);
+        m.y = Math.max(HOUSE[0][1] + p.r, m.y - 60 * dt); m.z += p.pour * sz * dt; p.mesh.rotateX(p.pour * sz * dt / p.r);
+        if (m.z * sz < CELL_D / 2 && !now) continue;
+        list.splice(i, 1); pieces.group.attach(p.mesh); p.locked = false; p.held = false;
+        p.x = p.rx = m.x; p.y = m.y; p.z = p.rz = m.z;
+        // its own speed along the CELL, and the speed of the swinging CELL
+        p.vx = (Math.random() - 0.5) * 8; p.vy = -sin * sz * p.pour - hv.vel * p.z; p.vz = cos * sz * p.pour + hv.vel * (p.y - PIVOT_Y);
+        p.w = [p.pour * sz / p.r, 0, 0];
       }
+      if (!list.length) hv.spillIdx = null;
     }
 
-    // a shot that hits the edge, or a HIVE that is still moving, bounces off and falls
-    function bounce(a, p) {
+    // a shot that hits the edge, or a HIVE that is still moving: it bounces off that surface (facing nx, ny, nz)
+    function bounce(a, p, nx, ny, nz) {
       pieces.group.attach(p.mesh); p.locked = false; p.held = false;
-      p.vx = (Math.random() - 0.5) * 34; p.vy = 25 + Math.random() * 35; p.vz = Math.sign(p.z || 1) * (12 + Math.random() * 30);
+      const d = Math.hypot(nx, ny, nz); [p.vx, p.vy, p.vz] = p.hit || [0, -60, 0];
+      touch(p, nx / d, ny / d, nz / d, 0.45, 0.3, [0, 0, hives[a].vel * -6]); p.vz += Math.sign(nz || p.z || 1) * 8;
       p.mesh.position.set(p.x, p.y, p.z);
     }
     // the FLOWER the robot's front is at (its real front, also while a turret aims elsewhere)
@@ -260,9 +279,9 @@ export default {
     function toFlower(robot, fi) {
       const f = FLOWERS[fi];
       const p = robot.held.find(q => q.type.startsWith('nectar')) ? takeHeld(robot, q => q.type.startsWith('nectar')) : takeHeld(robot);
-      pieces.flyTo(p, [f.x, 23, f.z], { dur: 0.3, arc: 3, done: () => {
+      pieces.flyTo(p, [f.x, 23, f.z], { lob: 3, done: () => {
         p.locked = true; st.flowers[fi].push(p);
-        const n = st.flowers[fi].length; p.x = f.x; p.z = f.z; p.y = Math.min(21, 1.4 + (n - 1) * 2.8); p.mesh.position.set(p.x, p.y, p.z);
+        p.x = f.x; p.z = f.z; p.fall = 0; p.mesh.position.set(p.x, p.y, p.z);
       } });
       return null;
     }
@@ -316,16 +335,25 @@ export default {
       tick(dt) {
         for (const a of ['red', 'blue']) {
           const hv = hives[a]; if (!hv) continue;
-          // a damped swing that overshoots a little and settles on the damper, like a real tip
-          // the raised CELL sinks a little as it fills
-          const target = (hv.up === 1 ? -1 : 1) * (TILT - (hv.swing > 0 ? 0 : hv.contents[hv.up].length * 0.014));
-          const h = Math.min(dt, 0.05);
-          hv.vel += ((target - hv.angle) * 38 - hv.vel * 5.5) * h;
-          hv.angle += hv.vel * h;
-          if (hv.spillIdx != null && Math.sign(hv.angle) === Math.sign(target)) spill(a);
-          hv.swing = Math.max(0, hv.swing - dt);
+          const dir = hv.up === 1 ? -1 : 1, n = Math.max(1, Math.ceil(dt / 0.01)), h = dt / n;
+          for (let i = 0; i < n; i++) {
+            if (hv.swing > 0) { // tipping: slow at first, then it falls over and knocks against the damper
+              const o = { x: hv.angle * dir, v: hv.vel * dir }, left = hv.spillIdx == null ? 0 : hv.contents[hv.spillIdx].length / (hv.load || 1);
+              const hit = seesaw(o, 8 * left, h, TILT); hv.angle = o.x * dir; hv.vel = o.v * dir;
+              if (hit > 1) ctx.sfx.bump(); hv.swing = hit && !o.v ? 0 : Math.max(0, hv.swing - h);
+            } else { // at rest on the soft damper: the raised CELL sinks a little as it fills, and every hit rocks it
+              hv.vel += ((dir * (TILT - hv.contents[hv.up].length * 0.014) - hv.angle) * 60 - hv.vel * 7) * h; hv.angle += hv.vel * h;
+            }
+            if (hv.spillIdx != null) { hv.group.rotation.x = hv.angle; spill(a, h); }
+            settle(a, h);
+          }
           hv.group.rotation.x = hv.angle;
         }
+        // balls in a FLOWER fall onto the one below, also when a robot takes one out at the bottom
+        for (const list of st.flowers || []) { let y = 0; for (const p of list) {
+          const rest = Math.min(23, y + p.r); y += p.r * 2; if (p.y <= rest && !p.fall) { if (p.y < rest) { p.y = rest; p.mesh.position.y = rest; } continue; }
+          p.fall = (p.fall || 0) - FALL * dt; p.y += p.fall * dt; if (p.y <= rest) { p.y = rest; p.fall = p.fall < -20 ? -p.fall * 0.3 : 0; } p.mesh.position.set(p.x, p.y, p.z);
+        } }
       },
 
       // for the SHOOT button, the status text and the dotted flight line
@@ -351,7 +379,6 @@ export default {
           const idx = list.findIndex(q => q.type === 'pollen');
           if (idx < 0) return 'No POLLEN left in this FLOWER.';
           const [q] = list.splice(idx, 1); q.locked = false; holdPiece(robot, q);
-          list.forEach((r, k) => { r.y = 1.4 + k * 2.8; pieces.sync(r); r.mesh.position.y = r.y; });
           return null;
         }
         const a = own(robot);
@@ -387,11 +414,11 @@ export default {
         const ex = rnd(), ez = rnd(), out = Math.abs(ex) > 10 - p.r || Math.abs(ez) > 7 - p.r; // the opening is about 20 x 14 in
         pieces.flyTo(p, [mx + ex, my + (out ? 2 : 0), mz + ez], { lob: 9, done: () => {
           hv.air = Math.max(0, hv.air - 1);
-          if (out) { bounce(a, p); if (a === ctx.alliance) ctx.pop('Off the edge'); return; }
-          hv.vel += (cellIdx ? 1 : -1) * 0.22; // the hit rocks the HIVE
-          if (hv.up !== cellIdx || hv.swing > 0) { bounce(a, p); if (a === ctx.alliance) ctx.pop('Bounced off the moving HIVE'); return; }
+          if (out) { bounce(a, p, Math.abs(ex) > 10 - p.r ? Math.sign(ex) : 0, 0.7, Math.abs(ez) > 7 - p.r ? Math.sign(ez) : 0); if (a === ctx.alliance) ctx.pop('Off the edge'); return; }
+          hv.vel += (cellIdx ? 1 : -1) * 0.2 * (p.r / 1.4) ** 2; // the hit rocks the HIVE, a heavier ball more
+          if (hv.up !== cellIdx || hv.swing > 0) { bounce(a, p, 0, 0.5, cellIdx ? 0.87 : -0.87); if (a === ctx.alliance) ctx.pop('Bounced off the moving HIVE'); return; }
           p.locked = true;
-          hv.contents[cellIdx].push(p); layoutCell(a, cellIdx);
+          hv.contents[cellIdx].push(p); hv.cells[cellIdx].attach(p.mesh); p.cell = { vy: p.hit[1] * 0.5, vz: p.hit[2] * (cellIdx ? 0.5 : -0.5) };
           if (hv.up === cellIdx && hv.contents[cellIdx].length >= TIP_AT) { tip(a); match.add('HIVE TIP', 20, period, a); }
         } });
         return null;

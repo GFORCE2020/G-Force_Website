@@ -8,6 +8,9 @@ import { pointInPoly, circlePoly, lob } from './physics.js';
 /* ---------------- Pieces ---------------- */
 
 const AXIS = new THREE.Vector3();
+export function spinMesh(p, dt) {
+  const [x, y, z] = p.w, s = Math.hypot(x, y, z); if (s > 0.02) p.mesh.rotateOnWorldAxis(AXIS.set(x / s, y / s, z / s), Math.min(s, 60) * dt); // faster than this only flickers
+}
 export class PieceSet {
   constructor(scene, world) {
     this.scene = scene; this.world = world;
@@ -35,10 +38,11 @@ export class PieceSet {
     this.list.length = 0; this.flying.length = 0;
   }
 
-  sync(p) {
+  // dt: also turn the ball by its own spin (without it the ball just rolls as far as it moved)
+  sync(p, dt = 0) {
     if (p.held || p.removed) return;
     p.mesh.position.set(p.x, p.y, p.z);
-    if (p.kind.startsWith('ball') && !p.locked) {
+    if (dt && p.w && !p.net) { p.rx = p.x; p.rz = p.z; spinMesh(p, dt); } else if (p.kind.startsWith('ball') && !p.locked) {
       // roll the ball as far as it moved
       const dx = p.x - (p.rx ?? p.x), dz = p.z - (p.rz ?? p.z), d = Math.hypot(dx, dz); p.rx = p.x; p.rz = p.z;
       if (d > 1e-3 && d < 20) p.mesh.rotateOnWorldAxis(AXIS.set(dz / d, 0, -dx / d), d / p.r);
@@ -46,7 +50,8 @@ export class PieceSet {
   }
 
   // Animate a piece along an arc to a 3D point, then call done().
-  // lob: how far above the target a real throw goes (it falls with gravity; dur and arc are not used).
+  // lob: how far above the target a real throw goes (gravity, air and spin; dur and arc are not used).
+  // done() then finds the ball's speed in p.hit.
   flyTo(p, to, { dur = 0.6, arc = 18, lob: over, done } = {}) {
     p.held = false; p.locked = true; p.vx = p.vy = p.vz = 0;
     if (p.mesh.parent !== this.group) {
@@ -54,7 +59,7 @@ export class PieceSet {
       this.group.attach(p.mesh); p.x = wp.x; p.y = wp.y; p.z = wp.z;
     }
     this.flying.push({ p, from: new THREE.Vector3(p.x, p.y, p.z), to: new THREE.Vector3(...to), t: 0, dur, arc, done });
-    if (over) { const f = this.flying[this.flying.length - 1]; f.path = lob([p.x, p.y, p.z], to, over); f.dur = f.path.dur; }
+    if (over) { const f = this.flying[this.flying.length - 1]; f.path = lob([p.x, p.y, p.z], to, over, p.r); f.dur = f.path.dur; p.w = p.kind.startsWith('ball') ? f.path.w.slice() : [0, 0, 0]; p.hit = f.path.v; }
   }
 
   update(dt) {
@@ -63,12 +68,12 @@ export class PieceSet {
       f.t += dt / f.dur;
       const k = Math.min(1, f.t);
       const pos = f.from.clone().lerp(f.to, k);
-      if (f.path) { pos.set(...f.path.at(k)); f.p.mesh.rotation.x -= dt * 14; } else pos.y += Math.sin(Math.PI * k) * f.arc; // launched balls spin
+      if (f.path) { pos.set(...f.path.at(k)); spinMesh(f.p, dt); } else pos.y += Math.sin(Math.PI * k) * f.arc;
       f.p.mesh.position.copy(pos);
       f.p.x = pos.x; f.p.y = pos.y; f.p.z = pos.z;
       if (k >= 1) { this.flying.splice(i, 1); f.done && f.done(f.p); }
     }
-    for (const p of this.list) if (!p.locked) this.sync(p);
+    for (const p of this.list) if (!p.locked) this.sync(p, dt);
   }
 
   free() { return this.list.filter(p => !p.held && !p.removed && !p.locked); }
@@ -92,7 +97,7 @@ export function piecesInReach(robot, pieces, reach = 9, filter = () => true) {
 }
 
 export function holdPiece(robot, p) {
-  p.held = true; p.locked = false;
+  p.held = true; p.locked = false; p.w = p.w && [0, 0, 0];
   robot.held.push(p);
   robot.holdAnchor.add(p.mesh);
   layoutHeld(robot);

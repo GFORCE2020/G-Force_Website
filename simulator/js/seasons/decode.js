@@ -3,10 +3,10 @@
 // and the official 2025–26 Field Acceptance Checklist reference images (V25-26.2).
 import * as THREE from 'three';
 import { COLORS } from '../scene.js';
-import { boxPoly, pointInPoly } from '../physics.js';
+import { boxPoly, pointInPoly, lob } from '../physics.js';
 import { piecesInReach, holdPiece, takeHeld, dropPiece, inZone, dist, pieceTouchesZone } from '../scoring.js';
 
-const H = 72;
+const H = 72, AXIS = new THREE.Vector3(1, 0, 0);
 const BALL = 4.9;            // 5 in nominal ARTIFACT (4.9 in at the mold seam)
 const PURPLE = 0x8a3ffc, GREEN = 0x2fd35a;
 const MOTIFS = { 21: 'GPP', 22: 'PGP', 23: 'PPG' };
@@ -19,6 +19,8 @@ const GOAL = {
 };
 const goalPoly = a => { const [cx, cz] = GOAL[a].corner, s = GOAL[a].sx; return [[cx, cz], [cx + s * 27, cz], [cx, cz + 27]]; };
 const goalMouth = a => { const [cx, cz] = GOAL[a].corner, s = GOAL[a].sx; return [cx + s * 9, 40, cz + 9]; };
+
+const SLOPE = 0.16, rampY = z => 7.1 - (z + 23.5) * SLOPE; // RAMP: how steep it is, and how high its floor is at z (estimates)
 
 export default {
   id: 'decode',
@@ -52,7 +54,7 @@ export default {
   approximations: [
     'Exact positions of the GOAL footprint, RAMP, GATE ZONE, BASE ZONES, SPIKE MARKS and LAUNCH-ZONE apexes were measured off the official reference drawing, not from written dimensions (the manual gives them only as figures). Expect a few inches of difference.',
     'GOAL is modelled as a corner prism with a diagonal front face; the real GOAL is a 3-sided corrugated plastic structure.',
-    'The RAMP, SQUARE and GATE are simplified shapes; ARTIFACT flight is an animation, not ball physics.',
+    'The RAMP, SQUARE and GATE are simplified shapes. ARTIFACTS fly, spin, bounce, roll down the RAMP and queue behind the GATE by calculated physics; their weight, bounce and the RAMP angle are our estimates. The holes are drawn, not counted from the real ARTIFACT.',
     'Start positions are practice positions chosen for the simulator; check the manual for legal starting rules.',
   ],
   notSimulated: [
@@ -116,11 +118,13 @@ export default {
       // CLASSIFIER RAMP along the side wall from the GOAL to the GATE
       const rx = cx + s * 3.25;
       const ramp = kit.box({ x: rx, z: (cz + 27 + -2) / 2, w: 6.5, d: (-2) - (cz + 27), h: 1, y: 6, color: 0x9aa0a6 });
-      ramp.rotation.x = -0.12;
-      for (const off of [-3, 3]) kit.pipe([rx + off, 14, cz + 27], [rx + off, 6, -2], 0.4, 0xb9bec4);
+      ramp.rotation.x = SLOPE; // down towards the GATE
+      for (const off of [-3, 3]) kit.pipe([rx + off, rampY(cz + 27) + 3.4, cz + 27], [rx + off, rampY(-2) + 3.4, -2], 0.4, 0xb9bec4);
       kit.collidePoly(boxPoly(rx, (cz + 27 - 2) / 2, 6.5, -2 - (cz + 27)), `${a} RAMP`);
       kit.gates = kit.gates || {};
-      kit.gates[a] = kit.box({ x: rx, z: -2, w: 7, d: 1, h: 6, color: col, collide: false }); // GATE
+      const gate = kit.gates[a] = kit.box({ x: rx, z: -1.6, w: 6.2, d: 0.7, h: 5, color: col, collide: false }); // GATE, hinged at the end of the RAMP
+      gate.geometry.translate(0, 2.5, 0); gate.position.y = rampY(-2) - 0.2;
+      kit.pipe([rx - 3.4, gate.position.y, -1.6], [rx + 3.4, gate.position.y, -1.6], 0.45, 0xb9bec4);
       kit.label(`${a.toUpperCase()} GOAL`, cx + s * 12, 60, cz + 12, { size: 4 });
     }
     // OBELISK — outside the GOAL-side wall, centred
@@ -154,20 +158,34 @@ export default {
     function atGate(robot, a) {
       return inZone(robot.x, robot.z, kit.zones['gate' + cap(a)]) || dist(robot, a === 'blue' ? -53 : 53, -1) < 13;
     }
-    // simple visual: the GATE lifts while the RAMP empties, then drops back
-    function swingGate(a) {
-      const g = kit.gates && kit.gates[a]; if (!g) return;
-      const y0 = g.userData.y0 ?? (g.userData.y0 = g.position.y);
-      g.position.y = y0 + 6;
-      clearTimeout(g.userData.t);
-      g.userData.t = setTimeout(() => { g.position.y = y0; }, 1500);
+    // ---- the RAMP and the GATE: ARTIFACTS roll down, queue up behind the GATE and run out when it opens ----
+    const TOP = -43, STOP = -5, gates = {};
+    const rampTop = a => [GOAL[a].corner[0] + GOAL[a].sx * 3.25, rampY(TOP) + BALL / 2, TOP];
+    function rollRamp(a, dt) {
+      const g = gates[a], list = st.ramp[a], pull = 386 * 0.6 * Math.sin(SLOPE) - 6; // a hollow ball rolls at 3/5 of a slide
+      if (g.open > 0) { g.open -= dt; if (!list.length) g.open = Math.min(g.open, 0.35); }
+      const under = list.some(p => p.roll && p.z > STOP + 0.1); // the GATE cannot close on a ball
+      g.v += (g.open > 0 || under ? 75 : -42) * dt; g.v *= Math.exp(-dt * 1.5); g.x += g.v * dt; // pushed open, pulled shut by a spring
+      if (g.x > 1.35) { g.x = 1.35; g.v = g.v > 1 ? g.v * -0.3 : 0; } else if (g.x < 0) { g.x = 0; g.v = g.v < -1 ? g.v * -0.3 : 0; }
+      if (kit.gates[a]) kit.gates[a].rotation.x = g.x;
+      const roll = (p, lift) => { const z = p.z; p.z += p.rv * dt; p.y = rampY(p.z) + BALL / 2 + lift; p.mesh.position.set(p.x, p.y, p.z); p.mesh.rotateOnWorldAxis(AXIS, (p.z - z) / p.r); };
+      const leave = p => { p.roll = p.locked = false; p.vx = (Math.random() - 0.5) * 4; p.vy = -p.rv * SLOPE; p.vz = p.rv; p.w = [p.rv / p.r, 0, 0]; };
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i], q = list[i - 1]; if (!p.roll) continue;
+        p.rv += pull * dt;
+        if (g.x < 0.7 && p.z <= STOP + 0.1 && p.z + p.rv * dt > STOP) { p.z = STOP; p.rv = p.rv > 5 ? -p.rv * 0.3 : 0; }
+        if (q && q.roll && p.z + p.rv * dt > q.z - BALL) { // it knocks into the one in front and passes speed on
+          const dv = p.rv - q.rv; if (dv > 4) { p.rv -= dv * 0.65; q.rv += dv * 0.65; } else if (dv > 0) p.rv = q.rv; p.z = Math.min(p.z, q.z - BALL);
+        }
+        roll(p, 0);
+        if (p.z > 0.6) { list.splice(i--, 1); leave(p); }
+      }
+      for (let i = st.over.length - 1; i >= 0; i--) { // the RAMP is full: this one rolls over the others and over the GATE
+        const p = st.over[i]; if (!p.roll || p.side !== a) continue; p.rv += pull * dt; roll(p, BALL * 0.88); if (p.z > 0.6) { st.over.splice(i, 1); leave(p); }
+      }
     }
-
-    function rampSlots(a) {
-      const [cx, cz] = GOAL[a].corner, s = GOAL[a].sx;
-      const x = cx + s * 3.25;
-      return i => [x, 13 - i * 0.8, cz + 29 + i * 5.2];
-    }
+    // from the GOAL's opening it falls through and comes out at the top of the RAMP
+    const dropIn = (a, p) => pieces.flyTo(p, rampTop(a), { lob: 0.4, done: () => { p.locked = p.roll = true; p.rv = 18; } });
 
     // ---- launching ----
     const AIM = 0.35; // rad either side of the GOAL that still goes in (a simulator simplification)
@@ -192,7 +210,7 @@ export default {
       }
       return out;
     }
-    const flight = (robot, a) => (Math.abs(aimError(robot, a)) <= AIM ? { to: goalMouth(a), arc: 26, hit: true } : { to: missPoint(robot), arc: 30, hit: false });
+    const flight = (robot, a) => (Math.abs(aimError(robot, a)) <= AIM ? { to: goalMouth(a), over: 10, hit: true } : { to: missPoint(robot), over: 14, hit: false });
     function flashGoal(a) {
       const m = kit.mouths[a].material; m.color.setHex(0xd4ff1a);
       setTimeout(() => m.color.setHex(0x111111), 600);
@@ -208,7 +226,7 @@ export default {
         if (!robot.held.length) return { state: 'empty', text: 'No ARTIFACT: pick one up with Intake' };
         if (!inLaunch(robot)) return { state: 'zone', text: 'Go to a LAUNCH ZONE (white lines)' };
         const e = aimError(robot, a), s = flight(robot, a), from = launchPoint(robot);
-        const arc = t => [0, 1, 2].map(i => from[i] + (s.to[i] - from[i]) * t + (i === 1 ? Math.sin(Math.PI * t) * s.arc : 0));
+        const arc = lob(from, s.to, s.over, BALL / 2).at;
         if (!s.hit) return { state: 'aim', text: `Turn ${e > 0 ? 'left' : 'right'} ${Math.round(Math.abs(e) * 180 / Math.PI)}° to the ${goal}`, arc };
         const [mx, , mz] = goalMouth(a);
         return { state: 'ready', text: `Ready · ${Math.round(dist(robot, mx, mz))} in to the ${goal}`, arc };
@@ -217,7 +235,8 @@ export default {
       setup() {
         st.motifId = 21 + Math.floor(Math.random() * 3);
         st.motif = MOTIFS[st.motifId];
-        st.ramp = { red: [], blue: [] };
+        st.ramp = { red: [], blue: [] }; st.over = [];
+        for (const a of ['red', 'blue']) { gates[a] = { x: 0, v: 0, open: 0 }; if (kit.gates && kit.gates[a]) kit.gates[a].rotation.x = 0; }
         st.shots = { hit: 0, miss: 0 };
         st.scored = 0;            // artifacts through the SQUARE (for GOAL RP)
         st.pool = { red: 3, blue: 3 }; // ALLIANCE AREA artifacts left after a 3-artifact preload
@@ -236,6 +255,8 @@ export default {
       },
 
       motif() { return st.motifId; },
+
+      tick(dt) { if (!st.ramp) return; for (let n = Math.max(1, Math.ceil(dt / 0.01)), i = 0; i < n; i++) { rollRamp('red', dt / n); rollRamp('blue', dt / n); } },
 
       intake(robot) {
         if (robot.held.length >= 3) return 'Full: the robot already holds 3 ARTIFACTS.';
@@ -258,13 +279,9 @@ export default {
         if (!atGate(robot, a)) return undefined;
         const n = st.ramp[a].length;
         if (!n) return onlyIfFull ? undefined : 'The RAMP is already empty.';
-        for (const p of st.ramp[a].splice(0)) {
-          p.locked = false; p.held = false;
-          p.x = (a === 'blue' ? -H + 8 : H - 8) + (Math.random() - 0.5) * 4; p.z = 4 + Math.random() * 10; p.y = p.r;
-          p.vx = (a === 'blue' ? 1 : -1) * (10 + Math.random() * 10); p.vz = 15 + Math.random() * 10;
-        }
-        swingGate(a);
-        return `GATE opened: ${n} ARTIFACT${n === 1 ? '' : 'S'} rolled out of the RAMP.`;
+        if (gates[a].open > 0) return onlyIfFull ? undefined : 'The GATE is open: the ARTIFACTS are rolling out.';
+        gates[a].open = 4; // it stays open until the RAMP is empty, 4 s at most
+        return `GATE opened: ${n} ARTIFACT${n === 1 ? '' : 'S'} rolling out of the RAMP.`;
       },
       gateHint(robot) {
         if (!atGate(robot, own())) return 'Drive into your GATE ZONE (the small zone at the low end of your RAMP) to open the GATE.';
@@ -285,31 +302,29 @@ export default {
         const p = takeHeld(robot);
         const period = match.scorePeriod;
         if (robot.muzzle) { robot.muzzle.add(p.mesh); p.mesh.position.set(0, 0, 0); robot.fire(); }
-        const dur = 0.7 + dist(robot, s.to[0], s.to[2]) / 200;
         if (!s.hit) {
-          const [fx, fz] = robot.forward();
-          pieces.flyTo(p, s.to, { dur, arc: s.arc, done: () => {
-            st.shots.miss++; p.locked = false; p.vx = fx * 20; p.vz = fz * 20;
+          pieces.flyTo(p, s.to, { lob: s.over, done: () => { // it keeps its speed and spin, and bounces on
+            st.shots.miss++; p.locked = false; [p.vx, p.vy, p.vz] = p.hit;
             ctx.pop('MISSED', 'bad'); ctx.sfx.bump();
           } });
           return null;
         }
         pieces.flyTo(p, s.to, {
-          dur, arc: s.arc,
+          lob: s.over,
           done: () => {
             st.scored++; st.shots.hit++;
             flashGoal(a); ctx.sfx.score();
             const slot = st.ramp[a].length;
             if (slot < 9) {
               st.ramp[a].push(p);
-              pieces.flyTo(p, rampSlots(a)(slot), { dur: 0.35, arc: 2, done: () => { p.locked = true; } });
+              dropIn(a, p);
               match.add('CLASSIFIED ARTIFACT', 3, period);
               ctx.pop('SCORED +3');
             } else {
               // OVERFLOW: counts 1, then leaves the GOAL back onto the field
               match.add('OVERFLOW ARTIFACT', 1, period);
               ctx.pop('OVERFLOW +1');
-              p.locked = false; p.x = a === 'blue' ? -H + 10 : H - 10; p.z = 6; p.y = p.r; p.vz = 20;
+              p.side = a; st.over.push(p); dropIn(a, p);
             }
           },
         });
