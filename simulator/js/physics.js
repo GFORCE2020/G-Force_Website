@@ -33,8 +33,9 @@ export function touch(p, nx, ny, nz, e, mu, s = [0, 0, 0], press = 0) {
 // load: the pull of the balls in the high CELL. The weight above the pivot holds it first and then throws it over.
 // A soft damper meets the frame at the end. Returns the speed when it hits the stop, otherwise 0.
 export function seesaw(o, load, dt, stop) {
-  o.v += (load * Math.cos(o.x) + 14 * Math.sin(o.x) - 0.5 * o.v) * dt; if (o.x > stop - 0.06 && o.v > 0) o.v -= o.v * Math.min(1, 8 * dt);
-  o.x += o.v * dt; if (o.x < stop) return 0;
+  o.v += (load * Math.cos(o.x) + 5.45 * Math.sin(o.x) / Math.sin(stop) - 0.5 * o.v) * dt; // its own weight pulls it to the nearer side
+  if (o.x > stop - 0.06 && o.v > 0) o.v -= o.v * Math.min(1, 8 * dt);
+  o.x += o.v * dt; if (o.x < -stop) { o.x = -stop; o.v = Math.max(0, o.v); } if (o.x < stop) return 0;
   const hit = o.v; o.x = stop; o.v = hit > 0.25 ? -0.34 * hit : 0; return hit;
 }
 // Something driven by a motor: it speeds up, runs at its top speed and slows down in time to stop at `to`.

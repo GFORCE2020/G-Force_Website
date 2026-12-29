@@ -48,6 +48,46 @@ const rod = (a, b, r, sides = 12) => { // a round bar, or a square one with side
   return g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())).translate(...p.add(q).multiplyScalar(0.5).toArray());
 };
 
+// rounded corners that shade smoothly, while real edges stay sharp
+function smooth(g) {
+  g = g.index ? g.toNonIndexed() : g; const p = g.attributes.position.array, n = g.attributes.normal.array, at = new Map(), out = new Float32Array(n.length);
+  for (let i = 0; i < p.length; i += 3) { const k = Math.round(p[i] * 500) + ',' + Math.round(p[i + 1] * 500) + ',' + Math.round(p[i + 2] * 500); (at.get(k) || at.set(k, []).get(k)).push(i); }
+  for (const l of at.values()) for (const i of l) { let x = 0, y = 0, z = 0; for (const j of l) if (n[i] * n[j] + n[i + 1] * n[j + 1] + n[i + 2] * n[j + 2] > 0.8) { x += n[j]; y += n[j + 1]; z += n[j + 2]; } const d = Math.hypot(x, y, z) || 1; out[i] = x / d; out[i + 1] = y / d; out[i + 2] = z / d; }
+  g.setAttribute('normal', new THREE.BufferAttribute(out, 3)); return g;
+}
+// one small part drawn many times. put = [x, y, z, direction it points in]. Low graphics leaves these out.
+function repeated(kit, geo, mat, put) {
+  const m = new THREE.InstancedMesh(geo, mat, put.length), o = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
+  put.forEach(([x, y, z, d, s = [1, 1, 1]], i) => { o.position.set(x, y, z); if (d.isQuaternion) o.quaternion.copy(d); else o.quaternion.setFromUnitVectors(up, new THREE.Vector3(...d).normalize()); o.scale.set(...s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+  return fine(kit, m);
+}
+const fine = (kit, m) => { m.userData.fine = true; m.visible = kit.scene.userData.fine !== false; m.receiveShadow = true; m.computeBoundingSphere?.(); return m; };
+let small = null;
+function smallParts() { // screw heads with a hex socket, lock nuts, wing nuts, washers and cable ties
+  if (small) return small;
+  const merge = list => joined(list, null).geometry, hex = (r, n = 6) => Array.from({ length: n }, (_, i) => new THREE.Vector2(r * Math.cos(i * 2 * Math.PI / n), r * Math.sin(i * 2 * Math.PI / n)));
+  const up = g => g.rotateX(-Math.PI / 2);
+  return small = {
+    head: merge([smooth(up(slab(hex(0.156, 14), 0.19, [hex(0.08)]))), up(new THREE.CircleGeometry(0.1, 6)).translate(0, 0.05, 0)]),
+    nut: merge([up(slab(hex(0.215), 0.17, [hex(0.09, 8)])), smooth(new THREE.CylinderGeometry(0.15, 0.18, 0.08, 12, 1, true).translate(0, 0.21, 0)), new THREE.CylinderGeometry(0.088, 0.088, 0.26, 8).translate(0, 0.13, 0)]),
+    washer: new THREE.CylinderGeometry(0.24, 0.24, 0.05, 14),
+    wing: merge([new THREE.CylinderGeometry(0.15, 0.21, 0.24, 10).translate(0, 0.12, 0), ...[-1, 1].map(s => slab(rounded([[0.1, 0], [0.24, 0.05], [0.5, 0.36, 0.08], [0.4, 0.46, 0.08], [0.24, 0.3], [0.1, 0.22]]), 0.08).translate(0, 0, -0.04).rotateY(s < 0 ? Math.PI : 0))]),
+    clip: merge([[0.1, 0.035, 0.71, 0, 0.1, 0], [0.1, 0.035, 0.71, 0, -0.1, 0], [0.1, 0.22, 0.035, 0, 0, 0.34], [0.1, 0.22, 0.035, 0, 0, -0.34]].map(b => box(...b))), // round the rim of a rib
+    loop: merge([new THREE.TorusGeometry(0.4, 0.05, 5, 16).scale(0.82, 1.15, 1), box(0.14, 0.12, 0.13, 0.36, 0.1, 0)]), // round a churro and both skins
+  };
+}
+const STEEL = kit => kit.mat(0x99a5af, { roughness: 0.32, metalness: 0.75 }), ALU = kit => kit.mat(0xd2d5d9, { roughness: 0.36, metalness: 0.62 }), BLACK = kit => kit.mat(0x26272a, { roughness: 0.5 });
+const RIB = { red: 0xf2100c, blue: 0x1224ee }, TIE = { red: 0xdd5027, blue: 0x1a50b0 }; // colours from the CAD, a little softer
+// clear plastic: you see through it from the front, and it turns milky and shiny at a flat angle
+function plastic() {
+  const m = new THREE.MeshStandardMaterial({ color: 0xb9c0c6, transparent: true, opacity: 0.12, roughness: 0.2, depthWrite: false });
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float edge = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.5);
+    diffuseColor.a = min(0.55, mix(opacity, 0.42, edge) + dot(reflectedLight.directSpecular + reflectedLight.indirectSpecular, vec3(0.15)));
+    outgoingLight = min(outgoingLight, vec3(0.75));
+    #include <opaque_fragment>`); };
+  return m;
+}
+
 // The four FLOWERS, to the sizes in section 9.7 and Figure 9-12: a black floor ring, a black middle ring
 // 3.55 in up, four pipes and an orange top ring at 21.5 in. The square posts and the purple backstop are
 // on the wall side. Pipes are green here; some official FIELDS have yellow ones (Team Update 15).
@@ -105,32 +145,41 @@ function tagTexture() { // the four stickers below each other, 17 x 5 in each (F
   });
   tagTex = new THREE.CanvasTexture(c); tagTex.colorSpace = THREE.SRGBColorSpace; tagTex.anisotropy = 8; return tagTex;
 }
-// one HIVE around its pivot: 5 meshes. sz = -1 is the scoring side, 1 the audience side.
+// one HIVE around its pivot: 5 meshes, and 6 more with its small parts. sz = -1 is the scoring side, 1 the audience side.
 function hiveShapes(kit, a) {
-  const col = [], skin = [], metal = [], black = [], tags = [], rim = p => rounded(house(p));
+  const col = [], skin = [], metal = [], black = [], tags = [], rim = p => rounded(house(p)), heads = [], nuts = [], washers = [], wings = [], clips = [], loops = [];
+  const RIM = [[0, 12.94], ...[-1, 1].flatMap(s => [[0.94, -1.7], [2.24, -1.7], [5.37, -1.7], [8.5, -1.7], [10.3, 0.11], [10.3, 2.74], [10.3, 5.36], [9.29, 7.24], [7.29, 8.5], [5.2, 9.84], [2.69, 11.47]].map(([x, y]) => [s * x, y]))]; // the small holes round a rib
+  const holes = RIM.map(([x, y]) => new THREE.Path().absarc(x, y, 0.1, 0, Math.PI * 2, true).getPoints(8));
+  const wedge = () => slab([[-0.02, 0], [0.33, 0], [-0.02, 0.5]].map(q => new THREE.Vector2(...q)), 0.85).translate(0, 0, -0.425);
   for (const sz of [-1, 1]) {
     const put = (list, g) => { if (sz < 0) g.rotateY(Math.PI); list.push(g); }; // drawn for +z; the other end is turned round
     for (const [z0, dir] of [[21.46, -1], [9.44, 1]]) { // the two ribs: a flat ring with a lip, stiffeners and the clamp for the tube
       const at = d => dir < 0 ? z0 - d : z0;
-      put(col, slab(rounded([[-10.5, -1.88, 1.5], [-3.7, -1.88], [-0.75, -2.97], [0.75, -2.97], [3.7, -1.88], [10.5, -1.88, 1.5], ...house(0).slice(2)]), 0.12, [rim(0.47)]).translate(0, 0, at(0.12)));
-      put(col, slab(rim(0), 0.56, [rim(0.09)]).translate(0, 0, at(0.56)));
-      put(col, slab(rim(0.33), 1, [rim(0.47)]).translate(0, 0, at(1)));
-      const o = house(0.2); o.forEach((p, i) => { // stiffeners
+      put(col, slab(rounded([[-10.5, -1.88, 1.5], [-3.7, -1.88], [-0.75, -2.97], [0.75, -2.97], [3.7, -1.88], [10.5, -1.88, 1.5], ...house(0).slice(2)]), 0.12, [rim(0.47), ...holes]).translate(0, 0, at(0.12)));
+      put(col, smooth(slab(rim(0), 0.56, [rim(0.09)])).translate(0, 0, at(0.56)));
+      put(col, smooth(slab(rim(0.33), 1, [rim(0.47)])).translate(0, 0, at(1)));
+      const o = house(0.33); o.forEach((p, i) => { // stiffeners
         const q = o[(i + 1) % 5], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), n = Math.floor((l - 2.4) / 1.6);
-        for (let k = 0; k <= n; k++) { const f = (l / 2 + (k - n / 2) * 1.6) / l; put(col, new THREE.BoxGeometry(0.75, 0.24, 0.5).rotateZ(Math.atan2(dy, dx)).translate(p[0] + dx * f, p[1] + dy * f, z0 + dir * 0.66)); }
+        for (let k = 0; k <= n; k++) { const f = (l / 2 + (k - n / 2) * 1.6) / l; put(col, wedge().applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(dy / l, -dx / l, 0), new THREE.Vector3(0, 0, dir), new THREE.Vector3(-dx / l * dir, -dy / l * dir, 0)).setPosition(p[0] + dx * f, p[1] + dy * f, z0 + dir * 0.5))); }
       });
       const cz = z0 + dir; put(col, box(1.5, 0.27, 2, 0, -1.58, cz)); put(col, box(1.5, 0.25, 2, 0, -2.84, cz)); for (const s of [-1, 1]) put(col, box(0.24, 1.26, 2, s * 0.63, -2.34, cz));
       for (const s of [-1, 1]) put(col, rod([s * 9.65, 6.22, z0 + dir * 0.02], [s * 9.65, 6.22, z0 + dir * 0.85], 0.3));
     }
     for (const s of [-1, 1]) { // the two churros that hold the ribs apart, with cable ties
-      put(metal, rod([s * 9.65, 6.22, 10.2], [s * 9.65, 6.22, 20.7], 0.2, 8));
-      for (const z of [12.65, 15.52, 18.4]) put(col, new THREE.TorusGeometry(0.42, 0.04, 4, 12).translate(s * 9.75, 6.3, z));
+      const star = Array.from({ length: 24 }, (_, i) => { const r = i % 4 < 2 ? 0.215 : 0.165, q = (i + 0.5) * Math.PI / 12; return new THREE.Vector2(r * Math.cos(q), r * Math.sin(q)); }); // a churro has six grooves
+      put(metal, slab(star, 10.5).translate(s * 9.65, 6.22, 10.2));
+      for (const z of [12.65, 15.52, 18.4]) loops.push([sz * s * 9.75, 6.3, sz * z, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, s * sz > 0 ? 0 : Math.PI, 0))]);
+      for (const [z, d] of [[9.64, -1], [21.26, 1]]) heads.push([s * 9.66, 6.22, sz * z, [0, 0, sz * d]]);
     }
     put(metal, box(1, 1, 16.75, 0, -2.21, 13.085)); put(black, box(1, 1, 0.12, 0, -2.21, 21.52));
-    const o = rim(0.45), wall = []; // clear skins: round the sides, and over the inner end
-    o.forEach((p, i) => { const q = o[(i + 1) % o.length]; wall.push(p.x, p.y, 9.6, q.x, q.y, 9.6, q.x, q.y, 21.36, p.x, p.y, 9.6, q.x, q.y, 21.36, p.x, p.y, 21.36); });
-    const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(wall, 3)); w.computeVertexNormals(); put(skin, w);
-    put(skin, new THREE.ShapeGeometry(new THREE.Shape(rim(0.03)), 6).translate(0, 0, 9.43));
+    // clear skins, 0.06 in thick: a sheet round the sides (two pieces that meet at the churros), and one over the inner end
+    put(skin, smooth(slab(rim(0.41), 11.76, [rim(0.47)])).translate(0, 0, 9.6));
+    put(skin, slab(rim(0.03), 0.05).translate(0, 0, 9.39));
+    // screws, nuts and the wing nut that hold the ribs on the tube
+    for (const z of [10.69, 11.19, 19.71, 20.21]) { heads.push([sz * 0.76, -2.21, sz * z, [sz, 0, 0]]); if (z < 20) nuts.push([-sz * 0.76, -2.21, sz * z, [-sz, 0, 0]]); }
+    for (let k = 0; k < 5; k++) washers.push([-sz * (0.87 + k * 0.0625), -2.21, sz * 20.21, [1, 0, 0], [1.55, 1, 1.55]]); wings.push([-sz * 1.16, -2.21, sz * 20.21, [-sz, 0, 0]]);
+    // the cable ties that hold the inner skin on its rib
+    for (const [x, y] of RIM) { const r = Math.abs(x) > 9.8 ? [Math.sign(x), 0] : y < 0 ? [0, -1] : x ? [Math.sign(x) * 0.54, 0.84] : [0, 1]; clips.push([sz * (x + r[0] * 0.11), y + r[1] * 0.11, sz * 9.73, [sz * r[0], r[1], 0]]); }
     const row = (a === 'red' ? [0, 1] : [3, 2])[(sz + 1) / 2], tag = new THREE.PlaneGeometry(17, 5); // under the CELL, its coloured edge towards the pivot
     const uv = tag.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - (row + 1 - uv.getY(i)) / 4);
     const back = tag.clone().rotateX(-Math.PI / 2).translate(0, -1.5, 14.02), bu = back.attributes.uv; for (let i = 0; i < bu.count; i++) bu.setXY(i, 0.5, 0.99); put(tags, back); // plain white from above
@@ -140,30 +189,46 @@ function hiveShapes(kit, a) {
   const half = [[1.16, 0.87], [4.7, -1.71], [6.4, -1.71], [6.89, -1.95], [6.89, -2.45], [6.5, -2.71], [4.23, -2.71], [1.35, -0.6], [0.95, -0.52], [0.7, -0.6], [0.45, -0.86]];
   const plate = [...half, ...half.map(([z, y]) => [-z, y]).reverse()].map(([z, y]) => new THREE.Vector2(-z, y)), hole = new THREE.Path().absarc(0, 0, 0.43, 0, Math.PI * 2).getPoints(16);
   for (const x of [-0.575, 0.505]) metal.push(slab(plate, 0.07, [hole]).rotateY(Math.PI / 2).translate(x, 0, 0));
-  metal.push(rod([-0.75, 0, 0], [0.75, 0, 0], 0.42, 16)); for (const z of [1.5, 2.75, 4, 4.95, 6.45]) for (const s of [-1, 1]) metal.push(rod([-0.66, z < 4.5 ? 0.8 - z * 0.64 : -2.21, s * z], [0.66, z < 4.5 ? 0.8 - z * 0.64 : -2.21, s * z], 0.13, 6));
+  metal.push(rod([-0.75, 0, 0], [0.75, 0, 0], 0.22, 16)); for (const s of [-1, 1]) metal.push(smooth(rod([s * 0.52, 0, 0], [s * 0.62, 0, 0], 0.49, 20)), smooth(rod([s * 0.62, 0, 0], [s * 0.7, 0, 0], 0.32, 20))); // axle and its flanged bearings
   for (const s of [-1, 1]) {
-    black.push(rod([0, -2.6, s * 2.39], [0, -0.6, s * 3.95], 0.2)); black.push(rod([0, -1.02, s * 3.62], [0, -0.55, s * 3.99], 0.36));
-    black.push(new THREE.BoxGeometry(1.02, 1.5, 1.05).rotateX(s * 0.63).translate(0, -1.4, s * 3.3));
+    for (const [y, z] of [[0, 1.5], [-0.9, 2.74], [-1.79, 3.96], [-2.21, 4.96], [-2.21, 6.46]]) { heads.push([-0.57, y, s * z, [-1, 0, 0]]); nuts.push([0.57, y, s * z, [1, 0, 0]]); }
+    black.push(rod([-0.5, 0, s * 1.5], [0.5, 0, s * 1.5], 0.187, 12));
+    // damper: a holder clamped between the plates, square to the arm, with the damper through it
+    const lean = new THREE.Matrix4().makeRotationX(s * 0.63).setPosition(0, -1.5, s * 3.25), P = g => black.push(g.applyMatrix4(lean));
+    P(box(0.98, 1.5, 1.05, 0, 0, 0)); P(box(1.18, 0.1, 1.5, 0, 0.78, 0)); P(box(1.18, 0.1, 1.5, 0, -0.78, 0));
+    P(smooth(new THREE.CylinderGeometry(0.33, 0.33, 0.5, 16).translate(0, 1.1, 0))); P(smooth(new THREE.CylinderGeometry(0.3, 0.33, 0.35, 16).translate(0, -1, 0))); P(smooth(new THREE.CylinderGeometry(0.15, 0.15, 0.45, 10).translate(0, -1.35, 0)));
   }
-  const clear = new THREE.MeshStandardMaterial({ color: 0xe6edf2, transparent: true, opacity: 0.2, roughness: 0.12, side: THREE.DoubleSide, depthWrite: false });
-  const parts = [joined(col, kit.mat(COLORS[a], { roughness: 0.45 })), joined(metal, kit.mat(0xb9bdc4, { roughness: 0.35, metalness: 0.6 })), joined(black, kit.mat(0x1b1c1f, { roughness: 0.55 })), joined(skin, clear)];
+  const parts = [joined(col, kit.mat(RIB[a], { roughness: 0.42 })), joined(metal, ALU(kit)), joined(black, BLACK(kit)), joined(skin, plastic())];
   parts[3].castShadow = false; parts[3].renderOrder = 2;
   const pos = [], nor = [], uv = []; tags.forEach(g => { g = g.toNonIndexed(); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); uv.push(...g.attributes.uv.array); });
   const tg = new THREE.BufferGeometry(); [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2]].forEach(([n, v, k]) => tg.setAttribute(n, new THREE.Float32BufferAttribute(v, k)));
+  const S = smallParts(), tie = kit.mat(TIE[a], { roughness: 0.5 });
+  parts.push(repeated(kit, S.head, STEEL(kit), heads), repeated(kit, S.nut, STEEL(kit), nuts), repeated(kit, S.washer, ALU(kit), washers), repeated(kit, S.wing, ALU(kit), wings), repeated(kit, S.clip, tie, clips), repeated(kit, S.loop, tie, loops));
   parts.push(new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ map: tagTexture(), color: 0xc4c8cc, roughness: 0.75 })));
   return parts;
 }
 // the frame that carries both: legs that lean in to a top bar, foot bars on the tiles, and a panel on each side
 function buildFrame(kit) {
-  const metal = [], black = [], turn = (x, s) => x * s;
+  const metal = [], black = [], comb = [], heads = [], nuts = [], washers = [], wings = [], turn = (x, s) => x * s;
   for (const s of [-1, 1]) {
     metal.push(box(1.98, 0.1, FRAME_D, turn(23.74, s), 0.05, 0), new THREE.BoxGeometry(0.1, 2.15, FRAME_D).rotateZ(s * 0.262).translate(s * 24.05, 1.08, 0));
     for (const e of [-1, 1]) {
       metal.push(rod([s * 23.65, 1, e * 18.5], [s * 12.75, 40.7, e * 0.55], 0.5, 4));
-      black.push(rod([s * 23.98, 0.1, e * 18.75], [s * 23.4, 2.15, e * 17.85], 0.62, 4));
+      black.push(rod([s * 23.64, 0.12, e * 18.78], [s * 23.08, 2.1, e * 17.92], 0.56, 4));
     }
     const cheek = [[-1.45, 39.5], [1.45, 39.5], [0.95, 41.6], [0.42, 44.05], [0.25, 44.22], [-0.25, 44.22], [-0.42, 44.05], [-0.95, 41.6]].map(q => new THREE.Vector2(...q));
     black.push(slab(cheek, 0.26).rotateY(Math.PI / 2).translate(s > 0 ? 13.5 : -13.76, 0, 0)); // outer cheek
+    // honeycomb on the outside of the corner
+    const inside = (y, z) => Math.abs(z) + 0.2 < 1.45 - (y - 39.5) * (y < 41.6 ? 0.238 : 0.216) - (y < 41.6 ? 0 : 0.02), cellsOut = [];
+    for (let r = 0; r < 11; r++) for (let c = -3; c <= 3; c++) { const y = 39.85 + r * 0.36, z = (c + (r % 2) / 2) * 0.415; if (inside(y, z) && y < 43.45) cellsOut.push(Array.from({ length: 6 }, (_, i) => new THREE.Vector2(z + 0.18 * Math.sin(i * Math.PI / 3), y + 0.18 * Math.cos(i * Math.PI / 3)))); }
+    comb.push(slab(cheek, 0.09, cellsOut).rotateY(Math.PI / 2).translate(s > 0 ? 13.76 : -13.85, 0, 0));
+    // bolts: [middle, nut, length], from the CAD
+    for (const [c, n, l] of [[[12.64, 40.8, 0.65], [12.98, 40.9, 0.59], 1.07], [[12.82, 40.13, 0.95], [13.17, 40.24, 0.88], 1.07], [[13.23, 39.35, 1.33], [13.23, 39.04, 0.68], 1.69], [[14.59, 34.36, 3.55], [14.59, 34.06, 2.9], 1.69], [[23.52, 1.67, 18.04], [22.79, 1.48, 18.14], 1.94], [[23.79, 0.79, 18.43], [23.02, 0.59, 18.54], 1.94]]) for (const e of [-1, 1]) {
+      const d = c.map((v, i) => v - n[i]), len = Math.hypot(...d), at = (p, k) => [s * (p[0] + d[0] / len * k), p[1] + d[1] / len * k, e * (p[2] + d[2] / len * k)], dir = [s * d[0], d[1], e * d[2]];
+      heads.push([...at(c, l / 2 - 0.19), dir]); nuts.push([...at(n, 0.12), dir.map(v => -v)]); if (l === 1.69) washers.push([...at(c, l / 2 - 0.2), dir]);
+    }
+    heads.push([s * 13.83, PIVOT_Y, 0, [s, 0, 0]]); wings.push([s * 11.01, 42.5, 0, [0, 1, 0]]); washers.push([s * 11.01, 42.42, 0, [0, 1, 0], [1.55, 4, 1.55]]);
+    for (const e of [-1, 1]) wings.push([s * 23.6, 0.12, e * 16.53, [0, 1, 0], [1.05, 1.1, 1.05]]);
     black.push(box(2.9, 2, 1.5, s * 12.2, 40.95, 0));
     black.push(slab([[10.5, 41.9], [12.1, 41.9], [12.1, 44.3], [11.8, 44.3]].map(([x, y]) => new THREE.Vector2(s * x, y)), 1.1).translate(0, 0, -0.55)); // inner cheek
     metal.push(rod([s * 11.95, PIVOT_Y, 0], [s * 13.85, PIVOT_Y, 0], 0.2));
@@ -183,7 +248,8 @@ function buildFrame(kit) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.computeVertexNormals();
   const panels = new THREE.Mesh(g, face); panels.castShadow = true;
-  kit.root.add(joined(metal, kit.mat(0xb9bdc4, { roughness: 0.35, metalness: 0.6 })), joined(black, kit.mat(0x1b1c1f, { roughness: 0.55 })), panels);
+  const S = smallParts();
+  kit.root.add(joined(metal, ALU(kit)), joined(black, BLACK(kit)), panels, fine(kit, joined(comb, BLACK(kit))), repeated(kit, S.head, STEEL(kit), heads), repeated(kit, S.nut, STEEL(kit), nuts), repeated(kit, S.washer, STEEL(kit), washers), repeated(kit, S.wing, ALU(kit), wings));
 }
 
 export default {
@@ -215,7 +281,7 @@ export default {
     'How many elements make a HIVE tip is NOT a number in the manual (it is a physical tip). The simulator tips a HIVE when its upward CELL holds 6 elements. How it then falls is calculated: slow start, faster fall, a knock on the damper, and the balls roll out by themselves. The weights and the damper are our estimates.',
     'POLLEN and NECTAR fly, spin, bounce and roll by calculated physics (gravity, air, grip). The manual gives their size, not their weight or bounce, so those numbers are our estimates. The holes are drawn, not counted from the real balls.',
     'FLOWER, LOADING ZONE and GARDEN positions were measured off the manual figures (Figure 9-2, 10-2), not from written coordinates.',
-    'The HIVE is drawn by us from sizes measured in the official field CAD (shape, places and the 30° lean); screws and small parts are left out, and the panels carry only the name of the game. The space between the two legs on each side is treated as closed for driving.',
+    'The HIVE is drawn by us from sizes measured in the official field CAD (shape, places and the 30° lean); a few small parts are left out, and Low graphics leaves out the screws and ties. The panels carry only the name of the game. The space between the two legs on each side is treated as closed for driving.',
     'The manual defines no launch zone. The simulator lets you launch only from your own half of the field (red: the left half, blue: the right half), within 80 in of your HIVE and from the side its raised CELL opens to. A CELL is open only at its outer end (Figures 9-7, 9-9), so after a HIVE TIP you shoot from the other end of the field.',
     'A shot that lands while the HIVE is still swinging bounces off and does not count (the manual warns that launching at a tipping HIVE may stop the TIP, 10.5.1).',
     'Start positions are practice positions that follow G304 (own side, touching the wall, outside the LOADING ZONE).',
