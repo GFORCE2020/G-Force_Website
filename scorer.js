@@ -576,7 +576,74 @@
     try { navigator.clipboard.writeText(text).then(done, fail); } catch (e) { fail(); }
   }
 
+  /* ---------- analytics: only from the matches saved on this device ---------- */
+  var SRC = [['leave', 'Leave'], ['autoPark', 'Auto park'], ['autoTips', 'Auto hive tips'], ['telePark', 'TeleOp park'], ['teleTips', 'TeleOp hive tips'], ['cellPts', 'Left in CELL'], ['flowerPts', 'Owned flowers'], ['bottomPts', 'Bottom NECTAR'], ['gardenPts', 'Garden'], ['fouls', 'Fouls received']];
+  function an() { return app.ui.an || (app.ui.an = { type: 'all', team: '', a: 'red', b: 'blue' }); }
+  function anSide(h, c) { // one alliance in one saved match; older saves have totals only
+    var p = h[c], d = h.m && h.thr ? evaluate(h.m, h.thr)[c] : null, n = function (v) { return v == null || isNaN(+v) ? null : +v; };
+    var o = { c: c, h: h, d: d, total: n(p.total) || 0, auto: n(p.auto), tips: n(p.tips), fouls: d ? d.fouls : n(p.fouls), rp: h.type === 'qual' ? n(p.rp) : null, won: h.winner === c, teams: String(p.teams || '').split(' & ').filter(Boolean) };
+    o.drv = [0, 1].map(function (i) { return { t: String((h.m && h.m.teams && h.m.teams[c] || [])[i] || ''), n: drvOf(h.m, c, i) }; });
+    o.tele = d ? d.tele : o.auto == null || o.fouls == null ? null : Math.max(0, o.total - o.auto - o.fouls);
+    return o;
+  }
+  function drvOf(m, c, i) { return String((m && m.drivers && m.drivers[c] || [])[i] || '').trim().slice(0, 24); }
+  function pairKey(t) { return t.slice().sort().join(' & '); }
+  function avgOf(L, k) { var v = L.map(function (x) { return typeof k === 'function' ? k(x) : x[k]; }).filter(function (x) { return x != null; }); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null; }
+  function maxOf(L, k) { var v = L.map(function (x) { return x[k]; }).filter(function (x) { return x != null; }); return v.length ? Math.max.apply(null, v) : null; }
+  function anSel(k, label, opts, v) {
+    return '<label class="anf"><span>' + label + '</span><select data-an="' + k + '"' + fk('an', k) + '>' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+  }
+  function viewStats() {
+    var A = an(), C = window.GFCharts, f = C ? C.fmt : String;
+    if (!app.hist.length || !C) return '<div class="group"><p class="note" style="padding-block:14px">' + (C ? 'No saved matches yet. Score a match and press \u201cSave and next match\u201d. Averages, graphs and alliance comparison then show here.' : 'The graphs could not load. Check the internet and open the page again.') + '</p></div>';
+    var both = app.hist.some(function (h) { return h.type === 'qual'; }) && app.hist.some(function (h) { return h.type !== 'qual'; });
+    if (!both) A.type = 'all';
+    var H = app.hist.slice().reverse().filter(function (h) { return A.type === 'all' || (h.type === 'qual') === (A.type === 'qual'); });
+    var red = H.map(function (h) { return anSide(h, 'red'); }), blue = H.map(function (h) { return anSide(h, 'blue'); }), all = red.concat(blue);
+    var teams = {}, pairs = {}; all.forEach(function (x) { x.teams.forEach(function (t) { teams[t] = 1; }); if (x.teams.length) pairs[pairKey(x.teams)] = 1; });
+    teams = Object.keys(teams).sort(function (a, b) { return a - b || (a < b ? -1 : 1); }); pairs = Object.keys(pairs).sort();
+    if (A.team && teams.indexOf(A.team) < 0) A.team = '';
+    var drivers = {}; all.forEach(function (x) { x.drv.forEach(function (d) { if (d.n && (!A.team || d.t === A.team)) drivers[d.n.toLowerCase()] = d.n; }); });
+    if (A.driver && !drivers[A.driver]) A.driver = '';
+    var one = !!(A.team || A.driver), who = A.driver ? drivers[A.driver] : 'team ' + A.team;
+    var fits = function (x) { return A.driver ? x.drv.some(function (d) { return d.n.toLowerCase() === A.driver && (!A.team || d.t === A.team); }) : x.teams.indexOf(A.team) >= 0; };
+    var mine = one ? H.map(function (h, i) { return fits(red[i]) ? red[i] : fits(blue[i]) ? blue[i] : null; }).filter(Boolean) : all;
+    var M = one ? mine.map(function (x) { return x.h; }) : H, W = Math.max(270, Math.min(1040, ($('#view').clientWidth || 340) - 34));
+    var lab = M.map(function (h) { return 'M' + h.no; }), tips = M.map(function (h) { return 'Match ' + h.no + ' \u00b7 ' + (h.type === 'qual' ? 'Qual' : 'Playoff'); });
+    var card = function (t, note, body) { return '<h3 class="gt">' + t + '</h3>' + (note ? '<p class="note">' + note + '</p>' : '') + '<div class="group ang">' + body + '</div>'; };
+    var out = '<div class="anfs">' + (both ? anSel('type', 'Matches', [['all', 'All matches'], ['qual', 'Qualification'], ['playoff', 'Playoff']], A.type) : '') + (teams.length ? anSel('team', 'Team', [['', 'Every alliance']].concat(teams.map(function (t) { return [t, 'Team ' + t]; })), A.team) : '') + (Object.keys(drivers).length ? anSel('driver', 'Driver', [['', 'Every driver']].concat(Object.keys(drivers).sort().map(function (k) { return [k, drivers[k]]; })), A.driver || '') : '') + '</div>';
+    out += '<p class="note">' + M.length + ' saved match' + (M.length === 1 ? '' : 'es') + ' on this device. ' + (one ? 'Scores are for ' + esc(who) + '\u2019s alliance, so they include the partner robot.' : 'Red and Blue scores both count.') + '</p>';
+    out += '<div class="kpis">' + [['Average score', avgOf(mine, 'total')], ['Highest score', maxOf(mine, 'total')], ['Average Auto', avgOf(mine, 'auto')], ['Average TeleOp', avgOf(mine, 'tele')]].map(function (k) { return '<div><b>' + f(k[1]) + '</b><span>' + k[0] + '</span></div>'; }).join('') + '</div>';
+    var pts = function (L) { return L.map(function (x) { return x.total; }); }, run = 0, RB = [{ name: 'Red', color: 'var(--red)' }, { name: 'Blue', color: 'var(--blue)' }], PARTS = [{ name: 'Auto', color: 'var(--c1)' }, { name: 'TeleOp', color: 'var(--c2)' }, { name: 'Fouls received', color: 'var(--c3)' }];
+    out += card('Score progression', M.length < 2 ? 'Save one more match to see a line.' : 'Hover or tap for the exact score.', C.line({ w: W, name: 'Match scores in order', labels: lab, tips: tips,
+      series: one ? [{ name: 'Alliance score', color: 'var(--accent)', pts: pts(mine) }, { name: 'Average so far', color: 'var(--gmut)', dash: 1, pts: pts(mine).map(function (v, i) { run += v; return run / (i + 1); }) }]
+        : [{ name: 'Red', color: 'var(--red)', pts: pts(red) }, { name: 'Blue', color: 'var(--blue)', pts: pts(blue) }] }));
+    var loose = mine.some(function (x) { return x.tele == null; }), hi = maxOf(all, 'total'); if (loose) PARTS.push({ name: 'Total only (older save)', color: 'var(--gmut)' });
+    var cols = function (L) { return L.map(function (x, i) { return { label: lab[i], tip: tips[i] + (x.teams.length ? '\n' + x.teams.join(' & ') : '') + '\nTotal: ' + x.total, vals: loose ? [x.tele == null ? null : x.auto, x.tele, x.tele == null ? null : x.fouls, x.tele == null ? x.total : null] : [x.auto, x.tele, x.fouls] }; }); };
+    out += card('Match by match', 'Where each score came from.', one ? C.stack({ w: W, name: 'Points per match', parts: PARTS, cols: cols(mine) }) : '<div class="lab r">Red</div>' + C.stack({ w: W, h: 160, max: hi, name: 'Red points per match', parts: PARTS, cols: cols(red) }) + '<div class="lab b" style="margin-top:16px">Blue</div>' + C.stack({ w: W, h: 160, max: hi, name: 'Blue points per match', parts: PARTS, cols: cols(blue) }));
+    var src = function (L, k) { return avgOf(L.filter(function (x) { return x.d; }), function (x) { return x.d[k]; }); }, full = mine.filter(function (x) { return x.d; }).length;
+    if (full) out += card('Scoring breakdown', 'Average points per match from each source.' + (full < mine.length ? ' Older saves with totals only are left out.' : ''), C.bars({ series: one ? [{ name: cap(who), color: 'var(--accent)' }] : RB, rows: SRC.map(function (s) { return { label: s[1], vals: one ? [src(mine, s[0])] : [src(red, s[0]), src(blue, s[0])] }; }) }));
+    /* two alliances side by side */
+    var opts = [['red', 'All Red alliances'], ['blue', 'All Blue alliances']].concat(pairs.map(function (p) { return ['t:' + p, p]; })), ok = function (v) { return opts.some(function (o) { return o[0] === v; }); };
+    if (!ok(A.a)) A.a = 'red'; if (!ok(A.b)) A.b = 'blue';
+    var pick = function (v) { return v === 'red' ? red : v === 'blue' ? blue : all.filter(function (x) { return x.teams.length && 't:' + pairKey(x.teams) === v; }); };
+    var LA = pick(A.a), LB = pick(A.b), nm = function (v) { return v === 'red' ? 'All Red' : v === 'blue' ? 'All Blue' : v.slice(2); };
+    var ser = [[A.a, 'var(--c2)'], [A.b, 'var(--c3)']].map(function (x) { return { name: nm(x[0]), color: x[0] === 'red' ? 'var(--red)' : x[0] === 'blue' ? 'var(--blue)' : x[1] }; });
+    var win = function (L) { return L.length ? 100 * L.filter(function (x) { return x.won; }).length / L.length : null; }, pct = function (v) { return v == null ? '\u2013' : Math.round(v) + '%'; };
+    var rows = [['Matches', LA.length, LB.length, String], ['Wins', win(LA), win(LB), pct, 1]].concat([['Average score', 'total'], ['Average Auto', 'auto'], ['Average TeleOp', 'tele'], ['Average hive tips', 'tips'], ['Average fouls received', 'fouls'], ['Average RP', 'rp']].map(function (r) { return [r[0], avgOf(LA, r[1]), avgOf(LB, r[1]), f, r[1] !== 'fouls']; }));
+    rows.splice(3, 0, ['Highest score', maxOf(LA, 'total'), maxOf(LB, 'total'), f, 1]);
+    out += '<h3 class="gt">Compare two alliances</h3>' + (pairs.length ? '' : '<p class="note">Type team numbers before you save a match to compare team pairs here.</p>') + '<div class="anfs">' + anSel('a', 'Alliance 1', opts, A.a) + anSel('b', 'Alliance 2', opts, A.b) + '</div>' +
+      (A.a === A.b ? '<p class="note">Pick two different alliances.</p>' : '<div class="tbl anc gfc"><div class="tr th"><span></span>' + ser.map(function (s) { return '<b><i style="background:' + s.color + '"></i>' + esc(s.name) + '</b>'; }).join('') + '</div>' + rows.map(function (r) {
+        var x = r[1], y = r[2], w = function (p, q) { return r[4] && p != null && q != null && p > q ? ' class="up"' : ''; };
+        return '<div class="tr"><span>' + r[0] + '</span><b' + w(x, y) + '>' + r[3](x) + '</b><b' + w(y, x) + '>' + r[3](y) + '</b></div>';
+      }).join('') + '</div><div class="group ang">' + C.bars({ series: ser, rows: SRC.map(function (s) { return { label: s[1], vals: [src(LA, s[0]), src(LB, s[0])] }; }) }) + '</div>');
+    return out + driverStats(all) + teamStats();
+  }
+  document.addEventListener('change', function (ev) { var t = ev.target; if (t.dataset && t.dataset.an) { an()[t.dataset.an] = t.value; render(); } });
+
   function viewTotal() {
+    var sw2 = !app.hist.length ? '' : '<div class="seg small">' + [['match', 'This match'], ['stats', 'Analytics']].map(function (o) { return '<button data-act="tview" data-v="' + o[0] + '" aria-pressed="' + ((app.ui.tview || 'match') === o[0]) + '"' + fk('tview', o[0]) + '>' + o[1] + '</button>'; }).join('') + '</div>';
+    if (app.ui.tview === 'stats' && app.hist.length) return sw2 + viewStats();
     var m = app.m, e = evaluate(m, app.thr), R = e.red, B = e.blue, q = m.type === 'qual';
     var banner;
     if (e.winner === 'tie') banner = '<div class="banner" style="--c:var(--accent)"><small>Result</small><b>Tie ' + R.total + '\u2013' + B.total + '</b></div>';
@@ -623,13 +690,13 @@
       '<p>Gracious Professionalism&reg; is the point: compete hard, score honestly, and celebrate the other alliance.</p>' +
       '<p class="note">FIRST&reg;, FIRST&reg; Tech Challenge, FIRST&reg; CANOPY&trade;, BIOBUZZ&trade; and Gracious Professionalism&reg; are trademarks of FIRST. This tool is an unofficial scoring aid and is not affiliated with or endorsed by FIRST. Scoring follows Competition Manual TU15; the manual, Team Updates and the Head REFEREE are final.</p>' +
       '<p><a href="https://www.firstinspires.org/first-canopy" target="_blank" rel="noopener">FIRST CANOPY season</a> \u00b7 <a href="https://www.firstinspires.org" target="_blank" rel="noopener">firstinspires.org</a></p></section>';
-    return '<div class="stack"><div><p class="eyebrow">Match ' + m.matchNo + ' \u00b7 ' + (q ? 'Qualification' : 'Playoff') + '</p><p class="status">Match score</p></div>' + banner + '</div>' +
+    return sw2 + '<div class="stack"><div><p class="eyebrow">Match ' + m.matchNo + ' \u00b7 ' + (q ? 'Qualification' : 'Playoff') + '</p><p class="status">Match score</p></div>' + banner + '</div>' +
       (warns.length ? '<div class="warnbox">' + warns.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div>' : '') +
       table + rp +
       '<div class="btns"><button class="btn primary" data-act="save"' + fk('save') + '>Save and next match</button><button class="btn" data-act="copy"' + fk('copy') + '>Copy summary</button>' + (navigator.share ? '<button class="btn" data-act="share"' + fk('share') + '>Share result</button>' : '') + '</div>' +
       (tmp.copyText ? '<textarea class="copybox" id="copybox" readonly>' + esc(tmp.copyText) + '</textarea>' : '') +
       '<button class="btn danger" data-act="reset"' + fk('reset') + '>' + (tmp.confirmReset ? 'Tap again to clear this match' : 'Clear this match') + '</button>' +
-      hist + teamStats() + about;
+      hist + about;
   }
 
   /* ---------- extras: undo, count-up, RP progress, team stats, shortcuts ---------- */
@@ -680,6 +747,33 @@
       '<div class="tbl ts"><div class="tr th"><span></span><b>AVG</b><b>BEST</b><b>WINS</b><b>RP</b></div>' +
       ks.slice(0, 40).map(function (t) { var o = T[t]; return '<div class="tr"><span>' + esc(t) + '<small>' + o.n + ' match' + (o.n === 1 ? '' : 'es') + '</small></span><b>' + (Math.round(o.pts / o.n * 10) / 10) + '</b><b>' + o.best + '</b><b>' + o.w + '</b><b>' + o.rp + '</b></div>'; }).join('') + '</div>';
   }
+  function driverStats(L) {
+    var D = {}; L.forEach(function (x) { x.drv.forEach(function (d) { if (!d.n) return; var k = d.n.toLowerCase() + '|' + d.t, o = D[k] || (D[k] = { n: d.n, t: d.t, L: [] }); o.L.push(x); }); });
+    var ks = Object.keys(D); if (!ks.length) return '';
+    ks.sort(function (a, b) { return avgOf(D[b].L, 'total') - avgOf(D[a].L, 'total'); });
+    return '<h3 class="gt">Driver stats</h3><p class="note">From the driver names typed when a match was saved. Scores are alliance totals.</p><div class="tbl ts"><div class="tr th"><span></span><b>AVG</b><b>BEST</b><b>AUTO</b><b>WINS</b></div>' +
+      ks.slice(0, 40).map(function (k) { var o = D[k], f = window.GFCharts.fmt; return '<div class="tr"><span>' + esc(o.n) + '<small>' + (o.t ? 'Team ' + esc(o.t) + ' \u00b7 ' : '') + o.L.length + ' match' + (o.L.length === 1 ? '' : 'es') + '</small></span><b>' + f(avgOf(o.L, 'total')) + '</b><b>' + maxOf(o.L, 'total') + '</b><b>' + f(avgOf(o.L, 'auto')) + '</b><b>' + o.L.filter(function (x) { return x.won; }).length + '</b></div>'; }).join('') + '</div>';
+  }
+  /* asked each time a match is saved; names are optional and start with the last driver of that team */
+  function askDrivers() {
+    var el = document.getElementById('drv');
+    if (!el) {
+      document.body.insertAdjacentHTML('beforeend', '<div class="ovl" id="drv" role="dialog" aria-modal="true" aria-labelledby="drvT" hidden><form class="ovc" autocomplete="off"></form></div>');
+      el = document.getElementById('drv');
+      el.addEventListener('click', function (ev) { var b = ev.target.closest('[data-dv]'); if (ev.target === el || (b && b.dataset.dv === 'back')) el.hidden = true; else if (b) { el.hidden = true; saveMatch(); } });
+      el.addEventListener('keydown', function (ev) { ev.stopPropagation(); if (ev.key === 'Escape') el.hidden = true; });
+      el.addEventListener('submit', function (ev) {
+        ev.preventDefault(); var D = { red: ['', ''], blue: ['', ''] };
+        el.querySelectorAll('input').forEach(function (n) { D[n.dataset.c][+n.dataset.i] = n.value.trim().slice(0, 24); });
+        app.m.drivers = D; el.hidden = true; saveMatch();
+      });
+    }
+    var last = function (t) { if (!t) return ''; for (var i = 0; i < app.hist.length; i++) for (var j = 0; j < 4; j++) { var c = j < 2 ? 'red' : 'blue', k = j % 2, m = app.hist[i].m; if (m && m.teams && m.teams[c][k] === t && drvOf(m, c, k)) return drvOf(m, c, k); } return ''; };
+    el.querySelector('form').innerHTML = '<h3 id="drvT">Who drove?</h3><p>Driver names make the Analytics more accurate. Leave a box empty if you do not know.</p>' + ['red', 'blue'].map(function (c) {
+      return [0, 1].map(function (i) { var t = app.m.teams[c][i]; return '<label class="dvl ' + c + '">' + cap(c) + ' ' + (i + 1) + (t ? ' \u00b7 Team ' + esc(t) : '') + '<input maxlength="24" data-c="' + c + '" data-i="' + i + '" placeholder="Driver\u2019s first name" value="' + esc(last(t)) + '"></label>'; }).join('');
+    }).join('') + '<div class="ra"><button class="pri" type="submit">Save match</button><button type="button" data-dv="skip">Save without names</button><button type="button" data-dv="back">Back</button></div>';
+    el.hidden = false; el.querySelector('input').focus();
+  }
   function downloadCsv() {
     try {
       var u = URL.createObjectURL(new Blob([csv()], { type: 'text/csv' })), ln = document.createElement('a');
@@ -690,7 +784,7 @@
   var KEYTABS = { '1': 'auto', '2': 'tele', '3': 'fouls', '4': 'field', '5': 'total', '6': 'about' };
   document.addEventListener('keydown', function (ev) {
     if (tmp.tv) return;
-    var t = ev.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    var t = ev.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
     var dl = document.getElementById('sdlg'); if (dl && !dl.hidden) return;
     if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && (ev.key === 'z' || ev.key === 'Z')) { ev.preventDefault(); doUndo(); return; }
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -746,11 +840,12 @@
     app.m = mkMatch(m.matchNo + 1); app.m.type = m.type; app.ui.robot = 0;
     clockReset(); tmp.copyText = ''; toast('Saved. Match ' + app.m.matchNo + ' is ready.');
     savedShare(hEnt); if (tmp.tv) tvShowSaved(hEnt);
-    app.ui.tab = 'auto'; render(true);
+    app.ui.tab = 'auto'; app.ui.tview = 'match'; render(true);
   }
+  function csvDrv(m, c) { return [drvOf(m, c, 0), drvOf(m, c, 1)].filter(Boolean).join(' & '); }
   function csv() {
-    var rows = [['match', 'type', 'red_teams', 'blue_teams', 'red_score', 'blue_score', 'red_auto', 'blue_auto', 'red_tips', 'blue_tips', 'red_rp', 'blue_rp', 'winner']];
-    app.hist.slice().reverse().forEach(function (h) { rows.push([h.no, h.type, h.red.teams, h.blue.teams, h.red.total, h.blue.total, h.red.auto, h.blue.auto, h.red.tips, h.blue.tips, h.red.rp, h.blue.rp, h.winner]); });
+    var rows = [['match', 'type', 'red_teams', 'blue_teams', 'red_score', 'blue_score', 'red_auto', 'blue_auto', 'red_tips', 'blue_tips', 'red_rp', 'blue_rp', 'winner', 'red_drivers', 'blue_drivers']];
+    app.hist.slice().reverse().forEach(function (h) { rows.push([h.no, h.type, h.red.teams, h.blue.teams, h.red.total, h.blue.total, h.red.auto, h.blue.auto, h.red.tips, h.blue.tips, h.red.rp, h.blue.rp, h.winner, csvDrv(h.m, 'red'), csvDrv(h.m, 'blue')]); });
     return rows.map(function (r) { return r.map(csvEsc).join(','); }).join('\n');
   }
   document.addEventListener('click', function (ev) {
@@ -773,7 +868,7 @@
       case 'tvoff': tvExit(); try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} break;
       case 'preset': app.thr = { swarm: DEFAULT_THR.swarm, p1: DEFAULT_THR.p1, p2: DEFAULT_THR.p2 }; render(); break;
       case 'rule': app.m[app.ui.side].fouls[b.dataset.k] += 1; toast(b.dataset.r + ': +1 ' + b.dataset.k + ' foul on ' + cap(app.ui.side)); render(); break;
-      case 'save': saveMatch(); break;
+      case 'save': askDrivers(); break;
       case 'copy': copyText(summaryText(evaluate(app.m, app.thr)), 'Summary copied'); break;
       case 'csv': copyText(csv(), 'CSV copied'); break;
       case 'csvdl': downloadCsv(); break;
@@ -791,7 +886,8 @@
       case 'tvhost': sndInit(); linkStart('tv', newCode(), true); break;
       case 'cmode': if (clock.run || clock.cd) { toast('Pause and reset the timer first'); break; } var MO = ['full', 'auto', 'pick', 'tele', 'autopick', 'picktele', 'brk'], nk = b.dataset.v ? cmodeToggle(b.dataset.v) : MO[(MO.indexOf(cmode()) + 1) % MO.length]; if (nk === null) { toast('Drivers pick up sits between Auto and TeleOp, so it stays on'); break; } app.ui.cmode = nk; clockReset(); render(); break;
       case 'brk': if (clock.run || clock.cd) { toast('Reset the timer first'); break; } app.ui.brk = Math.max(1, Math.min(15, (app.ui.brk || 3) + (+b.dataset.d))); clockReset(); render(); break;
-      case 'about': app.ui.tab = 'total'; render(); var ab = document.getElementById('about'); if (ab) ab.scrollIntoView(); break;
+      case 'tview': app.ui.tview = b.dataset.v; render(true); break;
+      case 'about': app.ui.tab = 'total'; app.ui.tview = 'match'; render(); var ab = document.getElementById('about'); if (ab) ab.scrollIntoView(); break;
       case 'theme':
         var eff = document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
         app.ui.theme = eff === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', app.ui.theme); renderHeader(); save(); break;

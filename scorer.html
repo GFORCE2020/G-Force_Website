@@ -358,6 +358,10 @@ nav.tabs button[aria-current="page"] svg{animation:nbump .45s cubic-bezier(.2,1.
 #view.enter .mtb i{animation:mgrow .8s cubic-bezier(.2,.8,.2,1) .15s both}@keyframes mgrow{from{width:0}}
 .mt.ok .mtb i{background:var(--accent)}.mt.ok .mtt span{color:var(--accent)}.mt.ok .mtt span::after{content:" \2713"}
 .mt small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.dvl{display:block;font-size:13px;font-weight:700}.dvl.red{color:var(--red)}.dvl.blue{color:var(--blue)}.ovc .dvl input{text-transform:none;letter-spacing:0;font-size:16px}
+.anfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.anf{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--muted);min-width:0}.anf select{font:600 15px var(--font-body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 12px;width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.kpis div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}.kpis b{display:block;font:700 38px/1 var(--font-display);color:var(--accent)}.kpis span{display:block;margin-top:7px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.ang{padding:16px!important}.ang .lab.r{color:var(--red)}.ang .lab.b{color:var(--blue)}.tbl.anc .tr{grid-template-columns:minmax(0,1fr) minmax(0,92px) minmax(0,92px)}.anc .tr.th b{font-size:12.5px;letter-spacing:0;line-height:1.3;overflow-wrap:anywhere}.anc .tr.th i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.anc b.up{color:var(--accent)}
 .tbl.ts .tr{grid-template-columns:minmax(0,1fr) repeat(4,46px)}.tbl.ts .tr b{font-size:17px}.tbl.ts .tr.th b{font-size:11.5px}
 .keys{display:none;color:var(--muted);font-size:12px}html[data-device="desktop"] .keys,html[data-device="tablet"] .keys{display:block}
 .keys kbd{font:700 11px var(--font-body);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--surface)}
@@ -556,6 +560,7 @@ function evaluate(m, thr) {
 
 </script>
 <script src="gf-link.js"></script>
+<script src="assets/app/charts.js"></script>
 <script src="scorer.js"></script>
 
 
