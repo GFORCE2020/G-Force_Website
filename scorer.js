@@ -508,10 +508,10 @@
     }).join('');
     return '<div class="stack"><div><p class="eyebrow">Shared field</p><p class="status">Flowers and gardens</p></div>' +
       '<div><span class="chip ' + (c.open ? 'on' : '') + '">' + (c.open ? 'FLOWER scoring is open' : 'FLOWER scoring opens at 1:00 left') + '</span></div></div>' +
-      cards + flowerHelp() + '<h3 class="gt">Gardens</h3>' +
+      cards + '<h3 class="gt">Gardens</h3>' +
       '<div class="group">' +
       st('Red Garden', '1 point each to Red, whoever placed them', 'm.garden.red', { max: 56 }) +
-      st('Blue Garden', '1 point each to Blue, whoever placed them', 'm.garden.blue', { max: 56 }) + '</div>' +
+      st('Blue Garden', '1 point each to Blue, whoever placed them', 'm.garden.blue', { max: 56 }) + '</div>' + flowerHelp() +
       '<p class="note">The match has 40 POLLEN, 8 red NECTAR and 8 blue NECTAR. Points follow manual TU15.</p>' + foot();
   }
 
@@ -553,13 +553,16 @@
       '<details><summary><b>Privacy Policy</b></summary>' +
       '<p><b>Your views are tracked.</b> When you open the scorer, your visit is counted, along with the kind of device you use and how long the scorer is open. It is anonymous: we do not know who you are. See Visit counts below for the details.</p>' +
       '<p><b>What we collect:</b> only those anonymous counts. There are no accounts, no sign-up and no ads.</p>' +
-      '<p><b>Match data:</b> the scores, notes and settings you enter are saved only in your own browser on your device (local storage) so your work is still there when you reopen the app. We do not receive this data. Clearing your browser data or using Reset removes it.</p>' +
+      '<p><b>Match data:</b> the scores, notes and settings you enter are saved only in your own browser on your device (local storage) so your work is still there when you reopen the app. We do not receive this data. Clearing your browser data removes it.</p>' +
+      '<p><b>Driver names:</b> when you save a match, the scorer asks who drove. You can leave it empty. The names are kept in your browser with that saved match, are used for the driver figures in Analytics, and are in the CSV file if you download one. Ask the drivers first, and use first names or nicknames.</p>' +
+      '<p><b>Analytics and the foul helper</b> work on your device. Nothing you type in them is sent to us.</p>' +
+      '<p><b>Without internet:</b> your browser keeps a copy of the scorer so it opens offline. The copy holds our files, not your matches.</p>' +
       '<p><b>Third parties:</b> the page loads its fonts from Google Fonts, so Google may receive your IP address and browser details as with any web font. Links to FIRST websites are governed by their own policies.</p>' +
-      '<p><b>Linking devices:</b> only when you use Link devices, scores, team numbers and the timer for that match are sent through three free public relay servers (EMQX, HiveMQ and shiftr.io) so the linked devices stay in sync. The relays keep the latest values for the match code, and anyone who knows the code can see them. G-FORCE does not receive or store them.</p>' +
+      '<p><b>Linking devices:</b> only when you use Link devices, scores, team numbers and the timer for that match are sent through three free public relay servers (EMQX, HiveMQ and shiftr.io) so the linked devices stay in sync. A match you save or show on the big screen while linked is sent too, with its driver names. The relays keep the latest values for the match code, and anyone who knows the code can see them. G-FORCE does not receive or store them.</p>' +
       '<p><b>Visit counts:</b> when you open the scorer, it adds one to a few anonymous counters: total views, views that day, the kind of device (phone, tablet or computer) and, the first time this browser visits, unique visitors. While the scorer stays open, it also sends a small still-here signal every 20 seconds (only the kind of device and whether the tab is in view) so we can see how many people are using it right now, and adds the seconds the scorer was open and in view to a shared time-used total (just a number). It stops when you close the page. Each browser tab counts once. The counters are kept on the same three public relay servers (EMQX, HiveMQ and shiftr.io). No name, email, match data, cookies or location are sent with them. Like any website connection, the relays can see your IP address, and anyone could read the totals. Your browser remembers that it has visited (local storage) so it is not counted as new twice.</p>' +
       '<p><b>Contact:</b> questions about this policy can be sent to Team G-FORCE 19013.</p></details>' +
       '<details style="margin-top:10px"><summary><b>Terms of Use</b></summary>' +
-      '<p>This tool is provided free, as is, with no warranty. Scores are a convenience for practice and scouting; the official scorekeeper and the FIRST Game Manual always decide official results. Please use it with Gracious Professionalism&reg;.</p></details>' +
+      '<p>This tool is provided free, as is, with no warranty. Scores are a convenience for practice and scouting; the official scorekeeper and the FIRST Game Manual always decide official results. Analytics and graphs only use the matches you saved, and the foul helper only helps you find a rule: the referees decide. Ask drivers before you add their names. The offline copy can be older than the live scorer, so open it once with internet before an event. Please use it with Gracious Professionalism&reg;.</p></details>' +
       '<p style="margin:12px 0 0;opacity:.7;font-size:12px">&copy; 2026 Team G-FORCE 19013. All rights reserved.</p></div>' + foot();
   }
 
