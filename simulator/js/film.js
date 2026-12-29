@@ -43,7 +43,7 @@ await pause(); const me = bot(0, 'red'); await pause(); const others = [bot(3, '
 const rules = season.createRules({ THREE, kit, world: kit.world, pieces, match: new Match(season.timing), robot: me, alliance: 'red', toast: quiet, pop: quiet, sfx: new Proxy({}, { get: () => quiet }), fractionIn: () => 0, updateObelisk: null, layer: null });
 rules.setup(); pieces.list.slice().forEach(p => p.mesh.removeFromParent()); pieces.clear();
 await pause();
-const TILT = 0.4, PIVOT = 43.95, CZ = 15.4;
+const TILT = Math.PI / 6, PIVOT = 43.95, CZ = 15.45, HX = 12.75, LOW = -1.45; // the same HIVE sizes as in seasons/biobuzz.js
 let tiles36 = [];
 { // the floor flies in as 36 tiles; the real floor takes over when they have landed
   const g = new THREE.BoxGeometry(23.7, 0.6, 23.7), m = new THREE.MeshStandardMaterial({ color: 0x74787c, roughness: 0.9 });
@@ -72,7 +72,7 @@ const hv = { red: null, blue: null };
 // the tip, worked out with the simulator's own physics: angles at 100 steps a second, scrolling plays them
 const FALL = [], BACK = 6; { const o = { x: -TILT, v: 0 }; for (let i = 0; i < 160; i++) { FALL.push(o.x); if (o.x < TILT || o.v) seesaw(o, o.x < 0 ? 8 : 4, .01, TILT); } }
 const swingAt = s => { const i = Math.min(FALL.length - 1.001, Math.max(0, s * 100)), k = i | 0; return mix(FALL[k], FALL[k + 1], i - k); };
-const local = (a, idx, i, ang, r = 1.6, roll = 0) => { const s = idx ? 1 : -1, sd = a === 'red' ? -1 : 1, x = sd * (7.8 - (i % 5) * 3.7), y = -2 + r + 0.1, z = s * (CZ - 4 + Math.floor(i / 5) * 3.7 + roll), c = Math.cos(ang), n = Math.sin(ang); return [(a === 'red' ? -12.5 : 12.5) + x, PIVOT + y * c - z * n, y * n + z * c]; };
+const local = (a, idx, i, ang, r = 1.6, roll = 0) => { const s = idx ? 1 : -1, sd = a === 'red' ? -1 : 1, x = sd * (7.8 - (i % 5) * 3.7), y = LOW + r, z = s * (CZ - 4 + Math.floor(i / 5) * 3.7 + roll), c = Math.cos(ang), n = Math.sin(ang); return [(a === 'red' ? -HX : HX) + x, PIVOT + y * c - z * n, y * n + z * c]; };
 
 /* ---------- the robot taken apart ---------- */
 const parts = me.body.children.map(o => { const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()).sub(me.group.position); return { o, p: o.position.clone(), c }; });
@@ -104,11 +104,11 @@ S.forEach(s => {
 const pops = [], pop = (scn, t, at, text, cls = '', hold = 0.22) => { const e = document.createElement('div'); e.className = 'pop ' + cls; e.textContent = text; $('fx').append(e); pops.push({ i: NAMES.indexOf(scn), t, at, e, hold }); };
 const TAGS = [['Intake', [-3, 3, -9.5], 'L'], ['Clear tunnel', [-2.8, 9.5, -4], 'L'], ['Flywheel', [-2.4, 16.5, 1.6], 'L'], ['Turret', [4.6, 14.5, 3], 'R'], ['Mecanum wheels', [8, 3, 6], 'R']].map(([t, at, d]) => { const e = document.createElement('div'); e.className = 'tag ' + d; e.textContent = t; $('fx').append(e); return { e, at, d }; });
 
-const TIP = 0.16, cellTop = [-12.5, 66, 21];
+const TIP = 0.16, cellTop = [-HX, 70, 19];
 pop('clock', .045, [-50, 26, 0], '+3', 'r', .08); pop('clock', .05, [50, 26, 0], '+3', 'u', .08); pop('clock', .22, [-60, 26, -35], '+5', 'r', .03); pop('clock', .22, [60, 26, 35], '+5', 'u', .03);
 pop('clock', .97, [-60, 26, -35], '+5', 'r', .1); pop('clock', .97, [60, 26, 35], '+5', 'u', .1);
 [[.3, '4 balls in'], [.5, '5 balls in']].forEach(([t, x]) => pop('hive', t, cellTop, x, 's', .16));
-pop('tip', TIP + .03, [-12.5, 72, 0], '+20', 'big', .55); pop('tip', .66, [-60, 12, -36], '+1 NECTAR', 's', .25);
+pop('tip', TIP + .03, [-HX, 76, 0], '+20', 'big', .55); pop('tip', .66, [-60, 12, -36], '+1 NECTAR', 's', .25);
 [.12, .3, .48].forEach((t, i) => pop('flower', t + .1, [FL[0] + 7, stackY[4 + i], FL[1]], ['red NECTAR', 'POLLEN', 'blue NECTAR'][i], 's', .14));
 [1, 2, 3, 4, 5, 6].forEach((k, i) => pop('own', .16 + i * .055, [FL[0] + 7, stackY[k], FL[1]], '+2', 'u', .4 - i * .03)); pop('own', .62, [FL[0] - 10, stackY[4], FL[1]], '+5', 'r', .3);
 [0, 1, 2, 3, 4, 5].forEach(i => pop('garden', .34 + i * .08, [-70 + i * 3.6, 6.5, 70.5], '+1', 'r', .5 - i * .06));
@@ -154,7 +154,7 @@ function draw(p, dt) {
 
   /* our robot */
   const go = ez(P('hive') * 6); me.x = mix(rx, -27, go); me.z = mix(HOME[1], 50, go); me.h = PI / 2; me.turretYaw = 0; me.intakeOn = on('collect') || on('robot', 'field');
-  if (i >= at('hive')) { const k = ez(P('hive') * 5); me.turretYaw = Math.atan2(-(-12.5 - me.x), -(20 - me.z)) * k - me.h * k; }
+  if (i >= at('hive')) { const k = ez(P('hive') * 5); me.turretYaw = Math.atan2(-(-HX - me.x), -(20 - me.z)) * k - me.h * k; }
   if (n === 'load') { me.x = mix(-28, -60, ez(rise(t, 0, .2))); me.z = -36; me.turretYaw = 0; }
   const spin = me.x * -0.49; me.wheelAngles = [spin, spin, spin, spin];
   if (n === 'clock') matchRobots(t);
@@ -243,7 +243,7 @@ function matchRobots(t) {
     const o = part === 0 ? key(AUTO[k], q) : part === 1 ? key(AUTO[k], 1) : part === 2 ? join(key(AUTO[k], 1), lp, ez(q / .16)) : join(lp, key(LAST[k], q), ez(q / .14));
     const px = r.x, pz = r.z; r.x = o[0]; r.z = o[1]; r.h = o[2]; r.intakeOn = part !== 1;
     const go = Math.min(3, Math.hypot(r.x - px, r.z - pz)); r.wheelAngles = r.wheelAngles.map(v => v - go * .49);
-    r.turretYaw = Math.atan2(-((k < 2 ? -12.5 : 12.5) - r.x), r.z + 20) - r.h;
+    r.turretYaw = Math.atan2(-((k < 2 ? -HX : HX) - r.x), r.z + 20) - r.h;
   });
 }
 function matchBalls(t, swing, angB) {

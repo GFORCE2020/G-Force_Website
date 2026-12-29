@@ -10,10 +10,10 @@ const H = 72;
 const POLLEN = 2.8, NECTAR = 3.6;
 const PIVOT_Y = 43.95;                 // pivot axis height (9.6.1)
 const FRAME_W = 49.46, FRAME_D = 38.95; // HIVE frame (9.6.1)
-const CELL_SPACING = 18.8, CELL_D = 12; // gap between the CELLS, and CELL depth (9.6.2, Figure 9-9)
-const CELL_Z = (CELL_SPACING + CELL_D) / 2; // CELL centre from the pivot
-const TILT = 0.4;                      // rad, measured by eye from Figure 9-7
-const HIVE_X = { red: -12.5, blue: 12.5 };
+// Measured from the official FIELD CAD, inches from the pivot with the HIVE level: a CELL runs from 9.44 to 21.46
+const CELL_D = 12.02, CELL_Z = 15.45, FLOOR = -1.45; // CELL depth, its centre from the pivot, and its inside floor
+const TILT = Math.PI / 6;              // a resting HIVE leans 30 degrees
+const HIVE_X = { red: -12.75, blue: 12.75 };
 const TIP_AT = 6;                      // SIMULATOR ASSUMPTION: elements in the upward CELL that make the HIVE tip
 const FLOWER_MID = 3.55, FLOWER_TOP = 21.5; // middle ring and top ring heights (Figure 9-12)
 // FLOWER positions on the wall (measured from Figure 10-2; approximate)
@@ -23,6 +23,30 @@ const FLOWERS = [
   { id: 'aud', x: 24, z: H - 3.5, face: Math.PI },
   { id: 'left', x: -H + 3.5, z: 24, face: Math.PI / 2 },
 ];
+
+// many shapes as one mesh, so they take one draw call
+function joined(list, mat, at = [new THREE.Matrix4()]) {
+  const pos = [], nor = [], flat = list.map(g => g.index ? g.toNonIndexed() : g);
+  for (const m of at) for (const g of flat) { const c = g.clone().applyMatrix4(m); for (const v of c.attributes.position.array) pos.push(v); for (const v of c.attributes.normal.array) nor.push(v); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = true; return mesh;
+}
+// a closed outline with rounded corners, from [x, y, corner radius]
+function rounded(pts) {
+  return pts.flatMap(([x, y, r], i) => {
+    if (!r) return [new THREE.Vector2(x, y)];
+    const c = new THREE.Vector2(x, y), leg = q => { const d = new THREE.Vector2(q[0], q[1]).sub(c).normalize(); return d; };
+    const a = leg(pts.at(i - 1)), b = leg(pts[(i + 1) % pts.length]), cut = r / Math.tan(Math.acos(a.dot(b)) / 2);
+    return new THREE.QuadraticBezierCurve(c.clone().addScaledVector(a, cut), c, c.clone().addScaledVector(b, cut)).getPoints(6);
+  });
+}
+const slab = (outline, depth, holes = []) => { const s = new THREE.Shape(outline); holes.forEach(h => s.holes.push(new THREE.Path(h))); return new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 12 }); };
+const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+const rod = (a, b, r, sides = 12) => { // a round bar, or a square one with sides = 4
+  const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), d = q.clone().sub(p), l = d.length(), g = sides === 4 ? new THREE.BoxGeometry(r * 2, l, r * 2) : new THREE.CylinderGeometry(r, r, l, sides);
+  return g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())).translate(...p.add(q).multiplyScalar(0.5).toArray());
+};
 
 // The four FLOWERS, to the sizes in section 9.7 and Figure 9-12: a black floor ring, a black middle ring
 // 3.55 in up, four pipes and an orange top ring at 21.5 in. The square posts and the purple backstop are
@@ -45,14 +69,7 @@ function buildFlowers(kit) {
     [kit.mat(0x7a3f96, { roughness: 0.4 }), [bar(-2.4, -0.65, -1, -2.15, B), bar(-1, -2.15, 1, -2.15, B), bar(1, -2.15, 2.4, -0.65, B)]],
   ];
   for (const [mat, list] of parts) {
-    const flat = list.map(g => g.index ? g.toNonIndexed() : g), pos = [], nor = [];
-    for (const f of FLOWERS) {
-      const m = new THREE.Matrix4().makeRotationY(f.face).setPosition(f.x, 0, f.z);
-      for (const g of flat) { const c = g.clone().applyMatrix4(m); for (const v of c.attributes.position.array) pos.push(v); for (const v of c.attributes.normal.array) nor.push(v); }
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-    const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = true; kit.root.add(mesh);
+    kit.root.add(joined(list, mat, FLOWERS.map(f => new THREE.Matrix4().makeRotationY(f.face).setPosition(f.x, 0, f.z))));
   }
 }
 
@@ -66,8 +83,108 @@ function scoringInFlower(list) {
   });
 }
 
-// the CELL outline seen from its open end, from the pivot height
-const HOUSE = [[-10, -2], [10, -2], [10, 6.5], [0, 12], [-10, 6.5]];
+// ---- the HIVE, drawn from sizes measured in the official FIELD CAD (no CAD shapes are used) ----
+// the CELL outline seen from its open end, from the pivot height; `by` moves it inwards
+const house = by => { const w = 10.5 - by, low = -1.88 + by, top = 13.33 - by * 1.19, side = top - w * 0.643, r = 1.5 - by * 0.6; return [[-w, low, r], [w, low, r], [w, side, r], [0, top, 1.1], [-w, side, r]]; };
+// AprilTags 30 to 45 of the 36h11 family, as the manual shows them: 6 x 6 squares, 4 squares per digit
+const TAG36 = '6e0c5d527 5bc567bb4 1e6302bc2 8ac7d046a a65fe2326 5400eb616 f7a066836 2dd0afdf6 3b9cb60b1 ad6a1caf9 93b62efb5 bb210d93d dee55094b a0cd1479b 2a23abb27 4f67f4b5f'.split(' ');
+const CLUSTERS = [['RED SCORING', 30, '#c01f2e'], ['RED AUDIENCE', 34, '#c01f2e'], ['BLUE AUDIENCE', 38, '#1f56b8'], ['BLUE SCORING', 42, '#1f56b8']];
+let tagTex = null;
+function tagTexture() { // the four stickers below each other, 17 x 5 in each (Figure 9-15)
+  if (tagTex) return tagTex;
+  const c = document.createElement('canvas'), U = 48, x = c.getContext('2d'); c.width = 17 * U; c.height = 20 * U; x.scale(U, U);
+  CLUSTERS.forEach(([name, id, color], k) => {
+    x.save(); x.translate(8.5, k * 5); x.fillStyle = '#fff'; x.fillRect(-8.5, 0, 17, 5); x.fillStyle = color; x.fillRect(-8.5, 4.5, 17, 0.5);
+    x.font = 'bold 0.17px Arial, sans-serif'; x.textAlign = 'center';
+    [-6.5, -2.75, 2.75, 6.5].forEach((mid, i) => {
+      const s = 3.25 / 8, bits = [...TAG36[id + i - 30]].flatMap(h => [8, 4, 2, 1].map(b => parseInt(h, 16) & b)).reverse();
+      x.fillStyle = '#0b0b0b'; x.fillRect(mid - 1.625, 0.625, 3.25, 3.25); x.fillText('ID: ' + (id + i), mid, 4.8);
+      x.fillStyle = '#fff'; bits.forEach((b, j) => { if (b) x.fillRect(mid - 1.625 + (1 + j % 6) * s, 0.625 + (1 + (j / 6 | 0)) * s, s + 0.01, s + 0.01); });
+    });
+    x.fillStyle = '#0b0b0b'; x.fillText(name, -4.6, 4.7); x.fillText('Tag family: 36h11', -4.6, 4.9); x.restore();
+  });
+  tagTex = new THREE.CanvasTexture(c); tagTex.colorSpace = THREE.SRGBColorSpace; tagTex.anisotropy = 8; return tagTex;
+}
+// one HIVE around its pivot: 5 meshes. sz = -1 is the scoring side, 1 the audience side.
+function hiveShapes(kit, a) {
+  const col = [], skin = [], metal = [], black = [], tags = [], rim = p => rounded(house(p));
+  for (const sz of [-1, 1]) {
+    const put = (list, g) => { if (sz < 0) g.rotateY(Math.PI); list.push(g); }; // drawn for +z; the other end is turned round
+    for (const [z0, dir] of [[21.46, -1], [9.44, 1]]) { // the two ribs: a flat ring with a lip, stiffeners and the clamp for the tube
+      const at = d => dir < 0 ? z0 - d : z0;
+      put(col, slab(rounded([[-10.5, -1.88, 1.5], [-3.7, -1.88], [-0.75, -2.97], [0.75, -2.97], [3.7, -1.88], [10.5, -1.88, 1.5], ...house(0).slice(2)]), 0.12, [rim(0.47)]).translate(0, 0, at(0.12)));
+      put(col, slab(rim(0), 0.56, [rim(0.09)]).translate(0, 0, at(0.56)));
+      put(col, slab(rim(0.33), 1, [rim(0.47)]).translate(0, 0, at(1)));
+      const o = house(0.2); o.forEach((p, i) => { // stiffeners
+        const q = o[(i + 1) % 5], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), n = Math.floor((l - 2.4) / 1.6);
+        for (let k = 0; k <= n; k++) { const f = (l / 2 + (k - n / 2) * 1.6) / l; put(col, new THREE.BoxGeometry(0.75, 0.24, 0.5).rotateZ(Math.atan2(dy, dx)).translate(p[0] + dx * f, p[1] + dy * f, z0 + dir * 0.66)); }
+      });
+      const cz = z0 + dir; put(col, box(1.5, 0.27, 2, 0, -1.58, cz)); put(col, box(1.5, 0.25, 2, 0, -2.84, cz)); for (const s of [-1, 1]) put(col, box(0.24, 1.26, 2, s * 0.63, -2.34, cz));
+      for (const s of [-1, 1]) put(col, rod([s * 9.65, 6.22, z0 + dir * 0.02], [s * 9.65, 6.22, z0 + dir * 0.85], 0.3));
+    }
+    for (const s of [-1, 1]) { // the two churros that hold the ribs apart, with cable ties
+      put(metal, rod([s * 9.65, 6.22, 10.2], [s * 9.65, 6.22, 20.7], 0.2, 8));
+      for (const z of [12.65, 15.52, 18.4]) put(col, new THREE.TorusGeometry(0.42, 0.04, 4, 12).translate(s * 9.75, 6.3, z));
+    }
+    put(metal, box(1, 1, 16.75, 0, -2.21, 13.085)); put(black, box(1, 1, 0.12, 0, -2.21, 21.52));
+    const o = rim(0.45), wall = []; // clear skins: round the sides, and over the inner end
+    o.forEach((p, i) => { const q = o[(i + 1) % o.length]; wall.push(p.x, p.y, 9.6, q.x, q.y, 9.6, q.x, q.y, 21.36, p.x, p.y, 9.6, q.x, q.y, 21.36, p.x, p.y, 21.36); });
+    const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(wall, 3)); w.computeVertexNormals(); put(skin, w);
+    put(skin, new THREE.ShapeGeometry(new THREE.Shape(rim(0.03)), 6).translate(0, 0, 9.43));
+    const row = (a === 'red' ? [0, 1] : [3, 2])[(sz + 1) / 2], tag = new THREE.PlaneGeometry(17, 5); // under the CELL, its coloured edge towards the pivot
+    const uv = tag.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - (row + 1 - uv.getY(i)) / 4);
+    const back = tag.clone().rotateX(-Math.PI / 2).translate(0, -1.5, 14.02), bu = back.attributes.uv; for (let i = 0; i < bu.count; i++) bu.setXY(i, 0.5, 0.99); put(tags, back); // plain white from above
+    put(tags, tag.rotateX(Math.PI / 2).translate(0, -1.52, 14.02));
+  }
+  // the bent plates that join the two arms, and their dampers
+  const half = [[1.16, 0.87], [4.7, -1.71], [6.4, -1.71], [6.89, -1.95], [6.89, -2.45], [6.5, -2.71], [4.23, -2.71], [1.35, -0.6], [0.95, -0.52], [0.7, -0.6], [0.45, -0.86]];
+  const plate = [...half, ...half.map(([z, y]) => [-z, y]).reverse()].map(([z, y]) => new THREE.Vector2(-z, y)), hole = new THREE.Path().absarc(0, 0, 0.43, 0, Math.PI * 2).getPoints(16);
+  for (const x of [-0.575, 0.505]) metal.push(slab(plate, 0.07, [hole]).rotateY(Math.PI / 2).translate(x, 0, 0));
+  metal.push(rod([-0.75, 0, 0], [0.75, 0, 0], 0.42, 16)); for (const z of [1.5, 2.75, 4, 4.95, 6.45]) for (const s of [-1, 1]) metal.push(rod([-0.66, z < 4.5 ? 0.8 - z * 0.64 : -2.21, s * z], [0.66, z < 4.5 ? 0.8 - z * 0.64 : -2.21, s * z], 0.13, 6));
+  for (const s of [-1, 1]) {
+    black.push(rod([0, -2.6, s * 2.39], [0, -0.6, s * 3.95], 0.2)); black.push(rod([0, -1.02, s * 3.62], [0, -0.55, s * 3.99], 0.36));
+    black.push(new THREE.BoxGeometry(1.02, 1.5, 1.05).rotateX(s * 0.63).translate(0, -1.4, s * 3.3));
+  }
+  const clear = new THREE.MeshStandardMaterial({ color: 0xe6edf2, transparent: true, opacity: 0.2, roughness: 0.12, side: THREE.DoubleSide, depthWrite: false });
+  const parts = [joined(col, kit.mat(COLORS[a], { roughness: 0.45 })), joined(metal, kit.mat(0xb9bdc4, { roughness: 0.35, metalness: 0.6 })), joined(black, kit.mat(0x1b1c1f, { roughness: 0.55 })), joined(skin, clear)];
+  parts[3].castShadow = false; parts[3].renderOrder = 2;
+  const pos = [], nor = [], uv = []; tags.forEach(g => { g = g.toNonIndexed(); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); uv.push(...g.attributes.uv.array); });
+  const tg = new THREE.BufferGeometry(); [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2]].forEach(([n, v, k]) => tg.setAttribute(n, new THREE.Float32BufferAttribute(v, k)));
+  parts.push(new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ map: tagTexture(), color: 0xc4c8cc, roughness: 0.75 })));
+  return parts;
+}
+// the frame that carries both: legs that lean in to a top bar, foot bars on the tiles, and a panel on each side
+function buildFrame(kit) {
+  const metal = [], black = [], turn = (x, s) => x * s;
+  for (const s of [-1, 1]) {
+    metal.push(box(1.98, 0.1, FRAME_D, turn(23.74, s), 0.05, 0), new THREE.BoxGeometry(0.1, 2.15, FRAME_D).rotateZ(s * 0.262).translate(s * 24.05, 1.08, 0));
+    for (const e of [-1, 1]) {
+      metal.push(rod([s * 23.65, 1, e * 18.5], [s * 12.75, 40.7, e * 0.55], 0.5, 4));
+      black.push(rod([s * 23.98, 0.1, e * 18.75], [s * 23.4, 2.15, e * 17.85], 0.62, 4));
+    }
+    const cheek = [[-1.45, 39.5], [1.45, 39.5], [0.95, 41.6], [0.42, 44.05], [0.25, 44.22], [-0.25, 44.22], [-0.42, 44.05], [-0.95, 41.6]].map(q => new THREE.Vector2(...q));
+    black.push(slab(cheek, 0.26).rotateY(Math.PI / 2).translate(s > 0 ? 13.5 : -13.76, 0, 0)); // outer cheek
+    black.push(box(2.9, 2, 1.5, s * 12.2, 40.95, 0));
+    black.push(slab([[10.5, 41.9], [12.1, 41.9], [12.1, 44.3], [11.8, 44.3]].map(([x, y]) => new THREE.Vector2(s * x, y)), 1.1).translate(0, 0, -0.55)); // inner cheek
+    metal.push(rod([s * 11.95, PIVOT_Y, 0], [s * 13.85, PIVOT_Y, 0], 0.2));
+  }
+  metal.push(box(24, 1, 1, 0, 41.45, 0));
+  // panel: cream with honeycomb ends, like Figure 9-8. Only the name of the game, no logos.
+  const c = document.createElement('canvas'), x = c.getContext('2d'), W = 1200, HH = 260; c.width = W; c.height = HH;
+  x.fillStyle = '#f1eaa2'; x.fillRect(0, 0, W, HH); x.lineWidth = 9; x.strokeStyle = '#15130b';
+  for (let i = 0; i < 26; i++) for (let j = 0; j < 5; j++) { const cx = i * 52, cy = j * 60 + (i % 2) * 30, end = Math.min(cx, W - cx); if (end > 130) continue; x.beginPath(); for (let k = 0; k < 6; k++) x.lineTo(cx + 35 * Math.cos(k * Math.PI / 3), cy + 35 * Math.sin(k * Math.PI / 3)); x.closePath(); x.fillStyle = (i + j) % 3 ? '#ffe11a' : '#c79a22'; x.fill(); x.stroke(); }
+  x.fillStyle = '#15130b'; x.font = '900 150px Arial Black, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BIOBUZZ', W / 2, HH / 2 + 8);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const face = new THREE.MeshStandardMaterial({ map: tex, color: 0xd8d8d8, roughness: 0.6 }), P = [], U = [];
+  for (const e of [-1, 1]) { // [x, y, distance from the centre]: wider at the bottom, like the legs
+    const L = [-15.07, 34.1, 4.36], R = [15.07, 34.1, 4.36], TR = [13.6, 40.02, 1.72], TL = [-13.6, 40.02, 1.72], uv = [[0, 0], [1, 0], [1, 1], [0, 1]], q = [L, R, TR, TL];
+    [0, 1, 2, 0, 2, 3].forEach(i => { P.push(q[i][0] * e, q[i][1], q[i][2] * e); U.push(...uv[i]); });
+    [0, 2, 1, 0, 3, 2].forEach(i => { P.push(q[i][0] * e, q[i][1], (q[i][2] - 0.1) * e); U.push(0.5, 0.96); }); // plain back
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.computeVertexNormals();
+  const panels = new THREE.Mesh(g, face); panels.castShadow = true;
+  kit.root.add(joined(metal, kit.mat(0xb9bdc4, { roughness: 0.35, metalness: 0.6 })), joined(black, kit.mat(0x1b1c1f, { roughness: 0.55 })), panels);
+}
 
 export default {
   id: 'biobuzz',
@@ -98,7 +215,7 @@ export default {
     'How many elements make a HIVE tip is NOT a number in the manual (it is a physical tip). The simulator tips a HIVE when its upward CELL holds 6 elements. How it then falls is calculated: slow start, faster fall, a knock on the damper, and the balls roll out by themselves. The weights and the damper are our estimates.',
     'POLLEN and NECTAR fly, spin, bounce and roll by calculated physics (gravity, air, grip). The manual gives their size, not their weight or bounce, so those numbers are our estimates. The holes are drawn, not counted from the real balls.',
     'FLOWER, LOADING ZONE and GARDEN positions were measured off the manual figures (Figure 9-2, 10-2), not from written coordinates.',
-    'HIVE geometry is simplified: CELLS are the manual\'s shape and spacing, the tilt angle is read off a figure; the frame plane is treated as solid for driving.',
+    'The HIVE is drawn by us from sizes measured in the official field CAD (shape, places and the 30° lean); screws and small parts are left out, and the panels carry only the name of the game. The space between the two legs on each side is treated as closed for driving.',
     'The manual defines no launch zone. The simulator lets you launch only from your own half of the field (red: the left half, blue: the right half), within 80 in of your HIVE and from the side its raised CELL opens to. A CELL is open only at its outer end (Figures 9-7, 9-9), so after a HIVE TIP you shoot from the other end of the field.',
     'A shot that lands while the HIVE is still swinging bounces off and does not count (the manual warns that launching at a tipping HIVE may stop the TIP, 10.5.1).',
     'Start positions are practice positions that follow G304 (own side, touching the wall, outside the LOADING ZONE).',
@@ -119,15 +236,13 @@ export default {
     kit.zone('loadblue', [[H - 11, 24], [H, 24], [H, 47], [H - 11, 47]], { color: COLORS.blue, opacity: 0.2, label: 'LOADING ZONE' });
     kit.zone('gardenred', [[-H, H - 2], [-H + 23, H - 2], [-H + 23, H], [-H, H]], { color: COLORS.red, opacity: 0.4, label: 'RED GARDEN' });
     kit.zone('gardenblue', [[H - 23, -H], [H, -H], [H, -H + 2], [H - 23, -H + 2]], { color: COLORS.blue, opacity: 0.4, label: 'BLUE GARDEN' });
-    // HIVE frame: two triangular frames joined by a crossbar at the apex
-    const hw = FRAME_W / 2, hd = FRAME_D / 2;
+    // HIVE frame: the foot bars stop a robot, and so do the lower parts of the legs, which lean inwards
+    buildFrame(kit);
     for (const sx of [-1, 1]) {
-      kit.pipe([sx * hw, 0, -hd], [sx * hw, PIVOT_Y + 2, 0], 0.9, 0x8a9099);
-      kit.pipe([sx * hw, 0, hd], [sx * hw, PIVOT_Y + 2, 0], 0.9, 0x8a9099);
-      kit.collidePoly(boxPoly(sx * hw, 0, 2, FRAME_D), 'HIVE frame');
+      kit.collidePoly(boxPoly(sx * 23.74, 0, 1.98, FRAME_D), 'HIVE frame');
+      for (const e of [-1, 1]) kit.collidePoly([[23.7, 19.2], [19.6, 12.6], [20.4, 11.6], [24.4, 18.2]].map(([x, z]) => [sx * x, e * z]), 'HIVE frame');
     }
-    kit.pipe([-hw, PIVOT_Y + 2, 0], [hw, PIVOT_Y + 2, 0], 0.8, 0xd4ff1a);
-    kit.label('HIVE', 0, PIVOT_Y + 12, 0, { size: 4 });
+    kit.label('HIVE', 0, PIVOT_Y + 14, 0, { size: 4 });
     // FLOWERS
     buildFlowers(kit);
     for (const f of FLOWERS) {
@@ -155,33 +270,14 @@ export default {
       color: type === 'pollen' ? 0xffd21a : COLORS[type.split('-')[1]],
       type, x, z, y, r: (type === 'pollen' ? POLLEN : NECTAR) / 2,
     });
-    const hives = {};
+    const hives = {}, shapes = {}; // the drawn parts are made once and kept for every restart
 
     function buildHive(a) {
       if (hives[a]) kit.root.remove(hives[a].group);
       const g = new THREE.Group(); g.position.set(HIVE_X[a], PIVOT_Y, 0);
-      const solid = kit.mat(COLORS[a], { roughness: 0.4 }), pane = new THREE.MeshStandardMaterial({ color: COLORS[a], transparent: true, opacity: 0.3, roughness: 0.2, side: THREE.DoubleSide, depthWrite: false });
-      // A CELL is a house-shaped tube (20 wide, 14 tall, 12 deep). Its back is towards the pivot and it
-      // is open at the outer end, so the raised CELL opens up and outwards (Figures 9-7, 9-9).
-      const cells = [-1, 1].map(sz => {
-        const c = new THREE.Group(); c.position.set(0, 0, sz * CELL_Z);
-        const out = sz * CELL_D / 2, v = (p, z) => new THREE.Vector3(p[0], p[1], z), tri = [];
-        HOUSE.forEach((p, i) => {
-          const q = HOUSE[(i + 1) % 5];
-          tri.push(v(p, -out), v(q, -out), v(q, out), v(p, -out), v(q, out), v(p, out)); // side
-          if (i > 0 && i < 4) tri.push(v(HOUSE[0], -out), v(p, -out), v(q, -out));      // back wall
-        });
-        const shell = new THREE.BufferGeometry().setFromPoints(tri); shell.computeVertexNormals();
-        c.add(new THREE.Mesh(shell, pane));
-        const floor = new THREE.Mesh(new THREE.BoxGeometry(20, 0.5, CELL_D), solid); floor.position.y = HOUSE[0][1] - 0.2; floor.castShadow = true; c.add(floor);
-        const edges = []; for (const z of [-out, out]) HOUSE.forEach((p, i) => edges.push([v(p, z), v(HOUSE[(i + 1) % 5], z)])); HOUSE.forEach(p => edges.push([v(p, -out), v(p, out)]));
-        const bars = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.55, 1, 8), solid, edges.length), m = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
-        edges.forEach(([p, q], i) => { const d = q.clone().sub(p), l = d.length(); bars.setMatrixAt(i, m.compose(p.clone().add(q).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(up, d.normalize()), new THREE.Vector3(1, l + 0.6, 1))); });
-        bars.castShadow = true; c.add(bars);
-        g.add(c); return c;
-      });
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(3, 1.6, CELL_SPACING + 1), kit.mat(0x333333));
-      beam.position.y = -1; g.add(beam);
+      (shapes[a] ||= hiveShapes(kit, a)).forEach(m => g.add(m));
+      // A CELL's back is towards the pivot and it is open at the outer end, so the raised CELL opens up and outwards.
+      const cells = [-1, 1].map(sz => { const c = new THREE.Group(); c.position.set(0, 0, sz * CELL_Z); g.add(c); return c; });
       kit.root.add(g);
       hives[a] = { group: g, cells, up: a === 'red' ? 1 : 0, contents: [[], []], angle: a === 'red' ? -TILT : TILT, vel: 0, swing: 0, spillIdx: null };
       g.rotation.x = hives[a].angle;
@@ -190,7 +286,7 @@ export default {
     // the middle of a CELL's opening, at its outer end
     function cellMouth(a, idx) {
       hives[a].group.updateMatrixWorld();
-      const v = hives[a].cells[idx].localToWorld(new THREE.Vector3(0, 4, (idx ? 1 : -1) * CELL_D / 2)); return [v.x, v.y, v.z];
+      const v = hives[a].cells[idx].localToWorld(new THREE.Vector3(0, 5, (idx ? 1 : -1) * CELL_D / 2)); return [v.x, v.y, v.z];
     }
 
     // elements rest in rows against the back wall, starting at the ALLIANCE side (10.3.1)
@@ -198,7 +294,7 @@ export default {
       const hv = hives[a], sz = idx ? 1 : -1, side = a === 'red' ? -1 : 1;
       hv.contents[idx].forEach((p, i) => {
         hv.cells[idx].add(p.mesh);
-        p.mesh.position.set(side * (7.8 - (i % 5) * 3.7), HOUSE[0][1] + p.r, sz * slotZ(i));
+        p.mesh.position.set(side * (7.8 - (i % 5) * 3.7), FLOOR + p.r, sz * slotZ(i));
       });
     }
     const slotZ = i => -CELL_D / 2 + 2 + Math.floor(i / 5) * 3.7, FALL = 386, SLOPE = FALL * 0.6; // a hollow ball rolls down a slope at 3/5 of a slide
@@ -207,7 +303,7 @@ export default {
       const hv = hives[a], idx = hv.up, sz = idx ? 1 : -1, side = a === 'red' ? -1 : 1;
       hv.contents[idx].forEach((p, i) => {
         const c = p.cell; if (!c) return;
-        const m = p.mesh.position, low = HOUSE[0][1] + p.r, tx = side * (7.8 - (i % 5) * 3.7), tz = slotZ(i), z0 = m.z;
+        const m = p.mesh.position, low = FLOOR + p.r, tx = side * (7.8 - (i % 5) * 3.7), tz = slotZ(i), z0 = m.z;
         c.vy -= FALL * dt; m.y += c.vy * dt; if (m.y < low) { m.y = low; c.vy = c.vy < -20 ? -c.vy * 0.38 : 0; }
         c.vz += SLOPE * Math.sin(hv.angle) * sz * dt; let z = m.z * sz + c.vz * dt; if (z < tz) { z = tz; c.vz = c.vz < -5 ? -c.vz * 0.35 : 0; }
         m.z = z * sz; m.x += (tx - m.x) * Math.min(1, dt * 6); p.mesh.rotateX((m.z - z0) / p.r);
@@ -235,7 +331,7 @@ export default {
       for (let i = list.length - 1; i >= 0; i--) {
         const p = list[i], m = p.mesh.position, pull = SLOPE * sin * sz; // more than 0: the open end is lower
         if (pull > 12) p.pour += (pull - 6) * p.slip * dt; else p.pour = Math.max(0, p.pour - 40 * dt);
-        m.y = Math.max(HOUSE[0][1] + p.r, m.y - 60 * dt); m.z += p.pour * sz * dt; p.mesh.rotateX(p.pour * sz * dt / p.r);
+        m.y = Math.max(FLOOR + p.r, m.y - 60 * dt); m.z += p.pour * sz * dt; p.mesh.rotateX(p.pour * sz * dt / p.r);
         if (m.z * sz < CELL_D / 2 && !now) continue;
         list.splice(i, 1); pieces.group.attach(p.mesh); p.locked = false; p.held = false;
         p.x = p.rx = m.x; p.y = m.y; p.z = p.rz = m.z;

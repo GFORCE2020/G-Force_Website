@@ -28,7 +28,7 @@
     <a href="#privacy">Privacy policy</a><a href="#storage">Cookies &amp; storage</a><a href="#terms">Terms of use</a><a href="#credits">Credits &amp; licences</a><a href="index.html">← Back to the simulator</a>
   </nav>
 
-  <p class="small">Last updated 25 December 2026. This page covers the simulator (everything under <code>/simulator/</code>). The rest of the G-Force website and the scorer have their own notes.</p>
+  <p class="small">Last updated 30 December 2026. This page covers the simulator (everything under <code>/simulator/</code>). The rest of the G-Force website and the scorer have their own notes.</p>
 
   <section id="privacy">
     <h2>Privacy policy</h2>
@@ -40,6 +40,7 @@
     <p><b>Global leaderboard.</b> Only when you press “Send to the global leaderboard” after a run, the simulator sends the name and team number you typed, the score, the season and event, the time, your robot's speed, acceleration and size, the list of what scored, and the robot's position during the run. A random player code made in your browser keeps your entries together. This goes to the same three public relay servers (EMQX, HiveMQ and shiftr.io) and <b>anyone can read it</b>. Do not use your full real name. To take your scores off, open the global leaderboard and choose “Remove my scores” on the same browser. The relays are free public services and can keep or forget messages on their own; we cannot promise every copy is gone.</p>
     <p><b>Online matches.</b> Only when you open or join a room, your browser sends the name and team number you typed for the match, your robot setup, and where the robots and balls are while you play. This goes through the same three public relay servers to the people in your room. We ask the relays not to keep these messages, and the room ends when the host closes it. Anyone who has the room code can join, so give it only to people you know, and use a nickname.</p>
     <p><b>Career, tournaments, achievements, your ghost and replays.</b> These are saved only in your own browser. A replay leaves your device only if you download the file and share it yourself.</p>
+    <p><b>Working without internet.</b> Your browser keeps a copy of the simulator's own files, its fonts and the Three.js library, so it opens without internet. The copy holds our files, not your data. Online matches and the global leaderboard still need internet.</p>
     <p><b>Other services the pages load.</b></p>
     <ul>
       <li><b>Google Fonts</b> (fonts.googleapis.com, fonts.gstatic.com) for the fonts. Google may receive your IP address and browser details, as with any web font.</li>
@@ -64,6 +65,7 @@
       <tr><td><code>gforce-sim:player</code>, <code>globalBest</code>, <code>globalMine</code>, <code>globalFilter</code></td><td>Your leaderboard name, team number and random player code, copies of the scores you sent (so a relay that forgets them gets them again), and the board filter.</td></tr>
       <tr><td><code>gforce-sim:career</code>, <code>cup</code>, <code>versus</code>, <code>seasonMatch</code>, <code>seasonResult</code></td><td>Your career, your tournament, your last quick match choices, and the match you are playing for them.</td></tr>
       <tr><td><code>gforce-sim:season</code>, <code>menuPane</code></td><td>The last season and menu page you used.</td></tr>
+      <tr><td><code>gf-offline:simulator</code>, and a cache called <code>gf-offline-1</code></td><td>When the offline copy was last made, and the copy itself. The cache is shared with our other tools.</td></tr>
       <tr><td><code>gf-seen-sim</code></td><td>Remembers that this browser has visited, so it counts as a unique visitor only once.</td></tr>
       <tr><td>Session: <code>gforce-sim:intro</code>, <code>gf-v-sim</code>, <code>gforce-sim:debug</code></td><td>Title screen shown, this tab already counted, debug overlay on.</td></tr>
     </table>
@@ -74,7 +76,7 @@
     <h2>Terms of use</h2>
     <ul>
       <li>The simulator is free and provided <b>as is</b>, with no warranty. Use it for practice, planning and learning.</li>
-      <li>It is <b>unofficial</b>. Field layouts follow the official game manuals, but positions measured from drawings, simplified shapes and the physics are approximations (listed under "Sources and what is approximated" on each season page). The <i>FIRST</i> Game Manual and the referees always decide what is legal and how matches are scored.</li>
+      <li>It is <b>unofficial</b>. Field layouts follow the official game manuals, but positions measured from drawings, simplified shapes and the physics are approximations (listed under "Sources and what is approximated" on each season page). The HIVE and FLOWERS are drawn by us from measured sizes, and small parts are left out. The <i>FIRST</i> Game Manual and the referees always decide what is legal and how matches are scored.</li>
       <li>Paths and code that work here may behave differently on a real robot. Test on the real field before relying on them.</li>
       <li>Your paths, fields and code stay yours. Only share what you have the right to share.</li>
       <li>Do not misuse the public relay servers or try to interfere with the view counters or the global leaderboard. Global scores are practice scores from this simulator, not official FTC results.</li>
