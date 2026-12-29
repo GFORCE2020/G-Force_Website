@@ -24,6 +24,38 @@ const FLOWERS = [
   { id: 'left', x: -H + 3.5, z: 24, face: Math.PI / 2 },
 ];
 
+// The four FLOWERS, to the sizes in section 9.7 and Figure 9-12: a black floor ring, a black middle ring
+// 3.55 in up, four pipes and an orange top ring at 21.5 in. The square posts and the purple backstop are
+// on the wall side. Pipes are green here; some official FIELDS have yellow ones (Team Update 15).
+// All four are merged by colour, so the FLOWERS take 5 draw calls.
+function buildFlowers(kit) {
+  const plate = (hole, h) => { // 4.8 in deep, 5.9 in wide, pointed at both sides
+    const s = new THREE.Shape([[-2.95, 0], [-2.35, -2], [-1.95, -2.4], [1.95, -2.4], [2.35, -2], [2.95, 0], [2.35, 2], [1.95, 2.4], [-1.95, 2.4], [-2.35, 2]].map(q => new THREE.Vector2(...q)));
+    s.holes.push(new THREE.Path().absarc(0, 0, hole, 0, Math.PI * 2, true));
+    return new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 20 }).rotateX(-Math.PI / 2);
+  };
+  const tube = (r, y0, y1, x, z) => new THREE.CylinderGeometry(r, r, y1 - y0, 14).translate(x, (y0 + y1) / 2, z);
+  const bar = (x0, z0, x1, z1, y) => new THREE.BoxGeometry(Math.hypot(x1 - x0, z1 - z0) + 0.35, 0.22, 0.45).rotateY(-Math.atan2(z1 - z0, x1 - x0)).translate((x0 + x1) / 2, y, (z0 + z1) / 2);
+  const legs = [[-1.95, -1.7], [1.95, -1.7], [-1.95, 1.7], [1.95, 1.7]], M = FLOWER_MID, T = FLOWER_TOP, B = T + 1.25 - 0.11;
+  const parts = [
+    [kit.mat(0x4f9a35, { roughness: 0.45 }), legs.map(([x, z]) => tube(0.475, M + 0.3, T - 0.3, x, z))],
+    [kit.mat(0xeeb45c, { roughness: 0.55 }), [plate(2, 0.35).translate(0, T - 0.35, 0), ...legs.map(([x, z]) => tube(0.6, T - 1.2, T - 0.3, x, z))]],
+    [kit.mat(0x26272a, { roughness: 0.55 }), [plate(1.4, 0.43), plate(2, 0.35).translate(0, M, 0), ...legs.map(([x, z]) => tube(0.6, M + 0.3, M + 1.2, x, z))]],
+    [kit.mat(0xb9bdc4, { roughness: 0.35, metalness: 0.6 }), [...[-1.4, 1.4].map(x => new THREE.BoxGeometry(0.7, M - 0.43, 0.7).translate(x, (M + 0.43) / 2, -1.95)), ...[-2.4, 2.4].map(x => tube(0.14, T, B, x, -0.65))]],
+    [kit.mat(0x7a3f96, { roughness: 0.4 }), [bar(-2.4, -0.65, -1, -2.15, B), bar(-1, -2.15, 1, -2.15, B), bar(1, -2.15, 2.4, -0.65, B)]],
+  ];
+  for (const [mat, list] of parts) {
+    const flat = list.map(g => g.index ? g.toNonIndexed() : g), pos = [], nor = [];
+    for (const f of FLOWERS) {
+      const m = new THREE.Matrix4().makeRotationY(f.face).setPosition(f.x, 0, f.z);
+      for (const g of flat) { const c = g.clone().applyMatrix4(m); for (const v of c.attributes.position.array) pos.push(v); for (const v of c.attributes.normal.array) nor.push(v); }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = true; kit.root.add(mesh);
+  }
+}
+
 // Only elements at least partly between the middle and top rings score (10.5.2).
 // The lowest POLLEN sits below the middle ring, so it does not count.
 function scoringInFlower(list) {
@@ -96,21 +128,8 @@ export default {
     kit.pipe([-hw, PIVOT_Y + 2, 0], [hw, PIVOT_Y + 2, 0], 0.8, 0xd4ff1a);
     kit.label('HIVE', 0, PIVOT_Y + 12, 0, { size: 4 });
     // FLOWERS
+    buildFlowers(kit);
     for (const f of FLOWERS) {
-      const g = new THREE.Group(); g.position.set(f.x, 0, f.z); g.rotation.y = f.face;
-      const ringMat = kit.mat(0xb07cff);
-      for (const y of [0.2, 12, 21.5]) {
-        const r = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.35, 8, 24), ringMat);
-        r.rotation.x = Math.PI / 2; r.position.y = y; g.add(r);
-      }
-      for (let i = 0; i < 4; i++) {
-        const a = i * Math.PI / 2 + Math.PI / 4;
-        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 21.5, 8), kit.mat(0xe6e6e6));
-        p.position.set(Math.cos(a) * 2.6, 10.75, Math.sin(a) * 2.6); g.add(p);
-      }
-      const petals = new THREE.Mesh(new THREE.ConeGeometry(5, 3, 6, 1, true), new THREE.MeshStandardMaterial({ color: 0xff7ad9, side: THREE.DoubleSide }));
-      petals.position.y = 23; petals.rotation.x = Math.PI; g.add(petals);
-      kit.root.add(g);
       kit.world.addCircle(f.x, f.z, 3.4, 'FLOWER');
       kit.label('FLOWER', f.x, 28, f.z, { size: 2.6 });
     }
