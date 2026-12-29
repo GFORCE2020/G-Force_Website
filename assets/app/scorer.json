@@ -1,0 +1,32 @@
+{
+  "id": "/scorer",
+  "name": "BIOBUZZ Scorer",
+  "short_name": "Scorer",
+  "description": "Score a BIOBUZZ match live, with the match timer and a big screen view. Made by Team G-FORCE #19013.",
+  "lang": "en",
+  "start_url": "/scorer",
+  "scope": "/scorer",
+  "display": "standalone",
+  "background_color": "#0b0b0b",
+  "theme_color": "#0b0b0b",
+  "icons": [
+    {
+      "src": "/assets/app/scorer-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/scorer-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/scorer-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

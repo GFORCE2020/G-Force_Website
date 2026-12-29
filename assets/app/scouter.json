@@ -1,0 +1,32 @@
+{
+  "id": "/scouter/",
+  "name": "BIOBUZZ Scouter",
+  "short_name": "Scouter",
+  "description": "Match and pit scouting for every FTC team. Made by Team G-FORCE #19013.",
+  "lang": "en",
+  "start_url": "/scouter/",
+  "scope": "/scouter/",
+  "display": "standalone",
+  "background_color": "#0b0b0b",
+  "theme_color": "#0b0b0b",
+  "icons": [
+    {
+      "src": "/assets/app/scouter-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/scouter-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/scouter-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

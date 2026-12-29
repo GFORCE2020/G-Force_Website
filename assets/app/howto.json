@@ -1,0 +1,32 @@
+{
+  "id": "/howto/",
+  "name": "FTC How To",
+  "short_name": "How To",
+  "description": "Free guides and coding courses for FIRST Tech Challenge. Made by Team G-FORCE #19013.",
+  "lang": "en",
+  "start_url": "/howto/",
+  "scope": "/howto/",
+  "display": "standalone",
+  "background_color": "#0b0b0b",
+  "theme_color": "#0b0b0b",
+  "icons": [
+    {
+      "src": "/assets/app/howto-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/howto-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/howto-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
