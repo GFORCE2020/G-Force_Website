@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BIOBUZZ Rule Finder · search the FTC rules in plain words · G-FORCE #19013</title>
+<meta name="description" content="Type what happened in your own words and find the right BIOBUZZ rule, explained simply. Free for every FTC team, made by G-FORCE 19013.">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="website"><meta property="og:title" content="BIOBUZZ Rule Finder · search the FTC rules in plain words · G-FORCE #19013"><meta property="og:description" content="Type what happened in your own words and find the right BIOBUZZ rule, explained simply. Free for every FTC team, made by G-FORCE 19013."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/rules/"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/rules-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/rules/"><link rel="manifest" href="/assets/app/rules.json">
+<link rel="icon" type="image/png" href="../favicon.png" sizes="512x512">
+<link rel="apple-touch-icon" href="/assets/app/rules-180.png"><meta name="apple-mobile-web-app-title" content="Rules">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Same look as the rules on the main website. The rules come from ../blog/rules.js, the search from ../blog/finder.js */
+:root{--bg:#0b0b0b;--ink:#f4f4ee;--mut:#9a9a92;--lime:#d4ff1a;--line:#252523;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Space Grotesk",system-ui,Arial,sans-serif}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,calc((100vw - 1180px)/2 + 20px)) 10px;background:#0b0b0b;border-bottom:1px solid var(--line)}
+header .logo{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none;font:400 22px/1 Anton,Impact,sans-serif;text-transform:uppercase;white-space:nowrap}header .logo em{font-style:normal;color:var(--lime)}
+#rAll{display:inline-flex;align-items:center;min-height:40px;padding:0 15px;border:1px solid #4a4a45;border-radius:99px;text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap}#rAll:hover{border-color:var(--lime);color:var(--lime)}
+main{max-width:1180px;margin:0 auto;padding:34px 20px 40px}
+h2.d{font-size:clamp(48px,9vw,110px);margin:0 0 18px}h2.d em{font-style:normal;color:var(--lime)}
+.d{font-family:Anton,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;font-weight:400;line-height:.92;letter-spacing:.005em}
+.note{color:var(--mut);max-width:720px}
+.btools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 14px}
+.bcats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.bcats button{cursor:pointer;background:#141413;color:#f4f4ee;border:1px solid #252523;border-radius:99px;padding:8px 14px;font:700 12px "Space Grotesk",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.bcats button i{font-style:normal;opacity:.6;margin-left:6px}
+.bcats button:hover{border-color:#d4ff1a}
+.bcats button[aria-pressed="true"]{background:#d4ff1a;color:#000;border-color:#d4ff1a}
+.bh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:38px 0 14px}
+.bh h3{margin:0;font:400 34px Anton,Impact,sans-serif;text-transform:uppercase}
+.bh small{color:#9a9a92}
+.bempty{background:#141413;border:1px dashed #3a3a36;border-radius:22px;padding:24px;color:#c8c8c0}
+footer{max-width:1180px;margin:0 auto;padding:20px 20px calc(30px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:760px){body{font-size:16px}main{padding:24px 16px 30px}footer{padding-left:16px;padding-right:16px}header .logo{font-size:18px}}
+</style>
+</head>
+<body>
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0">BIOBUZZ Rule Finder by G-FORCE, FTC Team 19013</h1>
+<header>
+  <a class="logo" href="#rules"><img src="../favicon.png" alt="" width="38" height="38"><span>Rule <em>finder</em></span></a>
+  <a id="rAll" href="../index.html#blog" title="Back to the G-FORCE website">Website</a>
+</header>
+<main id="view"><p class="note">Loading the rules…</p></main>
+<footer>© 2026 Team G-FORCE #19013. All rights reserved. · <a href="../scorer.html">Scorer</a> · <a href="../scouter/">Scouter</a> · <a href="../howto/">How To</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · Not an official FIRST® product</footer>
+<script>window.GF_RULES_PAGE = true;</script>
+<script src="../blog/rules.js"></script>
+<script src="../blog/finder.js"></script>
+<script>
+(function () {
+  var view = document.getElementById('view');
+  function draw() {
+    if (!window.GF_FINDER) { view.innerHTML = '<div class="bempty"><b>The rule finder could not load.</b> Check your connection and reload.</div>'; return; }
+    GF_FINDER(view, /^#rule/.test(location.hash) ? location.hash : '#rules'); scrollTo(0, 0);
+    document.title = 'BIOBUZZ Rule Finder · search the FTC rules in plain words · G-FORCE #19013';
+  }
+  addEventListener('hashchange', draw); draw();
+})();
+</script>
+<script src="../gf-link.js"></script>
+<script>try { GFViews.hit('blog'); } catch (e) {}</script>
+<script src="/assets/app/install.js" data-app="rules" data-name="BIOBUZZ Rule Finder"></script>
+</body>
+</html>

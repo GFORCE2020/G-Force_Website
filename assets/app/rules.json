@@ -1,0 +1,32 @@
+{
+  "id": "/rules/",
+  "name": "BIOBUZZ Rule Finder",
+  "short_name": "Rules",
+  "description": "Type what happened in your own words and find the BIOBUZZ rule. Made by Team G-FORCE #19013.",
+  "lang": "en",
+  "start_url": "/rules/",
+  "scope": "/rules/",
+  "display": "standalone",
+  "background_color": "#0b0b0b",
+  "theme_color": "#0b0b0b",
+  "icons": [
+    {
+      "src": "/assets/app/rules-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/rules-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/rules-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

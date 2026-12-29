@@ -108,9 +108,11 @@
     if (hash.startsWith("#rule-")) focus = hash.slice(6).toUpperCase();
     const m = hash.match(/^#rules\?q=(.*)$/); if (m) { try { q = decodeURIComponent(m[1]); } catch (_) { q = m[1]; } }
     const S = D.sections;
-    let h = '<a class="bback" href="#blog">← All updates</a>';
+    const own = !!window.GF_RULES_PAGE; // true on /rules/, the page of the Rule Finder app
+    let h = own ? '' : '<a class="bback" href="#blog">← All updates</a>';
     h += '<h2 class="d">The <em>rules</em></h2>';
     h += '<p class="note">Every rule shows FIRST’s rule statement first, then our explanation in plain words. Type what happened, in your own words, to find the right rule. All ' + D.rules.length + ' rules from the ' + esc(D.manual) + ', version ' + esc(D.version) + ' (' + esc(D.season) + ').</p>';
+    if (!own) h += '<a class="gi" href="rules/?install=1" target="_blank" rel="noopener">Install as app</a>';
     h += '<div class="rwarn"><b>Only the rule statement is FIRST’s wording.</b> We wrote every title and explanation ourselves to help you find the right rule fast. Before a match or an argument, read the rule in the <a href="' + esc(D.source) + '" target="_blank" rel="noopener">official manual ↗</a> (the page number is on each rule) and check the <a href="' + esc(D.qa) + '" target="_blank" rel="noopener">official Q&amp;A ↗</a>. The Head Referee decides.</div>';
     h += '<div class="btools"><input id="rq" type="search" placeholder="e.g. pollen out of the field, robot size, G417…" aria-label="Search the rules" value="' + esc(q) + '" autocomplete="off"></div>';
     h += '<div class="rex" aria-label="Example searches">Try: ' + EX.map(e => '<button type="button" data-q="' + esc(e) + '">' + esc(e) + '</button>').join("") + '</div>';
