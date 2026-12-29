@@ -1,2 +1,3 @@
 .github/views/views.csv
 __pycache__/
+.github/views/last_sent.txt

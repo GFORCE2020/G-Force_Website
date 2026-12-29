@@ -46,6 +46,11 @@ if '--dry' in sys.argv:
     print('attachment:', [a.get_filename() for a in m.iter_attachments()])
     sys.exit()
 
+# The job starts several times a night; one mail for each day is enough.
+MARK = os.path.join(HERE, 'last_sent.txt')
+if os.path.exists(MARK) and open(MARK).read().strip() == f'{day:%Y-%m-%d}':
+    print('Already sent for', nice(day)); sys.exit()
+
 user, pw = os.environ.get('GMAIL_USER', '').strip(), os.environ.get('GMAIL_APP_PASSWORD', '').replace(' ', '').strip()
 if not user or not pw:
     sys.exit('Not sent: add the secrets GMAIL_USER and GMAIL_APP_PASSWORD in the repo settings.')
@@ -53,4 +58,6 @@ m['From'] = user
 with smtplib.SMTP_SSL('smtp.gmail.com', 465, timeout=60) as s:
     s.login(user, pw)
     s.send_message(m)
+with open(MARK, 'w') as f:
+    f.write(f'{day:%Y-%m-%d}')
 print('Sent:', m['Subject'])
