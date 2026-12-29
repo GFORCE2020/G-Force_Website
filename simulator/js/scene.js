@@ -116,7 +116,7 @@ export function createRenderer(container, settings) {
     renderer.shadowMap.type = s.graphics === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     sun.castShadow = shadows;
     renderer.shadowMap.enabled = shadows;
-    const size = s.graphics === 'high' && !perf ? 2048 : 1024;
+    const size = s.graphics === 'high' && !perf ? Math.min(4096, renderer.capabilities.maxTextureSize) : 1024;
     if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
   }

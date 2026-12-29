@@ -8,6 +8,7 @@ import { Robot } from './robot.js';
 import { PRESETS, sameBody } from './robot-config.js';
 import season from './seasons/biobuzz.js';
 import { seesaw, lob } from './physics.js';
+import { createPost } from './post.js';
 
 const $ = id => document.getElementById(id), box = $('v'), PI = Math.PI;
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ez = k => (k = cl(k)) * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k;
@@ -17,19 +18,22 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- the stage ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.95;
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.04;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; box.append(renderer.domElement);
 const pause = () => new Promise(r => setTimeout(r, 30)); // short breaks: the homepage shares its thread with this frame
 await pause();
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, 1, 1500);
 scene.userData.fine = true;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x55584a, 1.5));
-const sun = new THREE.DirectionalLight(0xfff6e6, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0xf1f4ff, 0x4a4c50, 0.95); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff6ea, 2.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.1; sun.shadow.radius = 2.2; scene.add(sun, sun.target);
 const rim = new THREE.DirectionalLight(0xcfe0ff, 1.1); rim.position.set(-90, 50, -120); scene.add(rim);
+for (const [c, x] of [[0xff5a48, -160], [0x4a86ff, 160]]) { const l = new THREE.DirectionalLight(c, 0.4); l.position.set(x, 22, -40); scene.add(l); } // a little red and blue on the edges
 { // soft reflections for the metal parts
-  const room = new THREE.Scene(); room.add(new THREE.Mesh(new THREE.SphereGeometry(100, 16, 10), new THREE.MeshBasicMaterial({ color: 0x3a3d42, side: THREE.BackSide })));
-  for (const x of [-45, 45]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(50, 60), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 4, 4) })); p.position.set(x, 70, 20); p.lookAt(0, 0, 0); room.add(p); }
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(room, 0.05).texture; scene.environmentIntensity = 0.7; pm.dispose();
+  const room = new THREE.Scene(); room.add(new THREE.Mesh(new THREE.SphereGeometry(100, 16, 10), new THREE.MeshBasicMaterial({ color: 0x5a5f68, side: THREE.BackSide })));
+  const panel = (w, h, c, k, x, y, z) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); p.position.set(x, y, z); p.lookAt(0, 0, 0); room.add(p); };
+  for (const x of [-45, 0, 45]) for (const z of [-35, 35]) panel(26, 14, 0xffffff, 5, x, 74, z); // ceiling lights
+  panel(120, 26, 0xffffff, 1.3, 0, 26, 88); panel(120, 9, 0xff3a2a, 2.2, -86, 14, 0); panel(120, 9, 0x2f6bff, 2.2, 86, 14, 0);
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(room, 0.05).texture; scene.environmentIntensity = 1.1; pm.dispose();
 }
 await pause();
 const shade = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShadowMaterial({ opacity: 0.26 })); shade.rotation.x = -PI / 2; shade.position.y = -0.01; shade.receiveShadow = true; scene.add(shade);
@@ -49,7 +53,20 @@ let tiles36 = [];
   const g = new THREE.BoxGeometry(23.7, 0.6, 23.7), m = new THREE.MeshStandardMaterial({ color: 0x74787c, roughness: 0.9 });
   for (let i = 0; i < 36; i++) { const t = new THREE.Mesh(g, m); t.castShadow = t.receiveShadow = true; const x = (i % 6 - 2.5) * 24, z = ((i / 6 | 0) - 2.5) * 24; t.userData = { x, z, from: [x * 1.7 + (rand() - .5) * 90, 30 + rand() * 90, z * 1.7 + (rand() - .5) * 90], rot: [rand() * 7 - 3.5, rand() * 5, rand() * 7 - 3.5], d: rand() * 0.35 }; scene.add(t); tiles36.push(t); }
 }
-const floor = kit.root.children.find(o => o.userData.relief);
+const floor = kit.root.children.find(o => o.userData.relief); { const t = floor.userData.relief; t.bumpMap = t.userData.bump; t.bumpScale = 1.6; t.roughness = 0.62; t.needsUpdate = true; } // foam grain, dipped seams and a little shine
+// stage light for the field scenes: spots that make pools of light on the floor, with soft beams
+const stage = new THREE.Group(); scene.add(stage); // the lamps are never hidden, only dimmed: hiding a light makes every material start over
+{
+  const beamMat = c => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color(c) } },
+    vertexShader: 'varying float h; varying vec3 n, v; void main(){ h = uv.y; n = normalize(normalMatrix * normal); vec4 q = modelViewMatrix * vec4(position, 1.); v = normalize(-q.xyz); gl_Position = projectionMatrix * q; }',
+    fragmentShader: 'uniform vec3 c; varying float h; varying vec3 n, v; void main(){ float k = pow(abs(dot(normalize(n), normalize(v))), 2.) * h * .5; gl_FragColor = vec4(c, k); }' });
+  for (const [x, z, tx, tz, c, k] of [[-120, -110, -34, 6, 0xffb9a8, 1.7], [120, -110, 34, 6, 0xa8c4ff, 1.7], [0, -140, 0, -30, 0xffffff, 1.3], [-30, 120, -20, 30, 0xfff1d8, 0.9]]) {
+    const l = new THREE.SpotLight(c, k, 0, 0.27, 0.75, 0); l.position.set(x, 190, z); l.target.position.set(tx, 0, tz); stage.add(l, l.target);
+    if (z > 0) continue; // no beam between the camera and the field
+    const from = l.position, to = l.target.position, d = from.clone().sub(to), len = d.length(), b = new THREE.Mesh(new THREE.CylinderGeometry(3, Math.tan(0.24) * len, len, 40, 1, true), beamMat(c));
+    b.position.copy(from).add(to).multiplyScalar(0.5); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); b.renderOrder = 5; stage.add(b);
+  }
+}
 const Y = 0xffd21a, ball = (c, d = 2.8) => { const m = pieceMesh('ball' + d, c); m.visible = false; scene.add(m); return m; };
 const many = (n, c, d) => Array.from({ length: n }, () => ball(c, d));
 const put = (m, x, y, z, s = 1) => { m.visible = s > 0.01; m.position.set(x, y, z); m.scale.setScalar(Math.max(0.01, s)); };
@@ -167,6 +184,7 @@ function draw(p, dt) {
   const F = p - at('field'), full = F > .52; kit.root.visible = F > .3; shade.visible = F < .52; floor.visible = full;
   tiles36.forEach(m => { const u = m.userData, k = ez((F + .06 - u.d * .5) / .36); m.visible = F > -.06 && !full; if (!m.visible) return; m.position.set(mix(u.from[0], u.x, k), mix(u.from[1], -.31, k), mix(u.from[2], u.z, k)); m.rotation.set(u.rot[0] * (1 - k), u.rot[1] * (1 - k), u.rot[2] * (1 - k)); m.scale.setScalar(Math.max(.01, Math.min(1, k * 3))); });
   const grow = out3(rise(F, .34, .62)); kit.root.scale.y = Math.max(.001, grow);
+  { const k = ez(rise(F, .3, .7)); stage.children.forEach(o => { if (o.isSpotLight) o.intensity = (o.userData.k ??= o.intensity) * k; else if (o.material) { o.visible = k > 0; o.scale.setScalar(Math.max(.01, k)); } }); hemi.intensity = mix(.95, .6, k); sun.intensity = mix(2.9, 2.5, k); }
   const st = F > .5 && grow > .97;
 
   /* the HIVE */
@@ -269,7 +287,8 @@ function frameCam(i, t) {
 }
 
 /* ---------- running it ---------- */
-let want = 0, cur = 0, run = true, last = 0, slow = 0, ratio = Math.min(1.6, devicePixelRatio);
+let want = 0, cur = 0, run = true, last = 0, slow = 0, ratio = Math.min(2, devicePixelRatio), post = createPost(renderer, true); // post: contact shadows, light glow and a film-like grade, as on High in the simulator
+const show = () => post ? post(scene, cam) : renderer.render(scene, cam);
 function size() { renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 addEventListener('resize', size); size();
 addEventListener('message', e => { if (e.source !== parent || !e.data || typeof e.data !== 'object') return; if (Number.isFinite(e.data.gfFilm)) { const g = e.data.gfFilm, m = S.length - 1; want = cl(g < m ? g : m + (g - m) / 4, 0, S.length - .001); } /* the match clock is four steps long */ if ('run' in e.data) run = !!e.data.run; });
@@ -277,12 +296,12 @@ function frame(now) {
   requestAnimationFrame(frame); const gap = now - last; last = now; if (!run || document.hidden) return;
   const dt = Math.min(.05, gap / 1000), d = want - cur; time += calm ? 0 : dt;
   cur = calm || Math.abs(d) > 2.5 ? want : cur + d * (1 - Math.exp(-dt * 7)); // follows the scroll softly
-  draw(cur, dt); renderer.render(scene, cam);
-  slow = gap > 45 && gap < 500 ? slow + 1 : Math.max(0, slow - 1); if (slow > 30 && ratio > .7) { ratio = Math.max(.7, ratio * .75); slow = 0; size(); } // slower computers get a softer picture
+  draw(cur, dt); show();
+  slow = gap > (post ? 38 : 45) && gap < 500 ? slow + 1 : Math.max(0, slow - 1); if (slow > 30 && (post || ratio > .7)) { if (post && ratio <= 1.2) post = null; else ratio = Math.max(.7, ratio * .75); slow = 0; size(); } // slower computers get a softer picture
 }
-window.film = { me, cam, renderer, scene, go(p) { want = cur = p; }, NAMES, still(p) { run = false; cur = want = p; time = 3; draw(p, .001); renderer.render(scene, cam); } };
+window.film = { me, cam, renderer, scene, go(p) { want = cur = p; }, NAMES, still(p) { run = false; cur = want = p; time = 3; draw(p, .001); show(); } };
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { draw(0, .001); return Promise.race([renderer.compileAsync(scene, cam), new Promise(r => setTimeout(r, 8000))]).catch(() => { }); }).then(async () => {
   // send the models to the graphics card a few at a time, so the homepage never stops
   const all = []; scene.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints || o.isLine) all.push([o, o.visible]); }); all.forEach(a => { a[0].visible = false; });
   for (let i = 0; i < all.length;) { const t = performance.now(); do { for (let k = 0; k < 6 && i < all.length; k++) { const a = all[i++]; a[0].visible = a[1]; } renderer.render(scene, cam); } while (performance.now() - t < 6 && i < all.length); await new Promise(requestAnimationFrame); }
-  draw(0, .001); renderer.render(scene, cam); requestAnimationFrame(frame); if (parent !== window) parent.postMessage({ gfFilmReady: S.length }, location.origin); });
+  draw(0, .001); show(); requestAnimationFrame(frame); if (parent !== window) parent.postMessage({ gfFilmReady: S.length }, location.origin); });

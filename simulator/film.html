@@ -7,7 +7,7 @@
 :root{--lime:#d4ff1a;--paper:#f3f3ea;--ink:#0b0b0b}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--lime);color:var(--ink);font:500 17px/1.5 "Space Grotesk",system-ui,Arial,sans-serif}
 .bg,#v,#v canvas,#big,#fx{position:absolute;inset:0;width:100%;height:100%;display:block}
-.bg.paper{background:radial-gradient(circle at 60% 45%,#fff,var(--paper) 70%)}.bg.ink{background:radial-gradient(circle at 60% 40%,#1b1c18,var(--ink) 75%)}.bg{clip-path:circle(0 at 60% 55%)}.bg.lime{clip-path:none;background:var(--lime)}
+.bg.paper{background:radial-gradient(circle at 60% 45%,#fff,var(--paper) 70%)}.bg.ink{background:radial-gradient(ellipse 60% 55% at 60% 42%,#2b3038,transparent),radial-gradient(ellipse 40% 60% at 12% 60%,#2a1210,transparent),radial-gradient(ellipse 40% 60% at 98% 55%,#0f1a34,transparent),var(--ink)}.bg{clip-path:circle(0 at 60% 55%)}.bg.lime{clip-path:none;background:var(--lime)}
 #big{overflow:hidden}.w{position:absolute;left:3vw;right:3vw;top:46%;transform:translateY(-50%);font:400 clamp(60px,15.4vw,330px)/1 Anton,Impact,sans-serif;white-space:nowrap;text-align:center;letter-spacing:-.01em}
 .w>i{display:inline-block;overflow:hidden;font-style:normal;padding:.06em 0;margin:0 .1em;vertical-align:top}.w>i>b{display:inline-block;font-weight:400;will-change:transform}
 .ink .w,.w.l{color:var(--lime)}.w.d{color:var(--ink)}.w.p{color:#fff}
@@ -26,4 +26,4 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--lime);color:var(
 <div id="ph"><div><h2>First 30 seconds: auto</h2><p>Nobody touches a controller. Each robot moves by itself, on the code its team wrote.</p><ul><li><b>3</b>Leave the wall</li><li><b>20</b>Every HIVE tip</li><li><b>5</b>Be in the LOADING ZONE when auto ends</li></ul></div><div><h2>8 seconds: the switch</h2><p>The robots stop. The drivers pick up their controllers and get ready.</p></div><div><h2>Then 2 minutes: teleop</h2><p>Now the drivers drive. In the first minute they collect POLLEN, launch it into the CELL that is up and tip the HIVE. After a tip they go to the other end and do it again.</p><ul><li><b>20</b>Every HIVE tip</li></ul></div><div><h2>Endgame: the last minute</h2><p>The FLOWERS open and all the NECTAR can come in. Fill a FLOWER, keep your NECTAR on top, then race back to park.</p><ul><li><b>2</b>Each ball in a FLOWER you own</li><li><b>5</b>Your NECTAR at the bottom of a FLOWER</li><li><b>5</b>Park in the LOADING ZONE at the end</li></ul></div></div>
 <div id="tl"><div><i></i><u></u><b>Auto · 0:30</b></div><div><i></i><u></u><b>0:08</b></div><div><i></i><u></u><b>Teleop · first minute</b></div><div><i></i><u></u><b>Endgame · last minute</b></div></div>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
-<script type="module" src="js/film.js?v=12"></script></body></html>
+<script type="module" src="js/film.js?v=13"></script></body></html>

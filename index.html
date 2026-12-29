@@ -391,7 +391,7 @@ addEventListener("message",function(e){if(!f||e.source!==f.contentWindow||!e.dat
 addEventListener("scroll",function(){if(seen)say()},{passive:true});addEventListener("resize",say);
 new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(seen&&!f)setTimeout(open3,450);say()},{rootMargin:"900px 0px"}).observe(F);
 /* only once this page is really open: all pages are in one file, so at first everything counts as "seen" */
-function open3(){if(!seen||f||!F.offsetWidth)return;f=document.createElement("iframe");f.src="simulator/film.html?v=11";f.title="BIOBUZZ explained in 3D. The same facts are written below.";f.tabIndex=-1;v.insertBefore(f,v.children[1])}
+function open3(){if(!seen||f||!F.offsetWidth)return;f=document.createElement("iframe");f.src="simulator/film.html?v=12";f.title="BIOBUZZ explained in 3D. The same facts are written below.";f.tabIndex=-1;v.insertBefore(f,v.children[1])}
 })()</script>
 
 <h3 class="d" id="gafter" style="font-size:44px;margin:10px 0 0">When a ball goes into a <em style="font-style:normal;color:#d4ff1a">FLOWER</em></h3>

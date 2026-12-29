@@ -5,7 +5,8 @@ import * as THREE from 'three';
 
 const VERT = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 
-export function createPost(renderer) {
+// clear = true keeps the empty parts of the picture see-through (the home page film has words behind it)
+export function createPost(renderer, clear = false) {
   const opt = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }, flat = { ...opt, depthBuffer: false };
   const full = new THREE.WebGLRenderTarget(4, 4, { ...opt, samples: 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
   const rt = () => new THREE.WebGLRenderTarget(4, 4, flat), a = rt(), b = rt(), wa = rt(), wb = rt(), ao1 = rt(), ao2 = rt();
@@ -38,16 +39,17 @@ export function createPost(renderer) {
     void main(){ vec3 c = texture2D(t,u).rgb * .227;
       c += (texture2D(t,u+d*1.38).rgb + texture2D(t,u-d*1.38).rgb) * .316;
       c += (texture2D(t,u+d*3.23).rgb + texture2D(t,u-d*3.23).rgb) * .0703; gl_FragColor = vec4(c, 1.); }`);
-  const mix = mat({ g: { value: null }, h: { value: null }, o: { value: null }, k: { value: 1 } }, `uniform sampler2D g, h, o; uniform float k;
-    void main(){ vec3 c = texture2D(t,u).rgb; float l = max(c.r, max(c.g, c.b));
+  const mix = mat({ g: { value: null }, h: { value: null }, o: { value: null }, k: { value: 1 }, al: { value: clear ? 1 : 0 } }, `uniform sampler2D g, h, o; uniform float k, al;
+    void main(){ vec4 s = texture2D(t,u); float A = mix(1., clamp(s.a, 0., 1.), al); vec3 c = s.rgb / max(A, .004); float l = max(c.r, max(c.g, c.b));
       c *= mix(1., texture2D(o,u).r, k * (1. - smoothstep(.8, 1.5, l)));
-      c += texture2D(g,u).rgb * .5 + texture2D(h,u).rgb * .4; vec2 q = u - .5; c *= 1. - dot(q,q) * .42; gl_FragColor = vec4(c, 1.);
+      vec3 w = texture2D(g,u).rgb * .5 + texture2D(h,u).rgb * .4; c += w; A = max(A, clamp(max(w.r, max(w.g, w.b)), 0., 1.) * al); vec2 q = u - .5; c *= 1. - dot(q,q) * .42 * (1. - al); gl_FragColor = vec4(c, 1.);
       #include <tonemapping_fragment>
       c = gl_FragColor.rgb; float y = dot(c, vec3(.2126, .7152, .0722));
       c = mix(vec3(y), c, 1.06); c = mix(c, c * c * (3. - 2. * c), .3);
       gl_FragColor = vec4(max(c, 0.), 1.);
       #include <colorspace_fragment>
       gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;
+      gl_FragColor = vec4(max(gl_FragColor.rgb, 0.) * A, A);
     }`, true);
   const size = new THREE.Vector2();
   const pass = (m, target) => { quad.material = m; renderer.setRenderTarget(target); renderer.render(scene, cam); };
