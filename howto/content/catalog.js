@@ -21,6 +21,7 @@ window.HOWTO_CATS = [
   ["apriltags",      "AprilTags",                      "Find a tag, aim at it and know its limits"],
   ["pollen",         "POLLEN and NECTAR Detection",    "Build a full detection system, zero to robot"],
   ["mechanisms",     "Robot Mechanisms",               "Intakes, lifts, arms, claws and launchers"],
+  ["projects",       "Build Projects",                 "From an idea to a tested part: robot, intake, lift, claw, arm, shooter and field"],
   ["pid",            "PID and Tuning",                 "Make a mechanism go where you ask and stay there"],
   ["cad",            "CAD and 3D Printing",            "Design it, print it and have it fit"],
   ["making",         "Making Parts",                   "Cut, bend, drill, join and print parts that last"],
@@ -29,6 +30,6 @@ window.HOWTO_CATS = [
   ["gforce",         "G-Force Tools",                  "Our Scorer, Scouting app and Simulator"],
   ["fixes",          "Troubleshooting",                "See a problem, find the cause, fix it"]
 ];
-/* The 27th category is the glossary (glossary.md). It has its own page. */
+/* The 28th category is the glossary (glossary.md). It has its own page. */
 window.HOWTO_FEATURED = ["pollen-overview", "opmode-first", "motor-direction", "mecanum-teleop", "rr-start", "pedro-start"];
 window.HOWTO_POPULAR  = ["hub-ports", "gamepad-buttons", "motor-encoder", "servo-basics", "imu-turn", "pid-basics", "visionportal-start", "apriltag-biobuzz"];

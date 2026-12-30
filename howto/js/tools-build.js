@@ -222,6 +222,41 @@ ${mid(170, 256, "both the same", { c: MUT, s: 14 })}${mid(510, 262, "right is fu
     "se-count": fig(680, 230, "A beam through the middle of two touching balls sees no gap. Near the edge it sees the gap", `
 ${[0, 340].map((o, i) => mid(o + 170, 28, i ? "Near the edge: two balls" : "Middle: one long ball", { b: 700, c: i ? L : RED }) + ci(o + 120, 110, 50, { f: "#2d330d", c: L }) + ci(o + 220, 110, 50, { f: "#2d330d", c: L }) + pa(`M${o + 30} ${i ? 76 : 110}H${o + 310}`, { c: i ? BLUE : RED, w: 3, d: "8 6" })).join("")}
 ${re(504, 68, 12, 16, { r: 2, f: "none", c: INK })}${mid(510, 50, "gap", { s: 14 })}${pa("M510 54V66", { w: 2 })}${ci(170, 110, 7, { f: "none", c: RED })}${mid(170, 190, "they touch here: no gap", { c: RED, s: 14 })}${mid(510, 190, "the beam gets through", { c: L, s: 14 })}`,
-      "The dashed line is the place where the beam crosses the path, drawn along the way the balls move.", [[0, 6, 340, 204], [340, 6, 340, 204]])
+      "The dashed line is the place where the beam crosses the path, drawn along the way the balls move.", [[0, 6, 340, 204], [340, 6, 340, 204]]),
+    /* ---------- Build projects ---------- */
+    "pr-height": fig(340, 300, "Heights to scale: 18 inch start size, 29 inch limit, FLOWER top at 21.5 inches, CELL opening at 53.5 inches", `
+${pa("M14 262H326", { c: INK, w: 3 })}${mid(170, 288, "top of the tiles", { c: MUT, s: 14 })}
+${re(20, 146, 96, 116, { f: "none", c: RED, d: "7 6" })}${re(26, 190, 72, 72, { c: L })}${mid(62, 232, "robot", { c: L })}${tx(20, 138, "29 in limit", { c: RED, s: 14 })}
+${pa("M150 262V176.0 M170 262V176.0", { c: BLUE, w: 3 })}${pa("M146 176.0H174", { c: BLUE, w: 4 })}${tx(136, 168.0, "21.5 in", { c: BLUE, s: 14 })}
+${tx(178, 236, "FLOWER", { c: BLUE, s: 14 })}
+${pa("M236 48.0H316", { c: L, w: 4 })}${pa("M276 48.0V262", { c: L, w: 2, d: "4 6" })}${mid(276, 38.0, "53.5 in", { c: L, b: 700 })}${tx(236, 100, "CELL", { c: L, s: 14 })}`,
+      "To scale. The CELL line is the bottom edge of the opening when the CELL is up. Launch only: it is far above the size limit.", [[0, 6, 340, 288]]),
+
+    "pr-arm": fig(680, 270, "An arm is heaviest straight out and lightest straight up. Hard stops end its turn", `${arr("pa")}
+${mid(170, 28, "Same arm, other load", { b: 700 })}${ci(110, 200, 9, { f: INK, c: INK })}${pa("M110 200H250", { c: RED, w: 7 })}${ci(256, 200, 12, { f: RED, c: RED })}${ar("pa", "M256 214V246", RED)}${tx(172, 188, "full load", { c: RED, s: 14 })}${pa("M110 200L209 101", { c: BLUE, w: 7 })}${ci(213, 97, 12, { f: BLUE, c: BLUE })}${tx(232, 102, "70 %", { c: BLUE, s: 14 })}${pa("M110 200V66", { c: L, w: 7 })}${ci(110, 60, 12, { f: L, c: L })}${tx(20, 66, "almost 0", { c: L, s: 14 })}
+${mid(510, 28, "Metal ends the turn", { b: 700 })}${pa("M560 158A92 92 0 0 0 440 118", { c: MUT, d: "6 6" })}${re(400, 210, 220, 26, { r: 3 })}${mid(510, 228, "robot", { s: 14 })}${ci(490, 196, 9, { f: INK, c: INK })}${pa("M490 196L570 164", { c: BLUE, w: 7 })}${pa("M490 196L440 124", { c: BLUE, w: 7 })}${re(584, 160, 16, 50, { r: 2, f: "#55554f", c: L })}${re(404, 120, 16, 90, { r: 2, f: "#55554f", c: L })}${mid(592, 150, "stop", { c: L, s: 14 })}${mid(412, 110, "stop", { c: L, s: 14 })}${mid(510, 258, "R105: not only in the code", { c: MUT, s: 14 })}`,
+      "The load follows the cosine of the angle. The code for holding uses the same rule.", [[0, 6, 340, 256], [340, 6, 340, 260]]),
+
+    "pr-shot": fig(340, 290, "Example shot: 60 inches away, 60 degrees up, into the CELL opening above 53.5 inches", `
+${pa("M14 232H326", { c: INK, w: 3 })}${re(24, 190, 46, 42, { c: L })}${mid(47, 217, "robot", { c: L, s: 14 })}
+${pa("M60.0 190.0L67.5 177.3L75.0 165.2L82.5 153.7L90.0 142.9L97.5 132.6L105.0 122.9L112.5 113.9L120.0 105.4L127.5 97.5L135.0 90.3L142.5 83.6L150.0 77.6L157.5 72.1L165.0 67.3L172.5 63.0L180.0 59.4L187.5 56.4L195.0 53.9L202.5 52.1L210.0 50.9L217.5 50.3L225.0 50.2L232.5 50.8L240.0 52.0", { c: L, w: 3, d: "7 6" })}${ci(60, 190, 5, { f: L, c: L })}${tx(88, 184, "60°", { c: L })}
+${pa("M218 71.5L262 71.5L262 34", { c: BLUE, w: 4 })}${tx(272, 58, "CELL", { c: BLUE, s: 14 })}${pa("M262 78V232", { c: BLUE, w: 2, d: "4 6" })}${tx(270, 150, "53.5 in", { c: BLUE, s: 14 })}${pa("M60 244V256M240 244V256M60 250H240", { c: MUT, w: 2 })}${mid(150, 274, "60 in", { c: MUT, s: 14 })}`,
+      "Heights and distance to scale, without air. The CELL is only shown as two lines.", [[0, 6, 340, 280]]),
+
+    "pr-index": fig(680, 260, "The sensor sits before the wheel, more than the stopping distance and less than one ball away", `${arr("pi")}
+${[0, 340].map((o, i) => mid(o + 170, 28, i ? "Feed: the wheel has it" : "Wait: ball 1 is ready", { b: 700, c: i ? L : INK }) + pa(`M${o + 16} 170H${o + 324}`, { c: MUT, w: 3 }) + ci(o + 286, 92, 40, { c: BLUE, f: "none", w: 3 }) + mid(o + 286, 97, "wheel", { c: BLUE, s: 14 }) + pa(`M${o + 190} 84V170`, { c: RED, w: 3, d: "7 5" }) + mid(o + 190, 76, "beam", { c: RED, s: 14 })).join("")}
+${ci(161, 139, 30, { f: "#2d330d", c: L })}${mid(161, 144, "1", { c: L })}${ci(97, 139, 30, { f: "#2d330d", c: L })}${mid(97, 144, "2", { c: L })}
+${ci(564, 139, 30, { f: "#2d330d", c: L })}${mid(564, 144, "1", { c: L })}${ci(486, 139, 30, { f: "#2d330d", c: L })}${mid(486, 144, "2", { c: L })}
+${pa("M190 178V194M256 178V194M190 186H256", { c: INK, w: 2 })}${mid(223, 214, "this distance", { s: 14 })}${mid(170, 244, "it does not touch the wheel", { c: MUT, s: 14 })}${mid(510, 214, "beam is free again: belt stops", { s: 14 })}${mid(510, 244, "ball 2 waits", { c: MUT, s: 14 })}`,
+      "Seen from the side, not to scale. Balls move toward the wheel.", [[0, 6, 340, 250], [340, 6, 340, 250]]),
+
+    "pr-field": fig(340, 330, "An idea for a quarter field of nine tiles with a target at one corner", `
+${[0, 1, 2].map(a => [0, 1, 2].map(b => re(50 + a * 80, 44 + b * 80, 80, 80, { r: 0, c: LINE })).join("")).join("")}
+${pa("M50 44V284H290", { c: INK, w: 6 })}${mid(170, 30, "72 in (3 tiles)", { c: MUT, s: 14 })}
+${pa("M250 44L290 84", { c: L, w: 7 })}${tx(196, 78, "target", { c: L, b: 700 })}
+${ci(62, 164, 10, { c: BLUE, w: 4 })}${tx(80, 169, "FLOWER", { c: BLUE, s: 14 })}
+${re(108, 196, 60, 60, { c: INK })}${mid(138, 231, "robot", { s: 14 })}${pa("M160 192L250 82", { c: L, w: 3, d: "7 6" })}
+${mid(170, 312, "boards on two sides", { c: MUT, s: 14 })}`,
+      "One idea, not an official layout. The target stands where the middle of the full field would be. Exact places are in the official setup guide.", [[0, 10, 340, 312]])
   });
 })();

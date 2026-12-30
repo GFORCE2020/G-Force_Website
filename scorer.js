@@ -28,12 +28,38 @@
       if (p && p.m && p.m.red && p.m.blue && p.m.flowers && p.m.flowers.length === 4 && p.thr) {
         app.m = p.m; app.thr = p.thr; app.hist = Array.isArray(p.hist) ? p.hist : [];
         app.ui = Object.assign(app.ui, p.ui || {});
+        if (p.edit && p.edit.id && p.edit.m && p.edit.m.red && p.edit.m.blue && p.edit.m.flowers && p.edit.thr) app.edit = p.edit;
       }
     }
   } catch (e) {}
   function save() {
     syncPush();
-    try { localStorage.setItem(KEY, JSON.stringify({ m: app.m, ui: app.ui, thr: app.thr, hist: app.hist })); } catch (e) {}
+    var ok = true, o = { m: app.m, ui: app.ui, thr: app.thr, hist: app.hist }; if (app.edit) o.edit = app.edit;
+    try { var str = JSON.stringify(o); localStorage.setItem(KEY, str); tmp.size = str.length; } catch (e) { ok = false; }
+    if (ok === !!tmp.bad) { tmp.bad = !ok; saveBad(); }
+    return ok;
+  }
+  /* a clear message for as long as this device cannot keep the matches */
+  function saveBad() {
+    var el = document.getElementById('savebad');
+    if (!el) { document.getElementById('view').insertAdjacentHTML('beforebegin', '<div class="warnbox" id="savebad" role="alert" hidden><b>Not saved on this device</b><span>The storage of this browser is full or blocked. Keep this page open and download a backup now. After that you can delete old matches.</span><button class="btn" data-act="backup">Download a backup</button></div>'); el = document.getElementById('savebad'); }
+    el.hidden = !tmp.bad;
+  }
+  /* while a saved match is edited, app.m is that match, and the match being scored waits in app.edit */
+  function live() { return app.edit ? app.edit.m : app.m; }
+  function liveThr() { return app.edit ? app.edit.thr : app.thr; }
+  function locked() { return sync.on && (sync.role === 'red' || sync.role === 'blue') && !app.edit; }
+  function tName(t, short) { return t === 'qual' ? (short ? 'Qual' : 'Qualification') : t === 'practice' ? 'Practice' : 'Playoff'; }
+  var BLANK = null;
+  function begun(m) { // has this match started? Until then a 0-0 score is not a tie
+    if (elapsedMs() > 0) return true;
+    var k = function (x) { return JSON.stringify([x.red, x.blue, x.flowers, x.garden]); };
+    return k(m) !== (BLANK || (BLANK = k(mkMatch(1))));
+  }
+  function evNow(m, thr) {
+    var e = evaluate(m, thr);
+    if (!begun(m)) ['red', 'blue'].forEach(function (c) { e[c].rp -= e[c].win; e[c].win = 0; });
+    return e;
   }
 
   /* ---------- helpers ---------- */
@@ -174,6 +200,7 @@
   };
   function paintClock() {
     var c = clk();
+    document.body.classList.toggle('tmon', active());
     var h = $('#hClock');
     if (h) { h.classList.toggle('live', clock.run); h.classList.toggle('late', !!c.late); h.querySelector('.ph').textContent = c.cdn ? 'READY' : c.code === 'WAIT' ? 'PICK UP' : c.code; h.querySelector('.tm').textContent = c.cdn ? c.cdn : shown(c); }
     document.querySelectorAll('.clock-card').forEach(function (el) {
@@ -189,24 +216,42 @@
   function tick() {
     var c = clk(); cues(c.me);
     if (c.code === 'END' && clock.run) { clock.base = elapsedMs(); clock.run = false; clearInterval(clock.timer); clock.timer = null; sndPlay(c.md !== 'brk' && MODES[c.md].to === T_END ? 'telestart' : 'matchend'); renderStatusOnly(); }
-    paintClock();
+    paintClock(); phaseSync();
   }
+  /* the fast screen, and moving from Auto to TeleOp with the timer. Manual TU15, 10.5 B: a tip that is complete before TeleOp starts counts as Auto */
+  function active() { return cmode() !== 'brk' && (clock.run || !!clock.cd || elapsedMs() > 0); }
+  function phase() { var M = MODES[cmode()]; return M.from >= T_END || (M.to > T_END && !clock.cd && M.from + elapsedMs() / 1000 >= T_END) ? 'tele' : 'auto'; }
+  function fastOn() { return !app.edit && (app.ui.tab === 'auto' || app.ui.tab === 'tele') && (tmp.fv === undefined ? active() : tmp.fv); }
+  function busy() { var a = document.activeElement; return (tmp.ptr && performance.now() - tmp.ptr < 900) || (a && a.tagName === 'INPUT' && $('#view').contains(a)); }
+  function phaseSync() {
+    if (busy()) { clearTimeout(tmp.pst); tmp.pst = setTimeout(phaseSync, 80); return; } // never swap the buttons under a finger, or while a team number is typed
+    var ch = false, ph = active() ? phase() : '';
+    if (!app.edit && ph !== (tmp.ph || '')) {
+      if (ph === 'tele' && app.ui.tab === 'auto') { app.ui.tab = 'tele'; ch = true; }
+      else if (ph === 'auto' && !tmp.ph && app.ui.tab === 'tele') { app.ui.tab = 'auto'; ch = true; }
+      ch = ch || fastOn(); tmp.ph = ph;
+    }
+    if (ch || fastOn() !== !!tmp.fast) render(true);
+  }
+  document.addEventListener('pointerdown', function () { tmp.ptr = performance.now(); }, { capture: true, passive: true });
+  ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(function () { tmp.ptr = 0; }, 0); }, { capture: true, passive: true }); });
   function cdStop() { clearTimeout(clock.cd); clearInterval(clock.cdi); clock.cd = null; clock.cdi = null; }
   function startRun(remote) {
     cdStop();
     tmp.tvSaved = null; clock.t0 = performance.now(); clock.run = true; clearInterval(clock.timer); clock.timer = setInterval(tick, 100);
     if (!remote) clkSend();
-    renderStatusOnly(); paintClock();
+    renderStatusOnly(); paintClock(); phaseSync();
   }
   function cdStart(own, ago) {
     ago = Math.min(2900, ago || 0);
     cdStop(); clock.done = {}; clock.cdAt = performance.now() - ago; clock.cdn0 = Math.floor(ago / 1000); if (!ago) sndPlay('cd3');
     clock.cd = setTimeout(function () { startRun(!own); }, 3000 - ago);
     clock.cdi = setInterval(function () { var n = Math.floor((performance.now() - clock.cdAt) / 1000); if (n !== clock.cdn0 && n < 3) { clock.cdn0 = n; sndPlay(['cd3', 'cd2', 'cd1'][n]); } paintClock(); }, 100);
+    phaseSync();
   }
   function clockToggle() {
     sndInit();
-    if (clock.cd) { cdStop(); sndStop(); clkSend(); renderStatusOnly(); paintClock(); return; }
+    if (clock.cd) { cdStop(); sndStop(); clkSend(); renderStatusOnly(); paintClock(); phaseSync(); return; }
     var c = clk();
     if (c.code === 'END') return clockReset();
     if (clock.run) { clock.base = elapsedMs(); clock.run = false; clearInterval(clock.timer); clock.timer = null; sndStop(); clkSend(); }
@@ -218,7 +263,7 @@
     tmp.resHide = false; cdStop(); sndStop(); clock.done = {};
     clock.run = false; clock.base = 0; clearInterval(clock.timer); clock.timer = null;
     if (!remote) clkSend();
-    renderStatusOnly(); paintClock();
+    tmp.fv = undefined; renderStatusOnly(); paintClock(); phaseSync();
   }
   function clkState(cd) { return { md: cmode(), brk: app.ui.brk || 3, run: clock.run, el: Math.round(elapsedMs()), cd: cd ? 1 : 0 }; }
   function clkSend(cd) { if (sync && sync.on && typeof linkSend === 'function') linkSend({ t: 'clk', c: clkState(cd) }); }
@@ -239,9 +284,11 @@
         clock.base = el; clock.t0 = performance.now(); clock.run = run;
         clearInterval(clock.timer); clock.timer = run ? setInterval(tick, 100) : null;
         if (!run) sndStop();
+        if (!run && el === 0) tmp.fv = undefined;
       }
     }
     if (changed) render(false); else { renderStatusOnly(); paintClock(); }
+    phaseSync();
   }
   /* ---------- big screen: FTC-style timer and scores ---------- */
   document.body.insertAdjacentHTML('beforeend', '<div id="tv" data-act="clock">' +
@@ -265,13 +312,13 @@
     el.querySelector('.tv-hint').textContent = c.cdn ? 'Starting\u2026' : c.code === 'END' ? 'Press Space to reset' : c.hint.replace(/^tap to/i, 'Press Space to').replace(/tap to/i, 'Space to');
     el.querySelector('.tv-bar').style.width = ((md === 'brk' ? c.frac : Math.min(1, Math.max(0, (c.me - MODES[md].from) / (MODES[md].to - MODES[md].from)))) * 100).toFixed(2) + '%';
     el.querySelector('.tvbar').classList.toggle('segs', md === 'full');
-    var ev = evaluate(app.m, app.thr);
+    var lm = live(), ev = evNow(lm, liveThr());
     ['red', 'blue'].forEach(function (s) {
       var r = ev[s], X = s === 'red' ? 'R' : 'B';
       $('#tv' + X).textContent = r.total;
-      $('#tv' + X + 't').textContent = app.m.teams[s].filter(Boolean).join(' \u00b7 ') || '\u2014';
+      $('#tv' + X + 't').textContent = lm.teams[s].filter(Boolean).join(' \u00b7 ') || '\u2014';
       $('#tv' + X + 'b').innerHTML = '<span>Auto</span><b>' + r.auto + '</b><span>TeleOp</span><b>' + r.tele + '</b><span>Penalty</span><b>' + r.fouls + '</b>';
-      $('#tv' + X + 'r').textContent = app.m.type === 'qual' ? 'RP ' + r.rp : (r.dq ? 'DISQUALIFIED' : '');
+      $('#tv' + X + 'r').textContent = lm.type === 'qual' ? 'RP ' + r.rp : (r.dq ? 'DISQUALIFIED' : '');
       var pv = tmp.tvPrev ? tmp.tvPrev[s] : undefined;
       if (pv !== undefined && r.total > pv) { var pn = el.querySelector('.tvs.' + s); pn.insertAdjacentHTML('beforeend', '<em class="tvd">+' + (r.total - pv) + '</em>'); var em = pn.lastChild; setTimeout(function () { if (em.parentNode) em.parentNode.removeChild(em); }, 1300); }
       var phEl = $('#tv' + X + 'ph'), roles = sync.on ? Object.keys(sync.dev || {}).map(function (k) { return sync.dev[k]; }) : null;
@@ -300,12 +347,12 @@
     var rs = $('#tvRes'), sv = tmp.tvSaved, showRes = !!sv || (c.code === 'END' && md !== 'brk' && md !== 'pick' && !tmp.resHide);
     rs.hidden = !showRes;
     if (showRes) {
-      var rm = sv ? sv.m : app.m, rt = sv ? sv.thr : app.thr, rk = (sv ? sv.id : 'now') + JSON.stringify(evaluate(rm, rt).red) + JSON.stringify(evaluate(rm, rt).blue);
+      var rm = sv ? sv.m : lm, rt = sv ? sv.thr : liveThr(), rk = (sv ? sv.id : 'now') + JSON.stringify(evaluate(rm, rt).red) + JSON.stringify(evaluate(rm, rt).blue);
       var we = evaluate(rm, rt).winner;
       rs.className = 'tvres det ' + (we === 'red' || we === 'blue' ? we : '');
       if (rs.getAttribute('data-k') !== rk) { rs.setAttribute('data-k', rk); rs.innerHTML = tvResHTML(rm, rt, sv ? 'Saved match' : (md === 'full' ? 'Match' : MODES[md].t) + ' result'); }
     }
-    $('#tvMeta').textContent = (app.m.type === 'qual' ? 'Qualification ' : 'Playoff ') + app.m.matchNo;
+    $('#tvMeta').textContent = tName(lm.type) + ' ' + lm.matchNo;
     $('#tvSync').textContent = sync.on ? 'Linked \u00b7 ' + sync.n + ' device' + (sync.n === 1 ? '' : 's') : 'Link phones';
     $('#tvSnd').textContent = 'Sound ' + (sndOn() ? 'on' : 'off');
     var j = $('#tvJoin'), show = sync.on;
@@ -373,7 +420,7 @@
   function head() {
     var m = app.m, c = app.ui.side;
     return '<div class="stack">' + sideSeg() +
-      '<div><p class="eyebrow">Match ' + m.matchNo + ' \u00b7 ' + (m.type === 'qual' ? 'Qualification' : 'Playoff') + ' \u00b7 ' + cap(c) + ' alliance</p>' +
+      '<div><p class="eyebrow">Match ' + m.matchNo + ' \u00b7 ' + tName(m.type) + ' \u00b7 ' + cap(c) + ' alliance</p>' +
       '<p class="status" id="statusLine">' + statusText() + '</p></div></div>';
   }
   function robotSeg() {
@@ -402,17 +449,58 @@
     return '<p class="foot">Scoring follows the BIOBUZZ&trade; presented by RTX Competition Manual TU15. FIRST&reg; and BIOBUZZ are trademarks of FIRST. <button data-act="tab" data-v="about"' + fk('howto') + '>How to use it</button> \u00b7 <button data-act="about"' + fk('about') + '>About and credits</button></p><p class="keys">Shortcuts: <kbd>1</kbd>–<kbd>6</kbd> tabs · <kbd>R</kbd> / <kbd>B</kbd> alliance · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</p>';
   }
 
+  /* ---------- fast screen: only what this part of the match needs, big, Red and Blue together ---------- */
+  function fcount(c, name, path, max, pts, big) {
+    var v = get(path), a = ' data-act="step" data-p="' + path + '" data-min="0" data-max="' + max + '"';
+    return '<div class="fq' + (big ? ' big' : '') + '"><button class="fadd"' + a + ' data-d="1" aria-label="Add 1 to ' + cap(c) + ' ' + name + ', now ' + v + '"' + (v >= max ? ' disabled' : '') + fk('f' + path, 1) + '><span>' + name + '<small>+' + pts + ' each</small></span><b>' + v + '</b></button>' +
+      '<button class="fsub"' + a + ' data-d="-1" aria-label="Take 1 from ' + cap(c) + ' ' + name + '"' + (v <= 0 ? ' disabled' : '') + fk('f' + path, -1) + '>' + ICON.minus + '</button></div>';
+  }
+  function frobots(c, name, key, pts) {
+    return '<div class="fb"><span>' + name + ' \u00b7 +' + pts + '</span><div>' + [0, 1].map(function (i) {
+      var p = 'm.' + c + '.robots.' + i + '.' + key, on = !!get(p), t = app.m.teams[c][i] || 'Robot ' + (i + 1);
+      return '<button class="ftog" data-act="tog" data-p="' + p + '" aria-pressed="' + on + '" aria-label="' + cap(c) + ' ' + esc(t) + ' ' + name.toLowerCase() + '"' + fk('f' + p) + '>' + esc(t) + '</button>';
+    }).join('') + '</div></div>';
+  }
+  function ffouls(c) {
+    var o = cap(other(c));
+    return '<div class="fb ff"><span>Foul by ' + cap(c) + '</span><div>' + [['minor', 'Minor', 5], ['major', 'Major', 20]].map(function (k) {
+      var p = 'm.' + c + '.fouls.' + k[0], v = get(p);
+      return '<button class="ftog" data-act="step" data-p="' + p + '" data-d="1" data-min="0" data-max="40" aria-label="' + k[1] + ' foul by ' + cap(c) + ', ' + k[2] + ' points to ' + o + ', now ' + v + '"' + fk('f' + p) + '>' + k[1] + (v ? ' <em>' + v + '</em>' : '') + '<small>+' + k[2] + ' to ' + o + '</small></button>';
+    }).join('') + '</div></div>';
+  }
+  function fastView(ph) {
+    var m = app.m, now = active() ? phase() : ph, A = ph === 'auto', S = locked() ? [sync.role] : ['red', 'blue'];
+    var line = A ? (now === 'auto' ? 'Tips that finish before TeleOp starts count as Auto' : '<b>TeleOp is on. Points here go to Auto.</b>')
+      : now === 'auto' ? '<b>Auto is still on. Points here go to TeleOp.</b>'
+      : '<span>Tip done before TeleOp?</span>' + S.map(function (c) { var p = 'm.' + c + '.autoTips', v = get(p); return '<button class="' + c + '" data-act="step" data-p="' + p + '" data-d="1" data-min="0" data-max="20" aria-label="Add 1 ' + cap(c) + ' hive tip to Auto, now ' + v + '"' + fk('late', c) + '>+ Auto ' + v + '</button>'; }).join('');
+    return '<div class="fast' + (S.length === 1 ? ' one' : '') + '"><div class="ftop"><div class="seg small" role="group" aria-label="Points go to">' + [['auto', 'Auto'], ['tele', 'TeleOp']].map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" aria-pressed="' + (t[0] === ph) + '"' + fk('fph', t[0]) + '>' + t[1] + '</button>'; }).join('') + '</div><button class="btn" data-act="fast" data-v="0"' + fk('ffull') + '>Full view</button></div>' +
+      '<div class="fline">' + line + '</div><div class="fcols">' + S.map(function (c) {
+        return '<section class="fcol ' + c + '" aria-label="' + cap(c) + ' alliance"><h2>' + cap(c) + '</h2>' + fcount(c, 'Hive tips', 'm.' + c + (A ? '.autoTips' : '.teleTips'), 20, 20, 1) +
+          (A ? frobots(c, 'Leave', 'leave', 3) + frobots(c, 'Park', 'autoPark', 5) : fcount(c, 'Garden', 'm.garden.' + c, 56, 1) + frobots(c, 'Park', 'telePark', 5)) + ffouls(c) + '</section>';
+      }).join('') + '</div><div class="flinks">' + (A ? '' : '<button class="btn" data-act="tab" data-v="field"' + fk('ffl') + '>Flowers</button><button class="btn" data-act="cells"' + fk('fce') + '>Cells</button>') +
+      (window.GFFoulHelp ? '<button class="btn" data-act="fhelp"' + fk('ffh') + '>Which foul?</button>' : '') + '<button class="btn" data-act="tab" data-v="total"' + fk('fto') + '>Total</button></div></div>';
+  }
+  /* above the other views: back to the fast screen, or the match that is being edited */
+  function topBar() {
+    if (app.edit) return '<div class="editbar" role="status"><div><b>Editing saved match ' + app.m.matchNo + ' \u00b7 ' + tName(app.m.type) + '</b><small>The match you were scoring is kept and comes back after this.</small></div><div class="btns"><button class="btn primary" data-act="editsave"' + fk('es') + '>Save changes</button><button class="btn" data-act="editstop"' + fk('ec') + '>Cancel</button></div></div>';
+    var t = app.ui.tab;
+    if (t === 'about' || tmp.fast || !(active() || t === 'auto' || t === 'tele')) return '';
+    return '<button class="btn fback" data-act="fast" data-v="1"' + fk('fback') + '>' + (active() ? 'Back to fast scoring' : 'Fast scoring screen') + '</button>';
+  }
+
   /* ---------- views ---------- */
   function viewAuto() {
     var m = app.m, c = app.ui.side, r = app.ui.robot, ev = evaluate(m, app.thr)[c];
     var base = 'm.' + c + '.robots.' + r;
-    var setup = '<details data-details="setup"' + (app.ui.setup ? ' open' : '') + '><summary>Match setup <span>Match ' + m.matchNo + ' \u00b7 ' + (m.type === 'qual' ? 'Qualification' : 'Playoff') + '</span></summary><div class="dbody">' +
+    var setup = '<details data-details="setup"' + (app.ui.setup ? ' open' : '') + '><summary>Match setup <span>Match ' + m.matchNo + ' \u00b7 ' + tName(m.type) + '</span></summary><div class="dbody">' +
       '<div class="group" style="padding-block:0">' + st('Match number', '', 'm.matchNo', { min: 1, max: 999 }) + '</div>' +
-      seg('m.type', [{ v: 'qual', t: 'Qualification' }, { v: 'playoff', t: 'Playoff' }], '') +
+      seg('m.type', [{ v: 'qual', t: 'Qualification' }, { v: 'playoff', t: 'Playoff' }, { v: 'practice', t: 'Practice' }], '') +
+      (m.type === 'practice' ? '<p class="note">No ranking points. Practice matches are left out of your averages unless you choose them.</p>' : '') +
       '<div class="teams">' + [['red', 0], ['red', 1], ['blue', 0], ['blue', 1]].map(function (x) {
         return '<label class="' + x[0] + '">' + cap(x[0]) + ' ' + (x[1] + 1) + '<input id="team-' + x[0] + x[1] + '" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Team #" data-input="m.teams.' + x[0] + '.' + x[1] + '" value="' + esc(m.teams[x[0]][x[1]]) + '"></label>';
       }).join('') + '</div></div></details>';
-    return setup + head() + robotSeg() + clockCard() +
+    if (fastOn()) return fastView('auto');
+    return setup + head() + robotSeg() + (app.edit ? '' : clockCard()) +
       '<h3 class="gt">Autonomous points \u00b7 ' + rname(c, r) + '</h3><div class="group">' +
       robSw('Leave perimeter wall', '3 points each \u00b7 no longer touches the wall', c, r, 'leave') +
       robSw('Park in your loading zone', '5 points each \u00b7 your alliance\u2019s zone, at least partly inside', c, r, 'autoPark') + '</div>' +
@@ -424,12 +512,13 @@
   function viewTele() {
     var m = app.m, c = app.ui.side, r = app.ui.robot, e = evaluate(m, app.thr), ev = e[c];
     var base = 'm.' + c + '.robots.' + r;
-    return head() + robotSeg() + clockCard() +
+    if (fastOn()) return fastView('tele');
+    return head() + robotSeg() + (app.edit ? '' : clockCard()) +
       '<h3 class="gt">Endgame \u00b7 ' + rname(c, r) + '</h3><div class="group">' +
       robSw('Park in your loading zone', '5 points each \u00b7 your alliance\u2019s zone, judged when everything stops', c, r, 'telePark') + '</div>' +
       '<h3 class="gt">Alliance \u00b7 ' + cap(c) + '</h3><div class="group">' +
       st('Hive tips', '20 points each \u00b7 TeleOp tips only', 'm.' + c + '.teleTips', { max: 20 }) +
-      st('Left in upward CELL', '2 points each \u00b7 POLLEN or NECTAR', 'm.' + c + '.cell', { max: 30 }) +
+      '<i id="cellrow"></i>' + st('Left in upward CELL', '2 points each \u00b7 POLLEN or NECTAR', 'm.' + c + '.cell', { max: 30 }) +
       st('In ' + cap(c) + ' Garden', '1 point each \u00b7 either alliance can place them', 'm.garden.' + c, { max: 56 }) + '</div>' +
       '<h3 class="gt">Flowers \u00b7 set on the Field tab</h3><div class="group">' +
       '<div class="row"><div class="t"><b>Owned flowers</b><small>' + ev.ownedCount + ' owned \u00b7 ' + ev.ownedEls + ' elements \u00d7 2 points</small></div><span class="val">' + ev.flowerPts + '</span></div>' +
@@ -451,7 +540,7 @@
   function foulHelp() {
     GFFoulHelp.open({
       side: function () { return app.ui.side; },
-      setSide: function (c) { if (sync.on && (sync.role === 'red' || sync.role === 'blue') && c !== sync.role) { toast('You are scoring ' + sync.role.toUpperCase() + ' on this match'); return; } app.ui.side = c; render(); },
+      setSide: function (c) { if (locked() && c !== sync.role) { toast('You are scoring ' + sync.role.toUpperCase() + ' on this match'); return; } app.ui.side = c; render(); },
       names: function (c) { return [teamName(c, 0), teamName(c, 1)]; },
       add: function (k) { var f = app.m[app.ui.side].fouls; if (f[k] < 40) { pushUndo(); f[k] += 1; render(); } return f[k]; },
       card: function (i, v) { var r = app.m[app.ui.side].robots[i]; pushUndo(); r.card = r.card ? 2 : v; render(); return r.card; },
@@ -521,6 +610,14 @@
       '<ol style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li><b>Set up:</b> on the Auto tab, open Match setup and type the team numbers.</li>' +
       '<li><b>Score:</b> start the timer, pick Red or Blue, and tap + as they score. Flowers and gardens are on the Field tab.</li>' +
       '<li><b>Save:</b> check the Total tab, then tap Save and next match.</li></ol>' +
+      '<h3 class="gt" style="margin-top:18px">Fast scoring screen</h3>' +
+      '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li>It opens when the timer starts, with big buttons for tips, park, garden and fouls. A foul button shows who made the foul and who gets the points.</li>' +
+      '<li>It moves from Auto to TeleOp with the timer. A tip that is done before TeleOp starts is an Auto tip: if you are late, tap + Auto.</li>' +
+      '<li>Tap Full view for everything else, and Back to fast scoring to return.</li></ul>' +
+      '<h3 class="gt" style="margin-top:18px">Fix, practise and back up</h3>' +
+      '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li><b>Edit:</b> on the Total tab, tap Edit next to a saved match, change it and tap Save changes.</li>' +
+      '<li><b>Practice:</b> choose Practice in Match setup. It has no ranking points and stays out of your averages.</li>' +
+      '<li><b>Backup:</b> on the Total tab, download one file with all saved matches. Restore adds the matches you do not have yet.</li></ul>' +
       '<h3 class="gt" style="margin-top:18px">Score with 2 phones</h3>' +
       '<ol style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li>On the laptop, open Full screen timer and tap Link 2 scorer phones. It shows a code.</li>' +
       '<li>On each phone, tap Link devices, pick Red or Blue scorer, type the code and tap Join.</li></ol>' +
@@ -529,8 +626,9 @@
       '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li><b>Live scores:</b> points and ranking points add up as you tap.</li>' +
       '<li><b>Match timer with sounds:</b> full screen on a laptop or TV.</li>' +
       '<li><b>Linked devices:</b> Red and Blue each score on their own phone.</li>' +
+      '<li><b>Fast scoring screen:</b> Red and Blue together, with no scrolling on a phone.</li>' +
       '<li><b>Fouls, cards and undo:</b> quick buttons, and a wrong tap is easy to fix.</li>' +
-      '<li><b>Saved matches:</b> full breakdown, driver and team stats, and an Excel file with graphs.</li>' +
+      '<li><b>Saved matches:</b> full breakdown, driver and team stats, and an Excel file with graphs. Edit them later, or keep a backup file.</li>' +
       '<li><b>Free in your browser:</b> no install, no sign-up and no ads.</li></ul></div>' +
       '<img src="' + (window.GF_ROOT || '') + 'assets/scorer/3603352724.jpg" alt="Team G-FORCE 19013 with their Inspire Award and Finalist Alliance banners at the C. V. Raman West India Regional QT" style="width:100%;border-radius:14px;display:block">' +
       '<div class="group" style="padding:14px 16px"><h3 class="gt" style="margin-top:0">G-FORCE \u00b7 FTC Team 19013</h3>' +
@@ -553,12 +651,13 @@
       '<details><summary><b>Privacy Policy</b></summary>' +
       '<p><b>Your views are tracked.</b> When you open the scorer, your visit is counted, along with the kind of device you use and how long the scorer is open. It is anonymous: we do not know who you are. See Visit counts below for the details.</p>' +
       '<p><b>What we collect:</b> only those anonymous counts. There are no accounts, no sign-up and no ads.</p>' +
-      '<p><b>Match data:</b> the scores, notes and settings you enter are saved only in your own browser on your device (local storage) so your work is still there when you reopen the app. We do not receive this data. Clearing your browser data removes it.</p>' +
+      '<p><b>Match data:</b> the scores, notes and settings you enter are saved only in your own browser on your device (local storage) so your work is still there when you reopen the app. We do not receive this data. Clearing your browser data removes it, so keep a backup if you need the matches.</p>' +
+      '<p><b>Backup file:</b> when you tap Download a backup, your device makes a file with your saved matches, their team numbers and driver names. It is not sent to us. When you restore a file it is read only on your device. Anyone you give the file to can see what is in it.</p>' +
       '<p><b>Driver names:</b> when you save a match, the scorer asks who drove. You can leave it empty. The names are kept in your browser with that saved match, and are remembered so you do not type them again. Press \u201cForget saved names\u201d in that window to clear the remembered list. They are used for the driver figures in Analytics, and are in the CSV or Excel file if you download one. Both files are made on your device. Ask the drivers first, and use first names or nicknames.</p>' +
       '<p><b>Analytics and the foul helper</b> work on your device. Nothing you type in them is sent to us.</p>' +
       '<p><b>Without internet:</b> your browser keeps a copy of the scorer so it opens offline. The copy holds our files, not your matches.</p>' +
       '<p><b>Third parties:</b> the page loads its fonts from Google Fonts, so Google may receive your IP address and browser details as with any web font. Links to FIRST websites are governed by their own policies.</p>' +
-      '<p><b>Linking devices:</b> only when you use Link devices, scores, team numbers and the timer for that match are sent through three free public relay servers (EMQX, HiveMQ and shiftr.io) so the linked devices stay in sync. A match you save or show on the big screen while linked is sent too, with its driver names. The relays keep the latest values for the match code, and anyone who knows the code can see them. G-FORCE does not receive or store them.</p>' +
+      '<p><b>Linking devices:</b> only when you use Link devices, scores, team numbers and the timer for that match are sent through three free public relay servers (EMQX, HiveMQ and shiftr.io) so the linked devices stay in sync. A match you save, edit or show on the big screen while linked is sent too, with its driver names. The relays keep the latest values for the match code, and anyone who knows the code can see them. G-FORCE does not receive or store them.</p>' +
       '<p><b>Visit counts:</b> when you open the scorer, it adds one to a few anonymous counters: total views, views that day, the kind of device (phone, tablet or computer) and, the first time this browser visits, unique visitors. While the scorer stays open, it also sends a small still-here signal every 20 seconds (only the kind of device and whether the tab is in view) so we can see how many people are using it right now, and adds the seconds the scorer was open and in view to a shared time-used total (just a number). It stops when you close the page. Each browser tab counts once. The counters are kept on the same three public relay servers (EMQX, HiveMQ and shiftr.io). No name, email, match data, cookies or location are sent with them. Like any website connection, the relays can see your IP address, and anyone could read the totals. Your browser remembers that it has visited (local storage) so it is not counted as new twice.</p>' +
       '<p><b>Contact:</b> questions about this policy can be sent to Team G-FORCE 19013.</p></details>' +
       '<details style="margin-top:10px"><summary><b>Terms of Use</b></summary>' +
@@ -573,7 +672,7 @@
   function teamsOf(c) { return app.m.teams[c].filter(Boolean).join(' & '); }
   function summaryText(e) {
     var m = app.m, L = [];
-    L.push('BIOBUZZ match ' + m.matchNo + ' (' + (m.type === 'qual' ? 'Qualification' : 'Playoff') + ')');
+    L.push('BIOBUZZ match ' + m.matchNo + ' (' + tName(m.type) + ')');
     ['red', 'blue'].forEach(function (c) {
       var r = e[c];
       L.push(cap(c) + (teamsOf(c) ? ' (' + teamsOf(c) + ')' : '') + ': ' + r.total + ' pts (auto ' + r.auto + ', teleop ' + r.tele + ', fouls received ' + r.fouls + '), tips ' + r.tips + (m.type === 'qual' ? ', RP ' + r.rp : ''));
@@ -594,6 +693,15 @@
   /* ---------- analytics: only from the matches saved on this device ---------- */
   var SRC = [['leave', 'Leave'], ['autoPark', 'Auto park'], ['autoTips', 'Auto hive tips'], ['telePark', 'TeleOp park'], ['teleTips', 'TeleOp hive tips'], ['cellPts', 'Left in CELL'], ['flowerPts', 'Owned flowers'], ['bottomPts', 'Bottom NECTAR'], ['gardenPts', 'Garden'], ['fouls', 'Fouls received']];
   function an() { return app.ui.an || (app.ui.an = { type: 'all', team: '', a: 'red', b: 'blue' }); }
+  /* practice matches stay out unless they are chosen. The same choice is used for the graphs, the Excel file and the CSV */
+  function kinds() { return ['qual', 'playoff', 'practice'].filter(function (t) { return app.hist.some(function (h) { return kindOf(h) === t; }); }); }
+  function kindOf(h) { return h.type === 'qual' || h.type === 'practice' ? h.type : 'playoff'; }
+  function anType() { var K = kinds(), t = an().type; if (K.length < 2) return 'every'; if (t === 'all') return 'all'; return t === 'every' || K.indexOf(t) >= 0 ? t : 'all'; }
+  function anHist() { var t = anType(); return app.hist.filter(function (h) { var k = kindOf(h); return t === 'every' || (t === 'all' ? k !== 'practice' : k === t); }); }
+  function typeSel(label) {
+    var K = kinds(), P = K.indexOf('practice') >= 0; if (K.length < 2) return '';
+    return anSel('type', label, [['all', P ? 'All, without practice' : 'All matches']].concat(K.map(function (k) { return [k, tName(k)]; }), P ? [['every', 'All, with practice']] : []), anType());
+  }
   function anSide(h, c) { // one alliance in one saved match; older saves have totals only
     var p = h[c], d = h.m && h.thr ? evaluate(h.m, h.thr)[c] : null, n = function (v) { return v == null || isNaN(+v) ? null : +v; };
     var o = { c: c, h: h, d: d, total: n(p.total) || 0, auto: n(p.auto), tips: n(p.tips), fouls: d ? d.fouls : n(p.fouls), rp: h.type === 'qual' ? n(p.rp) : null, won: h.winner === c, teams: String(p.teams || '').split(' & ').filter(Boolean) };
@@ -611,9 +719,7 @@
   function viewStats() {
     var A = an(), C = window.GFCharts, f = C ? C.fmt : String;
     if (!app.hist.length || !C) return '<div class="group"><p class="note" style="padding-block:14px">' + (C ? 'No saved matches yet. Score a match and press \u201cSave and next match\u201d. Averages, graphs and alliance comparison then show here.' : 'The graphs could not load. Check the internet and open the page again.') + '</p></div>';
-    var both = app.hist.some(function (h) { return h.type === 'qual'; }) && app.hist.some(function (h) { return h.type !== 'qual'; });
-    if (!both) A.type = 'all';
-    var H = app.hist.slice().reverse().filter(function (h) { return A.type === 'all' || (h.type === 'qual') === (A.type === 'qual'); });
+    var H = anHist().reverse();
     var red = H.map(function (h) { return anSide(h, 'red'); }), blue = H.map(function (h) { return anSide(h, 'blue'); }), all = red.concat(blue);
     var teams = {}, pairs = {}; all.forEach(function (x) { x.teams.forEach(function (t) { teams[t] = 1; }); if (x.teams.length) pairs[pairKey(x.teams)] = 1; });
     teams = Object.keys(teams).sort(function (a, b) { return a - b || (a < b ? -1 : 1); }); pairs = Object.keys(pairs).sort();
@@ -624,10 +730,10 @@
     var fits = function (x) { return A.driver ? x.drv.some(function (d) { return d.n.toLowerCase() === A.driver && (!A.team || d.t === A.team); }) : x.teams.indexOf(A.team) >= 0; };
     var mine = one ? H.map(function (h, i) { return fits(red[i]) ? red[i] : fits(blue[i]) ? blue[i] : null; }).filter(Boolean) : all;
     var M = one ? mine.map(function (x) { return x.h; }) : H, W = Math.max(270, Math.min(1040, ($('#view').clientWidth || 340) - 34));
-    var lab = M.map(function (h) { return 'M' + h.no; }), tips = M.map(function (h) { return 'Match ' + h.no + ' \u00b7 ' + (h.type === 'qual' ? 'Qual' : 'Playoff'); });
+    var lab = M.map(function (h) { return 'M' + h.no; }), tips = M.map(function (h) { return 'Match ' + h.no + ' \u00b7 ' + tName(h.type, 1); });
     var card = function (t, note, body) { return '<h3 class="gt">' + t + '</h3>' + (note ? '<p class="note">' + note + '</p>' : '') + '<div class="group ang">' + body + '</div>'; };
-    var out = '<div class="anfs">' + (both ? anSel('type', 'Matches', [['all', 'All matches'], ['qual', 'Qualification'], ['playoff', 'Playoff']], A.type) : '') + (teams.length ? anSel('team', 'Team', [['', 'Every alliance']].concat(teams.map(function (t) { return [t, 'Team ' + t]; })), A.team) : '') + (Object.keys(drivers).length ? anSel('driver', 'Driver', [['', 'Every driver']].concat(Object.keys(drivers).sort().map(function (k) { return [k, drivers[k]]; })), A.driver || '') : '') + '</div>';
-    out += '<p class="note">' + M.length + ' saved match' + (M.length === 1 ? '' : 'es') + ' on this device. ' + (one ? 'Scores are for ' + esc(who) + '\u2019s alliance, so they include the partner robot.' : 'Red and Blue scores both count.') + '</p>';
+    var out = '<div class="anfs">' + typeSel('Matches') + (teams.length ? anSel('team', 'Team', [['', 'Every alliance']].concat(teams.map(function (t) { return [t, 'Team ' + t]; })), A.team) : '') + (Object.keys(drivers).length ? anSel('driver', 'Driver', [['', 'Every driver']].concat(Object.keys(drivers).sort().map(function (k) { return [k, drivers[k]]; })), A.driver || '') : '') + '</div>';
+    out += '<p class="note">' + M.length + ' saved match' + (M.length === 1 ? '' : 'es') + (kinds().join() === 'practice' ? ', practice only,' : '') + ' on this device. ' + (one ? 'Scores are for ' + esc(who) + '\u2019s alliance, so they include the partner robot.' : 'Red and Blue scores both count.') + '</p>';
     out += '<div class="kpis">' + [['Average score', avgOf(mine, 'total')], ['Highest score', maxOf(mine, 'total')], ['Average Auto', avgOf(mine, 'auto')], ['Average TeleOp', avgOf(mine, 'tele')]].map(function (k) { return '<div><b>' + f(k[1]) + '</b><span>' + k[0] + '</span></div>'; }).join('') + '</div>';
     var pts = function (L) { return L.map(function (x) { return x.total; }); }, run = 0, RB = [{ name: 'Red', color: 'var(--red)' }, { name: 'Blue', color: 'var(--blue)' }], PARTS = [{ name: 'Auto', color: 'var(--c1)' }, { name: 'TeleOp', color: 'var(--c2)' }, { name: 'Fouls received', color: 'var(--c3)' }];
     out += card('Score progression', M.length < 2 ? 'Save one more match to see a line.' : 'Hover or tap for the exact score.', C.line({ w: W, name: 'Match scores in order', labels: lab, tips: tips,
@@ -652,22 +758,23 @@
         var x = r[1], y = r[2], w = function (p, q) { return r[4] && p != null && q != null && p > q ? ' class="up"' : ''; };
         return '<div class="tr"><span>' + r[0] + '</span><b' + w(x, y) + '>' + r[3](x) + '</b><b' + w(y, x) + '>' + r[3](y) + '</b></div>';
       }).join('') + '</div><div class="group ang">' + C.bars({ series: ser, rows: SRC.map(function (s) { return { label: s[1], vals: [src(LA, s[0]), src(LB, s[0])] }; }) }) + '</div>');
-    return out + driverStats(all) + teamStats() + getBtns() + (tmp.copyText ? '<textarea class="copybox" id="copybox" readonly>' + esc(tmp.copyText) + '</textarea>' : '');
+    return out + driverStats(all) + teamStats(H) + getBtns(1) + (tmp.copyText ? '<textarea class="copybox" id="copybox" readonly>' + esc(tmp.copyText) + '</textarea>' : '');
   }
   document.addEventListener('change', function (ev) { var t = ev.target; if (t.dataset && t.dataset.an) { an()[t.dataset.an] = t.value; render(); } });
 
   function viewTotal() {
     var sw2 = !app.hist.length ? '' : '<div class="seg small">' + [['match', 'This match'], ['stats', 'Analytics']].map(function (o) { return '<button data-act="tview" data-v="' + o[0] + '" aria-pressed="' + ((app.ui.tview || 'match') === o[0]) + '"' + fk('tview', o[0]) + '>' + o[1] + '</button>'; }).join('') + '</div>';
     if (app.ui.tview === 'stats' && app.hist.length) return sw2 + viewStats();
-    var m = app.m, e = evaluate(m, app.thr), R = e.red, B = e.blue, q = m.type === 'qual';
+    var m = app.m, on = !!app.edit || begun(m), e = evNow(m, app.thr), R = e.red, B = e.blue, q = m.type === 'qual';
     var banner;
-    if (e.winner === 'tie') banner = '<div class="banner" style="--c:var(--accent)"><small>Result</small><b>Tie ' + R.total + '\u2013' + B.total + '</b></div>';
+    if (!on) banner = '<div class="banner" style="--c:var(--muted)"><small>Result</small><b>No points yet</b></div>';
+    else if (e.winner === 'tie') banner = '<div class="banner" style="--c:var(--accent)"><small>Result</small><b>Tie ' + R.total + '\u2013' + B.total + '</b></div>';
     else if (e.winner === 'review') banner = '<div class="banner" style="--c:var(--warn)"><small>Result</small><b>Both alliances disqualified</b><small>See rule T705 and ask the Head REFEREE.</small></div>';
     else banner = '<div class="banner ' + e.winner + '"><small>Result' + (q ? ' \u00b7 +' + e[e.winner].win + ' RP for the win' : '') + '</small><b>' + cap(e.winner) + ' wins ' + Math.max(R.total, B.total) + '\u2013' + Math.min(R.total, B.total) + '</b></div>';
     var warns = [];
     if (e.elements > 56) warns.push('You counted ' + e.elements + ' elements but only 56 exist (40 POLLEN and 16 NECTAR). Check the Field tab.');
     m.flowers.forEach(function (f, i) { if (f.count > 0 && !f.owner) warns.push('Flower ' + (i + 1) + ' has elements but no owner, so nobody scores them yet.'); });
-    ['red', 'blue'].forEach(function (c) { if (e[c].dq) warns.push(cap(c) + ' has a disqualified team. ' + (q ? 'That team gets 0 match points and 0 RP; the partner is not affected.' : 'In Playoffs the whole alliance scores 0 and loses.')); });
+    ['red', 'blue'].forEach(function (c) { if (e[c].dq) warns.push(cap(c) + ' has a disqualified team. ' + (q ? 'That team gets 0 match points and 0 RP; the partner is not affected.' : m.type === 'practice' ? 'The score of a practice match stays as it is.' : 'In Playoffs the whole alliance scores 0 and loses.')); });
     var table = '<div class="tbl">' +
       trow('', 'RED', 'BLUE', 'th') +
       trow('Autonomous', '', '', 'h') +
@@ -693,10 +800,10 @@
         '<div class="group" style="padding-block:0">' + st('SWARM points', 'Leave + park points', 'thr.swarm', { min: 0, max: 30 }) + st('POLLINATOR 1', 'Tips', 'thr.p1', { min: 1, max: 30 }) + st('POLLINATOR 2', 'Tips', 'thr.p2', { min: 1, max: 30 }) + '</div>' +
         '<p class="note">Regional Championships and all other events use 16 points and 4 / 7 tips. FIRST Championship values are not announced yet.</p>' +
         '<button class="btn" data-act="preset"' + fk('preset') + '>Use standard values (16 / 4 / 7)</button></div></details>';
-    } else rp = '<p class="note">Playoff matches do not award ranking points.</p>';
+    } else rp = '<p class="note">' + tName(m.type) + ' matches do not award ranking points.</p>';
     var hist = app.hist.length ? '<h3 class="gt">Saved matches</h3><div class="group"><div class="hist">' + app.hist.map(function (h, i) {
-      return '<div class="hrow"><div><b>M' + h.no + ' \u00b7 ' + (h.type === 'qual' ? 'Qual' : 'Playoff') + '</b><small>Red ' + h.red.total + (h.red.teams ? ' (' + esc(h.red.teams) + ')' : '') + ' \u00b7 Blue ' + h.blue.total + (h.blue.teams ? ' (' + esc(h.blue.teams) + ')' : '') + (h.type === 'qual' ? ' \u00b7 RP ' + h.red.rp + '/' + h.blue.rp : '') + '</small></div>' +
-        '<button data-act="hview" data-i="' + i + '" aria-label="View saved match ' + h.no + '"' + fk('hview', i) + '>View</button>' + '<button data-act="del" data-i="' + i + '" aria-label="Delete saved match ' + h.no + '"' + fk('del', i) + '>Delete</button></div>';
+      return '<div class="hrow"><div><b>M' + h.no + ' \u00b7 ' + tName(h.type, 1) + '</b><small>Red ' + h.red.total + (h.red.teams ? ' (' + esc(h.red.teams) + ')' : '') + ' \u00b7 Blue ' + h.blue.total + (h.blue.teams ? ' (' + esc(h.blue.teams) + ')' : '') + (h.type === 'qual' ? ' \u00b7 RP ' + h.red.rp + '/' + h.blue.rp : '') + (h.ed ? ' \u00b7 edited' : '') + '</small></div>' +
+        '<button data-act="hview" data-i="' + i + '" aria-label="View saved match ' + h.no + '"' + fk('hview', i) + '>View</button>' + (app.edit ? '' : (h.m && h.thr ? '<button data-act="edit" data-i="' + i + '" aria-label="Edit saved match ' + h.no + '"' + fk('edit', i) + '>Edit</button>' : '') + '<button data-act="del" data-i="' + i + '" aria-label="Delete saved match ' + h.no + '"' + fk('del', i) + '>Delete</button>') + '</div>';
     }).join('') + '</div></div>' + getBtns() : '';
     var about = '<section class="about" id="about"><h3 class="gt">About and credits</h3>' +
       '<img class="banner-img" src="' + IMG.biobuzz + '" alt="BIOBUZZ presented by RTX, FIRST Tech Challenge, FIRST CANOPY" width="406" height="252">' +
@@ -705,13 +812,13 @@
       '<p>Gracious Professionalism&reg; is the point: compete hard, score honestly, and celebrate the other alliance.</p>' +
       '<p class="note">FIRST&reg;, FIRST&reg; Tech Challenge, FIRST&reg; CANOPY&trade;, BIOBUZZ&trade; and Gracious Professionalism&reg; are trademarks of FIRST. This tool is an unofficial scoring aid and is not affiliated with or endorsed by FIRST. Scoring follows Competition Manual TU15; the manual, Team Updates and the Head REFEREE are final.</p>' +
       '<p><a href="https://www.firstinspires.org/first-canopy" target="_blank" rel="noopener">FIRST CANOPY season</a> \u00b7 <a href="https://www.firstinspires.org" target="_blank" rel="noopener">firstinspires.org</a></p></section>';
-    return sw2 + '<div class="stack"><div><p class="eyebrow">Match ' + m.matchNo + ' \u00b7 ' + (q ? 'Qualification' : 'Playoff') + '</p><p class="status">Match score</p></div>' + banner + '</div>' +
+    return sw2 + '<div class="stack"><div><p class="eyebrow">Match ' + m.matchNo + ' \u00b7 ' + tName(m.type) + '</p><p class="status">Match score</p></div>' + banner + '</div>' +
       (warns.length ? '<div class="warnbox">' + warns.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div>' : '') +
       table + rp +
-      '<div class="btns"><button class="btn primary" data-act="save"' + fk('save') + '>Save and next match</button><button class="btn" data-act="copy"' + fk('copy') + '>Copy summary</button>' + (navigator.share ? '<button class="btn" data-act="share"' + fk('share') + '>Share result</button>' : '') + '</div>' +
+      '<div class="btns"><button class="btn primary" data-act="save"' + fk('save') + '>' + (app.edit ? 'Save changes' : 'Save and next match') + '</button><button class="btn" data-act="copy"' + fk('copy') + '>Copy summary</button>' + (navigator.share ? '<button class="btn" data-act="share"' + fk('share') + '>Share result</button>' : '') + '</div>' +
       (tmp.copyText ? '<textarea class="copybox" id="copybox" readonly>' + esc(tmp.copyText) + '</textarea>' : '') +
-      '<button class="btn danger" data-act="reset"' + fk('reset') + '>' + (tmp.confirmReset ? 'Tap again to clear this match' : 'Clear this match') + '</button>' +
-      hist + about;
+      (app.edit ? '' : '<button class="btn danger" data-act="reset"' + fk('reset') + '>' + (tmp.confirmReset ? 'Tap again to clear this match' : 'Clear this match') + '</button>') +
+      hist + (app.edit ? '' : backupBox()) + about;
   }
 
   /* ---------- extras: undo, count-up, RP progress, team stats, shortcuts ---------- */
@@ -721,15 +828,20 @@
     var t0 = performance.now(), d = 420;
     (function f(t) { var k = Math.min(1, (t - t0) / d); el.textContent = Math.round(a + (b - a) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0);
   }
-  function pushUndo() {
+  /* o.cut: ids that this step adds to the saved matches, o.put: saved matches it removes or changes. Matches from other devices are left alone */
+  function pushUndo(o) {
     tmp.undo = tmp.undo || [];
-    tmp.undo.push(JSON.stringify({ m: app.m, thr: app.thr, hist: app.hist }));
+    tmp.undo.push(Object.assign({ m: JSON.stringify(app.m), thr: JSON.stringify(app.thr) }, o || {}));
     if (tmp.undo.length > 60) tmp.undo.shift();
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
   }
   function doUndo() {
     if (!tmp.undo || !tmp.undo.length) { toast('Nothing to undo'); return; }
-    var u = JSON.parse(tmp.undo.pop()); app.m = u.m; app.thr = u.thr; app.hist = u.hist;
+    var u = tmp.undo.pop(), m = JSON.parse(u.m), o = locked() ? other(sync.role) : '';
+    if (o) { m[o] = app.m[o]; m.teams[o] = app.m.teams[o]; m.garden[o] = app.m.garden[o]; } // a linked phone only takes back its own side
+    app.m = m; app.thr = JSON.parse(u.thr);
+    if (u.cut) app.hist = app.hist.filter(function (h) { return u.cut.indexOf(h.id) < 0; });
+    if (u.put) { var at = -1; app.hist.forEach(function (h, i) { if (u.put.h.id && h.id === u.put.h.id) at = i; }); if (at >= 0) app.hist[at] = u.put.h; else app.hist.splice(Math.min(u.put.i, app.hist.length), 0, u.put.h); }
     toast('Undone'); render();
   }
   function meter(label, v, goal, hint) {
@@ -744,9 +856,9 @@
       meter('POLLINATOR 1', r.tips, app.thr.p1, 'Hive tips, Auto + TeleOp') +
       meter('POLLINATOR 2', r.tips, app.thr.p2, 'Hive tips, Auto + TeleOp') + '</div>';
   }
-  function teamStats() {
+  function teamStats(H) {
     var T = {};
-    app.hist.forEach(function (h) {
+    H.forEach(function (h) {
       ['red', 'blue'].forEach(function (c) {
         (h[c].teams || '').split(' & ').filter(Boolean).forEach(function (t) {
           var o = T[t] || (T[t] = { n: 0, pts: 0, rp: 0, w: 0, best: 0 });
@@ -764,15 +876,15 @@
   }
   /* one entry for each driver of each team, best average first, with every match and the averages */
   function driverData() {
-    var D = {}, mean = function (L, k) { return avgOf(L, k); }, T = {};
+    var H = anHist(), D = {}, mean = function (L, k) { return avgOf(L, k); }, T = {};
     /* a driver saved once with and once without a team number is the same person */
     app.hist.forEach(function (h) { ['red', 'blue'].forEach(function (c) { [0, 1].forEach(function (i) { var n = drvOf(h.m, c, i).toLowerCase(), t = String(h.m && h.m.teams && h.m.teams[c] && h.m.teams[c][i] || ''); if (n && t) (T[n] = T[n] || {})[t] = 1; }); }); });
-    app.hist.slice().reverse().forEach(function (h) {
+    H.slice().reverse().forEach(function (h) {
       ['red', 'blue'].forEach(function (c) {
         var o = c === 'red' ? 'blue' : 'red', s = anSide(h, c), t = h.m && h.m.teams || {};
         s.drv.forEach(function (d, i) {
           if (!d.n) return; var n = d.n.toLowerCase(), ts = Object.keys(T[n] || {}), tm = d.t || (ts.length === 1 ? ts[0] : ''), k = n + '|' + tm, e = D[k] || (D[k] = { name: d.n, team: tm, L: [], rows: [] }); if (e.L.indexOf(s) >= 0) return; e.L.push(s);
-          e.rows.push({ no: h.no, type: h.type === 'qual' ? 'Qualification' : 'Playoff', side: cap(c), partner: String((t[c] || [])[1 - i] || ''), against: h[o].teams || '', score: s.total, opp: +h[o].total || 0, result: h.winner === c ? 'Win' : h.winner === o ? 'Loss' : h.winner === 'tie' ? 'Tie' : 'Review', auto: s.auto, tele: s.tele, fouls: s.fouls, tips: s.tips, rp: s.rp });
+          e.rows.push({ no: h.no, type: tName(h.type), side: cap(c), partner: String((t[c] || [])[1 - i] || ''), against: h[o].teams || '', score: s.total, opp: +h[o].total || 0, result: h.winner === c ? 'Win' : h.winner === o ? 'Loss' : h.winner === 'tie' ? 'Tie' : 'Review', auto: s.auto, tele: s.tele, fouls: s.fouls, tips: s.tips, rp: s.rp });
         });
       });
     });
@@ -827,11 +939,11 @@
   function downloadXlsx() {
     if (!window.GFReport) { toast('The Excel maker could not load. Open the page again with internet.'); return; }
     try {
-      var D = driverData(), M = app.hist.slice().reverse().map(function (h) { return ['M' + h.no, h.type === 'qual' ? 'Qualification' : 'Playoff', h.red.teams, h.blue.teams, h.red.total, h.blue.total, cap(h.winner), h.red.auto, h.blue.auto, h.red.tips, h.blue.tips, h.type === 'qual' ? h.red.rp : '', h.type === 'qual' ? h.blue.rp : '', csvDrv(h.m, 'red'), csvDrv(h.m, 'blue')]; });
+      var D = driverData(), M = anHist().reverse().map(function (h) { return ['M' + h.no, tName(h.type), h.red.teams, h.blue.teams, h.red.total, h.blue.total, cap(h.winner), h.red.auto, h.blue.auto, h.red.tips, h.blue.tips, h.type === 'qual' ? h.red.rp : '', h.type === 'qual' ? h.blue.rp : '', csvDrv(h.m, 'red'), csvDrv(h.m, 'blue')]; });
       giveFile(window.GFReport.build({ drivers: D, matches: M }), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'biobuzz-drivers.xlsx'); toast(D.length ? 'Excel file with driver graphs downloaded' : 'Downloaded. Add driver names when you save to get driver graphs');
     } catch (e) { toast('The Excel file could not be made. Use the CSV file.'); }
   }
-  function getBtns() { return '<div class="btns"><button class="btn primary" data-act="xlsx"' + fk('xlsx') + '>Download Excel with driver graphs</button><button class="btn" data-act="csvdl"' + fk('csvdl') + '>Download CSV file</button><button class="btn" data-act="csv"' + fk('csv') + '>Copy as CSV</button></div>'; }
+  function getBtns(noSel) { var ts = noSel ? '' : typeSel('Matches in the Excel and CSV file'); return (ts ? '<div class="anfs">' + ts + '</div>' : '') + '<div class="btns"><button class="btn primary" data-act="xlsx"' + fk('xlsx') + '>Download Excel with driver graphs</button><button class="btn" data-act="csvdl"' + fk('csvdl') + '>Download CSV file</button><button class="btn" data-act="csv"' + fk('csv') + '>Copy as CSV</button></div>'; }
   var KEYTABS = { '1': 'auto', '2': 'tele', '3': 'fouls', '4': 'field', '5': 'total', '6': 'about' };
   document.addEventListener('keydown', function (ev) {
     if (tmp.tv) return;
@@ -841,17 +953,17 @@
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     var k = ev.key.toLowerCase();
     if (KEYTABS[k]) { app.ui.tab = KEYTABS[k]; tmp.copyText = ''; render(true); }
-    else if (k === 'r' || k === 'b') { var sd2 = k === 'r' ? 'red' : 'blue'; if (sync.on && (sync.role === 'red' || sync.role === 'blue') && sd2 !== sync.role) return; app.ui.side = sd2; render(); }
+    else if (k === 'r' || k === 'b') { var sd2 = k === 'r' ? 'red' : 'blue'; if (locked() && sd2 !== sync.role) return; app.ui.side = sd2; render(); }
   });
 
   /* ---------- render ---------- */
   var TABS = [['auto', 'Auto', 'zap'], ['tele', 'TeleOp', 'clock'], ['fouls', 'Fouls', 'alert'], ['field', 'Field', 'flower'], ['total', 'Total', 'trophy'], ['about', 'About Us', 'users']];
   var VIEWS = { auto: viewAuto, tele: viewTele, fouls: viewFouls, field: viewField, about: viewAbout, total: viewTotal };
   function renderHeader() {
-    var e = evaluate(app.m, app.thr), q = app.m.type === 'qual', c = clk();
+    var e = evNow(app.m, app.thr), q = app.m.type === 'qual', c = clk();
     $('#board').innerHTML = ['red', 'blue'].map(function (s) {
       return '<button class="side ' + s + '" data-act="side" data-v="' + s + '" aria-pressed="' + (app.ui.side === s) + '" aria-label="Score ' + cap(s) + ' alliance, ' + e[s].total + ' points"' + fk('hside', s) + '>' +
-        '<span class="lbl">' + cap(s).toUpperCase() + '</span><span class="pts">' + e[s].total + '</span><span class="rp">' + (q ? 'RP ' + e[s].rp : 'Playoff') + '</span></button>';
+        '<span class="lbl">' + cap(s).toUpperCase() + '</span><span class="pts">' + e[s].total + '</span><span class="rp">' + (q ? 'RP ' + e[s].rp : tName(app.m.type)) + '</span></button>';
     }).join('').replace('</button><button class="side blue"', '</button><button class="hclock' + (clock.run ? ' live' : '') + '" id="hClock" data-act="clock" aria-label="Start or pause match clock"' + fk('hclock') + '><span class="ph">' + c.code + '</span><span class="tm">' + shown(c) + '</span></button><button class="side blue"');
     var R = e.red.total, B = e.blue.total, T = R + B, ld = $('#lead');
     if (ld) { ld.querySelector('i').style.width = (T ? R / T * 100 : 50).toFixed(1) + '%'; ld.querySelector('b').textContent = R === B ? (T ? 'Level \u00b7 ' + R + ' each' : 'No points yet') : (R > B ? 'Red' : 'Blue') + ' leads by ' + Math.abs(R - B); }
@@ -874,7 +986,8 @@
   }
   function render(toTop) {
     var y = window.scrollY, ae = document.activeElement, key = ae && ae.dataset ? ae.dataset.fk : null;
-    $('#view').innerHTML = VIEWS[app.ui.tab]();
+    tmp.fast = fastOn(); document.body.classList.toggle('fastv', tmp.fast);
+    $('#view').innerHTML = topBar() + VIEWS[app.ui.tab]();
     renderHeader(); renderNav();
     var vw = $('#view'); if (toTop) { window.scrollTo(0, 0); vw.classList.remove('enter'); void vw.offsetWidth; vw.classList.add('enter'); } else { vw.classList.remove('enter'); window.scrollTo(0, y); }
     if (key) { var n = null; document.querySelectorAll('[data-fk]').forEach(function (x) { if (x.dataset.fk === key) n = x; }); if (n && !n.disabled) n.focus({ preventScroll: true }); }
@@ -882,21 +995,163 @@
   }
 
   /* ---------- actions ---------- */
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function entryOf(m, thr, id, at) {
+    var e = evaluate(m, thr), side = function (c) { return { total: e[c].total, auto: e[c].auto, tips: e[c].tips, rp: e[c].rp, fouls: e[c].fouls, teams: mTeams(m, c) }; };
+    return { id: id, at: at, no: m.matchNo, type: m.type, red: side('red'), blue: side('blue'), winner: e.winner, m: JSON.parse(JSON.stringify(m)), thr: JSON.parse(JSON.stringify(thr)) };
+  }
   function saveMatch() {
-    var m = app.m, e = evaluate(m, app.thr);
-    var pack = function (c) { return { total: e[c].total, auto: e[c].auto, tips: e[c].tips, rp: e[c].rp, fouls: e[c].fouls, teams: teamsOf(c) }; };
-    var hEnt = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), no: m.matchNo, type: m.type, red: pack('red'), blue: pack('blue'), winner: e.winner, m: JSON.parse(JSON.stringify(m)), thr: JSON.parse(JSON.stringify(app.thr)) };
+    var m = app.m, hEnt = entryOf(m, app.thr, newId(), Date.now());
+    pushUndo({ cut: [hEnt.id] });
     app.hist.unshift(hEnt);
-    app.hist = app.hist.slice(0, 80);
     app.m = mkMatch(m.matchNo + 1); app.m.type = m.type; app.ui.robot = 0;
-    clockReset(); tmp.copyText = ''; toast('Saved. Match ' + app.m.matchNo + ' is ready.');
+    clockReset(); tmp.copyText = '';
     savedShare(hEnt); if (tmp.tv) tvShowSaved(hEnt);
     app.ui.tab = 'auto'; app.ui.tview = 'match'; render(true);
+    toast(tmp.bad ? 'This device could not save the match' : 'Saved. Match ' + app.m.matchNo + ' is ready.');
+  }
+  /* edit a saved match: same id, date, drivers and place in the list */
+  function editStart(h) {
+    if (!h || app.edit) return;
+    if (!h.m || !h.thr) { toast('This match was saved before details were kept, so it cannot be edited'); return; }
+    if (clock.run || clock.cd) { toast('Pause the timer first'); return; }
+    if (!h.id) h.id = newId();
+    app.edit = { id: h.id, m: app.m, thr: app.thr, tab: app.ui.tab };
+    app.m = JSON.parse(JSON.stringify(h.m)); app.thr = JSON.parse(JSON.stringify(h.thr));
+    tmp.undoKeep = tmp.undo; tmp.undo = []; tmp.copyText = ''; app.ui.tab = 'total'; app.ui.tview = 'match'; render(true);
+  }
+  function editEnd() {
+    var E = app.edit; if (!E) return;
+    app.m = E.m; app.thr = E.thr; app.edit = null; tmp.undo = tmp.undoKeep || []; tmp.undoKeep = null; tmp.copyText = '';
+    app.ui.tab = 'total'; app.ui.tview = 'match'; tmp.ph = active() ? phase() : ''; render(true);
+  }
+  function editSave() {
+    var E = app.edit; if (!E) return;
+    var i = -1; app.hist.forEach(function (h, k) { if (h.id === E.id) i = k; });
+    var old = i >= 0 ? app.hist[i] : null, h = entryOf(app.m, app.thr, E.id, old && old.at || Date.now()); h.ed = Date.now();
+    if (old) app.hist[i] = h; else app.hist.unshift(h);
+    editEnd(); pushUndo(old ? { put: { i: i, h: old } } : { cut: [h.id] }); renderHeader();
+    if (sync.on && ses) ses.send('edit', h);
+    toast(tmp.bad ? 'This device could not save the change' : 'Match ' + h.no + ' updated');
+  }
+
+  /* ---------- backup and restore: one file, made and read on this device ---------- */
+  var BKID = 'gforce-biobuzz-scorer-backup';
+  function whole(v, max) { v = Math.round(+v); return v > 0 ? Math.min(max, v) : 0; }
+  function when(v) { v = +v; return v > 1.5e12 && v < Date.now() + 864e5 ? Math.round(v) : 0; }
+  function plain(v, n) { return String(v == null ? '' : v).replace(/[<>&"'`\u0000-\u001f]/g, '').trim().slice(0, n); }
+  function code5(v) { return String(v == null ? '' : v).replace(/[^0-9A-Za-z]/g, '').slice(0, 5); }
+  /* data from a file or another device is rebuilt field by field, so nothing unexpected gets in */
+  function cleanSide(a) {
+    if (!a || !Array.isArray(a.robots)) return null; var f = a.fouls || {};
+    return { robots: [0, 1].map(function (i) { var r = a.robots[i] || {}; return { leave: !!r.leave, autoPark: !!r.autoPark, telePark: !!r.telePark, card: whole(r.card, 2) }; }), autoTips: whole(a.autoTips, 99), teleTips: whole(a.teleTips, 99), cell: whole(a.cell, 99), fouls: { minor: whole(f.minor, 99), major: whole(f.major, 99) } };
+  }
+  function cleanFlowers(l) {
+    if (!Array.isArray(l) || l.length !== 4) return null; var c = function (v) { return v === 'red' || v === 'blue' ? v : ''; };
+    return l.map(function (f) { f = f || {}; return { owner: c(f.owner), count: whole(f.count, 99), bottom: c(f.bottom) }; });
+  }
+  function cleanTeams(t) { return [0, 1].map(function (i) { return code5((Array.isArray(t) ? t : [])[i]); }); }
+  function cleanMatch(m) {
+    if (!m || typeof m !== 'object') return null;
+    var o = { matchNo: whole(m.matchNo, 9999) || 1, type: /^(qual|playoff|practice)$/.test(m.type) ? m.type : 'qual', teams: {}, red: cleanSide(m.red), blue: cleanSide(m.blue), flowers: cleanFlowers(m.flowers), garden: {} };
+    if (!o.red || !o.blue || !o.flowers) return null;
+    ['red', 'blue'].forEach(function (c) { o.teams[c] = cleanTeams(m.teams && m.teams[c]); o.garden[c] = whole(m.garden && m.garden[c], 99); });
+    if (m.drivers) o.drivers = { red: [0, 1].map(function (i) { return drvOf(m, 'red', i); }), blue: [0, 1].map(function (i) { return drvOf(m, 'blue', i); }) };
+    return o;
+  }
+  function cleanEntry(h) {
+    if (!h || typeof h !== 'object') return null;
+    var id = /^[\w-]{1,40}$/.test(h.id || '') ? String(h.id) : '', m = h.thr ? cleanMatch(h.m) : null, e;
+    if (m) { e = entryOf(m, { swarm: whole(h.thr.swarm, 99), p1: whole(h.thr.p1, 99), p2: whole(h.thr.p2, 99) }, id, when(h.at)); if (when(h.ed)) e.ed = when(h.ed); return e; }
+    if (h.m || !h.red || !h.blue || isNaN(+h.red.total) || isNaN(+h.blue.total) || h.red.total == null || h.blue.total == null) return null;
+    var side = function (p) { var o = { total: whole(p.total, 9999), teams: plain(p.teams, 40) }; ['auto', 'tips', 'rp', 'fouls'].forEach(function (k) { if (p[k] != null && !isNaN(+p[k])) o[k] = whole(p[k], 9999); }); return o; };
+    e = { id: id, at: when(h.at), no: whole(h.no, 9999) || 1, type: /^(qual|playoff|practice)$/.test(h.type) ? h.type : 'qual', red: side(h.red), blue: side(h.blue) };
+    e.winner = /^(red|blue|tie|review)$/.test(h.winner) ? h.winner : e.red.total > e.blue.total ? 'red' : e.blue.total > e.red.total ? 'blue' : 'tie';
+    return e;
+  }
+  function sameMatch(a, b) {
+    if (a.id && a.id === b.id) return true;
+    if (a.no !== b.no || a.type !== b.type || a.red.total !== b.red.total || a.blue.total !== b.blue.total) return false;
+    return a.at && b.at ? a.at === b.at : (a.red.teams || '') === (b.red.teams || '') && (a.blue.teams || '') === (b.blue.teams || '');
+  }
+  function dayOf(t) { var d = new Date(t), p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+  function backup() {
+    if (!app.hist.length) { toast('No saved matches to back up yet'); return; }
+    var b = drvBook();
+    giveFile(JSON.stringify({ app: BKID, v: 1, at: Date.now(), hist: app.hist, drivers: { team: b.team, names: b.names } }), 'application/json', 'biobuzz-scorer-backup-' + dayOf(Date.now()) + '.json');
+    toast('Backup made: ' + app.hist.length + ' match' + (app.hist.length === 1 ? '' : 'es'));
+  }
+  function restorePick() {
+    var n = document.getElementById('bkfile');
+    if (!n) {
+      document.body.insertAdjacentHTML('beforeend', '<input type="file" id="bkfile" accept=".json,application/json,text/plain" hidden>'); n = document.getElementById('bkfile');
+      n.addEventListener('change', function () {
+        var f = n.files && n.files[0]; if (!f) return;
+        if (f.size > 3e7) { restoreBox({ err: 'This file is too big to be a scorer backup.' }); return; }
+        var R = new FileReader(); R.onload = function () { restoreBox(readBackup(String(R.result))); }; R.onerror = function () { restoreBox({ err: 'The file could not be opened.' }); }; R.readAsText(f);
+      });
+    }
+    n.value = ''; n.click();
+  }
+  function readBackup(text) {
+    var J = null; try { J = JSON.parse(text.replace(/^\ufeff/, '')); } catch (e) { return { err: 'This file is damaged or is not a scorer backup. Nothing was changed.' }; }
+    if (!J || J.app !== BKID || !Array.isArray(J.hist)) return { err: 'This is not a backup of this scorer. Nothing was changed.' };
+    if (!(J.v <= 1)) return { err: 'This backup was made by a newer version of the scorer. Open this page with internet, then try again. Nothing was changed.' };
+    var o = { at: when(J.at), all: 0, bad: 0, add: [], same: 0, newer: [], drivers: { team: {}, names: [] } };
+    J.hist.slice(0, 20000).forEach(function (x) {
+      var h = cleanEntry(x); if (!h) { o.bad++; return; } o.all++;
+      var mine = app.hist.filter(function (y) { return sameMatch(h, y); })[0];
+      if (mine) { o.same++; if (h.m && h.id && h.id === mine.id && (h.ed || 0) > (mine.ed || 0)) o.newer.push(h); }
+      else if (o.add.some(function (y) { return sameMatch(h, y); })) o.same++;
+      else o.add.push(h);
+    });
+    var d = J.drivers || {}; if (Array.isArray(d.names)) d.names.slice(0, 60).forEach(function (n) { n = plain(n, 24); if (n) o.drivers.names.push(n); });
+    if (d.team && typeof d.team === 'object') Object.keys(d.team).slice(0, 500).forEach(function (t) { var n = plain(d.team[t], 24); if (n && code5(t) === t) o.drivers.team[t] = n; });
+    if (!o.all) return { err: 'There are no matches that can be read in this file. Nothing was changed.' };
+    return o;
+  }
+  function restoreBox(o) {
+    var el = document.getElementById('bk');
+    if (!el) {
+      document.body.insertAdjacentHTML('beforeend', '<div class="ovl" id="bk" role="dialog" aria-modal="true" aria-labelledby="bkT" hidden><div class="ovc"></div></div>'); el = document.getElementById('bk');
+      el.addEventListener('click', function (ev) { var b = ev.target.closest('[data-bk]'); if (ev.target === el || (b && b.dataset.bk === 'no')) el.hidden = true; else if (b) { var x = el.querySelector('#bkNew'); el.hidden = true; restoreDo(tmp.bk, !!(x && x.checked)); } });
+      el.addEventListener('keydown', function (ev) { ev.stopPropagation(); if (ev.key === 'Escape') el.hidden = true; });
+    }
+    tmp.bk = o; var p = function (n) { return n + ' match' + (n === 1 ? '' : 'es'); }, h = '<h3 id="bkT">Restore a backup</h3>';
+    if (o.err) h += '<p>' + esc(o.err) + '</p><div class="ra"><button class="pri" data-bk="no">Close</button></div>';
+    else {
+      var k = {}; o.add.forEach(function (x) { k[x.type] = (k[x.type] || 0) + 1; });
+      h += '<p>The file has ' + p(o.all) + (o.at ? ', backed up on ' + new Date(o.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : '') + '.</p><ul class="bkl"><li><b>' + p(o.add.length) + ' to add</b>' + (o.add.length ? ' (' + ['qual', 'playoff', 'practice'].filter(function (t) { return k[t]; }).map(function (t) { return k[t] + ' ' + tName(t).toLowerCase(); }).join(', ') + ')' : '') + '</li>' +
+        (o.same ? '<li>' + p(o.same) + ' already on this device, not added again</li>' : '') + (o.bad ? '<li>' + p(o.bad) + ' could not be read and will be left out</li>' : '') + (o.drivers.names.length ? '<li>' + o.drivers.names.length + ' remembered driver name' + (o.drivers.names.length === 1 ? '' : 's') + '</li>' : '') + '</ul>' +
+        (o.add.length ? '<div class="bkm">' + o.add.slice(0, 6).map(function (x) { return '<div>M' + x.no + ' \u00b7 ' + tName(x.type, 1) + ' \u00b7 Red ' + x.red.total + (x.red.teams ? ' (' + esc(x.red.teams) + ')' : '') + ', Blue ' + x.blue.total + (x.blue.teams ? ' (' + esc(x.blue.teams) + ')' : '') + '</div>'; }).join('') + (o.add.length > 6 ? '<div>and ' + (o.add.length - 6) + ' more</div>' : '') + '</div>' : '') +
+        (o.newer.length ? '<label class="bkc"><input type="checkbox" id="bkNew"> Also replace ' + p(o.newer.length) + ' here with the later edit in the file</label>' : '') +
+        '<p>Your matches on this device stay. Nothing changes until you tap Add.</p><div class="ra">' + (o.add.length || o.newer.length || o.drivers.names.length ? '<button class="pri" data-bk="yes">Add</button>' : '') + '<button data-bk="no">Cancel</button></div>';
+    }
+    el.querySelector('.ovc').innerHTML = h; el.hidden = false; var fb = el.querySelector('button'); if (fb) fb.focus();
+  }
+  function restoreDo(o, useNew) {
+    if (!o || o.err) return;
+    var before = app.hist, L = before.slice(), n = 0;
+    if (useNew) o.newer.forEach(function (h) { L.forEach(function (x, i) { if (x.id === h.id && x.id !== (app.edit && app.edit.id)) L[i] = h; }); });
+    o.add.forEach(function (h) { // each match goes to its place by date; the matches that are here keep their order
+      if (L.some(function (x) { return sameMatch(h, x); })) return; if (!h.id) h.id = newId() + n;
+      var i = 0; while (i < L.length && !(h.at && L[i].at && L[i].at < h.at)) i++; L.splice(i, 0, h); n++;
+    });
+    app.hist = L;
+    if (!save()) { app.hist = before; save(); render(); restoreBox({ err: 'There is not enough storage on this device for these matches. Nothing was added.' }); return; }
+    var b = drvBook(), low = b.names.map(function (x) { return x.toLowerCase(); }); o.drivers.names.forEach(function (x) { if (low.indexOf(x.toLowerCase()) < 0 && b.names.length < 60) { b.names.push(x); low.push(x.toLowerCase()); } });
+    Object.keys(o.drivers.team).forEach(function (t) { if (!b.team[t]) b.team[t] = o.drivers.team[t]; }); try { localStorage.setItem(DRVK, JSON.stringify(b)); } catch (e) {}
+    render(); toast(n + ' match' + (n === 1 ? '' : 'es') + ' added');
+  }
+  function backupBox() {
+    return '<h3 class="gt">Backup</h3><div class="group" style="padding:14px 16px"><p class="note">Matches are kept only in this browser. Download a backup file to keep them safe, or to move them to another device.</p>' +
+      (tmp.size > 2e6 ? '<div class="warnbox" style="margin-top:10px"><span>The storage of this browser is filling up. Download a backup soon, then delete old matches.</span></div>' : '') +
+      '<div class="btns" style="margin-top:12px"><button class="btn" data-act="backup"' + fk('backup') + (app.hist.length ? '' : ' disabled') + '>Download a backup</button><button class="btn" data-act="restore"' + fk('restore') + '>Restore a backup</button></div></div>';
   }
   function csvDrv(m, c) { return [drvOf(m, c, 0), drvOf(m, c, 1)].filter(Boolean).join(' & '); }
   function csv() {
     var rows = [['match', 'type', 'red_teams', 'blue_teams', 'red_score', 'blue_score', 'red_auto', 'blue_auto', 'red_tips', 'blue_tips', 'red_rp', 'blue_rp', 'winner', 'red_drivers', 'blue_drivers']];
-    app.hist.slice().reverse().forEach(function (h) { rows.push([h.no, h.type, h.red.teams, h.blue.teams, h.red.total, h.blue.total, h.red.auto, h.blue.auto, h.red.tips, h.blue.tips, h.red.rp, h.blue.rp, h.winner, csvDrv(h.m, 'red'), csvDrv(h.m, 'blue')]); });
+    anHist().reverse().forEach(function (h) { rows.push([h.no, h.type, h.red.teams, h.blue.teams, h.red.total, h.blue.total, h.red.auto, h.blue.auto, h.red.tips, h.blue.tips, h.red.rp, h.blue.rp, h.winner, csvDrv(h.m, 'red'), csvDrv(h.m, 'blue')]); });
     var D = driverData(), r1 = function (v) { return v == null ? '' : Math.round(v * 10) / 10; };
     if (D.length) { rows.push([], ['driver', 'team', 'matches', 'average_score', 'highest', 'lowest', 'last_3_average', 'average_auto', 'average_teleop', 'average_tips', 'average_rp', 'wins', 'win_percent']); D.forEach(function (d) { rows.push([d.name, d.team, d.n, r1(d.avg), d.best, d.low, r1(d.last3), r1(d.auto), r1(d.tele), r1(d.tips), r1(d.rp), d.wins, Math.round(100 * d.wins / d.n)]); }); }
     return rows.map(function (r) { return r.map(csvEsc).join(','); }).join('\n');
@@ -904,32 +1159,39 @@
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-act]'); if (!b) return;
     var a = b.dataset.act, p = b.dataset.p;
-    if (/^(tog|togboth|step|set|rule|del|save|preset)$/.test(a) || (a === 'reset' && tmp.confirmReset)) pushUndo();
+    if (/^(tog|togboth|step|set|rule|preset)$/.test(a) || (a === 'reset' && tmp.confirmReset)) pushUndo();
     if (a !== 'reset') tmp.confirmReset = false;
     switch (a) {
       case 'tab': app.ui.tab = b.dataset.v; tmp.copyText = ''; render(true); break;
-      case 'side': if (sync.on && (sync.role === 'red' || sync.role === 'blue') && b.dataset.v !== sync.role) { toast('You are scoring ' + sync.role.toUpperCase() + ' on this match'); break; } app.ui.side = b.dataset.v; render(); break;
+      case 'side': if (locked() && b.dataset.v !== sync.role) { toast('You are scoring ' + sync.role.toUpperCase() + ' on this match'); break; } app.ui.side = b.dataset.v; render(); break;
       case 'robot': app.ui.robot = +b.dataset.v; render(); break;
       case 'tog': set(p, !get(p)); render(); break;
       case 'togboth': var rbs = app.m[b.dataset.c].robots, kk = b.dataset.k, nv = !(rbs[0][kk] && rbs[1][kk]); rbs[0][kk] = nv; rbs[1][kk] = nv; render(); break;
       case 'step': var v = get(p) + (+b.dataset.d); v = Math.min(+b.dataset.max, Math.max(+b.dataset.min, v)); set(p, v); render(); break;
       case 'set': var val = b.dataset.v; if (b.dataset.num != null) val = +val; set(p, val); render(); break;
-      case 'clock': clockToggle(); break;
+      case 'clock': if (app.edit && !tmp.tv) { toast('Save or cancel the edit first'); break; } clockToggle(); break;
       case 'clockreset': clockReset(); break;
       case 'snd': app.ui.sound = !sndOn(); if (!app.ui.sound) sndStop(); else sndInit(); save(); if (tmp.tv) tvPaint(); else render(); break;
       case 'tv': tvEnter(); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) {} break;
       case 'tvoff': tvExit(); try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} break;
       case 'preset': app.thr = { swarm: DEFAULT_THR.swarm, p1: DEFAULT_THR.p1, p2: DEFAULT_THR.p2 }; render(); break;
+      case 'fast': tmp.fv = b.dataset.v === '1' ? (active() ? undefined : true) : false; if (tmp.fv !== false && active()) app.ui.tab = phase(); render(true); break;
+      case 'cells': tmp.fv = false; app.ui.tab = 'tele'; render(true); var cr = document.getElementById('cellrow'); if (cr && cr.nextElementSibling) cr.nextElementSibling.scrollIntoView({ block: 'center' }); break;
+      case 'edit': editStart(app.hist[+b.dataset.i]); break;
+      case 'editsave': editSave(); break;
+      case 'editstop': editEnd(); toast('Not changed'); break;
+      case 'backup': backup(); break;
+      case 'restore': restorePick(); break;
       case 'fhelp': foulHelp(); break;
       case 'rule': app.m[app.ui.side].fouls[b.dataset.k] += 1; toast(b.dataset.r + ': +1 ' + b.dataset.k + ' foul on ' + cap(app.ui.side)); render(); break;
-      case 'save': askDrivers(); break;
+      case 'save': if (app.edit) editSave(); else askDrivers(); break;
       case 'copy': copyText(summaryText(evaluate(app.m, app.thr)), 'Summary copied'); break;
       case 'csv': copyText(csv(), 'CSV copied'); break;
       case 'csvdl': downloadCsv(); break;
       case 'xlsx': downloadXlsx(); break;
       case 'undo': doUndo(); break;
       case 'share': var st2 = summaryText(evaluate(app.m, app.thr)); try { navigator.share({ title: 'BIOBUZZ match ' + app.m.matchNo, text: st2 }).catch(function () {}); } catch (e) { copyText(st2, 'Summary copied'); } break;
-      case 'del': app.hist.splice(+b.dataset.i, 1); render(); break;
+      case 'del': pushUndo({ put: { i: +b.dataset.i, h: app.hist[+b.dataset.i] } }); app.hist.splice(+b.dataset.i, 1); render(); toast('Deleted. Undo brings it back'); break;
       case 'reset':
         if (tmp.confirmReset) { tmp.confirmReset = false; var no = app.m.matchNo, ty = app.m.type; app.m = mkMatch(no); app.m.type = ty; clockReset(); toast('Match cleared'); }
         else { tmp.confirmReset = true; clearTimeout(tmp.rh); tmp.rh = setTimeout(function () { tmp.confirmReset = false; if (app.ui.tab === 'total') render(); }, 3500); }
@@ -976,7 +1238,7 @@
   }
   function mTeams(m, c) { return ((m.teams && m.teams[c]) || []).filter(Boolean).join(' & '); }
   function resWord(e) { return e.winner === 'tie' ? 'TIE' : e.winner === 'review' ? 'REFEREE REVIEW' : cap(e.winner).toUpperCase() + ' WINS'; }
-  function mLabel(m) { return (m.type === 'qual' ? 'Qualification ' : 'Playoff ') + m.matchNo; }
+  function mLabel(m) { return tName(m.type) + ' ' + m.matchNo; }
   /* big screen: detailed result card (used at the end of a match and for saved matches) */
   function tvResHTML(m, thr, kicker) {
     var d = detSections(m, thr), e = d.e;
@@ -1005,19 +1267,20 @@
         var b = ev.target.closest ? ev.target.closest('[data-hv]') : null;
         if (ev.target === el || (b && b.dataset.hv === 'close')) el.hidden = true;
         else if (b && b.dataset.hv === 'tv') { el.hidden = true; savedToBig(tmp.hv); }
+        else if (b && b.dataset.hv === 'edit') { el.hidden = true; editStart(app.hist.filter(function (x) { return x.id === tmp.hv.id; })[0]); }
       });
     }
     tmp.hv = h;
     var d = detSections(h.m, h.thr), e = d.e, m = h.m;
     var ban = e.winner === 'red' || e.winner === 'blue' ? '<div class="banner ' + e.winner + '">' : '<div class="banner" style="--c:var(--' + (e.winner === 'tie' ? 'accent' : 'warn') + ')">';
-    el.querySelector('.hvc').innerHTML = '<h3>Match ' + m.matchNo + ' · ' + (m.type === 'qual' ? 'Qualification' : 'Playoff') + '</h3>' +
+    el.querySelector('.hvc').innerHTML = '<h3>Match ' + m.matchNo + ' · ' + tName(m.type) + '</h3>' +
       (h.at ? '<p>Saved ' + new Date(h.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</p>' : '') +
       ban + '<small>Result</small><b>' + resWord(e) + ' ' + e.red.total + '–' + e.blue.total + '</b></div>' +
       '<div class="tbl" style="margin-top:12px">' + trow('', 'RED', 'BLUE', 'th') +
       trow('Teams', esc(mTeams(m, 'red')) || '—', esc(mTeams(m, 'blue')) || '—', 'tm') +
       d.S.map(function (s) { return trow(s.t, '', '', 'h') + s.rows.map(function (r) { return trow(r[0], r[1], r[2], r[3]); }).join(''); }).join('') +
       trow('Match total', e.red.total, e.blue.total, 's big') + '</div>' +
-      '<div class="ra" style="margin-top:14px"><button class="pri" data-hv="tv">' + (sync.on && !tmp.tv ? 'Show on the big screen' : 'Show full screen') + '</button><button data-hv="close">Close</button></div>';
+      '<div class="ra" style="margin-top:14px"><button class="pri" data-hv="tv">' + (sync.on && !tmp.tv ? 'Show on the big screen' : 'Show full screen') + '</button>' + (app.edit || !app.hist.some(function (x) { return x.id && x.id === h.id; }) ? '' : '<button data-hv="edit">Edit</button>') + '<button data-hv="close">Close</button></div>';
     el.hidden = false;
   }
   /* a phone sends it to the linked laptop / TV; otherwise this device goes full screen */
@@ -1028,24 +1291,29 @@
   }
   function savedShare(h) { if (sync.on && ses && h) ses.send('saved', h); }
   function savedAdd(h) {
-    if (!h || !h.id || !h.m || !h.thr) return false;
-    if (app.hist.some(function (x) { return x.id === h.id; })) return false;
-    app.hist = app.hist.filter(function (x) { return !(x.no === h.no && x.type === h.type && x.m); });
-    app.hist.unshift(h); app.hist = app.hist.slice(0, 80);
-    try { save(); } catch (e) {}
+    h = h && h.id && h.m && h.thr ? cleanEntry(h) : null; if (!h || !h.id) return false;
+    var i = -1; app.hist.forEach(function (x, k) { if (x.id === h.id) i = k; });
+    if (i >= 0) { if ((h.ed || 0) <= (app.hist[i].ed || 0)) return false; app.hist[i] = h; save(); return true; } // a later edit of the same match takes its place
+    /* the same match saved on two devices is kept once; a match with the same number from another day stays */
+    var twin = function (x) { return x.no === h.no && x.type === h.type && x.m && (!x.at || !h.at || Math.abs(x.at - h.at) < 36e5); };
+    app.hist.forEach(function (x, k) { if (i < 0 && twin(x)) i = k; });
+    if (i >= 0) { app.hist = app.hist.filter(function (x) { return !twin(x); }); }
+    i = 0; if (h.ed) while (i < app.hist.length && !(app.hist[i].at && app.hist[i].at < h.at)) i++;
+    app.hist.splice(i, 0, h); save();
     return true;
   }
+  function editRecv(h) { if (savedAdd(h)) { softRender(); toast('A saved match was changed on another device'); } }
   function savedRecv(h, age) {
     var fresh = (age || 0) < 20000;
     if (!savedAdd(h)) return;
-    render(false);
-    if (!fresh) return;
+    h = cleanEntry(h); softRender();
+    if (!fresh || app.edit) return;
     if (tmp.tv) tvShowSaved(h); else savedView(h);
   }
   function showRecv(v, age) {
-    if (!v || !v.h || (age || 0) > 20000) return;
+    var h = v && v.h ? cleanEntry(v.h) : null; if (!h || !h.m || (age || 0) > 20000) return;
     savedAdd(v.h);
-    if (tmp.tv) tvShowSaved(v.h); else savedView(v.h);
+    if (tmp.tv) tvShowSaved(h); else savedView(h);
   }
 
   /* page views (anonymous) + dev mode button */
@@ -1056,12 +1324,13 @@
   sync.dev = {};
   function newCode() { return window.GFLink ? GFLink.newCode() : ''; }
   function pack() {
-    var m = app.m;
+    var m = live();
     return {
       red: JSON.stringify({ a: m.red, t: m.teams.red, g: m.garden.red }),
       blue: JSON.stringify({ a: m.blue, t: m.teams.blue, g: m.garden.blue }),
       fl: JSON.stringify(m.flowers),
-      meta: JSON.stringify({ n: m.matchNo, ty: m.type })
+      meta: JSON.stringify({ n: m.matchNo, ty: m.type === 'practice' ? 'qual' : m.type }), // devices with an older version know only qual and playoff
+      pr: m.type === 'practice' ? '1' : '0'
     };
   }
   function upCount() { return ses ? ses.up() : 0; }
@@ -1072,23 +1341,26 @@
     sync.pt = setTimeout(function () {
       if (!sync.ready || !ses) return;
       var f = pack();
-      ['red', 'blue', 'fl', 'meta'].forEach(function (k) { if (f[k] !== sync.last[k]) { sync.last[k] = f[k]; ses.send('s/' + k, f[k]); } });
+      ['red', 'blue', 'fl', 'meta', 'pr'].forEach(function (k) { if (f[k] !== sync.last[k]) { sync.last[k] = f[k]; ses.send('s/' + k, f[k]); } });
     }, 120);
   };
+  function softRender() { clearTimeout(rtimer); rtimer = setTimeout(function () { if (tmp.ptr && performance.now() - tmp.ptr < 900) softRender(); else render(false); }, 40); }
   function applyKey(k, v) {
-    var m = app.m, J; try { J = JSON.parse(v); } catch (e) { return; }
-    if (k === 'red' || k === 'blue') { if (!J || !J.a || !J.a.robots) return; m[k] = J.a; m.teams[k] = J.t || ['', '']; m.garden[k] = +J.g || 0; }
-    else if (k === 'fl') { if (!Array.isArray(J) || J.length !== 4) return; m.flowers = J; }
-    else if (k === 'meta') { if (!J) return; m.matchNo = J.n || 1; m.type = J.ty === 'playoff' ? 'playoff' : 'qual'; }
+    var m = live(), J; try { J = JSON.parse(v); } catch (e) { return; }
+    if (k === 'red' || k === 'blue') { var a = J && cleanSide(J.a); if (!a) return; m[k] = a; m.teams[k] = cleanTeams(J.t); m.garden[k] = whole(J.g, 99); }
+    else if (k === 'fl') { var fl = cleanFlowers(J); if (!fl) return; m.flowers = fl; }
+    else if (k === 'meta') { if (!J) return; m.matchNo = whole(J.n, 9999) || 1; m.type = J.ty === 'playoff' ? 'playoff' : sync.last.pr === '1' ? 'practice' : 'qual'; }
+    else if (k === 'pr') { sync.last.pr = J ? '1' : '0'; if (m.type !== 'playoff') m.type = J ? 'practice' : 'qual'; }
     else return;
-    sync.last[k] = v;
+    if (k !== 'pr') sync.last[k] = pack()[k];
     try { save(); } catch (e) {}
-    clearTimeout(rtimer); rtimer = setTimeout(function () { render(false); }, 40);
+    softRender();
   }
   function onData(key, v, age) {
     if (key.indexOf('s/') === 0) applyKey(key.slice(2), v);
     else if (key === 'clk') clkApply(v, age);
     else if (key === 'saved') savedRecv(v, age);
+    else if (key === 'edit') editRecv(v);
     else if (key === 'show') showRecv(v, age);
   }
   function paintLink() {
@@ -1107,7 +1379,7 @@
     sync.on = true; sync.role = role; sync.code = code; sync.host = host; sync.last = {}; sync.dev = {}; sync.n = 0; sync.ready = false; sync.slow = false;
     if (role === 'red' || role === 'blue') app.ui.side = role;
     /* a device that joins takes the match that is already running; the one that makes the code shares its own */
-    if (!host) sync.last = pack();
+    if (!host) { sync.last = pack(); sync.last.pr = '0'; }
     try { localStorage.setItem(CFGK, JSON.stringify({ role: role, code: code, host: host })); } catch (e) {}
     clearTimeout(upTimer); upTimer = setTimeout(function () { if (sync.on && !upCount()) { sync.slow = true; paintLink(); } }, 9000);
     if (window.GFLink) {

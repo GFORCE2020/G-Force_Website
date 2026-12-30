@@ -14,6 +14,7 @@ window.HOWTO_COURSES = [
       ["Moving power", ["motor-curve", "gear-ratio", "motor-choose", "bearings-shafts", "chain-belt", "motor-sync"], "Work out the top speed of your robot on paper. Then time it over 10 feet."],
       ["Motors and servos that last", ["servo-choose", "servo-linkage", "motor-care", "motor-check"], "Test every old motor in your box and put a label on it: good, practice or bin."],
       ["Mechanisms", ["intake", "transfer", "launcher", "turret", "lift-basics", "arm-basics", "linkages", "claw"], "Pick up a ball 20 times in a row. Count the misses and change one thing."],
+      ["Build projects", ["project-week", "project-intake", "project-indexer", "project-shooter", "project-lift", "project-arm", "project-claw", "project-turret", "project-field"], "Choose one project. Fill in every test table in it with your own numbers."],
       ["Learn CAD", ["cad-start", "onshape-first-part", "onshape-assembly", "cad-kit-parts", "cad-fit"], "Draw the example bracket, put a real motor from a kit on it, and export it."],
       ["Design a robot in CAD", ["cad-plate", "cad-power", "cad-drivetrain", "cad-check", "cad-team"], "Draw one side of a drivetrain, mirror it, and prove that it fits in 18 inches and that nothing hits."],
       ["Make the parts", ["workshop-safety", "drill-tap-cut", "screws-rivets", "cut-service", "sheet-bending"], "With a mentor, cut a piece of channel or scrap to length, drill it, and join it with two screws that do not come loose."],

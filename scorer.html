@@ -459,6 +459,34 @@ nav.tabs button[aria-current="page"] svg{animation:nbump .45s cubic-bezier(.2,1.
 .hvc{max-width:520px}.hvc .tbl{padding:4px 12px}.tr.tm b{font-size:13px;font-weight:600}
 .hrow button[data-act="hview"]{background:var(--accent);color:var(--accent-ink);border:0}
 .hrow button[data-act="hview"]{text-decoration:none;border-radius:10px;padding:0 14px;font-weight:700;min-height:36px}
+/* fast scoring screen: one screen high, Red and Blue side by side */
+body.tmon #giB{display:none!important}
+body.fastv{--z:1;--nav:67px;padding-bottom:0}html[data-device="desktop"] body.fastv{--z:1.12}
+.fastv .top{padding:6px 0;gap:8px}.fastv .lead{display:none}.fastv .side{min-height:62px;padding:5px 12px}.fastv .side .pts{font-size:34px}.fastv .hclock{padding:4px 10px}
+.fastv #view{padding:0}
+.fast{display:flex;flex-direction:column;gap:7px;min-height:min(640px,calc((100dvh - var(--nav) - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px))/var(--z) - 165px));margin-bottom:calc(var(--nav)/var(--z) + 4px + env(safe-area-inset-bottom,0px))}
+.fast button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.ftop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.ftop .btn,.flinks .btn{min-height:40px;padding:4px 14px;font-size:13.5px}
+.fline{display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px;font-size:12.5px;color:var(--muted);text-align:center}.fline>b{color:var(--warn)}
+.fline span{flex:1;text-align:left;line-height:1.2}.fline button{border:1px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface));border-radius:10px;min-height:38px;padding:0 10px;font-weight:700;white-space:nowrap}.fline .red,.fcol.red{--c:var(--red)}.fline .blue,.fcol.blue{--c:var(--blue)}
+.fcols{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fast.one .fcols{grid-template-columns:minmax(0,1fr)}
+.fcol{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:18px;background:color-mix(in srgb,var(--c) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.fcol h2{font:700 12px/1.1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;text-align:center;color:var(--c)}
+.fq{flex:1 1 52px;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px}.fq.big{flex:1.5 1 70px}
+.fq button,.ftog{border:0;border-radius:13px;padding:4px 8px;font-weight:700;transition:transform .1s}.fq button:active,.ftog:active{transform:scale(.96)}
+.fadd{display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left;background:color-mix(in srgb,var(--c) 34%,var(--surface-2))}.fq.big .fadd{background:var(--c);color:var(--on-alliance)}
+.fadd span{font-size:13.5px;line-height:1.2}.fast small{display:block;font-size:12px;font-weight:600;line-height:1.2}.fadd b{font:800 30px/1 var(--font-display);font-variant-numeric:tabular-nums}.fq.big .fadd b{font-size:38px}
+.fsub{display:grid;place-items:center;background:var(--surface-2)}.fq button:disabled{opacity:.4;cursor:default}
+.fb{flex:1.1 1 58px;display:flex;flex-direction:column;gap:3px}.fb>span{font-size:12px;font-weight:600;color:var(--muted);line-height:1.1;text-align:center}
+.fb>div{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ftog{min-height:44px;background:var(--surface-2);font-size:14px;line-height:1.15;padding:2px;overflow-wrap:anywhere}.ftog[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}.ftog[aria-pressed="true"]::after{content:" \2713"}
+.ff .ftog{border:1px solid color-mix(in srgb,var(--warn) 55%,transparent)}.ftog em{font-style:normal;color:var(--warn)}
+.fast.one .fq span,.fast.one .ftog{font-size:18px}.fast.one .fq.big .fadd b{font-size:56px}.fast.one .fadd,.fast.one .fline button{padding-inline:18px}
+.flinks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.flinks .btn{padding:2px 4px;font-size:13px}
+.fback{width:100%;border-color:var(--accent);color:var(--accent)}
+.editbar{position:sticky;top:0;border-radius:16px;padding:12px 16px;display:grid;gap:10px;background:color-mix(in srgb,var(--accent) 14%,var(--surface));border:1px solid var(--accent)}.editbar small{display:block;color:var(--muted);font-size:13px}.editbar .btns{grid-template-columns:1fr 1fr}
+#savebad{margin-bottom:12px}#savebad[hidden]{display:none}#cellrow{display:none}
+.bkl{margin:0 0 10px;padding-left:20px;font-size:14.5px;display:grid;gap:4px}.bkm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13.5px;color:var(--muted);display:grid;gap:3px}.bkc{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px}.ovc .bkc input{width:22px;min-height:22px;margin:0;flex:none}
 </style>
 
 <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0">BIOBUZZ Scorer by G-FORCE, FTC Team 19013</h1>

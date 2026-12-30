@@ -186,6 +186,8 @@ related: driver-feel, gforce-scorer, gforce-simulator, strategy-plan, team-roles
 ---
 The best upgrade costs nothing: hours on the sticks.
 
+No field to drive on? See [a practice field at low cost](#a/project-field).
+
 {{gallery:robot-6022,robot-hang,timer}}
 
 ## A 60 minute session

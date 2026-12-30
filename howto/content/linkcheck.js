@@ -284,6 +284,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://docs.revrobotics.com/rev-crossover-products/sensors/potentiometer/specifications": [
+200,
+""
+],
 "https://docs.revrobotics.com/rev-crossover-products/sensors/tbe": [
 200,
 ""
@@ -388,6 +392,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/playing_field_resources/playing_field_resources.html": [
+200,
+""
+],
 "https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/configuring/index.html": [
 200,
 ""
@@ -483,6 +491,22 @@ window.HOWTO_LINKCHECK = {
 "https://ftc-qa.firstinspires.org/": [
 200,
 "https://game-qa.firstinspires.org/boards/2027/FTC/QA"
+],
+"https://ftc-resources.firstinspires.org/ftc/field": [
+200,
+""
+],
+"https://ftc-resources.firstinspires.org/ftc/field/eventfieldguide": [
+200,
+""
+],
+"https://ftc-resources.firstinspires.org/ftc/field/field-check": [
+200,
+""
+],
+"https://ftc-resources.firstinspires.org/ftc/field/initialfieldguide": [
+200,
+""
 ],
 "https://ftc-resources.firstinspires.org/ftc/game/manual": [
 200,
@@ -617,6 +641,10 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://github.com/rh-robotics/MeepMeep": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/common-mechanisms/active-intake/index.html": [
 200,
 ""
 ],
@@ -832,6 +860,10 @@ window.HOWTO_LINKCHECK = {
 200,
 "https://www.colorado.edu/ehs/laboratory-research-safety/laser-safety/laser-cutters"
 ],
+"https://www.firstinspires.org/community-blog/biobuzz-kickoff-and-season-resources": [
+200,
+""
+],
 "https://www.firstinspires.org/hubfs/web/program/all/safety-manual.pdf": [
 200,
 ""
@@ -861,6 +893,10 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://www.gobilda.com/6v-servo-power-injector-6-channel-8-15v-input/": [
+200,
+""
+],
+"https://www.gobilda.com/ftc-starter-bot-resource-guide-2026-2027-season/": [
 200,
 ""
 ],
@@ -905,6 +941,10 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://www.osha.gov/sites/default/files/publications/OSHA3170.pdf": [
+200,
+""
+],
+"https://www.studica.com/ftc-starter-bot-resource-guide-2026-2027": [
 200,
 ""
 ],

@@ -122,6 +122,10 @@ Write down the misses. Change one thing. Test again.
 - It sticks out during a crash and bends. Make it flexible or able to fold.
 - It is longer than the size limit. Check R102 and R105 when it is open.
 
+## Build one
+
+Parts, CAD, wires, code and tests in one place: [Build an intake](#a/project-intake).
+
 === lift-basics
 title: Lifts: linear slides that stay straight
 level: Intermediate
@@ -242,6 +246,10 @@ How to mount the switch, and how to get a more exact zero: [homing step by step]
 - [ ] It stops at the top by itself
 - [ ] 30 times up and down, then look at the string
 
+## Build one
+
+Parts, CAD, wires, code and tests in one place: [Build a lift](#a/project-lift).
+
 === arm-basics
 title: Arms: the weight is never the same
 level: Intermediate
@@ -293,6 +301,10 @@ The cosine part is called **gravity feedforward**. It gives the arm what it need
 - No limits in code. The arm wraps its own wires.
 - The arm swings out past the size limit. R105 applies during the whole match.
 
+## Build one
+
+Parts, CAD, wires, code and tests in one place: [Build an arm](#a/project-arm).
+
 === claw
 title: Claws and grippers
 level: Beginner
@@ -340,6 +352,10 @@ A servo that cannot reach its position pushes with full force until it burns.
 ## In autonomous
 
 A servo needs time. After you send "close", wait about 0.3 s before you lift. Measure yours.
+
+## Build one
+
+Parts, CAD, wires, code and tests in one place: [Build a claw](#a/project-claw).
 
 === launcher
 title: Launchers: the same shot each time
@@ -502,6 +518,10 @@ The HIVE tips and the CELLS swap. Only the CELL that looks **up** counts, and sh
 - [ ] Same test with a battery at about 12 V
 - [ ] 10 shots after a fast drive
 
+## Build one
+
+Parts, CAD, wires, code and tests in one place: [Build a shooter](#a/project-shooter).
+
 === transfer
 title: Transfer: from the intake to the launcher
 level: Intermediate
@@ -547,6 +567,10 @@ else belt.setPower(0.6);
 - [ ] Robot tilted and shaking
 - [ ] A jam: can the driver clear it with one button?
 
+## Build one
+
+Parts, CAD, wires, code and tests in one place: [Build an indexer](#a/project-indexer).
+
 === turret
 title: Turrets: aim without turning the robot
 level: Advanced
@@ -591,6 +615,10 @@ A turret that keeps turning rips its cables off. Use limits in the code **and** 
 ## Find zero
 
 An encoder starts at 0 wherever the turret is. Use a mark and a switch, or an absolute sensor. Check it before each match.
+
+## Build one
+
+Parts, CAD, wires, code and tests in one place: [Build a turret](#a/project-turret).
 
 === linkages
 title: Four bars and linkages
