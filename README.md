@@ -195,7 +195,7 @@ What's in it:
   - **Simulator:** a live 3D match, every way to play, a try-out of the career workshop, the keyboard and controller buttons, and a Play button.
   - **Scouter:** what the public scouter can do, with pictures, the steps, how to share entries with your team, and a button to open it.
   - **How To:** our learning hub, with courses, guides, tools and fixes.
-  - **Tools guide:** a 27-page [PDF](https://g-force-website.omotecgforce.workers.dev/G-FORCE-Tools-Guide.pdf) on using all the tools, with pictures, a points page and an event-day checklist.
+  - **Tools guide:** a 29-page [PDF](https://g-force-website.omotecgforce.workers.dev/G-FORCE-Tools-Guide.pdf) on using all the tools, with pictures, a points page and an event-day checklist.
   - **Blog:** FTC news and updates. Rule changes between manual versions (what changed, why it matters, what to do), a manual version history, team news, search and category filters. The **Rules** page opens from here too.
 - **About FIRST:** what FIRST, FTC and the CANOPY season are, and how this year's game scores.
 - **Community:**
@@ -684,7 +684,7 @@ scorer.js           BIOBUZZ scorer: scoring, timer, full screen timer, analytics
 gf-link.js          linking the laptop and phones through the relay servers
 assets/scorer/      the scorer's pictures
 scouter/            the public scouter (index.html, app.js, sync.js)
-G-FORCE-Tools-Guide.pdf   the 27-page guide to all the tools
+G-FORCE-Tools-Guide.pdf   the 29-page guide to all the tools
 simulator/          the FTC simulator
   index.html                 main menu
   seasons/*.html             one page per season
