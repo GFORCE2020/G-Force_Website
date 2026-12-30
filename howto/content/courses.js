@@ -13,7 +13,9 @@ window.HOWTO_COURSES = [
       ["The base", ["robot-parts", "drivetrain-types", "mecanum-drive", "swerve-idea", "weight-balance"], "Weigh your robot on four scales, one under each wheel. Compare with the weight calculator."],
       ["Moving power", ["gear-ratio", "bearings-shafts", "chain-belt", "motor-sync"], "Work out the top speed of your robot on paper. Then time it over 10 feet."],
       ["Mechanisms", ["intake", "transfer", "launcher", "turret", "lift-basics", "arm-basics", "linkages", "claw"], "Pick up a ball 20 times in a row. Count the misses and change one thing."],
-      ["Design and make", ["materials", "cad-start", "cad-fit", "print-settings", "test-mechanism"], "Design one bracket, print it, load it until it bends, and write down what you learned."]],
+      ["Learn CAD", ["cad-start", "onshape-first-part", "onshape-assembly", "cad-kit-parts", "cad-fit"], "Draw the example bracket, put a real motor from a kit on it, and export it."],
+      ["Design a robot in CAD", ["cad-plate", "cad-power", "cad-drivetrain", "cad-check", "cad-team"], "Draw one side of a drivetrain, mirror it, and prove that it fits in 18 inches and that nothing hits."],
+      ["Design and make", ["materials", "print-settings", "test-mechanism"], "Design one bracket, print it, load it until it bends, and write down what you learned."]],
     project: "Build one mechanism from idea to robot: sketch, sums, CAD, first version, 20 tests, better version." },
   { id: "electronics", name: "Electronics and Hardware", level: "Beginner", pic: "control-hub", sum: "Hubs, wiring, power and every common sensor",
     chapters: [

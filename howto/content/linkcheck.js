@@ -1,24 +1,88 @@
 /* Results of the last link check. Made by a script that opens each link with curl.
    [HTTP status (0 = no answer), address after redirects or ""]. Not live: run the script again to update. */
 window.HOWTO_LINKCHECK = {
-"checked": "2026-12-15",
+"checked": "2026-12-30",
 "tool": "curl, follows redirects",
 "results": {
 "https://acmerobotics.github.io/ftc-dashboard/": [
 200,
 ""
 ],
-"https://cocodataset.org/#format-data": [
+"https://cad.onshape.com/help/Content/Assembly/bill_of_material.htm": [
 200,
 ""
+],
+"https://cad.onshape.com/help/Content/Assembly/insert_parts_and_assemblies.htm": [
+200,
+""
+],
+"https://cad.onshape.com/help/Content/Assembly/standard_content.htm": [
+200,
+""
+],
+"https://cad.onshape.com/help/Content/Collaboration/share_documents.htm": [
+200,
+""
+],
+"https://cad.onshape.com/help/Content/File/exporting_files.htm": [
+200,
+""
+],
+"https://cad.onshape.com/help/Content/PartStudio/customizing_part_materials.htm": [
+200,
+""
+],
+"https://cad.onshape.com/help/Content/View/interference_detection.htm": [
+200,
+""
+],
+"https://cad.onshape.com/help/Content/constraints.htm": [
+200,
+"https://cad.onshape.com/help/Content/Sketch/working_with_constraints.htm"
+],
+"https://cad.onshape.com/help/Content/drawings.htm": [
+200,
+"https://cad.onshape.com/help/Content/Drawing/drawings.htm"
+],
+"https://cad.onshape.com/help/Content/extrude.htm": [
+200,
+"https://cad.onshape.com/help/Content/PartStudio/extrude.htm"
+],
+"https://cad.onshape.com/help/Content/hole.htm": [
+200,
+"https://cad.onshape.com/help/Content/PartStudio/hole.htm"
+],
+"https://cad.onshape.com/help/Content/massprops-asmb.htm": [
+200,
+"https://cad.onshape.com/help/Content/View/mass_properties_tool.htm"
+],
+"https://cad.onshape.com/help/Content/mate.htm": [
+200,
+"https://cad.onshape.com/help/Content/Assembly/mates.htm"
+],
+"https://cad.onshape.com/help/Content/materelation-gear.htm": [
+200,
+"https://cad.onshape.com/help/Content/Assembly/gear_relation.htm"
+],
+"https://cad.onshape.com/help/Content/sketch-tools.htm": [
+200,
+"https://cad.onshape.com/help/Content/Sketch/sketch_tools.htm"
+],
+"https://cad.onshape.com/help/Content/versionmanager.htm": [
+200,
+"https://cad.onshape.com/help/Content/Document/versions_and_history.htm"
+],
+"https://cocodataset.org/#format-data": [
+200,
+"https://cocodataset.org/#format-data"
 ],
 "https://developer.android.com/studio/debug/logcat": [
 200,
-""
+"https://developer.android.com/studio/debug/logcat?auto_signin=false"
 ],
 "https://developer.android.com/studio/intro#version_control_basics": [
 200,
-""
+"https://developer.android.com/studio/intro?auto_signin=false"
 ],
 "https://docs.github.com/en/get-started/start-your-journey/hello-world": [
 200,
@@ -81,6 +145,18 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-build/motion/gears/gears-advanced": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-build/motion/sprockets-and-chain/sprockets-and-chain-advanced": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-build/motion/timing-belts-and-pulleys": [
 200,
 ""
 ],
@@ -270,7 +346,7 @@ window.HOWTO_LINKCHECK = {
 ],
 "https://github.com/FIRST-Tech-Challenge/FtcRobotController#release-information": [
 200,
-""
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController#release-information"
 ],
 "https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/BasicOmniOpMode_Linear.java": [
 200,
@@ -400,6 +476,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://gm0.org/en/latest/docs/common-mechanisms/power-transmission/belt.html": [
+200,
+""
+],
 "https://gm0.org/en/latest/docs/common-mechanisms/power-transmission/chain.html": [
 200,
 ""
@@ -409,6 +489,14 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://gm0.org/en/latest/docs/common-mechanisms/turrets/index.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/design-skills/cad-tutorials.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/design-skills/cad.html": [
 200,
 ""
 ],
@@ -446,7 +534,7 @@ window.HOWTO_LINKCHECK = {
 ],
 "https://my.firstinspires.org/Dashboard/": [
 200,
-"https://firstcommunity.firstinspires.org/18d81168-00e1-42fe-bc27-ef95d79b69d1/oauth2/v2.0/authorize?client_id=9a3ef547-5615-400f-ad2a-fe0c76689454&redirect_uri=https%3A%2F%2Fmy.firstinspires.org%2FDashboard%2F&response_mode=form_post&response_type=code+id_token&scope=openid+email+profile+offline_access+User.ReadWrite+User-PasswordProfile.ReadWrite.All+User-Mail.ReadWrite.All+User.ManageIdentities.All&state=OpenIdConnect.AuthenticationProperties%3DRMRnslhbAIr7lVYNXc4cO1EKBpaqvJr8TCvZr_tylGt-MQQ0-GFDe6eLqkwx11ZyYtm0xc8dwUEBIHhj35gSsinjkfv81wJx7f3DuXCkEQxo3gTC7UAhlYasQmQAwg5vFQNMnY0unXTChDfe59pBrZf5GbuJU0WSZv3lq4mk9lDWB6MqStzTdVQcByTQL01ZKVj_64svL2ZktmenKrurWwvJkwsqBpyPIkrRQMwsVTz0Xo6TXs4noMXTNynZnvBz&nonce=639329298266262512.ZGM4OTMwYTQtOGIzOC00YzZhLTgzMjctYjM0ZmQ3NWJlNjEyNGIzNmI0YjEtOGRhZS00YjdkLWJmYWQtOTNmNjY3YmJkZjRm"
+"https://firstcommunity.firstinspires.org/18d81168-00e1-42fe-bc27-ef95d79b69d1/oauth2/v2.0/authorize?client_id=9a3ef547-5615-400f-ad2a-fe0c76689454&redirect_uri=https%3A%2F%2Fmy.firstinspires.org%2FDashboard%2F&response_mode=form_post&response_type=code+id_token&scope=openid+email+profile+offline_access+User.ReadWrite+User-PasswordProfile.ReadWrite.All+User-Mail.ReadWrite.All+User.ManageIdentities.All&state=OpenIdConnect.AuthenticationProperties%3DUGeVCFteMFkYKnA1C6hX-yzL3tzVXj3mggIdzNjPdjFwgIbqghGyuvGWTwLpZ-IRU7VCdLDx0eDSeLIWyTRQBloFMcWZuYSqkQFsxRCq0Alu8UuVz3BOBM8DW-BF95Qa7j1Ec5P9NwHkTaGM7ubYZIV8Ust42_rS39bCdsn9TfDyPr3ufx0caR9CwTBGBCTuQYKzb1Ty4HwuMYjMaTEG6a5GcHCm3VPEus5UqCNUC0XAki85IZIKvrbBzILZ1Dx_&nonce=639342381485996870.ZjVmNjlhNDYtNWM3NC00NGQ2LWFhMWUtMGU1MTU4MGI1MzM4YzBjMmY3YTMtNmYyMy00YTJlLTkxZDktNzJlMjhkNzhkZjNj"
 ],
 "https://pedropathing.com/docs/ivy": [
 200,
@@ -505,6 +593,22 @@ window.HOWTO_LINKCHECK = {
 "https://www.firstinspires.org/programs/ftc/"
 ],
 "https://www.onshape.com/en/education/": [
+200,
+""
+],
+"https://www.onshape.com/en/education/plans": [
+200,
+""
+],
+"https://www.onshape.com/en/education/robotics": [
+200,
+"https://www.onshape.com/en/education/first-robotics"
+],
+"https://www.onshape.com/en/resource-center/tech-tips/import-file-formats-step-parasolid-stl-dxf-dwg-pdf": [
+200,
+""
+],
+"https://www.onshape.com/en/resource-center/tech-tips/tech-tip-importing-and-exporting-dxf-files": [
 200,
 ""
 ],
