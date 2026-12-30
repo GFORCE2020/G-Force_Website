@@ -167,6 +167,21 @@
 "/assets/app/rules.json",
 "/assets/app/rules-192.png"
 ],
+"blog": [
+"/blog/",
+"/blog/news.js",
+"/blog/blog.js",
+"/blog/blog.css",
+"/blog/rules.js",
+"/blog/easy.js",
+"/blog/fouls.js",
+"/blog/search.js",
+"/blog/whatnow.js",
+"/blog/finder.js",
+"/blog/quiz.js",
+"/assets/app/blog.json",
+"/assets/app/blog-192.png"
+],
 "howto": [
 "/howto/content/catalog.js",
 "/howto/content/courses.js",

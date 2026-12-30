@@ -31,7 +31,7 @@ These tools are unofficial. The official game manual and the Head Referee always
 
 ### Install as an app, and use without internet
 
-The Scorer, Simulator, Scouter, Rule Finder and How To can each be installed as their own app.
+The Scorer, Simulator, Scouter, Rule Finder, blog (FTC News) and How To can each be installed as their own app.
 
 1. Open the tool in Chrome or Edge.
 2. Press **Install app** (or **Install as app**). If your browser can't do it from the button, it shows the steps for your device.
@@ -672,11 +672,15 @@ All paths below are inside the `simulator/` folder.
 ## Files
 
 ```
-index.html          the whole website in one file (styles, scripts and blog articles are inside it)
+index.html          the website in one file (styles and scripts are inside it; the blog is in blog/)
 assets/img/team/    team member photos (see "Team photos" below)
 assets/img/         the website's pictures and the scorer's logo
 assets/readme/      the pictures in this README
 assets/game/, assets/sponsors/   the game explainer pictures and the sponsor logos
+blog/news.js        the blog articles and the manual version history
+blog/blog.js, blog/blog.css     draw the blog, on the website and in the blog app
+blog/index.html     the blog on its own page, for the app
+blog/posts.js       the rule changes shown in How To (not the blog)
 blog/rules.js, blog/easy.js     all the rules, and the simple words and quick answers
 blog/whatnow.js, blog/fouls.js  the "What now?" answers, and the foul calls
 blog/finder.js, blog/search.js  the Rule Finder page, and its search
@@ -735,11 +739,11 @@ README.md           you're reading it (website and simulator)
 ## Updating things
 
 - **Uploading:** on GitHub use **Add file → Upload files** and drag in the files themselves. Don't open a big file and paste its code into GitHub's editor: a long file can get cut off partway, and then the page stops working. After you commit, wait a minute and press `Ctrl + F5`.
-- **Website:** everything is inside `index.html`, so changing the site means replacing that one file. The only exception is the rules page, which lives in `blog/`: when a new manual comes out, check `rules.js`, `easy.js`, `whatnow.js` and `fouls.js`. `blog/posts.js` does not change the blog; it feeds the rule update tracker in How To, so add each new manual's changes there too.
+- **Website:** almost everything is inside `index.html`. The blog and the rules page live in `blog/`: when a new manual comes out, check `rules.js`, `easy.js`, `whatnow.js` and `fouls.js`. `blog/posts.js` does not change the blog; it feeds the rule update tracker in How To, so add each new manual's changes there too.
 - **Team photos:** upload one photo per member to `assets/img/team/`, named after them in lowercase with a dash for a space. For example `neev.png`, `arnav-n.png`, `arhaan-s.png`. `.jpg` also works.
   - **Best look:** a PNG with the background removed (for example with remove.bg), so the person shows on their own without a box behind them.
   - **No re-upload needed:** you don't have to upload `index.html` again; each card picks up its photo by itself. Until a photo is there, the card shows a dotted outline.
-- **New blog article:** the articles are built into `index.html`. Write the new article (title, date, category and text) and have `index.html` rebuilt with it. Always compare a new manual with the version just before it (TU14 against TU13), pictures included. Never change an old article's published date; mark it as updated when you correct one. When a new manual or Team Update comes out, add it to the version history and mark the old one "Previous".
+- **New blog article:** add it at the top of `POSTS` in `blog/news.js` (the steps are at the top of that file). The website and the blog app both show it. Always compare a new manual with the version just before it (TU14 against TU13), pictures included. Never change an old article's published date; mark it as updated when you correct one. When a new manual or Team Update comes out, add it to the version history and mark the old one "Previous".
 - **How To:** open the category's file in `howto/content/` and copy an existing block that starts with `=== `.
 - **README pictures:** replace the file in `assets/readme/` with the same name.
 - **Scorer:** upload `scorer.html`, `scorer.js` and `gf-link.js` together into the main folder, so they always match. `scorer.html` also needs the files in `blog/` and `assets/app/`.

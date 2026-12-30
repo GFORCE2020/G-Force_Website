@@ -138,7 +138,7 @@
   function quiz(V) {
     if (window.GF_QUIZ) return window.GF_QUIZ(V);
     V.innerHTML = '<p class="note">Loading the quiz…</p>';
-    const s = document.createElement("script"); s.src = (window.GF_RULES_PAGE ? "../" : "") + "blog/quiz.js";
+    const s = document.createElement("script"); s.src = (window.GF_RULES_PAGE || window.GF_BLOG_PAGE ? "../" : "") + "blog/quiz.js";
     s.onload = () => { if (location.hash === "#rules-quiz") window.GF_QUIZ(V); };
     s.onerror = () => { s.remove(); if (location.hash === "#rules-quiz") V.innerHTML = '<a class="bback" href="#rules">← All the rules</a><div class="bempty"><b>The quiz could not load.</b> Check your connection and open it again.</div>'; };
     document.body.appendChild(s);
@@ -159,7 +159,7 @@
     let h = own ? '' : '<a class="bback" href="#blog">← All updates</a>';
     h += '<h2 class="d">The <em>rules</em></h2>';
     h += '<p class="note">Something happened in a match? Type it in your own words, or tap it below, and see what to do now, the penalty and the rule. You can also ask about points, robot parts, judging and the event. All ' + D.rules.length + ' rules from the ' + esc(D.manual) + ', version ' + esc(D.version) + ' (' + esc(D.season) + ').</p>';
-    if (!own) h += '<a class="gi" href="rules/?install=1" target="_blank" rel="noopener">Install as app</a>';
+    if (!own && !window.GF_BLOG_PAGE) h += '<a class="gi" href="rules/?install=1" target="_blank" rel="noopener">Install as app</a>';
     h += '<div class="btools"><input id="rq" type="search" placeholder="Ask anything: pollen out, motors, G417" aria-label="Type what happened, a question or a rule number" value="' + esc(q) + '" autocomplete="off"></div>';
     h += '<div class="rex" id="rsug" aria-label="Suggested searches"></div>';
     h += '<div class="rwarn"><b>Only the rule statement is FIRST’s wording.</b> We wrote every answer, title, simple version and explanation ourselves to help you fast. Before a match or an argument, read the rule in the <a href="' + esc(D.source) + '" target="_blank" rel="noopener">official manual ↗</a> (the page number is on each rule) and check the <a href="' + esc(D.qa) + '" target="_blank" rel="noopener">official Q&amp;A ↗</a>. The Head Referee decides.</div>';
