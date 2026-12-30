@@ -209,6 +209,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   const logoHtml = (n, name) => logoOf(n) ? `<img src="${logoOf(n)}" alt="${esc(name || n)} logo" class="lg">` : `<div class="nologo"><b>${esc(n)}</b><span>${esc(name || '')}</span></div>`;
   /* the five teams' own data: changed by that team or by a dev */
   const canTeam = t => me.admin || !SIS.has(t) || t === me.team;
+  const myTeam = SIS.has(me.team) ? me.team : GF; // the checklist and Us show only this team
   const notYours = t => { toast(`Only ${t} or a dev can change ${t}'s data`, true); };
   const names = load('names', {});
   const live = kind => Object.values(recs).filter(r => r.kind === kind && !r.del);
@@ -623,7 +624,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     });
   }
   /* ---------- pit checklist and score prediction ---------- */
-  const checks = createChecklist($('#v-check'), { teams: SISTERS, sis: sisName, me, get: t => recs['c-' + t], store: saveList, may: t => SIS.has(t) && canTeam(t), esc });
+  const checks = createChecklist($('#v-check'), { teams: SISTERS.filter(t => t.n === myTeam), sis: sisName, me, get: t => recs['c-' + t], store: saveList, may: t => SIS.has(t) && canTeam(t), esc });
   const predict = createPredict($('#v-guess'), { stat: t => statOf(t), name: lookup, me, esc, fmt, load, save });
   /* ---------- team sheet ---------- */
   let sheetView = null;
@@ -681,9 +682,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   /* ================= US (show other teams our autos and stats) ================= */
   const usView = fieldView($('#uField'));
   const cmpView = fieldView($('#cField'));
-  let uSel = 0, ftcStats, usT = load('usTeam', me.team || GF);
-  if (!SIS.has(usT)) usT = GF;
-  $('#uTeam').onclick = e => { const b = e.target.closest('button'); if (!b) return; usT = b.dataset.v; save('usTeam', usT); uSel = 0; ftcStats = null; loadFtc(); $('#cOurs').value = ''; renderUs(); };
+  let uSel = 0, ftcStats, usT = myTeam; // only the team you signed in with
   const pitOf = t => { const p = recs['p-' + t]; return p && !p.del ? p : null; };
   const statOf = t => stats().find(x => x.team === t) || null;
   const unitOf = (q, v) => v == null || v === '' ? '–' : `${v}${q && q.type === 'pct' ? '%' : q && q.unit === 's' ? ' s' : ''}`;
@@ -700,7 +699,6 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   function renderUs() {
     if ($('#v-us').hidden) return;
     const p = pitOf(usT), st = statOf(usT), n = names[usT] || {};
-    $('#uTeam').innerHTML = SISTERS.map(t => `<button type="button" data-v="${t.n}" class="${t.n === usT ? 'on' : ''}">${t.n}<small>${esc(sisName(t.n))}</small></button>`).join('');
     const mine = canTeam(usT);
     $('#uKick').textContent = 'Team ' + usT;
     const uname = tInfo(usT).name || (p && p.teamName) || sisName(usT) || n.name || usT;

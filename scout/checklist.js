@@ -56,7 +56,7 @@ export function join(mine, came) {
   return m;
 }
 
-// box: where it draws. get(team): its record. store(rec): save and send. may(team): can this person change it?
+// box: where it draws. teams: the lists this person sees (their own team's). get(team): its record. store(rec): save and send. may(team): can this person change it?
 export function createChecklist(box, { teams, sis, me, get, store, may, esc, ask = m => confirm(m) }) {
   let team = teams.some(t => t.n === me.team) ? me.team : teams[0].n, edit = false, last = '', next = [], nextFor = '';
   const $ = s => box.querySelector(s);
@@ -88,7 +88,7 @@ export function createChecklist(box, { teams, sis, me, get, store, may, esc, ask
     const before = G.filter(g => g.id !== 'after').flatMap(on), yes = before.filter(l => at(l.id).v === 'Y').length, no = G.flatMap(on).filter(l => at(l.id).v === 'N'), open = before.filter(l => !at(l.id).v).length;
     const label = at('_label').v || '', side = at('_side').v || '';
     const st = [team, ok, edit, text(r), sis(team), next.length, nextFor].join('|'); if (st === last) return; last = st;
-    $('#ckTeam').innerHTML = teams.map(t => `<button type="button" data-v="${t.n}" class="${t.n === team ? 'on' : ''}">${t.n}<small>${esc(sis(t.n))}</small></button>`).join('');
+    $('#ckTeam').hidden = teams.length < 2; $('#ckTeam').innerHTML = teams.map(t => `<button type="button" data-v="${t.n}" class="${t.n === team ? 'on' : ''}">${t.n}<small>${esc(sis(t.n))}</small></button>`).join('');
     $('#ckRound').textContent = `${team} · match list ${r.n}`;
     if (document.activeElement !== $('#ckLabel')) $('#ckLabel').value = label;
     $('#ckLabel').disabled = !ok; box.querySelectorAll('#ckSide button').forEach(b => { b.classList.toggle('on', b.dataset.v === side); b.disabled = !ok; });
