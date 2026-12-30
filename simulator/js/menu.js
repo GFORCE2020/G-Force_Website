@@ -18,6 +18,7 @@ import { sfx, setSound } from './sound.js';
 import { SEASONS } from './season-list.js';
 import { careerPane, cupPane } from './season-modes.js';
 import { watch, removeMine, player, setPlayer, EVENT_NAMES, AI_NAMES, periodKey } from './global.js';
+import { dailyTask, dayKey, dayName, msLeft, dailyBest, showResult } from './daily.js';
 let live = null;   // the open connection of the global leaderboard
 const seasonById = id => SEASONS.find(s => s.id === id);
 let current = seasonById(store.get('season', 'biobuzz')) ? store.get('season', 'biobuzz') : 'biobuzz';
@@ -66,6 +67,41 @@ const PANES = {
     each('[data-ghost]', b => b.onchange = () => store.set('versus', { ...store.get('versus', {}), ghost: b.checked }));
     pane.querySelector('[data-garage]').onclick = () => show('robot');
     pane.querySelector('[data-enter]').onclick = () => fade(!bio ? href(current, kind, '&alliance=' + v.side) : free ? href(current, 'drive', '&alliance=' + v.side) : href(current, 'versus', `&alliance=${v.side}&go=1`));
+  },
+
+  /* ---------- Daily challenge: today's task and today's leaderboard (daily.js, global.js) ---------- */
+  daily() {
+    const t = dailyTask(), best = dailyBest(t.key), me = player(), sent = Object.keys(store.get('globalMine', {})).some(k => k.includes('/daily/'));
+    pane.innerHTML = `${BACK}<h2>Daily challenge</h2><p class="hint">One BIOBUZZ challenge a day, the same for everyone. Same robot, same side, same start.</p>
+      <div class="dl"><section class="dl-t"><p class="dl-d"><span>${esc(dayName(t.key))}</span><span>New one in <b data-left></b></span></p>
+        <h3>${esc(t.name)}</h3><p>${esc(t.text)}</p><p class="small">${esc(t.rule)}</p>
+        <dl><div><dt>Alliance</dt><dd>${t.alliance === 'red' ? 'Red' : 'Blue'}</dd></div><div><dt>Robot</dt><dd>${esc(t.robot.name)}</dd></div><div><dt>Start</dt><dd>${esc(t.place[0].toUpperCase() + t.place.slice(1))}</dd></div><div><dt>Your best today</dt><dd class="b">${best == null ? 'Not played yet' : showResult(t, best)}</dd></div></dl>
+        <a class="btn primary big" href="${href('biobuzz', 'challenge', '&challenge=daily')}">${best == null ? 'Start' : 'Play again'} →</a></section>
+      <section class="dl-b"><h3>Today’s leaderboard</h3><p class="small" role="status" data-st>Connecting to the leaderboard…</p><div data-rows></div>
+        <details><summary><b>How it works</b></summary><ul class="small">
+          <li>A new challenge starts every day at midnight, Indian time. This board is for today only.</li>
+          <li>Try as often as you like. Nothing is sent unless you press “Send to today’s leaderboard” after a run, and only your best run is kept.</li>
+          <li>The board uses the same three free public relays, name rules and checks as the global leaderboard. Every device counts each run again and hides the ones that do not add up.</li>
+          <li>Your name, team number, result and the robot's path are public. Use a nickname. These are practice scores, not real FTC results.</li>
+          <li>Without internet the challenge still works. Only the board needs it.</li></ul>
+        ${sent ? '<p><button type="button" data-rm>Remove my scores</button></p>' : ''}</details></section></div>`;
+    pane.querySelector('a.big').onclick = e => { if (plain(e)) { e.preventDefault(); fade(e.currentTarget.href); } };
+    const rm = pane.querySelector('[data-rm]'); if (rm) rm.onclick = askRemove;
+    const left = pane.querySelector('[data-left]'), st = pane.querySelector('[data-st]'), box = pane.querySelector('[data-rows]'), began = Date.now();
+    let rows = [];
+    live && live.close();
+    const link = live = watch(`biobuzz/daily/d${t.key}/+`, list => { rows = list.sort((a, b) => (t.timed ? a.time - b.time : b.score - a.score) || a.at - b.at); draw(); });
+    const up = () => link.relays.filter(r => r.up).length;
+    function draw() {
+      const n = up(), late = Date.now() - began > 7000;
+      const say = n ? `Live. Connected to ${n} of ${link.relays.length} relays.` : late ? 'The leaderboard can’t be reached right now. You can still play: the challenge works without it.' : 'Connecting to the leaderboard…';
+      if (st.textContent !== say) st.textContent = say;
+      const html = rows.length ? `<table class="lb-table"><tr><th>#</th><th>Name</th><th>Team</th><th>${t.timed ? 'Time' : 'Score'}</th></tr>${rows.slice(0, 50).map((e, i) => `<tr class="${e.pid === me.id ? 'me' : ''}"><td>${i + 1}</td><td>${esc(e.name)}</td><td>${esc(e.team || '—')}</td><td class="n">${t.timed ? e.time.toFixed(2) + ' s' : e.score}</td></tr>`).join('')}</table>` : n && Date.now() - began > 3500 ? '<p>No scores yet today. The first place is free.</p>' : '';
+      if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; }
+    }
+    const clock = () => { const s = Math.max(0, Math.ceil(msLeft() / 1000)); left.textContent = [s / 3600, s / 60 % 60, s % 60].map(v => String(Math.floor(v)).padStart(2, '0')).join(':'); };
+    clock();
+    const timer = setInterval(() => { if (!left.isConnected) return clearInterval(timer); if (dayKey() !== t.key) { clearInterval(timer); return PANES.daily(); } clock(); draw(); }, 1000);
   },
 
   /* ---------- 04 Online: a room code, no account ---------- */
@@ -169,6 +205,7 @@ const PANES = {
 /* ---------- global leaderboard (global.js): live from the three relays ---------- */
 const TABS = on => `<div class="row" role="group" aria-label="Which leaderboard" style="gap:8px;margin:10px 0"><button data-tab="global" class="${on === 'global' ? 'primary' : ''}" aria-pressed="${on === 'global'}">Global</button><button data-tab="local" class="${on === 'local' ? 'primary' : ''}" aria-pressed="${on === 'local'}">This browser</button></div>`;
 const tabs = () => pane.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { store.set('boardTab', b.dataset.tab); PANES.board(); });
+function askRemove() { const body = el('<div><p>This takes all your scores off the global leaderboard and the Daily challenge on every relay that answers. It cannot be undone.</p><div class="row" style="gap:8px"><button class="primary" data-yes>Remove my scores</button><button data-no>Cancel</button></div></div>'), m = modal('Remove your scores?', body); body.querySelector('[data-no]').onclick = () => m.close(); body.querySelector('[data-yes]').onclick = async () => { m.close(); toast('Removing…'); await removeMine(); toast('Your scores were removed.', 'ok'); PANES[open === 'daily' ? 'daily' : 'board'](); }; }
 function globalBoard() {
   const f = { season: 'overall', event: 'match', period: 'all', ...store.get('globalFilter', {}) }, me = player();
   if (f.event in AI_NAMES && f.season !== 'biobuzz') f.event = 'match';
@@ -191,7 +228,7 @@ function globalBoard() {
   tabs();
   pane.querySelectorAll('[data-f]').forEach(s => { s.value = f[s.dataset.f]; s.onchange = () => { store.set('globalFilter', { ...f, [s.dataset.f]: s.value }); PANES.board(); }; });
   const rm = pane.querySelector('[data-rm]');
-  if (rm) rm.onclick = () => { const body = el('<div><p>This takes all your scores off the global leaderboard on every relay that answers. It cannot be undone.</p><div class="row" style="gap:8px"><button class="primary" data-yes>Remove my scores</button><button data-no>Cancel</button></div></div>'), m = modal('Remove your scores?', body); body.querySelector('[data-no]').onclick = () => m.close(); body.querySelector('[data-yes]').onclick = async () => { m.close(); toast('Removing…'); await removeMine(); toast('Your scores were removed.', 'ok'); PANES.board(); }; };
+  if (rm) rm.onclick = askRemove;
   const per = periodKey(f.period), filter = f.season === 'overall' ? `+/match/${per}/+` : `${f.season}/${f.event}/${per}/+`, box = pane.querySelector('[data-rows]'), st = pane.querySelector('[data-st]');
   live && live.close();
   live = watch(filter, list => {
@@ -239,6 +276,7 @@ pane.addEventListener('click', e => { if (e.target.closest('[data-back]')) back(
 const listBox = document.getElementById('mmList'), desc = document.getElementById('mmDesc');
 const ROWS = [
   ['play', 'Play', 'Pick a season, your side, robot and level, then drive.'],
+  ['daily', 'Daily challenge', 'One task a day, the same for everyone, with a leaderboard for today.'],
   ['career', 'Career mode', 'Run 19013 for a whole season: money, sponsors, parts and events, from the first meet to Worlds.'],
   ['cup', 'Tournament', 'Knockout or round robin against made-up teams.'],
   ['online', 'Online', 'Type a room code, or open a room and send yours. No account.'],
@@ -251,7 +289,7 @@ const ROWS = [
 ];
 const rows = () => [...listBox.children];
 function list() {
-  listBox.innerHTML = ROWS.map(([k, t], i) => `<a class="mm-r" href="${k === 'code' ? href(current, 'code') : '?pane=' + k}" data-row="${k}" style="--i:${i}"><i>${String(i + 1).padStart(2, '0')}</i><b>${t}</b>${k === 'awards' ? `<small>${count()} / ${AWARDS.length}</small>` : ''}</a>`).join('');
+  listBox.innerHTML = ROWS.map(([k, t], i) => `<a class="mm-r" href="${k === 'code' ? href(current, 'code') : '?pane=' + k}" data-row="${k}" style="--i:${i}"><i>${String(i + 1).padStart(2, '0')}</i><b>${t}</b>${k === 'awards' ? `<small>${count()} / ${AWARDS.length}</small>` : k === 'daily' && dailyBest(dayKey()) != null ? `<small>${showResult(dailyTask(), dailyBest(dayKey()))}</small>` : ''}</a>`).join('');
   rows().forEach((a, i) => {
     const on = () => { rows().forEach(x => x.classList.toggle('on', x === a)); desc.textContent = ROWS[i][2]; };
     a.onfocus = on; a.onmouseenter = () => { if (document.activeElement !== a) a.focus({ preventScroll: true }); };
@@ -271,7 +309,7 @@ addEventListener('keydown', e => {
 
 setSeason(current);
 document.getElementById('full').onclick = toggleFullscreen;
-// links from other pages: ?pane=play, career, cup, online, robot, practice, awards, settings, board, challenges, build, practise;
+// links from other pages: ?pane=play, daily, career, cup, online, robot, practice, awards, settings, board, challenges, build, practise;
 // drive, path and code go to the field
 const want = new URLSearchParams(location.search).get('pane');
 if (new URLSearchParams(location.search).get('global')) store.set('boardTab', 'global');

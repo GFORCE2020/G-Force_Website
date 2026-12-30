@@ -2,6 +2,8 @@
 // Every device that shows the global leaderboard runs these checks again on every score it receives,
 // so a score that does not match its own run log and robot path is never shown.
 
+import { countsToday } from './daily.js';
+
 const no = (code, msg) => { throw Object.assign(new Error(msg), { code }); };
 
 /* ---------- simulator rules: what a real run can and cannot contain ----------
@@ -36,8 +38,8 @@ const EVENTS = { ...AI, match: 158, blitz: 60, auto: 30, sprint: 0, park: 0 };  
 const TOP_SPEED = 100;   // inches per second. Ranked robots reach 94.5 with boost.
 
 /* Counts the score again from the list of things that happened. Returns the points or refuses. */
-function countScore(season, event, log) {
-  const S = SEASONS[season], len = EVENTS[event], seen = {}, full = len === 158, pair = event.startsWith("ai2");
+function countScore(season, event, log, len = EVENTS[event]) {
+  const S = SEASONS[season], seen = {}, full = len === 158, pair = event.startsWith("ai2");
   if (!Array.isArray(log) || log.length > 500) no(422, "The run log is not valid.");
   let total = 0, prev = 0;
   for (const e of log) {
@@ -95,4 +97,30 @@ function judge(season, event, alliance, b) {
   return { score: Math.max(0, Math.round(1000 - time * 10)), time: Math.round(time * 100) / 100, real: drive };
 }
 
-export { SEASONS, EVENTS, countScore, checkTrace, judge };
+/* The Daily challenge (daily.js): the day's own task, robot and start position. */
+function judgeDaily(task, b) {
+  const r = b.robot || {}, bot = task.robot, first = (b.trace || [])[0] || [];
+  if (b.alliance !== task.alliance || r.speed !== bot.maxSpeed || r.accel !== bot.accel || r.w !== bot.width || r.l !== bot.length) no(422, "This is not the robot or alliance of that day.");
+  if (!(Math.hypot(first[1] - task.x, first[2] - task.z) < 4)) no(422, "The run did not start at the start position of that day.");
+  if (!task.timed) {
+    checkTrace(b.trace, task.secs, .5, 2); countScore("biobuzz", "blitz", b.log, task.secs);
+    return { score: b.log.reduce((a, e) => a + (countsToday(task, e[2]) ? e[3] : 0), 0), time: null, real: task.secs };
+  }
+  const time = Math.round(Number(b.time) * 100) / 100, extra = Number(b.penalties || 0);
+  if (!(time > .5 && time < 300) || !Number.isInteger(extra) || extra < 0 || extra > 200) no(422, "That time is not possible.");
+  if (task.kind === "tips") {
+    if (extra || time > task.secs + .1) no(422, "That time is not possible.");
+    countScore("biobuzz", "blitz", b.log, task.secs); checkTrace(b.trace, time, .5, 2);
+    const tip = b.log.filter(e => e[2] === "HIVE TIP")[task.n - 1];
+    if (!tip || Math.abs(tip[0] - time) > .15) no(422, "The HIVE TIPS do not match the time.");
+  } else {
+    checkTrace(b.trace, time - extra, .1, 0);
+    let i = 0; for (const [, x, z] of b.trace) if (i < task.points.length && Math.hypot(x - task.points[i][0], z - task.points[i][1]) < 13) i++;
+    if (i < task.points.length) no(422, "Not every ring was reached.");
+    const z = SEASONS.biobuzz.park[task.alliance], q = b.trace[b.trace.length - 1];
+    if (task.kind === "home" && (q[1] < z[0] - 9 || q[1] > z[1] + 9 || q[2] < z[2] - 9 || q[2] > z[3] + 9)) no(422, "The robot did not stop in the zone.");
+  }
+  return { score: Math.max(0, Math.round(1000 - time * 10)), time, real: time - extra };
+}
+
+export { SEASONS, EVENTS, countScore, checkTrace, judge, judgeDaily };

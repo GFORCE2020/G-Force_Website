@@ -3,6 +3,7 @@
 //
 // Each player's best run on each board is one retained message:
 //   gforce19013/sim/board/v1/<season>/<event>/<period>/<player id>
+// The Daily challenge has the event "daily" and the period "d<year>-<month>-<day>" (the day in India), so each day has its own board.
 // <period> is "all", "w<year>-<week>" or "m<year>-<month>", so weekly and monthly boards start empty.
 // The message carries the run log and the robot's path. Every device that shows the board counts the
 // score again from them (global-rules.js) and hides anything that does not add up.
@@ -10,7 +11,8 @@
 // passes the checks. Nobody can log in to remove a score. These are practice scores, nothing official.
 
 import { store } from './storage.js';
-import { judge, SEASONS, EVENTS } from './global-rules.js';
+import { judge, judgeDaily, SEASONS, EVENTS } from './global-rules.js';
+import { dailyTask, dayKey } from './daily.js';
 
 const ROOT = 'gforce19013/sim/board/v1/';
 export const BROKERS = [
@@ -80,15 +82,15 @@ const better = (a, b, timed) => !b || (timed ? a.time < b.time : a.score > b.sco
 export function check(topic, text) {
   try {
     const m = topic.slice(ROOT.length).split('/'); if (m.length !== 4 || !text) return null;
-    const [season, event, period, pid] = m, e = JSON.parse(text);
-    if (!SEASONS[season] || !(event in EVENTS) || !/^(all|w\d{4}-\d\d|m\d{4}-\d\d)$/.test(period) || !/^[a-z0-9]{12}$/.test(pid)) return null;
+    const [season, event, period, pid] = m, e = JSON.parse(text), daily = event === 'daily';
+    if (!SEASONS[season] || !(daily ? season === 'biobuzz' && /^d\d{4}-\d\d-\d\d$/.test(period) : event in EVENTS && /^(all|w\d{4}-\d\d|m\d{4}-\d\d)$/.test(period)) || !/^[a-z0-9]{12}$/.test(pid)) return null;
     if (e.v !== 1 || e.pid !== pid || e.season !== season || e.event !== event || !/^(red|blue)$/.test(e.alliance)) return null;
     if (typeof e.name !== 'string' || !/^[A-Za-z0-9 _-]{3,20}$/.test(e.name) || (e.team && !/^\d{1,5}$/.test(e.team))) return null;
     if (!Number.isFinite(e.at) || e.at > Date.now() + 6e5 || e.at < Date.UTC(2026, 11, 1)) return null;
-    if (period !== 'all' && periodKey(period[0] === 'w' ? 'week' : 'month', new Date(e.at)) !== period) return null;
+    if (daily ? 'd' + dayKey(e.at) !== period : period !== 'all' && periodKey(period[0] === 'w' ? 'week' : 'month', new Date(e.at)) !== period) return null;
     const r = e.robot || {};
     if (!(r.speed > 0 && r.speed <= LIMITS.speed && r.accel > 0 && r.accel <= LIMITS.accel && [r.w, r.l].every(v => v >= LIMITS.min && v <= LIMITS.max))) return null;
-    const j = judge(season, event, e.alliance, e);                     // counts the score again from the log and the path
+    const j = daily ? judgeDaily(dailyTask(period.slice(1)), e) : judge(season, event, e.alliance, e);                     // counts the score again from the log and the path
     if (j.score !== e.score || (j.time ?? null) !== (e.time ?? null)) return null;
     if (!(e.real >= j.real - 5)) return null;                           // the run took at least as long in real life
     return { pid, season, event, period, name: e.name, team: e.team || '', score: j.score, opp: j.opp ?? null, time: j.time, at: e.at, msg: text };
@@ -110,24 +112,27 @@ export function watch(filter, onChange, onStatus) {
 }
 const matches = (f, t) => { const a = f.split('/'), b = t.split('/'); return a.length === b.length && a.every((x, i) => x === '+' || x === b[i]); };
 
-/* Sends a finished run. Goes on the all time, this week and this month boards when it beats the player's own best there. */
-export function send(run) {
+/* Sends a finished run. A Daily challenge run (with its day) goes on that day's board only. Others go on the all time, this week and this month boards when it beats the player's own best there. */
+export function send({ day, ...run }) {
   const p = player(); if (!p.name) throw new Error('Choose a name first.');
   const e = { v: 1, pid: p.id, name: p.name, team: p.team, ...run, at: Date.now() };
-  let j; try { j = judge(e.season, e.event, e.alliance, e); } catch (x) { throw new Error('This run did not pass the checks: ' + x.message); }
+  if (day && day !== dayKey(e.at)) throw new Error('A new challenge started at midnight, Indian time, so the board for this one is closed.');
+  let j; try { j = day ? judgeDaily(dailyTask(day), e) : judge(e.season, e.event, e.alliance, e); } catch (x) { throw new Error('This run did not pass the checks: ' + x.message); }
   e.score = j.score; e.time = j.time;                                   // the same count every viewer will make
   const text = JSON.stringify(e); if (text.length > MAX) throw new Error('This run is too long to send.');
   const timed = e.time != null, ownBest = store.get('globalBest', {}), mine = store.get('globalMine', {}), topics = [];
-  for (const per of ['all', 'week', 'month']) {
-    const t = `${ROOT}${e.season}/${e.event}/${periodKey(per)}/${p.id}`, b = ownBest[t];
+  for (const per of day ? ['d' + day] : ['all', 'week', 'month'].map(x => periodKey(x))) {
+    const t = `${ROOT}${e.season}/${e.event}/${per}/${p.id}`, b = ownBest[t];
     if (!check(t, text)) throw new Error('This run did not pass the checks, so it was not sent.');
     if (better(e, b, timed)) { topics.push(t); ownBest[t] = { score: e.score, time: e.time }; mine[t] = text; }
   }
   if (!topics.length) return Promise.resolve({ sent: 0 });
+  const past = day ? Object.keys(mine).filter(t => t.includes('/daily/') && !topics.includes(t)) : []; // your scores from earlier days come off the relays
+  past.forEach(t => { delete mine[t]; delete ownBest[t]; });
   return new Promise(ok => {
     let done = false, n = 0;
     const finish = () => { if (done) return; done = true; relays.forEach(r => r.close()); if (n) { store.set('globalBest', ownBest); store.set('globalMine', mine); } ok({ sent: n, topics: topics.length }); };
-    const relays = BROKERS.map(b => relay({ ...b, onUp: r => { topics.forEach(t => r.pub(t, text)); n++; if (n === BROKERS.length) setTimeout(finish, 800); } }));
+    const relays = BROKERS.map(b => relay({ ...b, onUp: r => { topics.forEach(t => r.pub(t, text)); past.forEach(t => r.pub(t, '')); n++; if (n === BROKERS.length) setTimeout(finish, 800); } }));
     setTimeout(finish, 8000);
   });
 }

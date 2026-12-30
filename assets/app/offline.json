@@ -43,6 +43,7 @@
 "/simulator/js/custom/layer.js",
 "/simulator/js/custom/model.js",
 "/simulator/js/custom/objects.js",
+"/simulator/js/daily.js",
 "/simulator/js/fx.js",
 "/simulator/js/gamepad.js",
 "/simulator/js/garage.js",

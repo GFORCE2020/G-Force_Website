@@ -552,6 +552,9 @@ On every season page and in the main menu.
 #### 🏆 Leaderboard and progress
 Your progress and the local leaderboard are saved in this browser's `localStorage` (prefix `gforce-sim:`). After a run you can choose to send it to the **global leaderboard**. That goes through the three public relay servers and anyone can read it, so use a nickname. **Remove my scores** takes yours off.
 
+#### 📅 Daily challenge
+One BIOBUZZ task a day, the same for everyone: same robot, alliance, start position and clock. The task is worked out from the date in India, so it needs no server and works offline. It has its own leaderboard for that day, with the same checks as the global one, and a run only goes there if you press Send.
+
 #### 🛠️ Settings
 Graphics quality, shadows, performance mode, sensitivity, top speed, default camera, sound, fullscreen, and keyboard and controller mapping. Sounds are made with WebAudio; they aren't the official FTC sounds. Drivetrain and robot size live in Robot setup.
 
@@ -563,7 +566,7 @@ Everything on a season page is a tab or dialog of the same page: the field, buil
 
 | Page | What it is |
 |---|---|
-| [`index.html`](https://g-force-website.omotecgforce.workers.dev/simulator/) | Title screen and main menu: Play, Career mode, Tournament, Online, Run your code, My robot, Practice, Achievements, Settings, plus the seasons, leaderboard and replays |
+| [`index.html`](https://g-force-website.omotecgforce.workers.dev/simulator/) | Title screen and main menu: Play, Daily challenge, Career mode, Tournament, Online, Run your code, My robot, Practice, Achievements, Settings, plus the seasons, leaderboard and replays |
 | [`seasons/biobuzz.html`](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz.html) | BIOBUZZ (2026–27) |
 | [`seasons/decode.html`](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/decode.html) | DECODE (2025–26) |
 | [`seasons/into-the-deep.html`](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/into-the-deep.html) | INTO THE DEEP (2024–25) |

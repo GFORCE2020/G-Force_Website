@@ -17,6 +17,7 @@ import { sfx, setSound, clip, loadMatchSounds, stopClips } from './sound.js';
 import { loadSettings, saveSettings, loadPaths, savePaths, addBoardEntry, markProgress, loadBoard, loadProgress } from './storage.js';
 import { $, el, esc, toast, modal, openSettings, openPadTest, toggleFullscreen } from './ui.js';
 import { CHALLENGES, challengeById } from './challenges.js';
+import { dailyTask, dayKey, dailyBest, keepBest, countsToday, showResult } from './daily.js';
 import { nice } from './text.js';
 import { Bots } from './bots.js';
 import { createRanked } from './ranked.js';
@@ -395,8 +396,9 @@ export function boot(season) {
   // a different robot configuration was chosen (here or in another tab)
   window.addEventListener('sim-robot', e => applyRobot(e.detail));
   function applyRobot(cfg) {
+    if (state.daily && cfg.id !== state.daily.robot.id) { toast(`Everyone drives ${state.daily.robot.name} in today's challenge. Your robot is back after it.`, 'info', 4000); return; }
     robot.applyConfig(cfg);
-    robot.speedScale = settings.speed;
+    robot.speedScale = state.daily ? 1 : settings.speed;
     layer.layoutHeld();
     layer.rebuildColliders();
     editor.robotSize = Math.max(robot.width, robot.length);
@@ -406,7 +408,7 @@ export function boot(season) {
   window.addEventListener('sim-settings', e => {
     settings = e.detail;
     applySettings(settings);
-    robot.speedScale = settings.speed;
+    robot.speedScale = state.daily ? 1 : settings.speed;
     setSound(settings.sound, settings.volume);
     applyTouch(); onResize();
   });
@@ -551,6 +553,9 @@ export function boot(season) {
 
   function stopFollower() { if (state.follower) { state.follower.stop(); state.follower = null; } if (state.codeRun) robot.intakeOn = false; state.autoByPath = false; state.codeRun = null; state.pathTime = null; }
 
+  // the Daily challenge gives everyone the same robot; this puts your own back
+  function leaveDaily() { if (!state.daily) return; state.daily = null; applyRobot(activeRobot()); }
+
   // "code" is path mode with the code panel in place of the path editor
   function setMode(name, opts = {}) {
     // a practice match is a match with state.practice on
@@ -576,6 +581,7 @@ export function boot(season) {
     match.reset('free');
     $('.hud-banner', app).hidden = true;
     if (!(versus && versus.net)) history.replaceState(null, '', `?mode=${state.practice ? 'practice' : name}&alliance=${state.alliance}${doc ? '&field=' + encodeURIComponent(doc.id) : ''}`);
+    leaveDaily();
     if (mode === 'drive') { resetField(); renderDrivePanel(); setCamera(settings.camera === 'top' ? 'top' : settings.camera); }
     if (name === 'code' && partnerOn()) { bots.spawn(1, state.alliance, partnerConfig()); placePartner(); }
     if (mode === 'path') { resetField({ preload: false }); setCamera('top'); if (name === 'code') renderCodePanel(); else renderPathPanel(); }
@@ -1001,7 +1007,7 @@ export function boot(season) {
     }
   }
   // With a turret the launcher turns to the goal: aim and shoot as if the robot faced it.
-  const hasTurret = () => (!!robot.config.turret || settings.autoAim) && !!rules.aimPoint && robot.has('outtake');
+  const hasTurret = () => (!!robot.config.turret || settings.autoAim || !!state.daily) && !!rules.aimPoint && robot.has('outtake');
   function turretDo(fn, force) {
     if (!(force ?? hasTurret())) return fn();
     const h = robot.h; robot.bodyH = h; robot.h = headingTo(rules.aimPoint(robot));
@@ -1220,8 +1226,11 @@ export function boot(season) {
 
   function renderChallengePanel(selected) {
     const prog = JSON.parse(localStorage.getItem('gforce-sim:progress') || '{}');
+    const today = VS ? state.daily || dailyTask() : null, mine = today && dailyBest(today.key);
     panel.innerHTML = `<h2>Challenges</h2>${allianceSelect()}
-      <div class="chal-list">${CHALLENGES.map(c => {
+      <div class="chal-list">${today ? `<div class="chal ${selected === 'daily' ? 'sel' : ''}"><h3>Daily challenge: ${esc(today.name)}</h3><p class="small">${esc(today.text)} ${esc(today.rule)}</p>
+          <p class="small">${today.alliance === 'red' ? 'Red' : 'Blue'}, ${esc(today.place)}, with ${esc(today.robot.name)}. The same for everyone today.</p>
+          <div class="row"><button class="primary" data-ch="daily">Start</button><span class="small">${mine == null ? 'not completed yet' : 'best today ' + showResult(today, mine)}</span></div></div>` : ''}${CHALLENGES.map(c => {
         const p = prog[`${season.id}:${c.id}`];
         const best = p && p.best != null ? (c.metric === 'time' ? `best ${(-p.best).toFixed(2)} s` : `best ${p.best} pts`) : 'not completed yet';
         return `<div class="chal ${selected === c.id ? 'sel' : ''}"><h3>${esc(c.name)}</h3><p class="small">${esc(c.desc)}</p>
@@ -1238,55 +1247,62 @@ export function boot(season) {
 
   function startChallenge(id, pathId) {
     if (id === 'auto' && !autoReady(pathId)) return;
+    const task = id === 'daily' ? dailyTask() : null;
+    if (task && !VS) return toast('The Daily challenge is on the official BIOBUZZ field.', 'warn', 4000);
+    if (task) { state.daily = task; state.alliance = task.alliance; state.startIdx = task.start; applyRobot(loadRobots().find(r => r.id === task.robot.id)); renderChallengePanel('daily'); } else leaveDaily();
     state.firedCues = null; setPanel(false);
     stopFollower();
     resetField();
-    const def = challengeById(id);
-    const c = state.challenge = { def, pathId, t: 0, done: false, penalties: 0, idx: 0, lastHit: -9 };
+    const def = task ? { id, name: task.name, metric: task.timed ? 'time' : 'points' } : challengeById(id);
+    const c = state.challenge = { def, task, kind: !task ? id : task.points ? 'sprint' : task.kind, pathId, t: 0, done: false, penalties: 0, idx: 0, lastHit: -9 };
     while (challengeGroup.children.length) challengeGroup.remove(challengeGroup.children[0]);
     challengeGroup.visible = true;
     match.reset('free');
-    if (id === 'sprint') {
-      c.points = fieldInfo.checkpoints;
+    if (c.kind === 'sprint') {
+      c.points = task ? task.points : fieldInfo.checkpoints;
       c.rings = c.points.map(([x, z], i) => {
         const r = new THREE.Mesh(new THREE.TorusGeometry(10, 0.9, 10, 40), new THREE.MeshBasicMaterial({ color: i === 0 ? 0xd4ff1a : 0x666666 }));
         r.rotation.x = Math.PI / 2; r.position.set(x, 0.8, z); challengeGroup.add(r); return r;
       });
     }
     if (id === 'blitz') { match.reset('match'); match.period = 'TELEOP'; match.t = season.timing.teleop - 60; match.running = true; match.blitz = true; }
+    if (task && task.secs) { match.reset('match'); match.period = 'TELEOP'; match.t = season.timing.teleop - task.secs; match.running = true; match.blitz = !task.timed; }
     if (id === 'auto') {
       match.reset('match'); intakeRun = false; match.period = 'AUTO'; match.t = 0; match.running = true; match.autoOnly = true;
       state.matchPath = pathId === 'code' ? 'code' : pathId ? paths.find(p => p.id === pathId) : null;
       beginAuto();
     }
-    if (id === 'park') {
+    if (id === 'park' || (task && task.kind === 'home')) {
       // a custom parking zone on this field wins; otherwise the season's own zone
       const pz = [...layer.rt.values()].find(r => r.o.shape === 'zone' && r.o.zone.role === 'park' && r.visible && (r.o.zone.alliance === 'any' || r.o.zone.alliance === state.alliance));
       c.zone = pz ? footprint(pz.o) : fieldInfo.parkZone ? kit.zones[fieldInfo.parkZone[state.alliance]] : null;
       if (!c.zone) { state.challenge = null; toast('This blank field has no parking zone. Add a Parking zone in Build field first.', 'warn', 4000); return; }
       const shape = new THREE.Shape(c.zone.map(([x, z]) => new THREE.Vector2(x, -z)));
       const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: 0xd4ff1a, transparent: true, opacity: 0.45, depthWrite: false }));
-      m.rotation.x = -Math.PI / 2; m.position.y = 0.1; challengeGroup.add(m);
+      m.rotation.x = -Math.PI / 2; m.position.y = 0.1; challengeGroup.add(m); if (task) { c.zoneMesh = m; m.visible = false; }
       // Some park zones are narrower than the robot (e.g. 11 in, 13.1 in): there, at least half the robot must be inside.
       const xs = c.zone.map(p => p[0]), zs = c.zone.map(p => p[1]);
       c.need = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) < robot.size ? 0.5 : 0.98;
     }
-    ranked.start(id, state.alliance);
+    ranked.start(id, state.alliance, task);
     sfx.start();
     toast(def.id === 'park' && c.need < 0.9 ? `${def.name}: this zone is narrower than the robot, so get at least half of it inside and stop.` : `${def.name}: go!`, 'ok', 3500);
   }
 
+  const dailyPoints = task => match.log.reduce((a, e) => a + (countsToday(task, e.label) ? e.pts : 0), 0);
   function finishChallenge(result) {
     const c = state.challenge; if (!c || c.done) return;
-    if (c.def.id !== 'custom' && result.success !== false) ranked.finish(c.def.metric === 'time' ? { time: +result.time.toFixed(3), penalties: c.penalties } : {}); else ranked.stop();
+    if (c.def.id !== 'custom' && result.success !== false) ranked.finish(c.def.metric === 'time' ? { time: +result.time.toFixed(c.task ? 2 : 3), penalties: c.penalties } : {}); else ranked.stop();
     c.done = true; robot.frozen = true; match.running = false;
     const def = c.def;
     const success = result.success !== false;
     const scoreVal = def.metric === 'time' ? -result.time : result.points;
     const progKey = def.id === 'custom' ? `${season.id}:custom:${doc.id}` : `${season.id}:${def.id}`;
     if (success) bump('challenges');
-    if (success) markProgress(progKey, { done: true, best: scoreVal, metric: def.metric });
-    if (success) {
+    if (success && c.task) result.better = keepBest(c.task, c.task.timed ? +result.time.toFixed(2) : result.points);
+    else if (success) markProgress(progKey, { done: true, best: scoreVal, metric: def.metric });
+    if (c.task) renderChallengePanel('daily');
+    else if (success) {
       const p = loadProgress()[progKey];
       const tag = document.querySelector(`.chal [data-ch="${def.id}"]`)?.nextElementSibling;
       if (tag && p && p.best != null) tag.textContent = def.metric === 'time' ? `best ${(-p.best).toFixed(2)} s` : `best ${p.best} pts`;
@@ -1294,13 +1310,14 @@ export function boot(season) {
     const body = el(`<div class="results">
       <div class="big-score">${success ? (def.metric === 'time' ? result.time.toFixed(2) + ' s' : result.points + ' pts') : 'Not completed'}<small>${esc(def.name)}</small></div>
       ${result.note ? `<p>${esc(result.note)}</p>` : ''}
+      ${c.task ? `<p>${c.task.key === dayKey() ? 'Your best today' : 'Your best on this challenge'}: <b>${dailyBest(c.task.key) == null ? 'none yet' : showResult(c.task, dailyBest(c.task.key))}</b>${result.better ? '. A new best!' : ''}</p>` : ''}
       ${match.log.length ? breakdownHTML() : ''}
-      <div class="row"><button data-again>Try again</button></div></div>`);
-    if (success) body.querySelector('.big-score').after(ranked.panel(() => 0, name => {
+      <div class="row"><button data-again>Try again</button>${c.task ? '<a class="btn" href="../index.html?pane=daily">Today’s challenge and leaderboard</a>' : ''}</div></div>`);
+    if (success) body.querySelector('.big-score').after(ranked.panel(() => 0, c.task ? null : name => {
       settings.playerName = name; saveSettings(settings);
       addBoardEntry({ season: season.id, kind: def.id === 'custom' ? 'custom:' + doc.id : def.id, label: def.name, name, score: def.metric === 'time' ? Math.max(0, Math.round(1000 - result.time * 10)) : result.points, time: result.time, metric: def.metric, alliance: state.alliance });
     }));
-    const m = modal('Challenge finished', body, { wide: true });
+    const m = modal(c.task ? 'Daily challenge' : 'Challenge finished', body, { wide: true });
     body.querySelector('[data-again]').onclick = () => { m.close(); if (def.id === 'custom') startScenario(); else startChallenge(def.id, c.pathId); };
   }
 
@@ -1318,12 +1335,18 @@ export function boot(season) {
       return;
     }
     const hits = (robot.contacts || []).length;
-    if (c.def.id === 'sprint') {
+    if (c.kind === 'tips' && match.log.filter(e => e.label === 'HIVE TIP').length >= c.task.n) return finishChallenge({ time: c.t });
+    if (c.kind === 'sprint') {
       if (hits && c.t - c.lastHit > 1) { c.penalties++; c.lastHit = c.t; sfx.bump(); }
+      const note = `${c.penalties} structure touch penalt${c.penalties === 1 ? 'y' : 'ies'} (+1 s each).`;
+      if (c.idx >= c.points.length) { // all rings done: now home
+        if (fractionInside(robot.poly(), c.zone) >= c.need && Math.hypot(robot.vx, robot.vz) < 1 && Math.abs(robot.w) < 0.05) finishChallenge({ time: c.t + c.penalties, note });
+        return;
+      }
       const [x, z] = c.points[c.idx];
       if (Math.hypot(robot.x - x, robot.z - z) < 10) {
         c.rings[c.idx].material.color.setHex(0x34d17a); sfx.score(); c.idx++;
-        if (c.idx >= c.points.length) return finishChallenge({ time: c.t + c.penalties, note: `${c.penalties} structure touch penalt${c.penalties === 1 ? 'y' : 'ies'} (+1 s each).` });
+        if (c.idx >= c.points.length) { if (!c.zoneMesh) return finishChallenge({ time: c.t + c.penalties, note }); c.zoneMesh.visible = true; toast('Now home: stop in your Loading zone.', 'ok', 3000); return; }
         c.rings[c.idx].material.color.setHex(0xd4ff1a);
       }
     }
@@ -1362,8 +1385,8 @@ export function boot(season) {
       per.textContent = 'Field builder'; clock.textContent = doc ? `${doc.objects.length} obj` : 'Official'; sc.textContent = state.dirty ? 'unsaved' : doc ? 'saved' : '';
     } else if (c && (match.kind === 'free' || !match.running)) {
       per.textContent = c.def.name;
-      clock.textContent = c.def.id === 'park' ? fmtTime(20 - c.t) : c.t.toFixed(1) + ' s';
-      sc.textContent = c.def.id === 'sprint' ? `${c.idx}/${c.points.length}` : '';
+      clock.textContent = c.kind === 'park' ? fmtTime(20 - c.t) : c.t.toFixed(1) + ' s';
+      sc.textContent = c.kind === 'sprint' ? `${c.idx}/${c.points.length}` : '';
     } else if (match.kind === 'free') {
       per.textContent = state.mode === 'path' ? (state.follower ? `Path ${state.follower.state}` : state.codeRun ? 'Path waiting' : state.view === 'code' ? 'Run code' : 'Path editor') : 'Free drive';
       const run = state.codeRun, f = state.follower;
@@ -1374,6 +1397,7 @@ export function boot(season) {
       per.textContent = match.period === 'COUNTDOWN' ? 'Get ready' : match.blitz ? 'Blitz' : nice(match.period);
       clock.textContent = match.period === 'COUNTDOWN' ? String(Math.ceil(match.countdown)) : match.period === 'READY' ? fmtTime(season.timing.auto) : match.blitz ? fmtTime(match.timing.teleop - match.t) : fmtTime(match.remaining);
       sc.textContent = state.versus ? `${match.total} : ${match.oppTotal}` : `${match.total} pts`;
+      if (c && c.task) { per.textContent = 'Daily'; if (c.kind === 'tips') { clock.textContent = c.t.toFixed(1) + ' s'; sc.textContent = `${match.log.filter(e => e.label === 'HIVE TIP').length}/${c.task.n} tips`; } else sc.textContent = `${dailyPoints(c.task)} pts`; }
       per.dataset.p = match.period;
     }
     const lines = [];
@@ -1502,6 +1526,12 @@ export function boot(season) {
         const b = $('.hud-banner', app); b.textContent = nice(cue.label); b.hidden = false; setTimeout(() => { b.hidden = true; }, 3000);
       }
       if (match.t >= T.teleop) {
+        const daily = state.challenge && state.challenge.task;
+        if (daily) {
+          match.running = false; robot.frozen = true; sfx.end();
+          if (daily.timed) return finishChallenge({ success: false, time: state.challenge.t, note: 'Time ran out (2 minutes).' });
+          rules.periodEnd('TELEOP', robot); return finishChallenge({ points: dailyPoints(daily) });
+        }
         if (match.blitz) { match.running = false; robot.frozen = true; sfx.end(); finishChallenge({ points: match.total }); return; }
         if (state.versus) rules.versusEnd('TELEOP', versus.robots()); else rules.periodEnd('TELEOP', robot);
         layer.periodEnd('TELEOP');
@@ -1808,7 +1838,7 @@ export function boot(season) {
   { let feet = 0, x = robot.x, z = robot.z; setInterval(() => { const d = Math.hypot(robot.x - x, robot.z - z); x = robot.x; z = robot.z; if (d < 40 && !robot.frozen) feet += d / 12; }, 250); setInterval(() => { if (feet > 1) { const f = feet; feet = 0; record(s => { s.feet = (s.feet || 0) + f; s.miles = s.feet / 5280; }); } }, 20000); }
   // ?run=1 (from the scout): start the saved code at once
   if (startMode === 'code' && params.get('run') === '1') { if (runnable().length) runCode(state.codeSpeed || 0.7); else toast('Could not read a path in this code.', 'warn'); }
-  if (startMode === 'challenge' && params.get('challenge') && challengeById(params.get('challenge'))) startChallenge(params.get('challenge'));
+  if (startMode === 'challenge' && (params.get('challenge') === 'daily' || challengeById(params.get('challenge') || ''))) startChallenge(params.get('challenge'));
   gfx.warm(rig.camera).then(() => requestAnimationFrame(frame));
   // expose for debugging in the console
   // step(dt) advances the simulation without rendering (used for automated testing).
