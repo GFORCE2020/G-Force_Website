@@ -2,7 +2,7 @@
    and get "What now?" answers and the matching rules, each explained.
    Data: blog/rules.js (GF_RULES), blog/easy.js (GF_EASY: simple words, GF_FACTS: quick answers), blog/fouls.js (GF_FOULS:
    game rules in simple words with their penalties), blog/whatnow.js (GF_NOW). Search helpers: blog/search.js (GF_WORDS).
-   Routes: #rules, #rules?q=words, #rule-G405 */
+   Routes: #rules, #rules?q=words, #rule-G405, #rules-quiz (the quiz, blog/quiz.js, loaded when it is opened) */
 (function () {
   const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const W = window.GF_WORDS, STOP = { has: w => W.STOP[w] === 1 }, words = W.words, synOf = W.syn; // blog/search.js
@@ -135,12 +135,22 @@
     return T.filter(t => { const tw = words(t[0]); return tw.length && tw.every(w => qs.includes(w)); }).slice(0, 4);
   }
 
+  function quiz(V) {
+    if (window.GF_QUIZ) return window.GF_QUIZ(V);
+    V.innerHTML = '<p class="note">Loading the quiz…</p>';
+    const s = document.createElement("script"); s.src = (window.GF_RULES_PAGE ? "../" : "") + "blog/quiz.js";
+    s.onload = () => { if (location.hash === "#rules-quiz") window.GF_QUIZ(V); };
+    s.onerror = () => { s.remove(); if (location.hash === "#rules-quiz") V.innerHTML = '<a class="bback" href="#rules">← All the rules</a><div class="bempty"><b>The quiz could not load.</b> Check your connection and open it again.</div>'; };
+    document.body.appendChild(s);
+  }
+
   let sec = "all";
   const EX = ["pollen out, what now?", "we are pinned", "robot tipped over", "holding 5 balls", "robot disconnected", "nectar too early", "minor fouls", "how many points is a tip", "robot size", "how many servos", "portfolio pages"];
 
   function render(V, hash) {
     const D = window.GF_RULES;
     if (!D) { V.innerHTML = '<div class="bempty"><b>The rules could not load.</b> The file blog/rules.js is missing.</div>'; return; }
+    if (hash === "#rules-quiz") { document.title = "Practise the rules · G-FORCE #19013"; return quiz(V); }
     let q = "", focus = "";
     if (hash.startsWith("#rule-")) focus = hash.slice(6).toUpperCase();
     const m = hash.match(/^#rules\?q=(.*)$/); if (m) { try { q = decodeURIComponent(m[1]); } catch (_) { q = m[1]; } }
@@ -153,6 +163,7 @@
     h += '<div class="btools"><input id="rq" type="search" placeholder="Ask anything: pollen out, motors, G417" aria-label="Type what happened, a question or a rule number" value="' + esc(q) + '" autocomplete="off"></div>';
     h += '<div class="rex" id="rsug" aria-label="Suggested searches"></div>';
     h += '<div class="rwarn"><b>Only the rule statement is FIRST’s wording.</b> We wrote every answer, title, simple version and explanation ourselves to help you fast. Before a match or an argument, read the rule in the <a href="' + esc(D.source) + '" target="_blank" rel="noopener">official manual ↗</a> (the page number is on each rule) and check the <a href="' + esc(D.qa) + '" target="_blank" rel="noopener">official Q&amp;A ↗</a>. The Head Referee decides.</div>';
+    if (!focus) h += '<a class="rfind" href="#rules-quiz"><div><b>Practise the rules</b><br><span>10 quick questions. No foul, minor foul or major foul?</span></div><i>Start the quiz →</i></a>';
     h += '<div id="rout" aria-live="polite"></div>';
     V.innerHTML = h;
     document.title = "BIOBUZZ Rules · G-FORCE #19013";

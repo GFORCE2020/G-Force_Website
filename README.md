@@ -310,6 +310,8 @@ The Rule Finder has all 171 BIOBUZZ rules from the TU15 manual on one page: http
 
 [![The Rule Finder: type what happened and see what to do](assets/readme/rules.jpg)](https://g-force-website.omotecgforce.workers.dev/#rules)
 
+**Practise the rules** is a short quiz in the Rule Finder: 10 questions from real situations, such as "no foul, minor foul or major foul?". Every answer shows the rule, a quote from it and the manual page.
+
 - **Type what happened** in your own words, like "pollen out". You get what to do now, the penalty and the rule.
 - **Every rule** shows *FIRST*'s own statement, then the same thing in simple words, and its page number in the manual. Game rules also show what you get for breaking them.
 - **The search helps you:** it fixes spelling mistakes and suggests what you may mean. A rule number like G417 works too. "Minor fouls" or "yellow cards" lists every rule that can give one.
@@ -664,6 +666,7 @@ assets/game/, assets/sponsors/   the game explainer pictures and the sponsor log
 blog/rules.js, blog/easy.js     all the rules, and the simple words and quick answers
 blog/whatnow.js, blog/fouls.js  the "What now?" answers, and the foul calls
 blog/finder.js, blog/search.js  the Rule Finder page, and its search
+blog/quiz.js        the "Practise the rules" quiz
 rules/              the Rule Finder on its own page, for the app
 sw.js, assets/app/  installing the tools as apps and using them without internet
                     offline.json lists the files kept for each tool, foulhelp.js is "Which foul is it?"
