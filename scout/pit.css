@@ -16,3 +16,5 @@
 .ckinfo,.ckbat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;align-items:end}.ckinfo .in,.ckbat .in{width:100%;min-width:0;box-sizing:border-box}.ckbat[hidden]{display:none}.ckwho{margin:0 0 10px;color:var(--mut);overflow-wrap:anywhere}.ckwho .ok{color:var(--lime)}.ckwho .bad{color:#ff8793}.cknote{margin:0 0 12px}
 .ckno li button{font:inherit;color:inherit;background:none;border:0;padding:5px 0;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ckcut{margin:10px 0 6px;font-weight:700}.ckl.cur{background:rgba(212,255,26,.08)}#ckLog{margin-top:14px}#ckCancel[hidden]{display:none}
 @media(max-width:620px){.ckinfo,.ckbat{grid-template-columns:1fr 1fr}.ckinfo label:first-child{grid-column:1/-1}}
+/* phones: the lime "Install as app" row is at the top of the page and of the sign-in, so the small one next to it goes */
+.loginbox .inst{width:100%;margin:0}@media(max-width:620px){.inst .pri{min-height:48px}.lfoot [data-install]{display:none}}
