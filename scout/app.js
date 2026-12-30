@@ -7,6 +7,7 @@ import { official, label, fouls } from './official.js';
 import { ftcTab } from './ftc.js';
 import { fieldView, compare, timelineOf } from './field.js';
 import { steady, scoreLine, createCompare, pc } from './analytics.js';
+import { scoutFile } from './report.js';
 
 const LS = 'gforce-scout:';
 const GF = '19013';
@@ -961,7 +962,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     $('#yCount').textContent = `${T.length} team${T.length === 1 ? '' : 's'}`;
     $('#yTiles').innerHTML = [[T.length, 'Teams'], [M.length, 'Matches'], [P.length, 'Pit interviews'], [new Set(L.map(r => nameNow(r.scout))).size, 'Scouts']].map(([v, t]) => `<div class="tile"><b>${v}</b><span>${t}</span></div>`).join('');
     const some = all.some(r => r.kind === 'm' && yInR(r, yReg)); $('#yView [data-v=compare]').hidden = !some; const side = some && yView === 'compare'; $('#yCmp').hidden = !side; $('#yList').hidden = $('#yKind').hidden = $('#yFind').hidden = $('#ySort').parentElement.hidden = side;
-    $('#yOpen').hidden = side || yView === 'table' || !L.length; $('#yMcsv').hidden = !M.length; $('#yPcsv').hidden = !P.length;
+    $('#yOpen').hidden = side || yView === 'table' || !L.length; $('#yXls').hidden = !yShown('all').length; $('#yMcsv').hidden = !M.length; $('#yPcsv').hidden = !P.length;
     $('#yOpen').textContent = L.length && yIds(L).every(i => yOpened.has(i)) ? 'Close all' : 'Open all';
     if (side) { yCmp.render(); return; }
     if (!L.length) { $('#yList').innerHTML = `<div class="empty"><div class="hex"></div><p>${all.some(r => yInR(r, yReg)) ? 'Nothing matches.' : `Nothing scouted ${yReg === 'Nationals' ? 'at Nationals' : 'in ' + yReg} yet. Save a match or a pit interview and it shows up here on every device.`}</p></div>`; return; }
@@ -987,6 +988,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     if (b.dataset.y === 'edit') { if (r.kind === 'm') editMatch(r.id); else { go('pit'); loadPitFor(r.team); } }
     if (b.dataset.y === 'del' && canEdit(r) && confirm(`Delete this ${r.kind === 'm' ? 'match entry' : 'pit interview'} on every synced device?`)) { commit({ id: r.id, kind: r.kind, del: 1 }); toast('Deleted'); renderMine(); }
   };
+  $('#yXls').onclick = () => { const L = yShown('all'), on = new Set(L.map(r => String(r.team))); teamXlsx(yStats().filter(t => on.has(String(t.team))), L, yReg); };
   $('#yMcsv').onclick = () => matchCsv(yShown('m')); $('#yPcsv').onclick = () => pitCsv(yShown('p'));
 
   /* ================= SYNC & DATA ================= */
@@ -1011,6 +1013,12 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     const rows = [['Team', 'Team name', 'Location', 'Scout', 'Scout team', 'Region', 'Saved', 'Autos', ...qs.map(q => q.t)], ...L.map(r => [r.team, r.teamName, r.loc, r.scout, r.by || '', r.region || '', new Date(r.upd).toISOString(), (r.autos || []).map(a => a.name).join(' | '), ...qs.map(q => r.a[q.id] ?? '')])];
     dl(`gforce-biobuzz-pit-${stamp()}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv'); toast('Pit CSV downloaded');
   }
+  // an Excel file with graphs: all teams, the drivers, a sheet for each team, and every answer
+  function teamXlsx(teams, L, where) {
+    if (!L.length) { toast('Nothing scouted yet', true); return; }
+    try { dl(`gforce-biobuzz-scouting-${stamp()}.xlsx`, scoutFile({ teams, M: L.filter(r => r.kind === 'm'), P: L.filter(r => r.kind === 'p'), where }), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); toast('Excel file with graphs downloaded'); } catch (e) { toast('The Excel file could not be made. Use the CSV buttons.', true); }
+  }
+  $('#xXls').onclick = () => teamXlsx(stats(), [...live('m'), ...live('p')], 'All regions');
   $('#xMatch').onclick = () => matchCsv(live('m')); $('#xPit').onclick = () => pitCsv(live('p'));
   $('#xJson').onclick = () => { dl(`gforce-biobuzz-scouting-${stamp()}.json`, JSON.stringify({ app: 'gforce-scout', season: 'biobuzz', saved: Date.now(), recs: Object.values(recs) }), 'application/json'); toast('Backup downloaded'); };
   $('#xImport').onchange = async e => {

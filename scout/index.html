@@ -190,8 +190,8 @@
     <div class="tiles" id="yTiles"></div>
     <div id="yList"></div>
     <div id="yCmp" hidden></div>
-    <div class="row wrap yfoot"><button class="ghost" type="button" id="yOpen">Open all</button><button class="ghost" type="button" id="yMcsv">Match CSV</button><button class="ghost" type="button" id="yPcsv">Pit CSV</button></div>
-    <p class="fine">G-Force and our sister teams share all of this. Tap a team to see every entry and answer. The CSV buttons download only what is showing here. Averages use the final score contribution, or AUTO + TeleOp + Endgame points when that is blank.</p>
+    <div class="row wrap yfoot"><button class="ghost" type="button" id="yOpen">Open all</button><button class="pri" type="button" id="yXls">Download Excel with graphs</button><button class="ghost" type="button" id="yMcsv">Match CSV</button><button class="ghost" type="button" id="yPcsv">Pit CSV</button></div>
+    <p class="fine">G-Force and our sister teams share all of this. Tap a team to see every entry and answer. The Excel file has graphs for every team and driver. The download buttons use only what is showing here. Averages use the final score contribution, or AUTO + TeleOp + Endgame points when that is blank.</p>
   </div>
 </section>
 
@@ -322,6 +322,7 @@
   <div class="card">
     <h2 class="d">Data</h2>
     <div class="row wrap">
+      <button class="pri" type="button" id="xXls">Download Excel with graphs</button>
       <button class="ghost" id="xMatch">Match CSV</button>
       <button class="ghost" id="xPit">Pit CSV</button>
       <button class="ghost" id="xJson">Full backup (.json)</button>

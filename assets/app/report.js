@@ -1,6 +1,6 @@
 /* G-FORCE #19013 · makes an Excel file (.xlsx) with real graphs from the matches saved in the scorer.
    It runs in the browser: no library, no server, and it works without internet.
-   GFReport.build({ matches: [...], drivers: [...] }) returns the file as bytes. */
+   GFReport.build({ matches: [...], drivers: [...] }) returns the scorer's file as bytes; GFReport.file(sheets) makes one from any sheets. */
 window.GFReport = (function () {
   var NS = 'http://schemas.openxmlformats.org/', HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', enc = new TextEncoder();
   var x = function (s) { return String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
@@ -78,6 +78,7 @@ window.GFReport = (function () {
     if (d.src.length) { R.push([], [['Average points per match', S.h2]], [null, null, null].concat(heads(['From', 'Points']))); var s0 = R.length + 1; d.src.forEach(function (s) { R.push([null, null, null, s[0], d1(s[1])]); }); ch.push({ type: 'bar', title: 'Average points per match', cat: 3, from: s0, to: R.length, at: [10, 6, 15, 24], ser: [{ name: 'Points', col: 4, color: C.score, labels: 1 }] }); }
     return { name: d.name + (d.team ? ' ' + d.team : ''), rows: R, widths: [13, 13, 12, 17, 17, 11, 12, 12, 12, 12, 12, 12, 11, 9, 14], charts: ch };
   }
+  /* the scorer's file */
   function build(o) {
     var sheets = [], D = o.drivers || [];
     if (D.length) {
@@ -89,7 +90,10 @@ window.GFReport = (function () {
     var M = [[['All saved matches', S.title]], [['From the scorer on this device. Unofficial.', S.note]]]; while (M.length < 21) M.push([]);
     M.push(heads(['Match', 'Type', 'Red teams', 'Blue teams', 'Red score', 'Blue score', 'Winner', 'Red Auto', 'Blue Auto', 'Red hive tips', 'Blue hive tips', 'Red RP', 'Blue RP', 'Red drivers', 'Blue drivers']));
     (o.matches || []).forEach(function (r) { M.push(r); }); sheets.push({ name: 'Matches', rows: M, widths: [9, 13, 18, 18, 10, 10, 10, 10, 10, 10, 10, 8, 8, 24, 24], charts: M.length > 22 ? [{ type: 'line', title: 'Red and Blue scores', cat: 0, from: 23, to: M.length, at: [0, 2, 9, 20], ser: [{ name: 'Red score', col: 4, color: C.red, labels: 1 }, { name: 'Blue score', col: 5, color: C.blue, labels: 1 }] }] : [] });
-
+    return file(sheets);
+  }
+  /* any list of sheets: { name, rows, widths, charts } */
+  function file(sheets) {
     var used = {}; sheets.forEach(function (s) { var b = s.name.replace(/[\[\]:*?\/\\]/g, ' ').replace(/^'+|'+$/g, '').trim() || 'Driver', t = b.slice(0, 31), i = 2; while (used[t.toLowerCase()] || t.toLowerCase() === 'history') t = b.slice(0, 27) + ' ' + i++; used[t.toLowerCase()] = 1; s.name = t; });
     var F = [], types = '', rel = function (id, t, to) { return '<Relationship Id="' + id + '" Type="' + NS + 'officeDocument/2006/relationships/' + t + '" Target="' + to + '"/>'; }, rels = function (b) { return HEAD + '<Relationships xmlns="' + NS + 'package/2006/relationships">' + b + '</Relationships>'; }, cn = 0, over = function (p, t) { types += '<Override PartName="/' + p + '" ContentType="application/vnd.openxmlformats-officedocument.' + t + '+xml"/>'; };
     over('xl/workbook.xml', 'spreadsheetml.sheet.main'); over('xl/styles.xml', 'spreadsheetml.styles');
@@ -102,5 +106,5 @@ window.GFReport = (function () {
     return zip([['[Content_Types].xml', HEAD + '<Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' + types + '</Types>'], ['_rels/.rels', rels(rel('rId1', 'officeDocument', 'xl/workbook.xml'))], ['xl/workbook.xml', wb],
       ['xl/_rels/workbook.xml.rels', rels(sheets.map(function (s, i) { return rel('rId' + (i + 1), 'worksheet', 'worksheets/sheet' + (i + 1) + '.xml'); }).join('') + rel('rId' + (sheets.length + 1), 'styles', 'styles.xml'))], ['xl/styles.xml', styles()]].concat(F));
   }
-  return { build: build };
+  return { build: build, file: file, S: S, C: C, heads: heads, d1: d1 };
 })();

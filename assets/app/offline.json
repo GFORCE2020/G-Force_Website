@@ -117,6 +117,8 @@
 "/scout/official.js",
 "/scout/pedro-import.js",
 "/scout/questions.js",
+"/scout/report.js",
+"/assets/app/report.js",
 "/scout/runner.js",
 "/scout/scout.css",
 "/scout/sync.js",
