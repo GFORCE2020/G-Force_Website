@@ -200,7 +200,7 @@
   };
   function paintClock() {
     var c = clk();
-    document.body.classList.toggle('tmon', active());
+    document.body.classList.toggle('tmon', running());
     var h = $('#hClock');
     if (h) { h.classList.toggle('live', clock.run); h.classList.toggle('late', !!c.late); h.querySelector('.ph').textContent = c.cdn ? 'READY' : c.code === 'WAIT' ? 'PICK UP' : c.code; h.querySelector('.tm').textContent = c.cdn ? c.cdn : shown(c); }
     document.querySelectorAll('.clock-card').forEach(function (el) {
@@ -220,10 +220,12 @@
   }
   /* the fast screen, and moving from Auto to TeleOp with the timer. Manual TU15, 10.5 B: a tip that is complete before TeleOp starts counts as Auto */
   function active() { return cmode() !== 'brk' && (clock.run || !!clock.cd || elapsedMs() > 0); }
+  function running() { return cmode() !== 'brk' && (clock.run || !!clock.cd); } // the 3-2-1 and the drivers' pick up count as on; paused, over and Break do not
   function phase() { var M = MODES[cmode()]; return M.from >= T_END || (M.to > T_END && !clock.cd && M.from + elapsedMs() / 1000 >= T_END) ? 'tele' : 'auto'; }
-  function fastOn() { return !app.edit && (app.ui.tab === 'auto' || app.ui.tab === 'tele') && (tmp.fv === undefined ? active() : tmp.fv); }
+  function fastOn() { return !app.edit && (app.ui.tab === 'auto' || app.ui.tab === 'tele') && running() && tmp.fv !== false; }
   function busy() { var a = document.activeElement; return (tmp.ptr && performance.now() - tmp.ptr < 900) || (a && a.tagName === 'INPUT' && $('#view').contains(a)); }
   function phaseSync() {
+    if (!running()) tmp.fv = undefined;
     if (busy()) { clearTimeout(tmp.pst); tmp.pst = setTimeout(phaseSync, 80); return; } // never swap the buttons under a finger, or while a team number is typed
     var ch = false, ph = active() ? phase() : '';
     if (!app.edit && ph !== (tmp.ph || '')) {
@@ -231,7 +233,7 @@
       else if (ph === 'auto' && !tmp.ph && app.ui.tab === 'tele') { app.ui.tab = 'auto'; ch = true; }
       ch = ch || fastOn(); tmp.ph = ph;
     }
-    if (ch || fastOn() !== !!tmp.fast) render(true);
+    if (ch || fastOn() !== !!tmp.fast) { render(true); tmp.swap = performance.now(); }
   }
   document.addEventListener('pointerdown', function () { tmp.ptr = performance.now(); }, { capture: true, passive: true });
   ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(function () { tmp.ptr = 0; }, 0); }, { capture: true, passive: true }); });
@@ -257,7 +259,7 @@
     if (clock.run) { clock.base = elapsedMs(); clock.run = false; clearInterval(clock.timer); clock.timer = null; sndStop(); clkSend(); }
     else if (c.e === 0 && cmode() !== 'brk') { cdStart(true); clkSend(true); }
     else { if (c.e === 0) clock.done = {}; startRun(); return; }
-    renderStatusOnly(); paintClock();
+    renderStatusOnly(); paintClock(); phaseSync();
   }
   function clockReset(remote) {
     tmp.resHide = false; cdStop(); sndStop(); clock.done = {};
@@ -287,7 +289,7 @@
         if (!run && el === 0) tmp.fv = undefined;
       }
     }
-    if (changed) render(false); else { renderStatusOnly(); paintClock(); }
+    if (changed) softRender(); renderStatusOnly(); paintClock();
     phaseSync();
   }
   /* ---------- big screen: FTC-style timer and scores ---------- */
@@ -484,8 +486,8 @@
   function topBar() {
     if (app.edit) return '<div class="editbar" role="status"><div><b>Editing saved match ' + app.m.matchNo + ' \u00b7 ' + tName(app.m.type) + '</b><small>The match you were scoring is kept and comes back after this.</small></div><div class="btns"><button class="btn primary" data-act="editsave"' + fk('es') + '>Save changes</button><button class="btn" data-act="editstop"' + fk('ec') + '>Cancel</button></div></div>';
     var t = app.ui.tab;
-    if (t === 'about' || tmp.fast || !(active() || t === 'auto' || t === 'tele')) return '';
-    return '<button class="btn fback" data-act="fast" data-v="1"' + fk('fback') + '>' + (active() ? 'Back to fast scoring' : 'Fast scoring screen') + '</button>';
+    if (t === 'about' || tmp.fast || !running()) return '';
+    return '<button class="btn fback" data-act="fast" data-v="1"' + fk('fback') + '>' + 'Back to fast scoring' + '</button>';
   }
 
   /* ---------- views ---------- */
@@ -611,8 +613,9 @@
       '<li><b>Score:</b> start the timer, pick Red or Blue, and tap + as they score. Flowers and gardens are on the Field tab.</li>' +
       '<li><b>Save:</b> check the Total tab, then tap Save and next match.</li></ol>' +
       '<h3 class="gt" style="margin-top:18px">Fast scoring screen</h3>' +
-      '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li>It opens when the timer starts, with big buttons for tips, park, garden and fouls. A foul button shows who made the foul and who gets the points.</li>' +
+      '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li>It shows while the timer is running, with big buttons for tips, park, garden and fouls. A foul button shows who made the foul and who gets the points.</li>' +
       '<li>It moves from Auto to TeleOp with the timer. A tip that is done before TeleOp starts is an Auto tip: if you are late, tap + Auto.</li>' +
+      '<li>Before the start, when paused and after the match you get the usual screen with the same scores. You can also score a whole match there without the timer.</li>' +
       '<li>Tap Full view for everything else, and Back to fast scoring to return.</li></ul>' +
       '<h3 class="gt" style="margin-top:18px">Fix, practise and back up</h3>' +
       '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li><b>Edit:</b> on the Total tab, tap Edit next to a saved match, change it and tap Save changes.</li>' +
@@ -1158,6 +1161,8 @@
   }
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-act]'); if (!b) return;
+    /* the screen has just changed by itself: a tap that was meant for the old button must not land on a new one */
+    if (ev.detail && tmp.swap && performance.now() - tmp.swap < 350 && $('#view').contains(b)) return;
     var a = b.dataset.act, p = b.dataset.p;
     if (/^(tog|togboth|step|set|rule|preset)$/.test(a) || (a === 'reset' && tmp.confirmReset)) pushUndo();
     if (a !== 'reset') tmp.confirmReset = false;
@@ -1175,7 +1180,7 @@
       case 'tv': tvEnter(); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) {} break;
       case 'tvoff': tvExit(); try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} break;
       case 'preset': app.thr = { swarm: DEFAULT_THR.swarm, p1: DEFAULT_THR.p1, p2: DEFAULT_THR.p2 }; render(); break;
-      case 'fast': tmp.fv = b.dataset.v === '1' ? (active() ? undefined : true) : false; if (tmp.fv !== false && active()) app.ui.tab = phase(); render(true); break;
+      case 'fast': tmp.fv = b.dataset.v === '1' ? undefined : false; if (tmp.fv !== false && active()) app.ui.tab = phase(); render(true); break;
       case 'cells': tmp.fv = false; app.ui.tab = 'tele'; render(true); var cr = document.getElementById('cellrow'); if (cr && cr.nextElementSibling) cr.nextElementSibling.scrollIntoView({ block: 'center' }); break;
       case 'edit': editStart(app.hist[+b.dataset.i]); break;
       case 'editsave': editSave(); break;
