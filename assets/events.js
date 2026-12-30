@@ -9,7 +9,7 @@
    Dates and places come from ftc-events.firstinspires.org, checked on 27 December 2026. */
 (function () {
   const EVENTS = [
-    { id: "2026/INCMP", season: "2026–27 · BIOBUZZ", name: "India Championship", start: "2027-02-12", end: "2027-02-14", tz: "+05:30", place: "Illinois Tech Mumbai, Mumbai" },
+    { id: "2026/INCMP", season: "2026–27 · BIOBUZZ", name: "India Championship", start: "2027-02-12", at: "08:00", end: "2027-02-14", tz: "+05:30", place: "Illinois Tech Mumbai, Mumbai" },
     { id: "2026/INMUQ", season: "2026–27 · BIOBUZZ", name: "Mumbai Qualifier", start: "2027-01-30", at: "08:00", end: "2027-01-31", tz: "+05:30", place: "Nita Mukesh Ambani Junior School, Mumbai" },
     { id: "2025/FTCCMP1", season: "2025–26 · DECODE", name: "FIRST Championship · Houston", start: "2026-04-29", end: "2026-05-02", tz: "-05:00", place: "George R. Brown Convention Center, Houston, USA", played: true },
     { id: "2025/INCMP", season: "2025–26 · DECODE", name: "India Championship", start: "2026-02-06", end: "2026-02-08", tz: "+05:30", place: "SGT University, Gurugram", played: true },
