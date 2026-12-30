@@ -103,7 +103,7 @@ The short wait matters. Every motor uses high current for a moment when it start
 
 ## Know your count
 
-You may control 4 at most (G407). Put a beam break where every ball passes. See [digital sensors](#a/sensors-digital).
+You may control 4 at most (G407). Put a beam break where every ball passes. The code is in [count the balls](#a/sensor-count).
 
 ## Test it
 
@@ -225,6 +225,8 @@ public class HomingLift {
 ```
 
 Robots may not move before AUTO starts, so call `startHoming()` **after** START.
+
+How to mount the switch, and how to get a more exact zero: [homing step by step](#a/sensor-homing).
 
 ## Build tips
 

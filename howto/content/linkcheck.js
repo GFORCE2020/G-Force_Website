@@ -264,7 +264,35 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://docs.revrobotics.com/rev-crossover-products/sensors/2m-distance/application-examples": [
+200,
+""
+],
+"https://docs.revrobotics.com/rev-crossover-products/sensors/2m-distance/specs": [
+200,
+""
+],
+"https://docs.revrobotics.com/rev-crossover-products/sensors/color-sensor/application-examples": [
+200,
+""
+],
+"https://docs.revrobotics.com/rev-crossover-products/sensors/magnetic-limit-switch/application-examples": [
+200,
+""
+],
+"https://docs.revrobotics.com/rev-crossover-products/sensors/magnetic-limit-switch/specs": [
+200,
+""
+],
 "https://docs.revrobotics.com/rev-crossover-products/sensors/tbe": [
+200,
+""
+],
+"https://docs.revrobotics.com/rev-crossover-products/sensors/touch-sensor/application-examples": [
+200,
+""
+],
+"https://docs.revrobotics.com/rev-crossover-products/sensors/touch-sensor/specs": [
 200,
 ""
 ],
@@ -792,6 +820,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://www.adafruit.com/product/2168": [
+200,
+""
+],
 "https://www.albanycountyfasteners.com/fasteners-101-blind-rivets-information": [
 200,
 ""
@@ -829,6 +861,10 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://www.gobilda.com/6v-servo-power-injector-6-channel-8-15v-input/": [
+200,
+""
+],
+"https://www.gobilda.com/laser-distance-sensor-1m-range-3-3-5v-digital-or-analog-output/": [
 200,
 ""
 ],

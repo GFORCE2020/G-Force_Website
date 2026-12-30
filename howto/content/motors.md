@@ -652,7 +652,7 @@ The class [`Intake.java`](#code/Intake.java) does this. It sees the high current
 
 Drive slowly down to a hard stop. When the motor is stuck, you are at zero.
 
-!> Low power only, and the stop must be strong. Keep hands away. A [limit switch](#a/lift-basics) is safer and more exact, so use this only when there is no room for one.
+!> Low power only, and the stop must be strong. Keep hands away. A [limit switch](#a/sensor-homing) is safer and more exact, so use this only when there is no room for one.
 
 ```java file=HardStopHoming.java
 package org.firstinspires.ftc.teamcode;

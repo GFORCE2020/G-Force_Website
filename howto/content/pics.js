@@ -122,6 +122,8 @@ window.HOWTO_PIC = {
   "sensors-digital": "touch-plug",
   "sensors-color-distance": "color-sensor",
   "sensors-analog": "servo-link",
+  "sensor-homing": "touch-plug",
+  "sensor-sort": "color-sensor",
   "imu-basics": "hub-inside",
   "encoders": "odo-pod",
   "power-wiring": "battery-plug",

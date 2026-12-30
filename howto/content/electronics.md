@@ -670,7 +670,7 @@ Each I2C port on the hub is its **own bus**, its own street.
 - Two **same** addresses on one bus: both answer at once and you get nonsense.
 - The same address on two buses: fine.
 
-So put two REV colour sensors on two different ports. The IMU inside the Control Hub already lives on **bus 0**.
+So put two REV colour sensors on two different ports. REV's Color Sensor V3 and its 2m Distance Sensor also share one address (0x52), so they need two ports as well. The IMU inside the Control Hub already lives on **bus 0**.
 
 ## Not found? Check in this order
 

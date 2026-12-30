@@ -205,6 +205,23 @@ ${mid(170, 244, "5 A on a pair made for 2 A", { c: RED, s: 14 })}${mid(510, 244,
 ${mid(170, 28, "Arm on the horn", { b: 700, c: RED })}${re(50, 120, 90, 60, {})}${mid(95, 156, "servo", {})}${pa("M95 118L300 70", { c: INK, w: 12 })}${ci(95, 118, 10, { f: BG, c: RED, w: 4 })}${pa("M300 128V92", { c: RED, w: 4 })}${pa("M292 100L300 88L308 100", { c: RED, w: 4 })}${tx(250, 148, "a hit", { c: RED, s: 14 })}${mid(170, 226, "every hit goes into the teeth", { c: RED, s: 14 })}
 ${mid(510, 28, "Own pivot and a link", { b: 700, c: L })}${re(364, 150, 90, 56, {})}${mid(409, 190, "servo", {})}${pa("M410 158L440 118", { c: L, w: 8 })}${ci(410, 158, 7, { f: BG, c: L, w: 3 })}${pa("M440 118L548 129", { c: BLUE, w: 6 })}${ci(440, 118, 5, { f: BG, c: BLUE, w: 3 })}${pa("M500 170L640 50", { c: INK, w: 12 })}${ci(548, 129, 5, { f: BG, c: BLUE, w: 3 })}${ci(500, 170, 10, { f: BG, c: L, w: 4 })}
 ${tx(516, 184, "pivot on a bearing", { c: L, s: 14 })}${tx(480, 108, "link", { c: BLUE, s: 14 })}${mid(510, 236, "the bearing carries the arm", { c: L, s: 14 })}`,
-      "Simplified. Add a spring in the link and it is also a servo saver.", [[0, 6, 340, 236], [340, 6, 340, 244]])
+      "Simplified. Add a spring in the link and it is also a servo saver.", [[0, 6, 340, 236], [340, 6, 340, 244]]),
+    /* ---------- Sensors ---------- */
+    "se-home": fig(680, 270, "Mount the switch next to a hard stop, then go fast to the switch, back off and come back slowly", `${arr("sh")}
+${mid(170, 28, "Where it sits", { b: 700 })}${re(40, 50, 26, 170, { r: 0, f: "#55554f", c: INK })}${re(66, 84, 130, 36, { r: 3, c: L })}${mid(131, 107, "moving part", { s: 14 })}${ar("sh", "M131 126V158", L)}${re(66, 196, 70, 24, { r: 0, f: "#55554f", c: INK })}${mid(101, 213, "stop", { s: 14 })}${re(152, 184, 60, 36, { r: 3, c: BLUE })}${re(172, 174, 20, 10, { r: 2, f: BLUE, c: BLUE })}${tx(220, 206, "switch", { c: BLUE, s: 14 })}${pa("M152 220H212M66 220H40", { c: INK })}${mid(170, 250, "switch first, then the metal stop", { c: MUT, s: 14 })}
+${mid(510, 28, "Touch it twice", { b: 700 })}${pa("M360 206H660", { c: BLUE, w: 3 })}${tx(590, 226, "switch", { c: BLUE, s: 14 })}${ar("sh", "M410 66V196", RED)}${mid(410, 54, "1 fast", { c: RED })}${ar("sh", "M500 200V130", INK)}${mid(500, 116, "2 back", {})}${ar("sh", "M590 130V196", L)}${mid(590, 116, "3 slow", { c: L })}${mid(510, 250, "only touch 3 sets zero", { c: L, s: 14 })}`,
+      "Not to scale. The switch changes a few millimetres before the part reaches the stop.", [[0, 6, 340, 256], [340, 6, 340, 256]]),
+
+    "se-wall": fig(680, 270, "Two distance sensors: the same distance means straight, different distances mean the robot is turned", `
+${[0, 340].map((o, i) => mid(o + 170, 28, i ? "Turned to the right" : "Straight", { b: 700, c: i ? RED : L }) + pa(`M${o + 40} 50H${o + 300}`, { c: INK, w: 6 }) + tx(o + 304, 55, "", {})).join("")}
+${re(110, 150, 120, 80, {})}${mid(170, 196, "robot", {})}${ci(122, 150, 6, { f: L, c: L })}${ci(218, 150, 6, { f: L, c: L })}${pa("M122 142V56M218 142V56", { c: L, w: 3, d: "7 6" })}${tx(76, 106, "20", { c: L })}${tx(230, 106, "20", { c: L })}
+<g transform="rotate(12 510 190)">${re(450, 150, 120, 80, {})}${mid(510, 196, "robot", {})}${ci(462, 150, 6, { f: L, c: L })}${ci(558, 150, 6, { f: L, c: L })}</g>${pa("M471 134L488 56M565 154L586 56", { c: RED, w: 3, d: "7 6" })}${tx(444, 100, "20", { c: RED })}${tx(588, 112, "24", { c: RED })}
+${mid(170, 256, "both the same", { c: MUT, s: 14 })}${mid(510, 262, "right is further: turn left", { c: MUT, s: 14 })}`,
+      "Seen from above, numbers in cm. The white line is the wall. Example numbers.", [[0, 6, 340, 262], [340, 6, 340, 262]]),
+
+    "se-count": fig(680, 230, "A beam through the middle of two touching balls sees no gap. Near the edge it sees the gap", `
+${[0, 340].map((o, i) => mid(o + 170, 28, i ? "Near the edge: two balls" : "Middle: one long ball", { b: 700, c: i ? L : RED }) + ci(o + 120, 110, 50, { f: "#2d330d", c: L }) + ci(o + 220, 110, 50, { f: "#2d330d", c: L }) + pa(`M${o + 30} ${i ? 76 : 110}H${o + 310}`, { c: i ? BLUE : RED, w: 3, d: "8 6" })).join("")}
+${re(504, 68, 12, 16, { r: 2, f: "none", c: INK })}${mid(510, 50, "gap", { s: 14 })}${pa("M510 54V66", { w: 2 })}${ci(170, 110, 7, { f: "none", c: RED })}${mid(170, 190, "they touch here: no gap", { c: RED, s: 14 })}${mid(510, 190, "the beam gets through", { c: L, s: 14 })}`,
+      "The dashed line is the place where the beam crosses the path, drawn along the way the balls move.", [[0, 6, 340, 204], [340, 6, 340, 204]])
   });
 })();

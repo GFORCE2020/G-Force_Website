@@ -43,6 +43,7 @@ window.HOWTO_REG = {
     ["learn.onshape.com", "Onshape (PTC)", "CAD and manufacturing references", 1],
     ["learn.sparkfun.com", "SparkFun", "Educational tutorials", 1],
     ["learn.adafruit.com", "Adafruit", "Educational tutorials", 1],
+    ["www.adafruit.com", "Adafruit", "Official product pages", 1],
     ["www.osha.gov", "OSHA (US workplace safety agency)", "Safety references", 1],
     ["www.nhs.uk", "NHS (UK health service)", "Safety references", 1],
     ["www.uaf.edu", "University of Alaska Fairbanks", "Safety references", 2],
@@ -94,6 +95,7 @@ window.HOWTO_REG = {
   /* What changed, and why. Add a line for every real change. Reviewer stays empty until a team member
      has really reviewed it. */
   revisions: [
+    ["2026-12-31", "Robot Hardware: 5 new sensor guides", "Choosing a sensor, homing, wall alignment, sorting by colour and counting balls. Also added: the REV Color Sensor V3 and 2m Distance Sensor share one I2C address", "Written with an AI assistant for G-Force from the makers' own pages (REV, goBILDA, Adafruit) and manual TU15 (G407, G408, R105). The Java files were compiled against FTC SDK 12.0.0 and not run on a robot. Hue, power and distance numbers in the code are examples", ""],
     ["2026-12-31", "Motors and Servos: 10 new guides", "Motor curves, choosing a motor, current sensing, care, testing old motors, choosing servos, range, power, linkages and position feedback", "Written with an AI assistant for G-Force from manual TU15 (R501 to R505), the makers' own pages (goBILDA, REV, Axon), Game Manual 0 and the SDK docs. The Java files were compiled against FTC SDK 12.0.0. None of them was run on a robot, and no motor or servo was measured by us", ""],
     ["2026-12-30", "New category: Hands-on Electronics (8 guides)", "Crimping, soldering, the multimeter, finding a broken wire, a wiring plan, static, battery tests with a log, and I2C problems. With our own drawings", "Written with an AI assistant for G-Force from the FIRST Safety Manual, FTC Docs, REV docs, SparkFun, Adafruit, Game Manual 0 and manual TU15. The numbers in the battery log and the sag drawing are made up as examples. The two code examples were not run on a real robot", ""],
     ["2026-12-30", "New category: Making Parts (7 guides)", "Workshop safety, laser and CNC, bending, drilling and tapping, screws and rivets, inserts in prints, stronger prints and TPU. With our own drawings", "Written with an AI assistant for G-Force from the FIRST Safety Manual, OSHA, REV, FTC Docs, Game Manual 0, maker data sheets and manual TU15. Common workshop steps, such as turning a tap back to break the chip, are general practice and have no single source. We did not make the example parts", ""],

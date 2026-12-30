@@ -147,6 +147,7 @@ body>footer{margin-top:110px;padding-top:28px;padding-bottom:60px;border-top:1px
 .dot[aria-pressed=true]::before{inset:6px;background:#000;border-color:var(--lime)}.dot:hover::before{inset:7px}.dot:focus-visible{outline:3px solid #fff}
 .tip{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;min-height:88px}.tip b{display:block;font-size:19px}.tip span{color:#cfcfc6;font-size:16px;line-height:1.4}
 .tip a{flex:none;background:var(--lime);color:#000;font-weight:700;text-decoration:none;border-radius:99px;padding:10px 18px}
+aside.tip{display:block;min-height:0}aside.tip b{display:inline;font-size:inherit}aside.tip a{background:none;color:inherit;font-weight:inherit;text-decoration:underline;border-radius:0;padding:0}
 /* covers, photos in guides */
 .cover{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:center}.cover .photo{order:2}.cover .photo img{aspect-ratio:16/10;object-fit:cover;max-height:340px}
 .cover h1{font-size:clamp(40px,6.4vw,84px)}
