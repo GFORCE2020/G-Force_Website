@@ -92,6 +92,26 @@ window.HOWTO_LINKCHECK = {
 200,
 "https://developer.android.com/studio/intro?auto_signin=false"
 ],
+"https://docs.axon-robotics.com/servos/analog-output": [
+200,
+""
+],
+"https://docs.axon-robotics.com/servos/max": [
+200,
+""
+],
+"https://docs.axon-robotics.com/servos/mini": [
+200,
+""
+],
+"https://docs.axon-robotics.com/servos/programmer": [
+200,
+""
+],
+"https://docs.axon-robotics.com/servos/quickstart": [
+200,
+""
+],
 "https://docs.github.com/en/get-started/start-your-journey/hello-world": [
 200,
 "https://docs.github.com/en/get-started/using-github/hello-world"
@@ -164,6 +184,18 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://docs.revrobotics.com/duo-build/motion/motors": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-build/motion/motors/core-hex-motor": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-build/motion/servos": [
+200,
+""
+],
 "https://docs.revrobotics.com/duo-build/motion/sprockets-and-chain/sprockets-and-chain-advanced": [
 200,
 ""
@@ -233,6 +265,26 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://docs.revrobotics.com/rev-crossover-products/sensors/tbe": [
+200,
+""
+],
+"https://docs.revrobotics.com/rev-crossover-products/servo/servo-hub": [
+200,
+""
+],
+"https://docs.revrobotics.com/rev-crossover-products/servo/smart-robot-servo-v2/srs-v2-specifications": [
+200,
+""
+],
+"https://docs.revrobotics.com/rev-crossover-products/servo/spm": [
+200,
+""
+],
+"https://docs.revrobotics.com/rev-crossover-products/servo/srs-programmer": [
+200,
+""
+],
+"https://docs.revrobotics.com/rev-crossover-products/ultraplanetary/assembly-instructions": [
 200,
 ""
 ],
@@ -552,6 +604,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://gm0.org/en/latest/docs/common-mechanisms/linkages.html": [
+200,
+""
+],
 "https://gm0.org/en/latest/docs/common-mechanisms/power-transmission/belt.html": [
 200,
 ""
@@ -592,6 +648,26 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://gm0.org/en/latest/docs/power-and-electronics/motor-guide/choosing-motor.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/power-and-electronics/motor-guide/gearbox-anatomy.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/power-and-electronics/motor-guide/motor-power.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/power-and-electronics/servo-guide/choosing-servo.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/power-and-electronics/servo-guide/usage-tips.html": [
+200,
+""
+],
 "https://gm0.org/en/latest/docs/power-and-electronics/wiring.html": [
 200,
 ""
@@ -604,11 +680,19 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://gm0.org/en/latest/docs/software/tutorials/bulk-reads.html": [
+200,
+""
+],
 "https://gm0.org/en/latest/docs/software/tutorials/mecanum-drive.html": [
 200,
 ""
 ],
 "https://help.prusa3d.com/article/flexible-materials_2057": [
+200,
+""
+],
+"https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/AnalogInput.html": [
 200,
 ""
 ],
@@ -625,6 +709,10 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/HardwareDevice.html": [
+200,
+""
+],
+"https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/Servo.html": [
 200,
 ""
 ],
@@ -719,6 +807,38 @@ window.HOWTO_LINKCHECK = {
 "https://www.firstinspires.org/robotics/ftc": [
 200,
 "https://www.firstinspires.org/programs/ftc/"
+],
+"https://www.gobilda.com/2000-series-dual-mode-servo-25-2-torque/": [
+200,
+""
+],
+"https://www.gobilda.com/2000-series-dual-mode-servo-25-3-speed/": [
+200,
+""
+],
+"https://www.gobilda.com/2000-series-dual-mode-servo-25-4-super-speed/": [
+200,
+""
+],
+"https://www.gobilda.com/5203-series-yellow-jacket-planetary-gear-motor-13-7-1-ratio-24mm-length-8mm-rex-shaft-435-rpm-3-3-5v-encoder/": [
+200,
+""
+],
+"https://www.gobilda.com/5203-series-yellow-jacket-planetary-gear-motor-19-2-1-ratio-24mm-length-8mm-rex-shaft-312-rpm-3-3-5v-encoder/": [
+200,
+""
+],
+"https://www.gobilda.com/6v-servo-power-injector-6-channel-8-15v-input/": [
+200,
+""
+],
+"https://www.gobilda.com/servoblocks": [
+200,
+""
+],
+"https://www.gobilda.com/yellow-jacket-planetary-gear-motors": [
+200,
+""
 ],
 "https://www.nhs.uk/conditions/burns-and-scalds/": [
 200,

@@ -147,6 +147,8 @@ window.HOWTO_PIC = {
   "servo-basics": "servo-plug",
   "crservo": "servo-block",
   "motor-sync": "slides-box",
+  "motor-choose": "motor-mounted",
+  "servo-linkage": "servo-link",
   "drivetrain-types": "tank-drive",
   "mecanum-drive": "our-wheel",
   "odometry": "odo-pods",

@@ -27,7 +27,7 @@ You give power and nothing happens, or it only hums.
 
 ## Fix
 
-Correct the configuration, push the plug in until it clicks, or replace the cable. For a stuck mechanism, find the rubbing part first.
+Correct the configuration, push the plug in until it clicks, or replace the cable. For a stuck mechanism, find the rubbing part first. Not sure about the motor? [Test it alone](#a/motor-check).
 
 ## Stop it happening again
 
@@ -96,7 +96,7 @@ Nothing, a shaking servo, or a very hot one.
 
 ## Fix
 
-Change the end position so that it only touches. Straighten the mechanism. For strong servos, look at a legal servo power module in the manual.
+Change the end position so that it only touches. Straighten the mechanism. For strong servos, look at a legal servo power module in the manual. [Servo power](#a/servo-power) shows how to work it out.
 
 ## Stop it happening again
 

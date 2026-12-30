@@ -174,6 +174,37 @@ ${mid(170, 28, "One port: they clash", { b: 700, c: RED })}${re(16, 80, 70, 100,
 ${mid(510, 28, "Two ports: both work", { b: 700, c: L })}${re(356, 80, 70, 100, {})}${mid(391, 135, "hub", {})}${pa("M426 94H540M426 166H540", { c: BLUE, w: 4 })}${mid(482, 84, "bus 1", { c: BLUE, s: 14 })}${mid(482, 156, "bus 2", { c: BLUE, s: 14 })}
 ${[[200, 0], [540, 1]].map(p => [70, 142].map(y => re(p[0], y, 122, 48, { c: p[1] ? L : RED }) + mid(p[0] + 61, y + 21, "colour sensor", { s: 14 }) + mid(p[0] + 61, y + 39, "address 5", { s: 14, c: MUT })).join("")).join("")}
 ${mid(170, 224, "both answer at the same time", { c: RED, s: 14 })}${mid(510, 224, "each one has its own street", { c: L, s: 14 })}`,
-      "Address 5 is only an example number. The real one is in the sensor's data sheet.", [[0, 0, 340, 240], [340, 0, 340, 240]])
+      "Address 5 is only an example number. The real one is in the sensor's data sheet.", [[0, 0, 340, 240], [340, 0, 340, 240]]),
+    /* ---------- Motors and servos ---------- */
+    "mo-curve": fig(680, 300, "Motor curve: speed falls and current rises with load. Power is highest at about half of the stall torque", `
+${pa("M50 40V230H350", { c: LINE })}${pa("M50 60L340 230", { c: L, w: 4 })}${pa("M50 226L340 70", { c: RED, w: 4 })}${pa("M50 230Q195 10 340 230", { c: BLUE, w: 4 })}${pa("M195 34V230", { c: MUT, w: 1, d: "5 5" })}
+${tx(60, 52, "speed", { c: L })}${tx(278, 66, "current", { c: RED })}${mid(195, 26, "half load: most power", { c: BLUE, s: 14 })}${tx(50, 252, "no load", { c: MUT, s: 14 })}${tx(296, 252, "stall", { c: MUT, s: 14 })}${mid(195, 276, "more load to this side", { c: MUT, s: 14 })}
+${tx(390, 60, "Where to work", { b: 700 })}${re(390, 80, 270, 44, { c: L })}${tx(404, 107, "up to 1/4: cool and quick", { c: L })}${re(390, 136, 270, 44, { c: BLUE })}${tx(404, 163, "about 1/2: only for a moment", { c: BLUE })}${re(390, 192, 270, 44, { c: RED })}${tx(404, 219, "near stall: heat, no movement", { c: RED, s: 15 })}`,
+      "Simplified, with straight lines. The maker's test curves bend a little.", [[30, 6, 340, 280], [380, 36, 290, 214]]),
+
+    "mo-current": fig(660, 260, "Example of motor current: a short peak at the start is normal, a high current that stays is a jam", `
+${pa("M50 30V210H640", { c: LINE })}${pa("M50 206H90C96 60 104 60 116 90C130 150 140 164 170 166H360C376 160 380 74 396 70H560", { c: L, w: 4 })}${pa("M50 110H640", { c: RED, w: 2, d: "7 6" })}
+${tx(540, 102, "your limit", { c: RED, s: 14 })}${mid(112, 46, "start: normal", { c: MUT, s: 14 })}${mid(250, 152, "running", { s: 14 })}${mid(470, 56, "stays high: jam", { c: L, s: 14 })}${tx(56, 24, "amps", { c: MUT, s: 14 })}${mid(200, 236, "time", { c: MUT, s: 14 })}${mid(500, 236, "time", { c: MUT, s: 14 })}`,
+      "An example drawn by us, not a measurement.", [[40, 6, 290, 240], [330, 6, 320, 240]]),
+
+    "sv-range": fig(680, 220, "The Servo type sends 600 to 2400 microseconds. The Full Range type sends 500 to 2500", `
+${[[0, "Servo", 600, 2400, "about 270 degrees", BLUE], [340, "Full Range Servo", 500, 2500, "300 degrees", L]].map(q => { const o = q[0], X = u => o + 30 + (u - 500) * 0.14; return mid(o + 170, 30, q[1], { b: 700, c: q[5] })
+  + re(o + 30, 70, 280, 34, { r: 4 }) + re(X(q[2]), 70, X(q[3]) - X(q[2]), 34, { r: 4, f: "#2d330d", c: q[5], w: 3 }) + mid(o + 170, 93, q[4], { b: 700 })
+  + tx(o + 24, 60, q[2] + " µs", { s: 14, c: MUT }) + tx(o + 262, 60, q[3] + " µs", { s: 14, c: MUT }) + tx(o + 30, 130, "position 0", { s: 14 }) + tx(o + 240, 130, "position 1", { s: 14 }) + mid(o + 170, 170, o ? "the whole angle" : "both ends are cut off", { c: MUT, s: 14 }); }).join("")}`,
+      "For a servo that turns 300 degrees from 500 to 2500 microseconds. The grey box is everything it can do.", [[0, 6, 340, 184], [340, 6, 340, 184]]),
+
+    "sv-power": fig(680, 260, "Two servos that stall at 2.5 amps on one pair ask for too much. On two pairs and two hubs it is better", `
+${[[0, "One pair: too much", RED], [340, "Spread out: better", L]].map(q => { const o = q[0]; return mid(o + 170, 28, q[1], { b: 700, c: q[2] })
+  + [0, 1].map(i => re(o + 20, 50 + i * 88, 96, 72, {}) + mid(o + 68, 82 + i * 88, i ? "Expansion" : "Control", { s: 14 }) + mid(o + 68, 102 + i * 88, "Hub", { s: 14 })).join(""); }).join("")}
+${[60, 100].map(y => pa(`M116 ${y + 10}H200`, { c: RED, w: 4 }) + re(200, y - 8, 120, 34, { c: RED }) + mid(260, y + 14, "servo, 2.5 A", { s: 14 })).join("")}${mid(206, 176, "nothing here", { c: MUT, s: 14 })}
+${[70, 160].map(y => pa(`M456 ${y + 10}H540`, { c: L, w: 4 }) + re(540, y - 8, 120, 34, { c: L }) + mid(600, y + 14, "servo, 2.5 A", { s: 14 })).join("")}
+${mid(170, 244, "5 A on a pair made for 2 A", { c: RED, s: 14 })}${mid(510, 244, "half the load for each hub", { c: L, s: 14 })}`,
+      "If both stall. One servo that stalls at 2.5 A is still above the 2 A of its pair, so do not let it push for long.", [[0, 6, 340, 248], [340, 6, 340, 248]]),
+
+    "sv-link": fig(680, 270, "An arm screwed on the servo breaks it. An arm with its own pivot, pushed by a link, protects it", `
+${mid(170, 28, "Arm on the horn", { b: 700, c: RED })}${re(50, 120, 90, 60, {})}${mid(95, 156, "servo", {})}${pa("M95 118L300 70", { c: INK, w: 12 })}${ci(95, 118, 10, { f: BG, c: RED, w: 4 })}${pa("M300 128V92", { c: RED, w: 4 })}${pa("M292 100L300 88L308 100", { c: RED, w: 4 })}${tx(250, 148, "a hit", { c: RED, s: 14 })}${mid(170, 226, "every hit goes into the teeth", { c: RED, s: 14 })}
+${mid(510, 28, "Own pivot and a link", { b: 700, c: L })}${re(364, 150, 90, 56, {})}${mid(409, 190, "servo", {})}${pa("M410 158L440 118", { c: L, w: 8 })}${ci(410, 158, 7, { f: BG, c: L, w: 3 })}${pa("M440 118L548 129", { c: BLUE, w: 6 })}${ci(440, 118, 5, { f: BG, c: BLUE, w: 3 })}${pa("M500 170L640 50", { c: INK, w: 12 })}${ci(548, 129, 5, { f: BG, c: BLUE, w: 3 })}${ci(500, 170, 10, { f: BG, c: L, w: 4 })}
+${tx(516, 184, "pivot on a bearing", { c: L, s: 14 })}${tx(480, 108, "link", { c: BLUE, s: 14 })}${mid(510, 236, "the bearing carries the arm", { c: L, s: 14 })}`,
+      "Simplified. Add a spring in the link and it is also a servo saver.", [[0, 6, 340, 236], [340, 6, 340, 244]])
   });
 })();

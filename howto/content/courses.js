@@ -11,7 +11,8 @@ window.HOWTO_COURSES = [
   { id: "mechanical", name: "Mechanical Engineering", level: "Beginner", pic: "gear-mesh", sum: "Chassis, power, mechanisms and parts that do not break",
     chapters: [
       ["The base", ["robot-parts", "drivetrain-types", "mecanum-drive", "swerve-idea", "weight-balance"], "Weigh your robot on four scales, one under each wheel. Compare with the weight calculator."],
-      ["Moving power", ["gear-ratio", "bearings-shafts", "chain-belt", "motor-sync"], "Work out the top speed of your robot on paper. Then time it over 10 feet."],
+      ["Moving power", ["motor-curve", "gear-ratio", "motor-choose", "bearings-shafts", "chain-belt", "motor-sync"], "Work out the top speed of your robot on paper. Then time it over 10 feet."],
+      ["Motors and servos that last", ["servo-choose", "servo-linkage", "motor-care", "motor-check"], "Test every old motor in your box and put a label on it: good, practice or bin."],
       ["Mechanisms", ["intake", "transfer", "launcher", "turret", "lift-basics", "arm-basics", "linkages", "claw"], "Pick up a ball 20 times in a row. Count the misses and change one thing."],
       ["Learn CAD", ["cad-start", "onshape-first-part", "onshape-assembly", "cad-kit-parts", "cad-fit"], "Draw the example bracket, put a real motor from a kit on it, and export it."],
       ["Design a robot in CAD", ["cad-plate", "cad-power", "cad-drivetrain", "cad-check", "cad-team"], "Draw one side of a drivetrain, mirror it, and prove that it fits in 18 inches and that nothing hits."],
@@ -21,7 +22,7 @@ window.HOWTO_COURSES = [
   { id: "electronics", name: "Electronics and Hardware", level: "Beginner", pic: "control-hub", sum: "Hubs, wiring, power and every common sensor",
     chapters: [
       ["The hubs", ["hub-ports", "expansion-hub", "robot-config", "driver-hub"], "Draw your robot's wiring with port numbers. Check it against the real robot."],
-      ["Power", ["power-wiring", "volts-amps", "wiring-tidy"], "Pull gently on every connector. Fix each one that moves."],
+      ["Power", ["power-wiring", "volts-amps", "servo-power", "wiring-tidy"], "Pull gently on every connector. Fix each one that moves."],
       ["Work with wires", ["wiring-plan", "crimping", "soldering", "static-ground"], "With a mentor, make one cable, pull on it hard, and prove with the beep test that it is good."],
       ["Measure and test", ["multimeter", "broken-wire", "battery-test"], "Run the sag test on all your batteries and give each one a place: match or practice."],
       ["Sensors", ["encoders", "imu-basics", "sensors-digital", "sensors-color-distance", "sensors-analog", "i2c-problems"], "Show three sensor values on the Driver Hub at the same time."],
@@ -32,7 +33,7 @@ window.HOWTO_COURSES = [
       ["Set up", ["java-setup", "project-structure", "git-team"], "Put the sample project on the robot and run one OpMode."],
       ["Java basics", ["java-first", "java-decisions", "java-methods", "java-arrays", "java-inheritance"], "Write a class for one mechanism with three methods."],
       ["OpModes", ["opmode-first", "opmode-types", "hardwaremap", "telemetry", "java-debug", "read-logs"], "Turn a LinearOpMode into an iterative OpMode. It must do the same thing."],
-      ["Move things", ["motor-direction", "motor-encoder", "motor-modes", "servo-basics", "crservo"], "Move a motor to three positions with three buttons."],
+      ["Move things", ["motor-direction", "motor-encoder", "motor-modes", "servo-basics", "servo-range", "crservo", "motor-current", "servo-feedback"], "Move a motor to three positions with three buttons."],
       ["Drive", ["gamepad-buttons", "mecanum-teleop", "field-centric", "driver-feel"], "Let your driver try slow mode at three speeds and choose one."]],
     project: "A complete TeleOp: field centric drive, one mechanism with positions, slow mode and useful telemetry." },
   { id: "auto", name: "Autonomous", level: "Intermediate", pic: "double-fourbar", sum: "A robot that does the same thing every time, by itself",

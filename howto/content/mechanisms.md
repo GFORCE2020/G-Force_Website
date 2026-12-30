@@ -99,7 +99,7 @@ public class Intake {
 }
 ```
 
-The short wait matters. Every motor uses high current for a moment when it starts.
+The short wait matters. Every motor uses high current for a moment when it starts. More about this: [feel a jam with current](#a/motor-current).
 
 ## Know your count
 
@@ -326,6 +326,8 @@ while (opModeIsActive()) {
 Find the numbers with [`ServoFinder.java`](#code/ServoFinder.java).
 
 ## Keep the servo alive
+
+How to hold the horn, use a link and add a servo saver: [servo linkages](#a/servo-linkage).
 
 A servo that cannot reach its position pushes with full force until it burns.
 

@@ -25,6 +25,7 @@ window.HOWTO_REG = {
     ["docs.revrobotics.com", "REV Robotics", "Manufacturer manuals", 1],
     ["www.revrobotics.com", "REV Robotics", "Official product pages", 1],
     ["www.gobilda.com", "goBILDA", "Official product pages", 1],
+    ["docs.axon-robotics.com", "Axon Robotics", "Official product docs", 1],
     ["docs.limelightvision.io", "Limelight", "Manufacturer manuals", 1],
     ["limelightvision.io", "Limelight", "Official product pages", 1],
     ["rr.brott.dev", "Road Runner (Ryan Brott)", "Software documentation", 1],
@@ -93,6 +94,7 @@ window.HOWTO_REG = {
   /* What changed, and why. Add a line for every real change. Reviewer stays empty until a team member
      has really reviewed it. */
   revisions: [
+    ["2026-12-31", "Motors and Servos: 10 new guides", "Motor curves, choosing a motor, current sensing, care, testing old motors, choosing servos, range, power, linkages and position feedback", "Written with an AI assistant for G-Force from manual TU15 (R501 to R505), the makers' own pages (goBILDA, REV, Axon), Game Manual 0 and the SDK docs. The Java files were compiled against FTC SDK 12.0.0. None of them was run on a robot, and no motor or servo was measured by us", ""],
     ["2026-12-30", "New category: Hands-on Electronics (8 guides)", "Crimping, soldering, the multimeter, finding a broken wire, a wiring plan, static, battery tests with a log, and I2C problems. With our own drawings", "Written with an AI assistant for G-Force from the FIRST Safety Manual, FTC Docs, REV docs, SparkFun, Adafruit, Game Manual 0 and manual TU15. The numbers in the battery log and the sag drawing are made up as examples. The two code examples were not run on a real robot", ""],
     ["2026-12-30", "New category: Making Parts (7 guides)", "Workshop safety, laser and CNC, bending, drilling and tapping, screws and rivets, inserts in prints, stronger prints and TPU. With our own drawings", "Written with an AI assistant for G-Force from the FIRST Safety Manual, OSHA, REV, FTC Docs, Game Manual 0, maker data sheets and manual TU15. Common workshop steps, such as turning a tap back to break the chip, are general practice and have no single source. We did not make the example parts", ""],
     ["2026-12-30", "8 new CAD guides", "Onshape from zero, assemblies, kit parts, plates, gears and belts, a full drivetrain, checking for hits and size, and CAD as a team. With our own drawings", "Written with an AI assistant for G-Force from Onshape help, REV docs, Game Manual 0 and manual TU15. The example sizes are examples, no part was made from them", ""],
