@@ -83,7 +83,7 @@ function checkTrace(tr, end, gap, jumps) {
 function judge(season, event, alliance, b) {
   const S = SEASONS[season], len = EVENTS[event];
   if (len) { checkTrace(b.trace, len, .5, len === 158 ? 4 : 2); const ai = event in AI; if (ai && season !== "biobuzz") no(422, "There are no AI matches in this season."); return { score: countScore(season, event, b.log), opp: ai ? countScore(season, event, b.opp) : null, time: null, real: len }; }
-  const time = Number(b.time), extra = Number(b.penalties || 0);
+  const time = Math.round(Number(b.time) * 100) / 100, extra = Number(b.penalties || 0); // rounded first, so the sender and every viewer count the same score
   if (!(time > .5 && time < 300) || !Number.isInteger(extra) || extra < 0 || extra > 200) no(422, "That time is not possible.");
   const drive = time - extra; checkTrace(b.trace, drive, .1, 0);
   if (event === "sprint") {
@@ -94,7 +94,7 @@ function judge(season, event, alliance, b) {
     const z = S.park && S.park[alliance], q = b.trace[b.trace.length - 1];
     if (z && (q[1] < z[0] - 9 || q[1] > z[1] + 9 || q[2] < z[2] - 9 || q[2] > z[3] + 9)) no(422, "The robot did not stop in the zone.");
   }
-  return { score: Math.max(0, Math.round(1000 - time * 10)), time: Math.round(time * 100) / 100, real: drive };
+  return { score: Math.max(0, Math.round(1000 - time * 10)), time, real: drive };
 }
 
 /* The Daily challenge (daily.js): the day's own task, robot and start position. */
