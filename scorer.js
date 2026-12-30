@@ -530,7 +530,7 @@
       '<li><b>Match timer with sounds:</b> full screen on a laptop or TV.</li>' +
       '<li><b>Linked devices:</b> Red and Blue each score on their own phone.</li>' +
       '<li><b>Fouls, cards and undo:</b> quick buttons, and a wrong tap is easy to fix.</li>' +
-      '<li><b>Saved matches:</b> full breakdown, team stats and CSV export.</li>' +
+      '<li><b>Saved matches:</b> full breakdown, driver and team stats, and an Excel file with graphs.</li>' +
       '<li><b>Free in your browser:</b> no install, no sign-up and no ads.</li></ul></div>' +
       '<img src="' + (window.GF_ROOT || '') + 'assets/scorer/3603352724.jpg" alt="Team G-FORCE 19013 with their Inspire Award and Finalist Alliance banners at the C. V. Raman West India Regional QT" style="width:100%;border-radius:14px;display:block">' +
       '<div class="group" style="padding:14px 16px"><h3 class="gt" style="margin-top:0">G-FORCE \u00b7 FTC Team 19013</h3>' +
@@ -554,7 +554,7 @@
       '<p><b>Your views are tracked.</b> When you open the scorer, your visit is counted, along with the kind of device you use and how long the scorer is open. It is anonymous: we do not know who you are. See Visit counts below for the details.</p>' +
       '<p><b>What we collect:</b> only those anonymous counts. There are no accounts, no sign-up and no ads.</p>' +
       '<p><b>Match data:</b> the scores, notes and settings you enter are saved only in your own browser on your device (local storage) so your work is still there when you reopen the app. We do not receive this data. Clearing your browser data removes it.</p>' +
-      '<p><b>Driver names:</b> when you save a match, the scorer asks who drove. You can leave it empty. The names are kept in your browser with that saved match, are used for the driver figures in Analytics, and are in the CSV file if you download one. Ask the drivers first, and use first names or nicknames.</p>' +
+      '<p><b>Driver names:</b> when you save a match, the scorer asks who drove. You can leave it empty. The names are kept in your browser with that saved match, and are remembered so you do not type them again. Press \u201cForget saved names\u201d in that window to clear the remembered list. They are used for the driver figures in Analytics, and are in the CSV or Excel file if you download one. Both files are made on your device. Ask the drivers first, and use first names or nicknames.</p>' +
       '<p><b>Analytics and the foul helper</b> work on your device. Nothing you type in them is sent to us.</p>' +
       '<p><b>Without internet:</b> your browser keeps a copy of the scorer so it opens offline. The copy holds our files, not your matches.</p>' +
       '<p><b>Third parties:</b> the page loads its fonts from Google Fonts, so Google may receive your IP address and browser details as with any web font. Links to FIRST websites are governed by their own policies.</p>' +
@@ -569,7 +569,7 @@
   function trow(label, rv, bv, cls, hint) {
     return '<div class="tr ' + (cls || '') + '"><span>' + label + (hint ? '<small>' + hint + '</small>' : '') + '</span><b class="r">' + rv + '</b><b class="b">' + bv + '</b></div>';
   }
-  function csvEsc(s) { s = String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  function csvEsc(s) { s = String(s == null ? '' : s); if (/^[=+@-]/.test(s) && isNaN(+s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
   function teamsOf(c) { return app.m.teams[c].filter(Boolean).join(' & '); }
   function summaryText(e) {
     var m = app.m, L = [];
@@ -652,7 +652,7 @@
         var x = r[1], y = r[2], w = function (p, q) { return r[4] && p != null && q != null && p > q ? ' class="up"' : ''; };
         return '<div class="tr"><span>' + r[0] + '</span><b' + w(x, y) + '>' + r[3](x) + '</b><b' + w(y, x) + '>' + r[3](y) + '</b></div>';
       }).join('') + '</div><div class="group ang">' + C.bars({ series: ser, rows: SRC.map(function (s) { return { label: s[1], vals: [src(LA, s[0]), src(LB, s[0])] }; }) }) + '</div>');
-    return out + driverStats(all) + teamStats();
+    return out + driverStats(all) + teamStats() + getBtns() + (tmp.copyText ? '<textarea class="copybox" id="copybox" readonly>' + esc(tmp.copyText) + '</textarea>' : '');
   }
   document.addEventListener('change', function (ev) { var t = ev.target; if (t.dataset && t.dataset.an) { an()[t.dataset.an] = t.value; render(); } });
 
@@ -697,7 +697,7 @@
     var hist = app.hist.length ? '<h3 class="gt">Saved matches</h3><div class="group"><div class="hist">' + app.hist.map(function (h, i) {
       return '<div class="hrow"><div><b>M' + h.no + ' \u00b7 ' + (h.type === 'qual' ? 'Qual' : 'Playoff') + '</b><small>Red ' + h.red.total + (h.red.teams ? ' (' + esc(h.red.teams) + ')' : '') + ' \u00b7 Blue ' + h.blue.total + (h.blue.teams ? ' (' + esc(h.blue.teams) + ')' : '') + (h.type === 'qual' ? ' \u00b7 RP ' + h.red.rp + '/' + h.blue.rp : '') + '</small></div>' +
         '<button data-act="hview" data-i="' + i + '" aria-label="View saved match ' + h.no + '"' + fk('hview', i) + '>View</button>' + '<button data-act="del" data-i="' + i + '" aria-label="Delete saved match ' + h.no + '"' + fk('del', i) + '>Delete</button></div>';
-    }).join('') + '</div></div><div class="btns"><button class="btn" data-act="csv"' + fk('csv') + '>Copy as CSV</button><button class="btn" data-act="csvdl"' + fk('csvdl') + '>Download CSV file</button></div>' : '';
+    }).join('') + '</div></div>' + getBtns() : '';
     var about = '<section class="about" id="about"><h3 class="gt">About and credits</h3>' +
       '<img class="banner-img" src="' + IMG.biobuzz + '" alt="BIOBUZZ presented by RTX, FIRST Tech Challenge, FIRST CANOPY" width="406" height="252">' +
       '<div class="marks"><img src="' + IMG.gforce + '" alt="G-FORCE team logo"><img src="' + IMG.lotus + '" alt="Lotus logo"><img class="robot" src="' + IMG.robot + '" alt="CAD render of the G-FORCE robot, number 19013"></div>' +
@@ -762,6 +762,26 @@
       '<div class="tbl ts"><div class="tr th"><span></span><b>AVG</b><b>BEST</b><b>WINS</b><b>RP</b></div>' +
       ks.slice(0, 40).map(function (t) { var o = T[t]; return '<div class="tr"><span>' + esc(t) + '<small>' + o.n + ' match' + (o.n === 1 ? '' : 'es') + '</small></span><b>' + (Math.round(o.pts / o.n * 10) / 10) + '</b><b>' + o.best + '</b><b>' + o.w + '</b><b>' + o.rp + '</b></div>'; }).join('') + '</div>';
   }
+  /* one entry for each driver of each team, best average first, with every match and the averages */
+  function driverData() {
+    var D = {}, mean = function (L, k) { return avgOf(L, k); }, T = {};
+    /* a driver saved once with and once without a team number is the same person */
+    app.hist.forEach(function (h) { ['red', 'blue'].forEach(function (c) { [0, 1].forEach(function (i) { var n = drvOf(h.m, c, i).toLowerCase(), t = String(h.m && h.m.teams && h.m.teams[c] && h.m.teams[c][i] || ''); if (n && t) (T[n] = T[n] || {})[t] = 1; }); }); });
+    app.hist.slice().reverse().forEach(function (h) {
+      ['red', 'blue'].forEach(function (c) {
+        var o = c === 'red' ? 'blue' : 'red', s = anSide(h, c), t = h.m && h.m.teams || {};
+        s.drv.forEach(function (d, i) {
+          if (!d.n) return; var n = d.n.toLowerCase(), ts = Object.keys(T[n] || {}), tm = d.t || (ts.length === 1 ? ts[0] : ''), k = n + '|' + tm, e = D[k] || (D[k] = { name: d.n, team: tm, L: [], rows: [] }); if (e.L.indexOf(s) >= 0) return; e.L.push(s);
+          e.rows.push({ no: h.no, type: h.type === 'qual' ? 'Qualification' : 'Playoff', side: cap(c), partner: String((t[c] || [])[1 - i] || ''), against: h[o].teams || '', score: s.total, opp: +h[o].total || 0, result: h.winner === c ? 'Win' : h.winner === o ? 'Loss' : h.winner === 'tie' ? 'Tie' : 'Review', auto: s.auto, tele: s.tele, fouls: s.fouls, tips: s.tips, rp: s.rp });
+        });
+      });
+    });
+    return Object.keys(D).map(function (k) {
+      var e = D[k], L = e.L, full = L.filter(function (x) { return x.d; });
+      return { name: e.name, team: e.team, n: L.length, rows: e.rows, avg: mean(L, 'total'), best: maxOf(L, 'total'), low: Math.min.apply(null, L.map(function (x) { return x.total; })), last3: mean(L.slice(-3), 'total'), auto: mean(L, 'auto'), tele: mean(L, 'tele'), tips: mean(L, 'tips'), fouls: mean(L, 'fouls'), rp: mean(L, 'rp'), wins: L.filter(function (x) { return x.won; }).length,
+        src: full.length ? SRC.map(function (s) { return [s[1], mean(full, function (x) { return x.d[s[0]]; })]; }) : [] };
+    }).sort(function (a, b) { return b.avg - a.avg; });
+  }
   function driverStats(L) {
     var D = {}; L.forEach(function (x) { x.drv.forEach(function (d) { if (!d.n) return; var k = d.n.toLowerCase() + '|' + d.t, o = D[k] || (D[k] = { n: d.n, t: d.t, L: [] }); o.L.push(x); }); });
     var ks = Object.keys(D); if (!ks.length) return '';
@@ -769,33 +789,49 @@
     return '<h3 class="gt">Driver stats</h3><p class="note">From the driver names typed when a match was saved. Scores are alliance totals.</p><div class="tbl ts"><div class="tr th"><span></span><b>AVG</b><b>BEST</b><b>AUTO</b><b>WINS</b></div>' +
       ks.slice(0, 40).map(function (k) { var o = D[k], f = window.GFCharts.fmt; return '<div class="tr"><span>' + esc(o.n) + '<small>' + (o.t ? 'Team ' + esc(o.t) + ' \u00b7 ' : '') + o.L.length + ' match' + (o.L.length === 1 ? '' : 'es') + '</small></span><b>' + f(avgOf(o.L, 'total')) + '</b><b>' + maxOf(o.L, 'total') + '</b><b>' + f(avgOf(o.L, 'auto')) + '</b><b>' + o.L.filter(function (x) { return x.won; }).length + '</b></div>'; }).join('') + '</div>';
   }
+  /* driver names are remembered on this device: the last driver of each team (or of each place, if no team number is typed), and every name for the suggestions */
+  var DRVK = 'gforce-biobuzz-drivers';
+  function drvBook() { var b = null; try { b = JSON.parse(localStorage.getItem(DRVK) || 'null'); } catch (e) {} b = b && b.team && Array.isArray(b.names) ? b : { team: {}, names: [] }; b.slot = b.slot || {}; return b; }
+  function drvKeep(D) {
+    var b = drvBook(); ['red', 'blue'].forEach(function (c) { D[c].forEach(function (n, i) { if (!n) return; var t = app.m.teams[c][i]; if (t) b.team[t] = n; b.slot[c + i] = n; b.names = [n].concat(b.names.filter(function (x) { return x.toLowerCase() !== n.toLowerCase(); })).slice(0, 60); }); });
+    try { localStorage.setItem(DRVK, JSON.stringify(b)); } catch (e) {}
+  }
   /* asked each time a match is saved; names are optional and start with the last driver of that team */
   function askDrivers() {
     var el = document.getElementById('drv');
     if (!el) {
       document.body.insertAdjacentHTML('beforeend', '<div class="ovl" id="drv" role="dialog" aria-modal="true" aria-labelledby="drvT" hidden><form class="ovc" autocomplete="off"></form></div>');
       el = document.getElementById('drv');
-      el.addEventListener('click', function (ev) { var b = ev.target.closest('[data-dv]'); if (ev.target === el || (b && b.dataset.dv === 'back')) el.hidden = true; else if (b) { el.hidden = true; saveMatch(); } });
+      el.addEventListener('click', function (ev) { var b = ev.target.closest('[data-dv]'); if (ev.target === el || (b && b.dataset.dv === 'back')) el.hidden = true; else if (b && b.dataset.dv === 'forget') { if (!confirm('Forget the saved driver names on this device? Names in your saved matches stay.')) return; try { localStorage.removeItem(DRVK); } catch (e) {} el.querySelectorAll('input').forEach(function (n) { n.value = ''; }); el.querySelector('datalist').innerHTML = ''; b.hidden = true; toast('Driver names forgotten'); } else if (b) { el.hidden = true; saveMatch(); } });
       el.addEventListener('keydown', function (ev) { ev.stopPropagation(); if (ev.key === 'Escape') el.hidden = true; });
       el.addEventListener('submit', function (ev) {
         ev.preventDefault(); var D = { red: ['', ''], blue: ['', ''] };
         el.querySelectorAll('input').forEach(function (n) { D[n.dataset.c][+n.dataset.i] = n.value.trim().slice(0, 24); });
-        app.m.drivers = D; el.hidden = true; saveMatch();
+        app.m.drivers = D; drvKeep(D); el.hidden = true; saveMatch();
       });
     }
-    var last = function (t) { if (!t) return ''; for (var i = 0; i < app.hist.length; i++) for (var j = 0; j < 4; j++) { var c = j < 2 ? 'red' : 'blue', k = j % 2, m = app.hist[i].m; if (m && m.teams && m.teams[c][k] === t && drvOf(m, c, k)) return drvOf(m, c, k); } return ''; };
-    el.querySelector('form').innerHTML = '<h3 id="drvT">Who drove?</h3><p>Driver names make the Analytics more accurate. Leave a box empty if you do not know.</p>' + ['red', 'blue'].map(function (c) {
-      return [0, 1].map(function (i) { var t = app.m.teams[c][i]; return '<label class="dvl ' + c + '">' + cap(c) + ' ' + (i + 1) + (t ? ' \u00b7 Team ' + esc(t) : '') + '<input maxlength="24" data-c="' + c + '" data-i="' + i + '" placeholder="Driver\u2019s first name" value="' + esc(last(t)) + '"></label>'; }).join('');
-    }).join('') + '<div class="ra"><button class="pri" type="submit">Save match</button><button type="button" data-dv="skip">Save without names</button><button type="button" data-dv="back">Back</button></div>';
+    var book = drvBook(), last = function (t) { if (!t) return ''; if (book.team[t]) return book.team[t]; for (var i = 0; i < app.hist.length; i++) for (var j = 0; j < 4; j++) { var c = j < 2 ? 'red' : 'blue', k = j % 2, m = app.hist[i].m; if (m && m.teams && m.teams[c][k] === t && drvOf(m, c, k)) return drvOf(m, c, k); } return ''; };
+    el.querySelector('form').innerHTML = '<h3 id="drvT">Who drove?</h3><p>Names are remembered for next time, and each driver gets their own graphs. Leave a box empty if you do not know.</p><datalist id="drvL">' + book.names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' + ['red', 'blue'].map(function (c) {
+      return [0, 1].map(function (i) { var t = app.m.teams[c][i]; return '<label class="dvl ' + c + '">' + cap(c) + ' ' + (i + 1) + (t ? ' \u00b7 Team ' + esc(t) : '') + '<input maxlength="24" list="drvL" data-c="' + c + '" data-i="' + i + '" placeholder="Driver\u2019s first name" value="' + esc(t ? last(t) : book.slot[c + i] || '') + '"></label>'; }).join('');
+    }).join('') + '<div class="ra"><button class="pri" type="submit">Save match</button><button type="button" data-dv="skip">Save without names</button><button type="button" data-dv="back">Back</button></div>' + (book.names.length ? '<button type="button" class="dvf" data-dv="forget">Forget saved names</button>' : '');
     el.hidden = false; el.querySelector('input').focus();
   }
-  function downloadCsv() {
-    try {
-      var u = URL.createObjectURL(new Blob([csv()], { type: 'text/csv' })), ln = document.createElement('a');
-      ln.href = u; ln.download = 'biobuzz-matches.csv'; document.body.appendChild(ln); ln.click(); ln.remove();
-      setTimeout(function () { URL.revokeObjectURL(u); }, 3000); toast('CSV file downloaded');
-    } catch (e) { copyText(csv(), 'CSV copied'); }
+  function giveFile(data, type, name) {
+    var u = URL.createObjectURL(new Blob([data], { type: type })), ln = document.createElement('a');
+    ln.href = u; ln.download = name; document.body.appendChild(ln); ln.click(); ln.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000);
   }
+  function downloadCsv() {
+    try { giveFile('\ufeff' + csv(), 'text/csv;charset=utf-8', 'biobuzz-matches.csv'); toast('CSV file downloaded'); } catch (e) { copyText(csv(), 'CSV copied'); }
+  }
+  /* an Excel file with a sheet and graphs for each driver (assets/app/report.js) */
+  function downloadXlsx() {
+    if (!window.GFReport) { toast('The Excel maker could not load. Open the page again with internet.'); return; }
+    try {
+      var D = driverData(), M = app.hist.slice().reverse().map(function (h) { return ['M' + h.no, h.type === 'qual' ? 'Qualification' : 'Playoff', h.red.teams, h.blue.teams, h.red.total, h.blue.total, cap(h.winner), h.red.auto, h.blue.auto, h.red.tips, h.blue.tips, h.type === 'qual' ? h.red.rp : '', h.type === 'qual' ? h.blue.rp : '', csvDrv(h.m, 'red'), csvDrv(h.m, 'blue')]; });
+      giveFile(window.GFReport.build({ drivers: D, matches: M }), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'biobuzz-drivers.xlsx'); toast(D.length ? 'Excel file with driver graphs downloaded' : 'Downloaded. Add driver names when you save to get driver graphs');
+    } catch (e) { toast('The Excel file could not be made. Use the CSV file.'); }
+  }
+  function getBtns() { return '<div class="btns"><button class="btn primary" data-act="xlsx"' + fk('xlsx') + '>Download Excel with driver graphs</button><button class="btn" data-act="csvdl"' + fk('csvdl') + '>Download CSV file</button><button class="btn" data-act="csv"' + fk('csv') + '>Copy as CSV</button></div>'; }
   var KEYTABS = { '1': 'auto', '2': 'tele', '3': 'fouls', '4': 'field', '5': 'total', '6': 'about' };
   document.addEventListener('keydown', function (ev) {
     if (tmp.tv) return;
@@ -861,6 +897,8 @@
   function csv() {
     var rows = [['match', 'type', 'red_teams', 'blue_teams', 'red_score', 'blue_score', 'red_auto', 'blue_auto', 'red_tips', 'blue_tips', 'red_rp', 'blue_rp', 'winner', 'red_drivers', 'blue_drivers']];
     app.hist.slice().reverse().forEach(function (h) { rows.push([h.no, h.type, h.red.teams, h.blue.teams, h.red.total, h.blue.total, h.red.auto, h.blue.auto, h.red.tips, h.blue.tips, h.red.rp, h.blue.rp, h.winner, csvDrv(h.m, 'red'), csvDrv(h.m, 'blue')]); });
+    var D = driverData(), r1 = function (v) { return v == null ? '' : Math.round(v * 10) / 10; };
+    if (D.length) { rows.push([], ['driver', 'team', 'matches', 'average_score', 'highest', 'lowest', 'last_3_average', 'average_auto', 'average_teleop', 'average_tips', 'average_rp', 'wins', 'win_percent']); D.forEach(function (d) { rows.push([d.name, d.team, d.n, r1(d.avg), d.best, d.low, r1(d.last3), r1(d.auto), r1(d.tele), r1(d.tips), r1(d.rp), d.wins, Math.round(100 * d.wins / d.n)]); }); }
     return rows.map(function (r) { return r.map(csvEsc).join(','); }).join('\n');
   }
   document.addEventListener('click', function (ev) {
@@ -888,6 +926,7 @@
       case 'copy': copyText(summaryText(evaluate(app.m, app.thr)), 'Summary copied'); break;
       case 'csv': copyText(csv(), 'CSV copied'); break;
       case 'csvdl': downloadCsv(); break;
+      case 'xlsx': downloadXlsx(); break;
       case 'undo': doUndo(); break;
       case 'share': var st2 = summaryText(evaluate(app.m, app.thr)); try { navigator.share({ title: 'BIOBUZZ match ' + app.m.matchNo, text: st2 }).catch(function () {}); } catch (e) { copyText(st2, 'Summary copied'); } break;
       case 'del': app.hist.splice(+b.dataset.i, 1); render(); break;

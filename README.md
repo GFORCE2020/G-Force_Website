@@ -195,7 +195,7 @@ What's in it:
   - **Simulator:** a live 3D match, every way to play, a try-out of the career workshop, the keyboard and controller buttons, and a Play button.
   - **Scouter:** what the public scouter can do, with pictures, the steps, how to share entries with your team, and a button to open it.
   - **How To:** our learning hub, with courses, guides, tools and fixes.
-  - **Tools guide:** a 23-page [PDF](https://g-force-website.omotecgforce.workers.dev/G-FORCE-Tools-Guide.pdf) on using all the tools, with pictures, a points page and an event-day checklist.
+  - **Tools guide:** a 24-page [PDF](https://g-force-website.omotecgforce.workers.dev/G-FORCE-Tools-Guide.pdf) on using all the tools, with pictures, a points page and an event-day checklist.
   - **Blog:** FTC news and updates. Rule changes between manual versions (what changed, why it matters, what to do), a manual version history, team news, search and category filters. The **Rules** page opens from here too.
 - **About FIRST:** what FIRST, FTC and the CANOPY season are, and how this year's game scores.
 - **Community:**
@@ -216,7 +216,9 @@ What's in it:
 
 [![Which foul is it? Type what happened and see the call](assets/readme/scorer-foul.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer)
 
-- **Scoring:** the Auto, TeleOp, Fouls, Field and Total tabs, ranking-point meters, undo (`Ctrl+Z`), CSV download and sharing. The FLOWERS and GARDENS are together on the Field tab.
+- **Scoring:** the Auto, TeleOp, Fouls, Field and Total tabs, ranking-point meters, undo (`Ctrl+Z`) and sharing.
+- **Driver graphs:** the scorer remembers driver names and makes an Excel file with graphs for each driver, or a CSV. Both are made in the browser by `assets/app/report.js`.
+- **Field tab:** the FLOWERS and GARDENS are together.
 - **Which foul is it?** In the Fouls tab, pick who broke the rule and type what happened, like "pinned a robot" or "5 balls".
   - It shows no foul, a warning, a minor foul (5 points) or a major foul (20 points), depending on how it happened.
   - One tap adds the points to the other alliance or gives the card. You can undo it.
@@ -675,7 +677,7 @@ scorer.js           BIOBUZZ scorer: scoring, timer, full screen timer, analytics
 gf-link.js          linking the laptop and phones through the relay servers
 assets/scorer/      the scorer's pictures
 scouter/            the public scouter (index.html, app.js, sync.js)
-G-FORCE-Tools-Guide.pdf   the 23-page guide to all the tools
+G-FORCE-Tools-Guide.pdf   the 24-page guide to all the tools
 simulator/          the FTC simulator
   index.html                 main menu
   seasons/*.html             one page per season
