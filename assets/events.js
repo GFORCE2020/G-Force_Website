@@ -3,14 +3,14 @@
    Change a date here and every place on the site follows.
 
    id      season/event code, the same code FTC Events and FTC Scout use
-   start   first day   end   last day (both in the event's own local time)
+   start   first day   end   last day (both in the event's own local time)   at   start time on the first day, if we know it
    tz      the event's offset from UTC, so "upcoming / on now / finished" is right in every country
    played  true once we have played there. Only played events appear in the "Pick the event" list
    Dates and places come from ftc-events.firstinspires.org, checked on 27 December 2026. */
 (function () {
   const EVENTS = [
     { id: "2026/INCMP", season: "2026–27 · BIOBUZZ", name: "India Championship", start: "2027-02-12", end: "2027-02-14", tz: "+05:30", place: "Illinois Tech Mumbai, Mumbai" },
-    { id: "2026/INMUQ", season: "2026–27 · BIOBUZZ", name: "Mumbai Qualifier", start: "2027-01-30", end: "2027-01-31", tz: "+05:30", place: "Nita Mukesh Ambani Junior School, Mumbai" },
+    { id: "2026/INMUQ", season: "2026–27 · BIOBUZZ", name: "Mumbai Qualifier", start: "2027-01-30", at: "08:00", end: "2027-01-31", tz: "+05:30", place: "Nita Mukesh Ambani Junior School, Mumbai" },
     { id: "2025/FTCCMP1", season: "2025–26 · DECODE", name: "FIRST Championship · Houston", start: "2026-04-29", end: "2026-05-02", tz: "-05:00", place: "George R. Brown Convention Center, Houston, USA", played: true },
     { id: "2025/INCMP", season: "2025–26 · DECODE", name: "India Championship", start: "2026-02-06", end: "2026-02-08", tz: "+05:30", place: "SGT University, Gurugram", played: true },
     { id: "2025/INPUQ", season: "2025–26 · DECODE", name: "C. V. Raman West India Regional", start: "2026-01-25", end: "2026-01-26", tz: "+05:30", place: "Nita Mukesh Ambani Junior School, Mumbai", played: true },
@@ -32,20 +32,22 @@
     const a = e.start.split("-").map(Number), b = e.end.split("-").map(Number), m = x => MONTHS[x[1] - 1];
     return (a[1] === b[1] ? a[2] + "–" + b[2] : a[2] + " " + m(a) + " – " + b[2]) + " " + m(b) + " " + b[0];
   }
+  const begins = e => Date.parse(e.start + "T" + (e.at || "00:00") + ":00" + e.tz);
+  const from = e => e.at ? ", from " + (+e.at.slice(0, 2) % 12 || 12) + (e.at.slice(3) === "00" ? "" : ":" + e.at.slice(3)) + (e.at < "12" ? " am" : " pm") : "";
   function state(e, now) {
     now = now || Date.now();
-    if (now < Date.parse(e.start + "T00:00:00" + e.tz)) return "upcoming";
+    if (now < begins(e)) return "upcoming";
     return now <= Date.parse(e.end + "T23:59:59" + e.tz) ? "on now" : "finished";
   }
   const get = id => EVENTS.find(e => e.id === id);
   function fill(now) {
-    document.querySelectorAll("[data-ev-when]").forEach(el => { const e = get(el.dataset.evWhen); if (e) el.textContent = dates(e) + " · " + e.place; });
+    document.querySelectorAll("[data-ev-when]").forEach(el => { const e = get(el.dataset.evWhen); if (e) el.textContent = dates(e) + from(e) + " · " + e.place; });
     document.querySelectorAll("[data-ev-day]").forEach(el => { const e = get(el.dataset.evDay); if (e) el.textContent = dates(e); });
     document.querySelectorAll("[data-ev-state]").forEach(el => { const e = get(el.dataset.evState); if (e) el.textContent = state(e, now); });
     document.querySelectorAll("[data-biocore]").forEach(el => {
       el.textContent = (now || Date.now()) < Date.parse(BIOCORE.reveal) ? "Coming up: the game will be revealed at Kickoff on " + BIOCORE.day + "." : "The game was revealed at Kickoff on " + BIOCORE.day + ".";
     });
   }
-  window.GFEvents = { all: EVENTS, biocore: BIOCORE, dates, state, get, fill };
+  window.GFEvents = { all: EVENTS, biocore: BIOCORE, dates, begins, state, get, fill };
   fill();
 })();

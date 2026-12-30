@@ -4,7 +4,7 @@
   const sec = document.getElementById("next"), ev = window.GFEvents && GFEvents.get("2026/INMUQ"); if (!sec || !ev) return;
   const card = sec.querySelector(".cd"), cv = card.querySelector("canvas"), g = cv.getContext("2d"), cells = [...card.querySelectorAll(".cdc i")];
   const strip = card.querySelector(".cdf"), fact = strip.querySelector("p"), calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const T0 = Date.parse(ev.start + "T00:00:00" + ev.tz), T1 = Date.parse(ev.end + "T23:59:59" + ev.tz);
+  const T0 = GFEvents.begins(ev), T1 = Date.parse(ev.end + "T23:59:59" + ev.tz);
   const F = { 0: "01110100011000110001100011000101110", 1: "00100011000010000100001000010001110", 2: "01110100010000100110010001000011111", 3: "01110100010000100110000011000101110", 4: "00010001100101010010111110001000010", 5: "11111100001111000001000011000101110", 6: "01110100001000011110100011000101110", 7: "11111000010001000100010000100001000", 8: "01110100011000101110100011000101110", 9: "01110100011000101111000010000101110",
     G: "01110100011000010111100011000101110", A: "01110100011000111111100011000110001", M: "10001110111010110101100011000110001", E: "11111100001000011110100001000011111", D: "11110100011000110001100011000111110", Y: "10001100010101000100001000010000100", "!": "00100001000010000100001000000000100" };
   const FACTS = ["Last season, at this same school, we won the <b>1st place Inspire Award</b>", "We were also in the <b>Finalist Alliance</b> here last season", "<b>1st place Inspire Award</b> at the India Championship, 2025–26", "<b>Finalist Alliance Captain</b> in the Jackson Division at Worlds, 2025–26", "Team 19013, from Mumbai. <b>This one is at home</b>"];
