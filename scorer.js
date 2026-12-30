@@ -234,6 +234,7 @@
       ch = ch || fastOn(); tmp.ph = ph;
     }
     if (ch || fastOn() !== !!tmp.fast) { render(true); tmp.swap = performance.now(); }
+    else if (running() !== !!tmp.on) { render(false); tmp.swap = performance.now(); } // the button back to the fast screen comes or goes
   }
   document.addEventListener('pointerdown', function () { tmp.ptr = performance.now(); }, { capture: true, passive: true });
   ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(function () { tmp.ptr = 0; }, 0); }, { capture: true, passive: true }); });
@@ -478,8 +479,8 @@
     return '<div class="fast' + (S.length === 1 ? ' one' : '') + '"><div class="ftop"><div class="seg small" role="group" aria-label="Points go to">' + [['auto', 'Auto'], ['tele', 'TeleOp']].map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" aria-pressed="' + (t[0] === ph) + '"' + fk('fph', t[0]) + '>' + t[1] + '</button>'; }).join('') + '</div><button class="btn" data-act="fast" data-v="0"' + fk('ffull') + '>Full view</button></div>' +
       '<div class="fline">' + line + '</div><div class="fcols">' + S.map(function (c) {
         return '<section class="fcol ' + c + '" aria-label="' + cap(c) + ' alliance"><h2>' + cap(c) + '</h2>' + fcount(c, 'Hive tips', 'm.' + c + (A ? '.autoTips' : '.teleTips'), 20, 20, 1) +
-          (A ? frobots(c, 'Leave', 'leave', 3) + frobots(c, 'Park', 'autoPark', 5) : fcount(c, 'Garden', 'm.garden.' + c, 56, 1) + frobots(c, 'Park', 'telePark', 5)) + ffouls(c) + '</section>';
-      }).join('') + '</div><div class="flinks">' + (A ? '' : '<button class="btn" data-act="tab" data-v="field"' + fk('ffl') + '>Flowers</button><button class="btn" data-act="cells"' + fk('fce') + '>Cells</button>') +
+          (A ? frobots(c, 'Leave', 'leave', 3) + frobots(c, 'Park', 'autoPark', 5) : frobots(c, 'Park', 'telePark', 5)) + ffouls(c) + '</section>';
+      }).join('') + '</div><div class="flinks">' + (A ? '' : '<button class="btn" data-act="tab" data-v="field"' + fk('ffl') + '>Flowers<small>and garden</small></button><button class="btn" data-act="cells"' + fk('fce') + '>Cells</button>') +
       (window.GFFoulHelp ? '<button class="btn" data-act="fhelp"' + fk('ffh') + '>Which foul?</button>' : '') + '<button class="btn" data-act="tab" data-v="total"' + fk('fto') + '>Total</button></div></div>';
   }
   /* above the other views: back to the fast screen, or the match that is being edited */
@@ -597,12 +598,14 @@
         '<div class="group" style="padding-block:0;background:var(--surface-2)">' + st('Elements that count', '2 points each to the owner \u00b7 between the top and middle rings', p + '.count', { max: 30 }) + '</div>' +
         '<div><div class="lab">Bottom NECTAR bonus \u00b7 5 points</div>' + seg(p + '.bottom', own, '') + '</div></div>';
     }).join('');
+    /* while the timer runs the gardens come first, so they can be scored without scrolling. The order is chosen when the tab opens and then stays, so nothing moves under a finger when the timer ends */
+    if (tmp.lastTab !== 'field') tmp.gtop = running();
+    var gard = '<h3 class="gt">Gardens</h3><div class="group">' +
+      st('Red Garden', '1 point each to Red, whoever placed them', 'm.garden.red', { max: 56 }) +
+      st('Blue Garden', '1 point each to Blue, whoever placed them', 'm.garden.blue', { max: 56 }) + '</div>';
     return '<div class="stack"><div><p class="eyebrow">Shared field</p><p class="status">Flowers and gardens</p></div>' +
       '<div><span class="chip ' + (c.open ? 'on' : '') + '">' + (c.open ? 'FLOWER scoring is open' : 'FLOWER scoring opens at 1:00 left') + '</span></div></div>' +
-      cards + '<h3 class="gt">Gardens</h3>' +
-      '<div class="group">' +
-      st('Red Garden', '1 point each to Red, whoever placed them', 'm.garden.red', { max: 56 }) +
-      st('Blue Garden', '1 point each to Blue, whoever placed them', 'm.garden.blue', { max: 56 }) + '</div>' + flowerHelp() +
+      (tmp.gtop ? gard + cards : cards + gard) + flowerHelp() +
       '<p class="note">The match has 40 POLLEN, 8 red NECTAR and 8 blue NECTAR. Points follow manual TU15.</p>' + foot();
   }
 
@@ -613,7 +616,7 @@
       '<li><b>Score:</b> start the timer, pick Red or Blue, and tap + as they score. Flowers and gardens are on the Field tab.</li>' +
       '<li><b>Save:</b> check the Total tab, then tap Save and next match.</li></ol>' +
       '<h3 class="gt" style="margin-top:18px">Fast scoring screen</h3>' +
-      '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li>It shows while the timer is running, with big buttons for tips, park, garden and fouls. A foul button shows who made the foul and who gets the points.</li>' +
+      '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li>It shows while the timer is running, with big buttons for tips, park and fouls. Garden and flowers are on the Field tab, one tap away. A foul button shows who made the foul and who gets the points.</li>' +
       '<li>It moves from Auto to TeleOp with the timer. A tip that is done before TeleOp starts is an Auto tip: if you are late, tap + Auto.</li>' +
       '<li>Before the start, when paused and after the match you get the usual screen with the same scores. You can also score a whole match there without the timer.</li>' +
       '<li>Tap Full view for everything else, and Back to fast scoring to return.</li></ul>' +
@@ -989,8 +992,8 @@
   }
   function render(toTop) {
     var y = window.scrollY, ae = document.activeElement, key = ae && ae.dataset ? ae.dataset.fk : null;
-    tmp.fast = fastOn(); document.body.classList.toggle('fastv', tmp.fast);
-    $('#view').innerHTML = topBar() + VIEWS[app.ui.tab]();
+    tmp.fast = fastOn(); tmp.on = running(); document.body.classList.toggle('fastv', tmp.fast);
+    $('#view').innerHTML = topBar() + VIEWS[app.ui.tab](); tmp.lastTab = app.ui.tab;
     renderHeader(); renderNav();
     var vw = $('#view'); if (toTop) { window.scrollTo(0, 0); vw.classList.remove('enter'); void vw.offsetWidth; vw.classList.add('enter'); } else { vw.classList.remove('enter'); window.scrollTo(0, y); }
     if (key) { var n = null; document.querySelectorAll('[data-fk]').forEach(function (x) { if (x.dataset.fk === key) n = x; }); if (n && !n.disabled) n.focus({ preventScroll: true }); }
