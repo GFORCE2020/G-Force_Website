@@ -18,7 +18,7 @@
   detectDevice();
   window.addEventListener('resize', detectDevice);
 
-  var app = { m: mkMatch(1), ui: { tab: 'auto', side: 'red', robot: 0, setup: false, theme: '' }, thr: { swarm: 16, p1: 4, p2: 7 }, hist: [] };
+  var app = { m: mkMatch(1), ui: { tab: 'auto', side: 'red', robot: 0, setup: false, theme: '', fast: true }, thr: { swarm: 16, p1: 4, p2: 7 }, hist: [] };
   var tmp = { copyText: '', confirmReset: false };
 
   try {
@@ -222,7 +222,7 @@
   function active() { return cmode() !== 'brk' && (clock.run || !!clock.cd || elapsedMs() > 0); }
   function running() { return cmode() !== 'brk' && (clock.run || !!clock.cd); } // the 3-2-1 and the drivers' pick up count as on; paused, over and Break do not
   function phase() { var M = MODES[cmode()]; return M.from >= T_END || (M.to > T_END && !clock.cd && M.from + elapsedMs() / 1000 >= T_END) ? 'tele' : 'auto'; }
-  function fastOn() { return !app.edit && (app.ui.tab === 'auto' || app.ui.tab === 'tele') && running() && tmp.fv !== false; }
+  function fastOn() { return !app.edit && app.ui.fast !== false && (app.ui.tab === 'auto' || app.ui.tab === 'tele') && running() && tmp.fv !== false; }
   function busy() { var a = document.activeElement; return (tmp.ptr && performance.now() - tmp.ptr < 900) || (a && a.tagName === 'INPUT' && $('#view').contains(a)); }
   function phaseSync() {
     if (!running()) tmp.fv = undefined;
@@ -437,6 +437,7 @@
     var md = cmode();
     return clockCardOld() + '<div class="seg small cmodes" role="group" aria-label="Timer parts">' + cmodeBtns(md) + '</div><p class="cmsum">' + (md === 'brk' ? 'Runs: ' + cmodeSum(md) : 'Runs: <b>' + cmodeSum(md) + '</b> \u00b7 turn on more parts to run them back-to-back') + '</p>' +
       (md === 'brk' ? '<div class="group" style="padding-block:0"><div class="row"><div class="t"><b>Break length</b><small>minutes \u00b7 a beep 30 seconds before the end</small></div><div class="stepper"><button data-act="brk" data-d="-1" aria-label="Shorter break"' + fk('brk', -1) + '>' + ICON.minus + '</button><output>' + brkLen() / 60 + '</output><button data-act="brk" data-d="1" aria-label="Longer break"' + fk('brk', 1) + '>' + ICON.plus + '</button></div></div></div>' : '') +
+      '<div class="group" style="padding-block:0"><div class="row"><div class="t"><b>Fast scoring screen</b><small>' + (app.ui.fast !== false ? 'On: big buttons while the timer runs' : 'Off: this usual screen stays while the timer runs') + '</small></div><button class="sw" role="switch" aria-checked="' + (app.ui.fast !== false) + '" aria-label="Fast scoring screen while the timer runs, on this device" data-act="fastopt"' + fk('fastopt') + '><i></i></button></div></div>' +
       '<button class="livebtn' + (sync.on && (sync.host || sync.n) ? ' on' : '') + '" data-act="sync"' + fk('livebtn') + '>' + syncLabel() + '</button>';
   }
   function clockCardOld() {
@@ -487,7 +488,7 @@
   function topBar() {
     if (app.edit) return '<div class="editbar" role="status"><div><b>Editing saved match ' + app.m.matchNo + ' \u00b7 ' + tName(app.m.type) + '</b><small>The match you were scoring is kept and comes back after this.</small></div><div class="btns"><button class="btn primary" data-act="editsave"' + fk('es') + '>Save changes</button><button class="btn" data-act="editstop"' + fk('ec') + '>Cancel</button></div></div>';
     var t = app.ui.tab;
-    if (t === 'about' || tmp.fast || !running()) return '';
+    if (t === 'about' || tmp.fast || !running() || app.ui.fast === false) return '';
     return '<button class="btn fback" data-act="fast" data-v="1"' + fk('fback') + '>' + 'Back to fast scoring' + '</button>';
   }
 
@@ -619,7 +620,8 @@
       '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li>It shows while the timer is running, with big buttons for tips, park and fouls. Garden and flowers are on the Field tab, one tap away. A foul button shows who made the foul and who gets the points.</li>' +
       '<li>It moves from Auto to TeleOp with the timer. A tip that is done before TeleOp starts is an Auto tip: if you are late, tap + Auto.</li>' +
       '<li>Before the start, when paused and after the match you get the usual screen with the same scores. You can also score a whole match there without the timer.</li>' +
-      '<li>Tap Full view for everything else, and Back to fast scoring to return.</li></ul>' +
+      '<li>Tap Full view for everything else, and Back to fast scoring to return.</li>' +
+      '<li>Do not want it? Turn off Fast scoring screen under the timer. This device remembers your choice.</li></ul>' +
       '<h3 class="gt" style="margin-top:18px">Fix, practise and back up</h3>' +
       '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li><b>Edit:</b> on the Total tab, tap Edit next to a saved match, change it and tap Save changes.</li>' +
       '<li><b>Practice:</b> choose Practice in Match setup. It has no ranking points and stays out of your averages.</li>' +
@@ -1184,6 +1186,7 @@
       case 'tvoff': tvExit(); try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} break;
       case 'preset': app.thr = { swarm: DEFAULT_THR.swarm, p1: DEFAULT_THR.p1, p2: DEFAULT_THR.p2 }; render(); break;
       case 'fast': tmp.fv = b.dataset.v === '1' ? undefined : false; if (tmp.fv !== false && active()) app.ui.tab = phase(); render(true); break;
+      case 'fastopt': app.ui.fast = app.ui.fast === false; tmp.fv = undefined; if (fastOn()) { app.ui.tab = phase(); render(true); tmp.swap = performance.now(); } else render(); toast('Fast scoring screen ' + (app.ui.fast ? 'on' : 'off')); break;
       case 'cells': tmp.fv = false; app.ui.tab = 'tele'; render(true); var cr = document.getElementById('cellrow'); if (cr && cr.nextElementSibling) cr.nextElementSibling.scrollIntoView({ block: 'center' }); break;
       case 'edit': editStart(app.hist[+b.dataset.i]); break;
       case 'editsave': editSave(); break;
