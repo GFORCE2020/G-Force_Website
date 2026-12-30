@@ -8,6 +8,8 @@ import { ftcTab } from './ftc.js';
 import { fieldView, compare, timelineOf } from './field.js';
 import { steady, scoreLine, createCompare, pc } from './analytics.js';
 import { scoutFile } from './report.js';
+import { createChecklist, join as joinList, clean as cleanList } from './checklist.js';
+import { createPredict } from './predict.js';
 
 const LS = 'gforce-scout:';
 const GF = '19013';
@@ -211,12 +213,27 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   const names = load('names', {});
   const live = kind => Object.values(recs).filter(r => r.kind === kind && !r.del);
   let saveT;
-  const saveRecs = () => { for (const r of Object.values(load('recs', {}))) if (!recs[r.id] || (recs[r.id].upd || 0) < r.upd) recs[r.id] = r; return save('recs', recs); };
+  const saveRecs = () => { for (const r of Object.values(load('recs', {}))) if (r.kind === 'c') { const c = cleanList(r); if (c) recs[r.id] = joinList(recs[r.id], c); } else if (!recs[r.id] || (recs[r.id].upd || 0) < r.upd) recs[r.id] = r; return save('recs', recs); };
   const persist = () => { clearTimeout(saveT); saveT = setTimeout(saveRecs, 150); };
   let viewT;
-  const later = () => { clearTimeout(viewT); viewT = setTimeout(() => { renderSync(); renderUs(); renderMine(); }, 250); };
+  const later = () => { clearTimeout(viewT); viewT = setTimeout(() => { renderSync(); renderUs(); renderMine(); if (curTab === 'check') checks.render(); }, 250); };
+
+  /* a pit checklist is put together line by line. Once it settles, relays that hold another copy get ours */
+  const listT = {};
+  function mergeList(raw) {
+    const came = cleanList(raw); if (!came) return false;
+    const old = recs[came.id], now = joinList(old, came);
+    clearTimeout(listT[now.id]); listT[now.id] = setTimeout(() => { const r = recs[now.id]; if (r && sync && !isBlocked() && sync.behind(r)) sync.put(r); }, 500 + Math.random() * 700);
+    if (old && old.upd === now.upd) return false;
+    recs[now.id] = now; persist(); later(); return true;
+  }
+  function saveList(rec) {
+    if (isBlocked()) { toast('This device is blocked', true); return; }
+    recs[rec.id] = recs[rec.id] ? joinList(recs[rec.id], rec) : rec; saveRecs(); if (sync) sync.put(recs[rec.id]);
+  }
 
   function merge(rec) {
+    if (String(rec.id).startsWith('c-')) return mergeList(rec);
     const old = recs[rec.id];
     if (old && (old.upd || 0) >= rec.upd) return false;
     for (const k of ['photo', 'logo']) if (rec[k] && !IMG.test(rec[k])) rec[k] = '';
@@ -276,6 +293,8 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     watchViews(tab === 'admin');
     const on = $('.tabs button.on'), bar = on && on.parentElement; if (bar) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2; // on a phone the tabs scroll sideways
     if (tab === 'data') renderMine();
+    if (tab === 'check') checks.open();
+    if (tab === 'guess') predict.open();
     if (tab === 'official') results.open();
     if (tab === 'sync') renderSync();
     if (tab === 'us') renderUs();
@@ -603,6 +622,9 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
       };
     });
   }
+  /* ---------- pit checklist and score prediction ---------- */
+  const checks = createChecklist($('#v-check'), { teams: SISTERS, sis: sisName, me, get: t => recs['c-' + t], store: saveList, may: t => SIS.has(t) && canTeam(t), esc });
+  const predict = createPredict($('#v-guess'), { stat: t => statOf(t), name: lookup, me, esc, fmt, load, save });
   /* ---------- team sheet ---------- */
   let sheetView = null;
   function closeSheet() { $('#sheet').hidden = true; document.body.classList.remove('noscroll'); if (sheetView) sheetView.stop(); }
@@ -919,7 +941,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   $('#adReg').innerHTML = '<option value="All">All regions</option>' + REGIONS.map(r => `<option>${r}</option>`).join('');
   function renderAdData() {
     const kind = $('#adKind').value, reg = $('#adReg').value, f = $('#adFind').value.trim().toLowerCase();
-    const L = Object.values(recs).filter(r => !r.del && r.kind !== 't' && (kind === 'all' || r.kind === kind) && (reg === 'All' || r.region === reg)
+    const L = Object.values(recs).filter(r => !r.del && (r.kind === 'm' || r.kind === 'p') && (kind === 'all' || r.kind === kind) && (reg === 'All' || r.region === reg)
       && (!f || [r.team, r.teamName, r.scout, r.by, r.match].some(x => String(x ?? '').toLowerCase().includes(f)))).sort((a, b) => b.upd - a.upd);
     $('#adCount').textContent = `${L.length} entr${L.length === 1 ? 'y' : 'ies'}`;
     $('#adData').innerHTML = L.length ? `<table class="cmpt adt"><thead><tr><th>Type</th><th>Team</th><th>Match</th><th>Scout</th><th>Region</th><th>Saved</th><th></th></tr></thead><tbody>${L.slice(0, 300).map(r => `<tr>
@@ -1031,7 +1053,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try {
       const j = JSON.parse(await f.text()); let n = 0;
-      for (const r of (j.recs || [])) if (r && r.id && r.upd && /^[mpt]-/.test(r.id) && merge(r)) { sync && sync.put(r); n++; }
+      for (const r of (j.recs || [])) if (r && r.id && r.upd && /^[mptc]-/.test(r.id) && merge(r)) { sync && sync.put(recs[r.id]); n++; }
       save('recs', recs); toast(`${n} entr${n === 1 ? 'y' : 'ies'} added or updated`); renderSync(); renderMine();
     } catch (err) { toast('That file is not a G-Force scouting backup', true); }
   };
@@ -1044,6 +1066,6 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   $('#xLock').onclick = () => { if (!confirm('Lock the scouter on this device? Type scout.active in the website contact form to open it again.')) return; localStorage.removeItem(LS + 'ok'); location.reload(); };
 
   const t0 = sessionStorage.getItem(LS + 'tab') || 'match';
-  go(t0 === 'teams' ? 'data' : ['match', 'pit', 'data', 'official', 'us', 'sync', ...(me.admin ? ['admin'] : [])].includes(t0) ? t0 : 'match');
+  go(t0 === 'teams' ? 'data' : ['match', 'pit', 'check', 'data', 'guess', 'official', 'us', 'sync', ...(me.admin ? ['admin'] : [])].includes(t0) ? t0 : 'match');
   window.scout = { recs, stats, sync: () => sync };
 }

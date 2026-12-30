@@ -106,6 +106,9 @@
 "scout": [
 "/assets/app/scout.json",
 "/assets/app/scout-192.png",
+"/scout/checklist.js",
+"/scout/predict.js",
+"/scout/pit.css",
 "/scout/analytics.js",
 "/scout/app.js",
 "/scout/events.js",

@@ -10,7 +10,7 @@
 // Everything sent is encrypted with a key made from `secret` (see vault.js), which is never sent.
 //
 // createSync({ secret, devId, info, all, onRecord, onStatus, onPeers, onCtl, onBlocked })
-//   -> { put(rec), hello(), ctl(devId, cmd), clearCtl(), setBlocked(map), close() }
+//   -> { put(rec), hello(), ctl(devId, cmd), clearCtl(), setBlocked(map), behind(rec), close() }
 // Presence: .../d/<device>  (who is online, kept while the page is open)
 // Control:  .../ctl/<device> (log out / block messages from the scouting lead), .../blocked (blocked devices)
 
@@ -164,6 +164,7 @@ export function createSync(opts) {
     clearCtl() { relays.forEach(r => pub(r, 'ctl/' + devId, '')); },
     setBlocked(map) { const m = JSON.stringify(map); return relays.filter(r => pub(r, 'blocked', m)).length; },
     has: rec => relays.some(r => r.kept && (r.kept.get(rec.id) || 0) >= rec.upd), // a relay has sent it back to us, so it is really there
+    behind: rec => relays.some(r => r.up && r.seen.get(rec.id) !== rec.upd), // a relay's last copy is not this one
     upCount: () => relays.filter(r => r.up).length,
     close() {
       closed = true; clearInterval(beat);

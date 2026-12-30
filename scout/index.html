@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="scout.css">
+<link rel="stylesheet" href="pit.css">
 </head>
 <body>
 
@@ -87,7 +88,9 @@
 <nav class="tabs" aria-label="Scouting">
   <button data-tab="match" class="on">Match</button>
   <button data-tab="pit">Pit</button>
+  <button data-tab="check">Checklist</button>
   <button data-tab="data">Teams</button>
+  <button data-tab="guess">Predict</button>
   <button data-tab="official">FTC Scout + Events</button>
   <button data-tab="us">Us</button>
   <button data-tab="sync">Sync</button>
@@ -207,6 +210,12 @@
     <div id="eOut" aria-live="polite"></div>
   </div>
 </section>
+
+<!-- ============ PIT CHECKLIST (checklist.js) ============ -->
+<section class="view" id="v-check" hidden></section>
+
+<!-- ============ SCORE PREDICTION (predict.js) ============ -->
+<section class="view" id="v-guess" hidden></section>
 
 <!-- ============ US ============ -->
 <section class="view" id="v-us" hidden>
