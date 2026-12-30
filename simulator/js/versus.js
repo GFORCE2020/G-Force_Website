@@ -5,7 +5,7 @@ import { COLORS } from './scene.js';
 import { PRESETS, sameBody, normalizeRobot, activeRobot } from './robot-config.js';
 import { Brain, LEVELS } from './ai.js';
 import { Snapper, Viewer } from './live.js';
-import { joinRoom, newCode, okCode } from './net.js';
+import { joinRoom, joinQueue, newCode, okCode } from './net.js';
 import { player, setPlayer, LIMITS, AI_NAMES } from './global.js';
 import { downloadJSON, pickJSON } from './robot-config.js';
 import { store, addBoardEntry } from './storage.js';
@@ -33,7 +33,7 @@ export function sheet({ red, blue, rp, names }) {
 export function createVersus(d) {
   const { scene, robot, pieces, match, world, rules, season, state, bots, app, panel, startPoses } = d;
   let kind = 'versus', slots = [], view = null, snap = null, rec = null, recT = 0, room = null, net = null, netT = 0, over = false, rep = null, saved = null, lent = false;
-  const cfg = { fmt: '2v2', level: 'normal', ghost: true, ...store.get('versus', {}) }, names = teamNames(3); // made-up names for the AI robots
+  const cfg = { fmt: '2v2', level: 'normal', ghost: true, ...store.get('versus', {}) }, names = teamNames(4); // made-up names for the AI robots
   let ghost = null; // your best match in this format, driven again by a see-through robot
   const keep = () => store.set('versus', { ...store.get('versus', {}), fmt: cfg.fmt, level: cfg.level, side: state.alliance });
   const real = { intake: rules.intake, score: rules.score };
@@ -62,7 +62,7 @@ export function createVersus(d) {
   }
   const looks = ['p-dart', 'p-swivel', 'p-twin', 'p-reach'].map(id => sameBody(PRESETS.find(p => p.id === id)));
   // Hard and Expert robots get a turret; Expert ones also drive at the leaderboard's limits, like the best robots people build here
-  const ai = (i, level, name) => ({ name: name || names[i % 3], cfg: level === 'expert' ? { ...looks[i % looks.length], maxSpeed: LIMITS.speed, accel: LIMITS.accel, turnSpeed: 300, turret: true } : { ...looks[i % looks.length], turret: level === 'hard' || looks[i % looks.length].turret }, level });
+  const ai = (i, level, name) => ({ name: name || names[i % 4], cfg: level === 'expert' ? { ...looks[i % looks.length], maxSpeed: LIMITS.speed, accel: LIMITS.accel, turnSpeed: 300, turret: true } : { ...looks[i % looks.length], turret: level === 'hard' || looks[i % looks.length].turret }, level });
 
   /* ---------- quick, career and tournament matches ---------- */
   function quickList() {
@@ -124,7 +124,7 @@ export function createVersus(d) {
       all[cfg.fmt] = { best: Math.max(was.best, us), n: was.n + 1, w: was.w + (us > them ? 1 : 0) }; store.set('versusBest', all);
       const g = store.get(ghostKey(), null), i = myself(); if (rec && i >= 0 && us > 0 && (!g || us > g.best)) store.set(ghostKey(), { best: us, t: rec.snaps.flatMap(s => s.r && s.r[i] ? [s.r[i][0], s.r[i][1], s.r[i][2]] : []) });
     }
-    if (kind !== 'replay') matchDone({ us, them, tips, flowers, fmt: net ? (slots.length > 2 ? '2v2' : '1v1') : (saved ? saved.fmt : cfg.fmt), level: saved ? saved.level : cfg.level, online: !!net, ghostBeaten: !!ghost && us > ghost.best });
+    if (kind !== 'replay') matchDone({ us, them, tips, flowers, fmt: net ? (slots.length > 2 ? '2v2' : '1v1') : (saved ? saved.fmt : cfg.fmt), level: saved ? saved.level : cfg.level, online: !!net && (!net.host || slots.some(s => !s.me && !s.level)), ghostBeaten: !!ghost && us > ghost.best });
     const body = el(`<div class="results">${first ? `<p class="vs-best">New best in ${cfg.fmt === '1v1' ? '1 v 1' : '2 v 2'}${was.best ? `: ${us - was.best} more than before` : ''}.</p>` : ''}${sheet({ red, blue, rp, names: [sideName('red'), sideName('blue')] })}
       <p class="small">Practice scores counted by the simulator, with no fouls. FIRST’s referees decide real matches.</p>
       <div class="row wrap">${saved ? `<a class="btn primary" href="../index.html?pane=${esc(saved.back)}">Go on with your ${saved.back === 'cup' ? 'tournament' : 'career'}</a>` : net ? '' : '<button class="primary" data-again>Play again</button>'}${rec && rec.snaps.length ? '<button data-watch>Watch the replay</button><button data-file>Save the replay file</button>' : ''}</div></div>`);
@@ -133,7 +133,7 @@ export function createVersus(d) {
     const on = (k, f) => { const b = body.querySelector(`[data-${k}]`); if (b) b.onclick = f; };
     on('again', () => { m.close(); d.setMode('versus'); }); on('watch', () => { const r = rec; m.close(); if (net) leaveRoom(); play(r); });
     on('file', () => downloadJSON(rec, `gforce-replay-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`));
-    if (net) { net.play = null; if (net.host) net.phase = 'lobby'; setTimeout(render, 50); }
+    if (net) { net.play = null; if (net.host) net.phase = net.pub ? 'done' : 'lobby'; setTimeout(render, 50); }
   }
 
   /* ---------- replays ---------- */
@@ -154,18 +154,81 @@ export function createVersus(d) {
 
   /* ---------- online ---------- */
   const cleanName = s => String(s || '').replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 20) || 'Driver', cleanTeam = t => /^\d{1,5}$/.test(t) ? String(t) : '';
-  function openRoom(code, host) {
+  // pub: a room of a random match
+  function openRoom(code, host, pub = '') {
     leaveRoom(true); const p = player();
-    net = { code, host, pid: p.id, me: { name: p.name || 'Driver', team: p.team }, people: new Map(), phase: 'lobby', fmt: '1v1', level: 'normal', up: 0, fill: true, lobby: null, last: 0, id: 0 };
-    room = joinRoom({ code, host, pid: p.id, onStatus: up => { if (net && net.up !== up) { net.up = up; render(); } }, onMsg: host ? hostMsg : guestMsg });
-    if (host) bump('rooms'); net.beat = setInterval(host ? hostBeat : guestBeat, 1000);
-    history.replaceState(null, '', `?mode=online&room=${code}${host ? '&host=1' : ''}`); render();
+    net = { code, host, pub, side: host && !pub ? 'red' : '', sideN: 0, opened: Date.now(), pid: p.id, me: { name: p.name || 'Driver', team: pub ? '' : p.team }, people: new Map(), phase: 'lobby', fmt: pub || '1v1', level: 'normal', up: 0, fill: true, lobby: null, last: 0, id: 0 };
+    const mine = net, on = host ? hostMsg : guestMsg; // late messages of a room you left are ignored
+    room = joinRoom({ code, host, pid: p.id, onStatus: up => { if (net === mine && net.up !== up) { net.up = up; render(); } }, onMsg: (from, m) => { if (net === mine) on(from, m); } });
+    if (host && !pub) bump('rooms'); net.beat = setInterval(host ? hostBeat : guestBeat, 1000);
+    history.replaceState(null, '', pub ? '?mode=online' : `?mode=online&room=${code}${host ? '&host=1' : ''}`); render();
   }
   function leaveRoom(quiet) {
     if (!net) return; clearInterval(net.beat); if (room) { if (!net.host) room.send({ bye: 1 }); else room.send({ closed: 1 }); const r = room; setTimeout(() => r.close(), 400); }
     room = null; net = null; rules.intake = real.intake; rules.score = real.score; if (!quiet) { history.replaceState(null, '', '?mode=online'); render(); }
   }
-  addEventListener('pagehide', () => leaveRoom(true));
+  addEventListener('pagehide', () => { stopFind(); leaveRoom(true); });
+
+  /* --- who plays where. Places 0 and 2 are red, 1 and 3 are blue. Everybody can choose a side that has a free place. */
+  const places = fmt => fmt === '1v1' ? 2 : 4, okSide = s => s === 'red' || s === 'blue' ? s : '';
+  const everyone = () => [{ pid: net.pid, ...net.me, cfg: null, side: net.side }, ...net.people.values()];
+  // the people in place order; a free place is null. First everyone who chose a side, then the rest.
+  function seats() {
+    const n = places(net.fmt), out = Array(n).fill(null), ppl = everyone().slice(0, n), rest = [];
+    for (const p of ppl) { const i = out.findIndex((x, k) => !x && SIDES[k] === p.side); if (i >= 0) out[i] = p; else rest.push(p); }
+    for (const p of rest) { let i = p.pid === net.pid ? 0 : 1; if (out[i]) i = out.findIndex(x => !x); out[i] = p; }
+    return out;
+  }
+  // everyone keeps the place they have now, so one change does not move somebody else
+  const fix = () => seats().forEach((p, i) => { if (!p) return; if (p.pid === net.pid) net.side = SIDES[i]; else net.people.get(p.pid).side = SIDES[i]; });
+  const put = (pid, side) => { if (pid === net.pid) net.side = side; else if (net.people.has(pid)) net.people.get(pid).side = side; };
+  // swap: the host may trade two people when that side is full
+  function moveTo(pid, side, swap) {
+    fix(); const s = seats(), at = s.findIndex(p => p && p.pid === pid); if (at < 0 || SIDES[at] === side) return;
+    const free = s.some((p, i) => !p && SIDES[i] === side);
+    if (!free) { if (!swap) return; const i = s.map((p, k) => SIDES[k] === side ? k : -1).filter(k => k >= 0).pop(); put(s[i].pid, other(side)); }
+    put(pid, side); hostBeat(); render();
+  }
+  // host with one friend: on the same team, or against each other
+  function pairUp(same) {
+    if (same) net.fmt = '2v2'; fix(); net.same = same; const f = [...net.people.values()][0]; if (f) f.side = same ? net.side : other(net.side);
+    hostBeat(); render();
+  }
+  const together = () => { const f = [...net.people.values()][0]; if (!f) return !!net.same; const s = seats(), at = id => SIDES[s.findIndex(p => p && p.pid === id)]; return at(f.pid) === at(net.pid); };
+
+  /* --- random match: no code. Join a room that still has a place, or open one and wait for people. */
+  let find = null; // { fmt, ads: open rooms by code, avoid: rooms that did not work, up, from }
+  const FILL = 20000, ALONE = 45000, awayMs = 6000;
+  function findMatch(fmt) {
+    stopFind(); leaveRoom(true);
+    find = { fmt, ads: new Map(), avoid: new Map(), up: 0, from: 0, began: Date.now(), sent: 0, wait: 2200 + Math.random() * 1600 };
+    find.q = joinQueue({ pid: player().id, onStatus: up => { if (find) find.up = up; }, onAd: (_, a) => { if (find && find.ads.size < 100) find.ads.set(a.room, { ...a, at: Date.now() }); } });
+    find.beat = setInterval(findBeat, 500); render();
+  }
+  function stopFind() { if (!find) return; clearInterval(find.beat); find.q.close(); find = null; }
+  const again = code => { if (!find) return; if (code) find.avoid.set(code, Date.now()); leaveRoom(true); find.from = 0; render(); }; // back to looking
+  function findBeat() {
+    if (!find) return; const now = Date.now(), max = places(find.fmt);
+    for (const [k, a] of find.ads) if (now - a.at > 4000) find.ads.delete(k);
+    for (const [k, t] of find.avoid) if (now - t > 15000) find.avoid.delete(k);
+    if (document.hidden) { if (net) leaveRoom(true); find.from = 0; find.paused = true; return; } // nobody should wait for a player who is not looking
+    if (find.paused) { find.paused = false; render(); }
+    const best = [...find.ads.values()].filter(a => a.fmt === find.fmt && a.n < max && !find.avoid.has(a.room) && !(net && a.room === net.code)).sort((a, b) => b.n - a.n || (a.room < b.room ? -1 : 1))[0];
+    if (!net) {
+      if (!find.up) return render();
+      find.from = find.from || now;
+      if (best) openRoom(best.room, false, find.fmt); else if (now - find.from > find.wait) openRoom(newCode(), true, find.fmt); else render();
+    } else if (net.host) {
+      const n = net.people.size + 1;
+      // two rooms that are both waiting become one: the smaller one moves
+      if (best && n < max && best.n + n <= max && (best.n > n || (best.n === n && best.room < net.code))) { room.send({ goto: best.room }); find.avoid.set(net.code, now); return openRoom(best.room, false, find.fmt); }
+      if (n < max && now - find.sent > 900) { find.sent = now; find.q.send({ fmt: find.fmt, room: net.code, n }); }
+      if (n < 2) net.two = 0; else net.two = net.two || now;
+      const goAt = n >= max ? (net.full = net.full || now) + 3000 : ((net.full = 0), net.two ? net.two + FILL : net.opened + ALONE);
+      net.startIn = goAt ? Math.max(0, Math.ceil((goAt - now) / 1000)) : null;
+      if (goAt && now >= goAt) return hostGo(); render();
+    } else if (now - Math.max(net.last, net.opened) > awayMs) again(net.code); // that host does not answer
+  }
 
   // --- host: people come in, the host's computer runs everything
   function hostMsg(pid, m) {
@@ -173,8 +236,11 @@ export function createVersus(d) {
     let p = net.people.get(pid);
     if (m.bye) { net.people.delete(pid); if (p && p.slot) toAI(p.slot, p.name); return render(); }
     if (m.j) {
-      if (!p) { if (net.people.size >= 7) return; p = { pid, s: 0, d: 0, qs: 0, qd: 0 }; net.people.set(pid, p); toast(`${cleanName(m.j.name)} joined the room.`, 'ok'); }
-      p.name = cleanName(m.j.name); p.team = cleanTeam(m.j.team); try { p.cfg = fair(m.j.cfg || {}); } catch { p.cfg = fair({}); } p.at = Date.now(); render();
+      if (!p && net.pub && (net.phase !== 'lobby' || net.people.size >= places(net.fmt) - 1)) return room.send({ full: pid });
+      if (!p) { if (net.people.size >= 7) return; p = { pid, s: 0, d: 0, qs: 0, qd: 0 }; net.people.set(pid, p); if (net.same && net.people.size === 1) p.side = net.side; toast(`${cleanName(m.j.name)} joined ${net.pub ? 'the match' : 'the room'}.`, 'ok'); }
+      p.name = cleanName(m.j.name); p.team = cleanTeam(m.j.team); try { p.cfg = fair(m.j.cfg || {}); } catch { p.cfg = fair({}); } p.at = Date.now();
+      if (!net.pub && net.phase === 'lobby' && okSide(m.j.side) && Number.isFinite(m.j.sideN) && m.j.sideN !== p.sideN) { p.sideN = m.j.sideN; if (m.j.sideN) moveTo(pid, m.j.side, false); }
+      render();
     }
     if (p && Array.isArray(m.u)) {
       p.at = Date.now(); const [x, z, h, yaw, on, s, dr, aim] = m.u, o = p.slot; if (!o || !net.play || m.g !== net.id) return;
@@ -186,15 +252,19 @@ export function createVersus(d) {
   function hostBeat() {
     const now = Date.now(); let ch = false;
     for (const [pid, p] of net.people) if (now - p.at > 7000) { net.people.delete(pid); if (p.slot) toAI(p.slot, p.name); ch = true; }
-    if (ch) render();
-    room.send({ l: { fmt: net.fmt, level: net.level, phase: net.phase, id: net.id, people: [{ pid: net.pid, ...net.me }, ...[...net.people.values()].map(p => ({ pid: p.pid, name: p.name, team: p.team }))], play: net.play ? net.play.map(s => ({ pid: s.pid || '', name: s.name, cfg: s.cfg })) : null } });
+    if (ch) render(); const S = seats();
+    room.send({ l: { fmt: net.fmt, level: net.level, phase: net.phase, id: net.id, in: net.pub ? net.startIn : undefined, people: everyone().map(p => ({ pid: p.pid, name: p.name, team: p.team, at: S.findIndex(x => x && x.pid === p.pid) })), play: net.play ? net.play.map(s => ({ pid: s.pid || '', name: s.name, cfg: s.cfg })) : null } });
   }
   function hostGo() {
-    const n = net.fmt === '1v1' ? 2 : 4, ppl = [...net.people.values()].slice(0, n - 1), list = [{ me: true, pid: net.pid, name: net.me.name, cfg: fair(robot.config) }];
-    if (!ppl.length && !confirm('Nobody has joined yet. Play against AI robots?')) return;
-    for (let i = 1; i < n; i++) { const p = ppl[i - 1]; list.push(p ? { pid: p.pid, name: p.name, cfg: p.cfg } : ai(i, net.level)); }
-    net.id = Date.now() % 1e9; net.phase = 'play'; net.play = list; state.alliance = 'red'; state.startIdx = 0; hostBeat(); d.setMode('online'); d.start();
-    ppl.forEach((p, k) => { p.slot = slots[k + 1]; p.s = p.d = p.qs = p.qd = 0; });
+    if (!net.people.size && !net.pub && !confirm('Nobody has joined yet. Play against AI robots?')) return;
+    if (net.pub) { // random teams, with the real people shared out over both
+      const mix = everyone().map(p => [Math.random(), p.pid]).sort((a, b) => a[0] - b[0]), first = Math.random() < 0.5 ? 'red' : 'blue';
+      mix.forEach(([, pid], i) => put(pid, i % 2 ? other(first) : first)); stopFind();
+    }
+    const S = seats(), list = S.map((p, i) => !p ? ai(i, net.level) : p.pid === net.pid ? { me: true, pid: net.pid, name: net.me.name, cfg: fair(robot.config) } : { pid: p.pid, name: p.name, cfg: p.cfg }), mine = list.findIndex(s => s.me);
+    net.id = Date.now() % 1e9; net.phase = 'play'; net.play = list; state.alliance = SIDES[mine]; state.startIdx = 0; hostBeat(); d.setMode('online'); d.start();
+    for (const p of net.people.values()) { const i = S.indexOf(p); p.slot = i < 0 ? null : slots[i]; p.s = p.d = p.qs = p.qd = 0; }
+    if (net.pub) toast(`You are on the ${state.alliance} alliance${slots.some(s => s.side === state.alliance && !s.me) ? ' with ' + slots.find(s => s.side === state.alliance && !s.me).name : ''}.`, 'ok', 4000);
   }
   function hostRobots(dt) {
     for (const p of net.people.values()) {
@@ -211,14 +281,21 @@ export function createVersus(d) {
   // --- guest
   function guestMsg(_, m) {
     if (!net) return; net.last = Date.now();
-    if (m.closed) { toast('The host closed the room.', 'warn', 5000); leaveRoom(); return d.setMode('online'); }
+    if (net.pub && find) { // still looking for players
+      if (m.closed || m.full === net.pid) return again(net.code);
+      if (okCode(m.goto)) { find.avoid.set(net.code, Date.now()); return openRoom(m.goto, false, net.pub); }
+    }
+    if (m.closed && net.pub && over) return leaveRoom(); // the match is over: keep the result on the screen
+    if (m.closed) { toast(net.pub ? 'The player whose computer ran the match left.' :'The host closed the room.', 'warn', 5000); leaveRoom(); return d.setMode('online'); }
     if (m.l && typeof m.l === 'object') {
-      const l = m.l; net.lobby = { fmt: l.fmt === '2v2' ? '2v2' : '1v1', people: (Array.isArray(l.people) ? l.people : []).slice(0, 8).map(p => ({ pid: String(p.pid), name: cleanName(p.name), team: cleanTeam(p.team) })) };
+      const l = m.l; net.lobby = { fmt: l.fmt === '2v2' ? '2v2' : '1v1', people: (Array.isArray(l.people) ? l.people : []).slice(0, 8).map(p => ({ pid: String(p.pid), name: cleanName(p.name), team: cleanTeam(p.team), at: Number.isInteger(p.at) && p.at >= -1 && p.at < 4 ? p.at : undefined })), in: Number.isFinite(l.in) ? cl(l.in, 0, 60) : null };
       if (l.phase === 'play' && Array.isArray(l.play) && l.id !== net.id) {
         const at = l.play.findIndex(s => s.pid === net.pid);
-        if (at < 1 || at > 3) { net.lobby.busy = true; return render(); }
+        if (at < 0 || at > 3) { if (net.pub && find) return again(net.code); net.lobby.busy = true; return render(); }
+        stopFind();
         net.id = l.id; net.play = l.play.slice(0, 4).map((s, i) => ({ name: cleanName(s.name), cfg: fair(s.cfg || {}), me: i === at })); net.slot = at; net.s = net.d = 0;
-        state.alliance = SIDES[at]; state.startIdx = 0; robot.applyConfig(net.play[at].cfg); d.setMode('online'); d.start(); return;
+        state.alliance = SIDES[at]; state.startIdx = 0; robot.applyConfig(net.play[at].cfg); d.setMode('online'); d.start();
+        if (net.pub) { const w = slots.find(s => s.side === state.alliance && !s.me); toast(`You are on the ${state.alliance} alliance${w ? ' with ' + w.name : ''}.`, 'ok', 4000); } return;
       }
       render();
     }
@@ -229,7 +306,9 @@ export function createVersus(d) {
     rules.intake = () => { net.want = performance.now(); return null; };
     rules.score = (r, alt) => { if (alt) { net.d++; return r.held.length ? null : 'Not holding POLLEN or NECTAR.'; } const a = rules.aim(r); if (a.state !== 'ready') return a.text + '.'; if (r.held.length <= net.s - (net.sSeen || 0) && performance.now() - net.sAt < 500) return null; if (performance.now() - (net.sAt || 0) > 500) net.sSeen = net.s; net.s++; net.sAt = performance.now(); r.fire(); return null; };
   }
-  function guestBeat() { if (net) { room.send({ j: { ...net.me, cfg: activeRobot() } }); if (net.last && Date.now() - net.last > 9000 && !net.lost) { net.lost = true; toast('No news from the host. Their computer may be offline or its tab hidden.', 'warn', 6000); } else if (Date.now() - net.last < 3000) net.lost = false; } }
+  function guestBeat() { if (net) { room.send({ j: { ...net.me, cfg: activeRobot(), side: net.side, sideN: net.sideN } });
+    if (net.pub && net.play && !over && net.last && Date.now() - net.last > 12000) { toast('The player whose computer ran the match is gone.', 'warn', 6000); leaveRoom(); return d.setMode('online'); }
+    if (net.last && Date.now() - net.last > 9000 && !net.lost) { net.lost = true; toast('No news from the host. Their computer may be offline or its tab hidden.', 'warn', 6000); } else if (Date.now() - net.last < 3000) net.lost = false; } }
   function guestSend(dt) { if ((netT -= dt) > 0 || !room) return; netT = 0.09; room.send({ g: net.id, u: [Math.round(robot.x * 10), Math.round(robot.z * 10), Math.round(Math.atan2(Math.sin(robot.h), Math.cos(robot.h)) * 1000), Math.round(robot.turretYaw * 1000), robot.intakeOn || performance.now() - (net.want || 0) < 300 ? 1 : 0, net.s, net.d, d.turret() ? 1 : 0] }); }
 
   /* ---------- panels ---------- */
@@ -255,28 +334,58 @@ export function createVersus(d) {
     }
     d.bindAuto(); const g = panel.querySelector('[data-go]'); if (g) g.onclick = () => d.start(panel.querySelector('[data-auto]')?.value);
   }
+  // while a random match looks for players, and after it
+  function randomPanel() {
+    const now = Date.now(), fmt = find ? find.fmt : net.pub, max = places(fmt), L = net ? (net.host ? { people: everyone(), in: net.startIn } : net.lobby) : null, ppl = L ? L.people.slice(0, max) : [{ pid: player().id, name: player().name }], secs = find ? Math.floor((now - find.began) / 1000) : 0;
+    if (!find) { // the match is on, or it is over
+      const on = !!net.play; draw(`<h2>Random match</h2><p class="hint">${on ? (net.host ? 'The match is on. Keep this tab open: your computer runs the match for everyone.' : 'The match is on.') : 'That match is over.'}</p>${on ? '' : '<button type="button" class="primary big" data-next="1">Find another match</button>'}<p><button type="button" data-leave="1">${on ? 'Leave the match' : 'Back'}</button></p>`);
+      click('next', () => findMatch(fmt)); click('leave', () => { leaveRoom(); d.setMode('online'); }); return;
+    }
+    const wait = find.paused ? 'Paused. The search goes on when you come back to this tab.' : !find.up ? 'Connecting to the relays…' : L && L.in != null ? (ppl.length >= max ? `Everyone is here. Starting in ${L.in}…` : `Starting in ${L.in} s${ppl.length > 1 || L.in <= 15 ? '. AI robots take the free places.' : ' if nobody comes. AI robots take the free places.'}`) : secs < 15 || ppl.length > 1 ? 'Looking for players…' : 'Nobody else is looking right now. Keep waiting, or start with AI robots.';
+    draw(`<h2>Finding players</h2><div class="find"><b>${ppl.length}/${max}</b><span>${fmt === '1v1' ? '1 v 1' : '2 v 2'}<br><small data-time></small></span></div>
+      <ol class="find-l">${Array.from({ length: max }, (_, i) => ppl[i] ? `<li class="on">${esc(ppl[i].name)}${ppl[i].pid === player().id ? ' <small>(you)</small>' : ''}</li>` : '<li>Waiting…</li>').join('')}</ol>
+      <p class="hint" role="status"></p>${net && net.host && secs >= 5 && ppl.length < max ? '<button type="button" data-hgo="1">Start now with AI robots</button> ' : ''}<button type="button" data-stop="1">Stop looking</button>
+      <p class="small">Teams are random. Stay in this tab: a hidden tab stops looking.</p>`);
+    const say = (q, t) => { const e = panel.querySelector(q); if (e && e.textContent !== t) e.textContent = t; };
+    say('[data-time]', `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`); say('[role=status]', wait);
+    click('hgo', hostGo); click('stop', () => { stopFind(); leaveRoom(true); d.setMode('online'); });
+  }
+  // a new panel only when something changed, so a click or the keyboard focus is not lost every second
+  let drawn = '', first = null;
+  const draw = html => { if (html !== drawn || panel.firstElementChild !== first) { panel.innerHTML = html; drawn = html; first = panel.firstElementChild; } };
   function onlinePanel() {
+    if (find || (net && net.pub)) return randomPanel();
     if (!net) {
       const p = player();
-      panel.innerHTML = `<h2>Play online</h2><p class="hint">Open a room and send the code to a friend, or type a friend’s code. No account.</p>
+      panel.innerHTML = `<h2>Play online</h2><p class="hint">Play with anyone who is looking for a match, or with friends in a room. No account.</p>
         <section class="pcard"><h3>You</h3><label>Name <input data-n maxlength="20" autocomplete="nickname" placeholder="Not your full real name"></label><label>Team number <input data-t maxlength="5" inputmode="numeric" placeholder="19013"></label><p class="small">Your robot: ${esc(robot.config.name)} <button type="button" data-bot="1">Change</button></p></section>
-        <button class="primary big" data-new="1">Open a room</button>
-        <section class="pcard"><h3>Join a room</h3><label>Room code <input data-c maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="6 letters"></label><button type="button" data-join="1">Join</button></section>
-        <p class="small">Messages go through three free public relays, so a room can be slow or drop out. Anyone who has the code can join, and your name, team number and robot can be seen by people with the code. Nothing is kept after the match.</p>`;
+        <section class="pcard"><h3>Random match</h3><p class="small">No code. You get real people when they are looking too, and AI robots take the free places.</p>${seg('rf', [['1v1', '1 v 1'], ['2v2', '2 v 2']], cfg.rnd || '2v2')}<button type="button" class="primary big" data-rnd="1">Find a match</button></section>
+        <section class="pcard"><h3>Play with friends</h3><button type="button" data-new="1">Open a room</button><label>Room code <input data-c maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="6 letters"></label><button type="button" data-join="1">Join</button></section>
+        <p class="small">Messages go through three free public relays, so a room can be slow or drop out. Anyone who has the code can join, and people in your match see your name, team number and robot. In a random match those are people you don’t know: they see your name and robot, not your team number. There is no chat. Nothing is kept after the match.</p>`;
       const n = panel.querySelector('[data-n]'), t = panel.querySelector('[data-t]'), c = panel.querySelector('[data-c]'); n.value = p.name; t.value = p.team; c.value = d.params.get('room') || '';
       const me = () => { try { setPlayer(n.value, t.value); return true; } catch (e) { toast(e.message, 'warn', 4000); n.focus(); return false; } };
+      click('rf', v => { cfg.rnd = v; store.set('versus', { ...store.get('versus', {}), rnd: v }); panel.querySelectorAll('[data-rf]').forEach(b => { const on = b.dataset.rf === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); });
+      click('rnd', () => { if (me()) findMatch(cfg.rnd || '2v2'); });
       click('new', () => { if (me()) openRoom(newCode(), true); }); click('join', () => { const v = c.value.trim().toUpperCase(); if (!okCode(v)) return toast('A room code has 6 letters or numbers.', 'warn'); if (me()) openRoom(v, false); });
       click('bot', () => { openRobotSelect({ shooter: true }); addEventListener('sim-robot', () => setTimeout(() => d.setMode('online'), 0), { once: true }); });
       return;
     }
-    const L = net.host ? { fmt: net.fmt, people: [{ pid: net.pid, ...net.me }, ...net.people.values()] } : net.lobby, st = net.up ? `Connected through ${net.up} of 3 relays.` : 'Connecting to the relays…', max = L && L.fmt === '1v1' ? 2 : 4;
-    panel.innerHTML = `<h2>Room <span class="vs-code">${net.code}</span></h2><p class="small" role="status">${st}</p>
+    const S = net.host ? seats() : null, L = net.host ? { fmt: net.fmt, people: everyone().map(p => ({ ...p, at: S.findIndex(x => x && x.pid === p.pid) })) } : net.lobby, st = net.up ? `Connected through ${net.up} of 3 relays.` : 'Connecting to the relays…', max = L && L.fmt === '1v1' ? 2 : 4;
+    draw(`<h2>Room <span class="vs-code">${net.code}</span></h2><p class="small" role="status">${st}</p>
       ${net.host ? `<button type="button" data-copy="1">Copy the invite link</button>` : ''}
-      <section class="pcard"><h3>In the room</h3>${L ? `<ol class="vs-people">${L.people.map((p, i) => `<li><i class="${SIDES[i] || 'red'}"></i>${esc(p.name)}${p.team ? ` <small>${esc(p.team)}</small>` : ''}${p.pid === net.pid ? ' <small>(you)</small>' : ''}${i >= max ? ' <small>watching the lobby</small>' : ''}</li>`).join('')}</ol>` : '<p class="small">Looking for the host…</p>'}</section>
-      ${net.host ? (net.phase === 'play' ? '<p class="small">The match is on. Keep this tab open: your computer runs the match for everyone.</p>' : `<section class="pcard"><h3>Match</h3>${seg('of', [['1v1', '1 v 1'], ['2v2', '2 v 2']], net.fmt)}<p class="small">Empty places are played by AI robots.</p>${seg('ol', levels, net.level)}</section><button class="primary big" data-hgo="1">Start the match</button><p class="small">Keep this tab open: your computer runs the match for everyone.</p>`) : `<p class="hint">${L && L.busy ? 'A match is on. You can play in the next one.' : net.play ? 'The match is on.' : 'Waiting for the host to start.'}</p>`}
-      <p><button type="button" data-leave="1">Leave the room</button></p>`;
-    click('of', v => { net.fmt = v; render(); }); click('ol', v => { net.level = v; render(); }); click('hgo', hostGo); click('leave', () => { leaveRoom(); d.setMode('online'); });
+      <section class="pcard"><h3>Teams</h3>${L ? teams(L, max) : '<p class="small">Looking for the host…</p>'}</section>
+      ${net.host ? (net.phase === 'play' ? '<p class="small">The match is on. Keep this tab open: your computer runs the match for everyone.</p>' : `<section class="pcard"><h3>Match</h3>${net.people.size < 2 ? `${seg('pair', [['vs', 'Against each other'], ['with', 'Same alliance']], together() ? 'with' : 'vs')}` : ''}${seg('of', [['1v1', '1 v 1'], ['2v2', '2 v 2']], net.fmt)}<p class="small">Empty places are played by AI robots.</p>${seg('ol', levels, net.level)}</section><button class="primary big" data-hgo="1">Start the match</button><p class="small">Keep this tab open: your computer runs the match for everyone.</p>`) : `<p class="hint">${L && L.busy ? 'A match is on. You can play in the next one.' : net.play ? 'The match is on.' : 'Waiting for the host to start.'}</p>`}
+      <p><button type="button" data-leave="1">Leave the room</button></p>`);
+    click('pair', v => pairUp(v === 'with')); click('side', v => { if (net.host) return moveTo(net.pid, v, true); net.side = v; net.sideN = Date.now(); guestBeat(); }); click('mv', pid => { const i = seats().findIndex(p => p && p.pid === pid); if (i >= 0) moveTo(pid, other(SIDES[i]), true); });
+    click('of', v => { fix(); net.fmt = v; if (v === '1v1') { net.same = false; const f = [...net.people.values()][0]; if (f) f.side = other(net.side); } render(); }); click('ol', v => { net.level = v; render(); }); click('hgo', hostGo); click('leave', () => { leaveRoom(); d.setMode('online'); });
     click('copy', () => { const u = `${location.origin}${location.pathname}?mode=online&room=${net.code}`; navigator.clipboard ? navigator.clipboard.writeText(u).then(() => toast('Invite link copied.', 'ok'), () => prompt('Copy this link', u)) : prompt('Copy this link', u); });
+  }
+  // red and blue side by side: who sits where, the free places, and the buttons to change it
+  function teams(L, max) {
+    const free = net.phase === 'play' || net.play, seat = p => p.at ?? L.people.indexOf(p), mine = seat(L.people.find(p => p.pid === net.pid) || {});
+    const col = side => `<div class="tm ${side}"><h4>${side === 'red' ? 'Red' : 'Blue'}</h4>${[0, 1, 2, 3].filter(i => i < max && SIDES[i] === side).map(i => { const p = L.people.find(x => seat(x) === i); return p ? `<p>${esc(p.name)}${p.team ? ` <small>${esc(p.team)}</small>` : ''}${p.pid === net.pid ? ' <small>(you)</small>' : net.host && !free ? ` <button type="button" data-mv="${esc(p.pid)}" aria-label="Move ${esc(p.name)} to ${other(side)}">⇄</button>` : ''}</p>` : '<p class="ai">AI robot</p>'; }).join('')}${!free && mine >= 0 && SIDES[mine] !== side && (net.host || [0, 1, 2, 3].some(i => i < max && SIDES[i] === side && !L.people.some(x => seat(x) === i))) ? `<button type="button" data-side="${side}">Join ${side}</button>` : ''}</div>`;
+    const out = L.people.filter(p => { const i = seat(p); return i < 0 || i >= max; });
+    return `<div class="tms">${col('red')}${col('blue')}</div>${out.length ? `<p class="small">Waiting for a place: ${out.map(p => esc(p.name)).join(', ')}</p>` : ''}${!net.host && !free && max === 2 && mine >= 0 ? '<p class="small">To be on the same alliance, ask the host to pick “Same alliance”.</p>' : ''}`;
   }
   function repPanel() {
     panel.innerHTML = `<h2>Replay</h2>${rep ? `<p class="small">${esc(sideName('red'))} against ${esc(sideName('blue'))}</p><section class="pcard"><div class="row wrap"><button class="primary" data-pp="1">${rep.run ? 'Pause' : 'Play'}</button>${[0.5, 1, 2, 4].map(v => `<button type="button" data-sp="${v}" class="${rep.speed === v ? 'on' : ''}">${v}×</button>`).join('')}</div><label>Time <input type="range" data-seek min="0" max="${rep.snaps.length - 1}" value="${rep.i}"></label></section><p class="hint">Drag on the field to look around, or pick another camera below it. More → Record video saves it as a video.</p><button type="button" data-save="1">Save the replay file</button> ` : '<p class="hint">Open a replay file that you or a friend saved after a match.</p>'}<button type="button" data-open="1">Open a replay file</button>`;
@@ -288,15 +397,15 @@ export function createVersus(d) {
   function link(p) {
     if (kind === 'versus' && p.get('go') === '1') { keep(); return panel.querySelector('[data-go]')?.click(); }
     if (kind !== 'online' || !player().name) return;
-    const code = String(p.get('room') || '').toUpperCase();
+    const code = String(p.get('room') || '').toUpperCase(), rnd = p.get('random'); if (rnd === '1v1' || rnd === '2v2') return findMatch(rnd);
     if (p.get('new') === '1') openRoom(newCode(), true); else if (p.get('join') === '1' && okCode(code)) openRoom(code, false);
   }
 
   return {
     link, LEVELS, render, stage, begin, tick, finish, guest, robots,
-    set(k, m) { giveBack(); if (k !== 'online') leaveRoom(true); if (k !== 'replay') rep = null; kind = k; saved = m || null; },
-    leave() { leaveRoom(true); clear(); match.side = undefined; giveBack(); rep = null; kind = 'versus'; },
-    get still() { return guest() || kind === 'replay'; }, get kind() { return kind; }, get rec() { return rec; }, play, openRoom, get net() { return net; }, hostGo,
+    set(k, m) { giveBack(); if (k !== 'online') { stopFind(); leaveRoom(true); } if (k !== 'replay') rep = null; kind = k; saved = m || null; },
+    leave() { stopFind(); leaveRoom(true); clear(); match.side = undefined; giveBack(); rep = null; kind = 'versus'; },
+    get still() { return guest() || kind === 'replay'; }, get kind() { return kind; }, get rec() { return rec; }, play, openRoom, get net() { return net; }, get find() { return find; }, findMatch, hostGo,
     names: () => [sideName('red'), sideName('blue')],
     get board() { return board(); },
   };

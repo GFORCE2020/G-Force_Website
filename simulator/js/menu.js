@@ -106,21 +106,22 @@ const PANES = {
 
   /* ---------- 04 Online: a room code, no account ---------- */
   online() {
-    const p = player(), given = (new URLSearchParams(location.search).get('room') || '').toUpperCase(), join = store.get('onlineTab', 'join') === 'join' || okCode(given);
-    pane.innerHTML = `${BACK}<div class="ol"><h2>Play online</h2><p class="hint">BIOBUZZ, 1 v 1 or 2 v 2, live. No account: one person opens a room, the others type its code.</p>
-      ${seg('otab', [['join', 'Join with a code'], ['new', 'Open a room']], join ? 'join' : 'new')}
-      ${join ? `<label id="codeL">Room code</label><div class="on-code" role="group" aria-labelledby="codeL">${[0, 1, 2, 3, 4, 5].map(i => `<input maxlength="1" data-c="${i}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Character ${i + 1} of 6" value="${esc(given[i] || '')}">`).join('')}</div>` : '<p class="on-info">You get a 6-character code. Send it to your friends. Your computer runs the match, so keep its tab open. AI robots fill the empty places.</p>'}
+    const p = player(), given = (new URLSearchParams(location.search).get('room') || '').toUpperCase(), tab = okCode(given) ? 'join' : store.get('onlineTab', 'random'), join = tab === 'join', rnd = tab === 'random', fmt = (store.get('versus', {}) || {}).rnd || '2v2';
+    pane.innerHTML = `${BACK}<div class="ol"><h2>Play online</h2><p class="hint">BIOBUZZ, 1 v 1 or 2 v 2, live. No account. Play with anyone who is looking for a match, or with friends.</p>
+      ${seg('otab', [['random', 'Random match'], ['join', 'Join with a code'], ['new', 'Open a room']], tab)}
+      ${join ? `<label id="codeL">Room code</label><div class="on-code" role="group" aria-labelledby="codeL">${[0, 1, 2, 3, 4, 5].map(i => `<input maxlength="1" data-c="${i}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Character ${i + 1} of 6" value="${esc(given[i] || '')}">`).join('')}</div>` : rnd ? `<p class="on-info">No code needed. We put you in a match with other people who are looking right now, on random teams. AI robots take the free places.</p>${seg('orf', [['1v1', '1 v 1'], ['2v2', '2 v 2']], fmt)}` : '<p class="on-info">You get a 6-character code. Send it to your friends. Play on the same team or against each other. Your computer runs the match, so keep its tab open. AI robots fill the empty places.</p>'}
       <div class="two"><label>Name<input data-n maxlength="20" autocomplete="nickname" placeholder="Not your full real name" value="${esc(p.name)}"></label><label>Team number<input data-t maxlength="5" inputmode="numeric" placeholder="19013" value="${esc(p.team || '')}"></label></div>
-      <button type="button" class="big" data-enter>${join ? 'Join the room →' : 'Open the room →'}</button>
-      <p class="small">Messages travel through three free public relays, so a room can be slow or drop out. Anyone with the code can join and see your name, team number and robot. Nothing is kept after the match.</p></div>`;
+      <button type="button" class="big" data-enter>${join ? 'Join the room →' : rnd ? 'Find a match →' : 'Open the room →'}</button>
+      <p class="small">Messages travel through three free public relays, so a room can be slow or drop out. ${rnd ? 'People you don’t know see your name and robot, not your team number. There is no chat.' : 'Anyone with the code can join and see your name, team number and robot.'} Nothing is kept after the match.</p></div>`;
     each('[data-otab]', b => b.onclick = () => { store.set('onlineTab', b.dataset.otab); history.replaceState(null, '', location.pathname); PANES.online(); });
+    let want = fmt; each('[data-orf]', b => b.onclick = () => { want = b.dataset.orf; store.set('versus', { ...(store.get('versus', {}) || {}), rnd: want }); pane.querySelectorAll('[data-orf]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); });
     const box = [...pane.querySelectorAll('[data-c]')], n = pane.querySelector('[data-n]'), t = pane.querySelector('[data-t]');
     const fill = (i, txt) => { const l = [...txt.toUpperCase().replace(/[^A-Z0-9]/g, '')]; l.forEach((c, k) => { if (box[i + k]) box[i + k].value = c; }); box[Math.min(5, i + l.length)].focus(); };
     box.forEach((b, i) => { b.oninput = () => { const v = b.value; b.value = ''; fill(i, v); }; b.onpaste = e => { e.preventDefault(); fill(0, e.clipboardData.getData('text')); }; b.onkeydown = e => { if (e.key === 'Backspace' && !b.value && i) { box[i - 1].value = ''; box[i - 1].focus(); e.preventDefault(); } else if (e.key === 'ArrowLeft' && i) box[i - 1].focus(); else if (e.key === 'ArrowRight' && i < 5) box[i + 1].focus(); else if (e.key === 'Enter') enter(); }; b.onfocus = () => b.select(); });
     function enter() {
       const code = box.map(b => b.value).join(''); if (join && !okCode(code)) { toast('That is not a room code. It has 6 letters or numbers.', 'warn', 4000); return box[Math.min(5, code.length)].focus(); }
       try { setPlayer(n.value, t.value); } catch (e) { toast(e.message, 'warn', 4000); return n.focus(); }
-      fade(href('biobuzz', 'online', join ? `&room=${code}&join=1` : '&new=1'));
+      fade(href('biobuzz', 'online', join ? `&room=${code}&join=1` : rnd ? `&random=${want}` : '&new=1'));
     }
     pane.querySelector('[data-enter]').onclick = enter; (join ? box[0].value ? n : box[0] : n).focus({ preventScroll: true });
   },
@@ -279,7 +280,7 @@ const ROWS = [
   ['daily', 'Daily challenge', 'One task a day, the same for everyone, with a leaderboard for today.'],
   ['career', 'Career mode', 'Run 19013 for a whole season: money, sponsors, parts and events, from the first meet to Worlds.'],
   ['cup', 'Tournament', 'Knockout or round robin against made-up teams.'],
-  ['online', 'Online', 'Type a room code, or open a room and send yours. No account.'],
+  ['online', 'Online', 'Random match with real people, or a room with your friends. No account.'],
   ['code', 'Run your code', 'Paste Pedro Pathing or Road Runner code and watch the robot drive it.'],
   ['robot', 'My robot', 'Build your own, or drop in your CAD model.'],
   ['practice', 'Practice', 'Free drive, drills, challenges, paths, field builder and replays.'],

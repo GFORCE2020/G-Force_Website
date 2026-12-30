@@ -351,7 +351,7 @@ Practise FTC driving, autos and matches on a real-size 3D field, right in your b
 
 | [![Quick match against AI robots](assets/game/mode-quick.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=versus) | [![Play online with a room code](assets/game/mode-online.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=online) |
 |:---:|:---:|
-| Quick match: a full match against AI robots | Play online: send a code to a friend |
+| Quick match: a full match against AI robots | Play online: a random match, or a room with friends |
 
 | [![Career](assets/game/mode-career.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/?pane=career) | [![A match replay](assets/game/mode-replay.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=replay) |
 |:---:|:---:|
@@ -444,7 +444,11 @@ A countdown, then **30 s AUTO**, an **8 s transition** and **2:00 TELEOP**, with
 **1 v 1** or **2 v 2** against robots that really collect, launch, tip the HIVE and fill FLOWERS. Four levels: Easy, Normal, Hard and Expert. Hard and Expert robots shoot while driving, plan the next HIVE tip and share the work with their partner. Each level has its own leaderboard. Both alliances are scored, and the result is shown in the same style as our scorer.
 
 #### 🌐 Play online (BIOBUZZ)
-Open a room and send the 6-letter code or the link to a friend. There's no sign-in: your friend only types the code. Up to four people can drive, and AI robots take the empty places. The host's computer runs the match, and it goes through the three free public relay servers, so no account is needed. Everybody drives inside the same speed limits.
+**Random match:** press **Find a match** and you play 1 v 1 or 2 v 2 with whoever else is looking, on random teams. No code. AI robots take the places that stay free, and if nobody comes, the match starts against AI robots after about 45 seconds. Other players see your name and robot, not your team number, and there is no chat.
+
+**With friends:** open a room and send the 6-letter code or the link. There's no sign-in: your friend only types the code. Pick **Same alliance** or **Against each other**, or let everyone choose red or blue. Up to four people can drive, and AI robots take the empty places.
+
+The host's computer runs the match, and it goes through the three free public relay servers, so no account is needed. Everybody drives inside the same speed limits.
 
 #### 🧰 Career and tournaments (BIOBUZZ)
 **Career:** run G-Force 19013 (or your own team name) for a season, with money, sponsors, reputation, parts that take weeks to arrive, judging and events. All the other teams are random made-up names. **Tournament:** knockout or round robin. You can play your matches yourself or let the simulator work them out. Both are saved in your browser.
