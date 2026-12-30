@@ -1002,7 +1002,7 @@ export function boot(season) {
   function runCode(speed) {
     const list = runnable();
     if (!list.length) return toast('Tick at least one path.', 'warn');
-    stopFollower();
+    stopFollower(); state.partnerRun = null; syncPartner(); // code pasted a moment ago counts too
     resetField({ preload: false });
     match.reset('free'); // every run starts at 0 points
     startCode(list, speed); bump('codeRuns');
@@ -1142,7 +1142,7 @@ export function boot(season) {
     box.innerHTML = partnerList(p);
     if (!p) return;
     const pick = (k, v) => { partner.opts = { ...partner.opts, [k]: v }; savePartner(); };
-    const moved = () => { panel.querySelector('[data-pt="msg"]').textContent = partnerMsg(partnerCode()); if (!state.partnerRun) placePartner(); };
+    const moved = () => { panel.querySelector('[data-pt="msg"]').textContent = partnerMsg(partnerCode()); syncPartner(); };
     box.querySelector('details').ontoggle = e => { state.partnerListShut = !e.target.open; };
     for (const k of ['pre', 'turret']) { const cb = box.querySelector(`[data-pt="${k}"]`); if (cb) cb.onchange = () => pick(k, cb.checked); }
     box.querySelectorAll('[data-pci]').forEach(cb => cb.onchange = () => { pick('use', { ...partner.opts?.use, [p.all[+cb.dataset.pci].key]: cb.checked }); moved(); });
@@ -1174,7 +1174,7 @@ export function boot(season) {
     q('on').onchange = () => { partner.on = q('on').checked; again(); };
     q('robot').onchange = () => { partner.robot = q('robot').value; again(); };
     let t = 0;
-    q('code').oninput = () => { newPartnerCode(q('code').value); clearTimeout(t); t = setTimeout(() => { drawPartner(); if (!state.partnerRun) placePartner(); }, 400); };
+    q('code').oninput = () => { newPartnerCode(q('code').value); clearTimeout(t); t = setTimeout(() => { drawPartner(); syncPartner(); }, 400); };
     drawPartner();
     q('files').onclick = () => q('file').click();
     q('file').onchange = async () => {
@@ -1182,6 +1182,13 @@ export function boot(season) {
       const pp = texts.find(x => readPartnerCode(x) && /"startPoint"|"lines"/.test(x));
       newPartnerCode(pp || texts.join('\n\n')); q('file').value = ''; again();
     };
+  }
+  // the partner robot comes when its code can be read, moves to a new start, and goes when the code is gone.
+  // Only the field changes, not the panel, so typing in the code box goes on. Never during a run or a match.
+  function syncPartner() {
+    if (state.codeRun || (state.partnerRun && !state.partnerRun.done) || (match.kind === 'match' && match.running)) return;
+    if (partnerOn() !== !!mate()) { bots.clear(); if (state.view === 'code') { if (partnerOn()) bots.spawn(1, state.alliance, partnerConfig()); } else spawnBots(); }
+    state.partnerRun = null; placePartner();
   }
   // the partner robot waits at its code's start
   function placePartner() {
