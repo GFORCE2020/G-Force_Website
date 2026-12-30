@@ -32,6 +32,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://cad.onshape.com/help/Content/PartStudio/sheet_metal_table.htm": [
+200,
+""
+],
 "https://cad.onshape.com/help/Content/View/interference_detection.htm": [
 200,
 ""
@@ -75,6 +79,10 @@ window.HOWTO_LINKCHECK = {
 "https://cocodataset.org/#format-data": [
 200,
 "https://cocodataset.org/#format-data"
+],
+"https://datasheets.tdx.henkel.com/LOCTITE-THREADLOCKER-BLUE-242-en_US.pdf": [
+200,
+""
 ],
 "https://developer.android.com/studio/debug/logcat": [
 200,
@@ -148,6 +156,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://docs.revrobotics.com/duo-build/building/tips-and-tricks": [
+200,
+""
+],
 "https://docs.revrobotics.com/duo-build/motion/gears/gears-advanced": [
 200,
 ""
@@ -157,6 +169,10 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://docs.revrobotics.com/duo-build/motion/timing-belts-and-pulleys": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-build/structure/m3-hardware": [
 200,
 ""
 ],
@@ -285,6 +301,26 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/manufacturing/3d_printing/designing_and_slicing/slicing_settings/slicing_settings.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/manufacturing/3d_printing/designing_and_slicing/working_with_screws/working_with_screws.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/manufacturing/3d_printing/filament_choice/advanced_filaments/advanced_filaments.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/manufacturing/3d_printing/filament_choice/common_filaments/common_filaments.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/manufacturing/3d_printing/filament_choice/filament_storage/filament_storage.html": [
 200,
 ""
 ],
@@ -492,11 +528,23 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://gm0.org/en/latest/docs/custom-manufacturing/laser-cutting.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/custom-manufacturing/materials-guide.html": [
+200,
+""
+],
 "https://gm0.org/en/latest/docs/design-skills/cad-tutorials.html": [
 200,
 ""
 ],
 "https://gm0.org/en/latest/docs/design-skills/cad.html": [
+200,
+""
+],
+"https://gm0.org/en/latest/docs/hardware-components/fastener-guide.html": [
 200,
 ""
 ],
@@ -516,6 +564,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://help.prusa3d.com/article/flexible-materials_2057": [
+200,
+""
+],
 "https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/CRServo.html": [
 200,
 ""
@@ -532,9 +584,13 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://markforged.com/resources/blog/heat-set-inserts": [
+200,
+""
+],
 "https://my.firstinspires.org/Dashboard/": [
 200,
-"https://firstcommunity.firstinspires.org/18d81168-00e1-42fe-bc27-ef95d79b69d1/oauth2/v2.0/authorize?client_id=9a3ef547-5615-400f-ad2a-fe0c76689454&redirect_uri=https%3A%2F%2Fmy.firstinspires.org%2FDashboard%2F&response_mode=form_post&response_type=code+id_token&scope=openid+email+profile+offline_access+User.ReadWrite+User-PasswordProfile.ReadWrite.All+User-Mail.ReadWrite.All+User.ManageIdentities.All&state=OpenIdConnect.AuthenticationProperties%3DUGeVCFteMFkYKnA1C6hX-yzL3tzVXj3mggIdzNjPdjFwgIbqghGyuvGWTwLpZ-IRU7VCdLDx0eDSeLIWyTRQBloFMcWZuYSqkQFsxRCq0Alu8UuVz3BOBM8DW-BF95Qa7j1Ec5P9NwHkTaGM7ubYZIV8Ust42_rS39bCdsn9TfDyPr3ufx0caR9CwTBGBCTuQYKzb1Ty4HwuMYjMaTEG6a5GcHCm3VPEus5UqCNUC0XAki85IZIKvrbBzILZ1Dx_&nonce=639342381485996870.ZjVmNjlhNDYtNWM3NC00NGQ2LWFhMWUtMGU1MTU4MGI1MzM4YzBjMmY3YTMtNmYyMy00YTJlLTkxZDktNzJlMjhkNzhkZjNj"
+"https://firstcommunity.firstinspires.org/18d81168-00e1-42fe-bc27-ef95d79b69d1/oauth2/v2.0/authorize?client_id=9a3ef547-5615-400f-ad2a-fe0c76689454&redirect_uri=https%3A%2F%2Fmy.firstinspires.org%2FDashboard%2F&response_mode=form_post&response_type=code+id_token&scope=openid+email+profile+offline_access+User.ReadWrite+User-PasswordProfile.ReadWrite.All+User-Mail.ReadWrite.All+User.ManageIdentities.All&state=OpenIdConnect.AuthenticationProperties%3DCD1lFgrungOOkCmTx2iyciCN3Qj2FeVgySlSJHPH2nHgKLlHAzyfqsoNq5BnjCaYRTzoh2JCTfWKan7ptxoF3M2sy8UfFaKQ44vl5yc3T4yOZq5nBq0gSceDYntsW8WVB7uDzyvx5I1MeTrVrmfltiYvmj9uLCh9GefQaFrGqLz6z55vOlip1WwS10DLU5ARyYbukFY7U-xDc1hJXIN9oE5ibvLEsY41k8uc9mrN7A0QF4CEM7wUmYZMEdE8-FM5&nonce=639342388406129629.ZjU0MWNjNDEtMzM3MS00NTJmLWI5MmQtM2EwMjhiNDk3Y2Q0NGNmNzIwNTUtM2JjZC00NDc1LThiOTYtMmUzMTUyMTQwMWY5"
 ],
 "https://pedropathing.com/docs/ivy": [
 200,
@@ -588,9 +644,25 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://www.albanycountyfasteners.com/fasteners-101-blind-rivets-information": [
+200,
+""
+],
+"https://www.colorado.edu/ehs/laser-cutters": [
+200,
+"https://www.colorado.edu/ehs/laboratory-research-safety/laser-safety/laser-cutters"
+],
+"https://www.firstinspires.org/hubfs/web/program/all/safety-manual.pdf": [
+200,
+""
+],
 "https://www.firstinspires.org/robotics/ftc": [
 200,
 "https://www.firstinspires.org/programs/ftc/"
+],
+"https://www.nhs.uk/conditions/burns-and-scalds/": [
+200,
+""
 ],
 "https://www.onshape.com/en/education/": [
 200,
@@ -609,6 +681,30 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://www.onshape.com/en/resource-center/tech-tips/tech-tip-importing-and-exporting-dxf-files": [
+200,
+""
+],
+"https://www.osha.gov/sites/default/files/publications/OSHA3080.pdf": [
+200,
+""
+],
+"https://www.osha.gov/sites/default/files/publications/OSHA3170.pdf": [
+200,
+""
+],
+"https://www.thefabricator.com/article/bending/design-tips-for-sheet-metal-bend-relief-small-holes-hole-distortion-near-bends-and-minimum-flange-widths": [
+200,
+"https://www.thefabricator.com/thefabricator/article/bending/design-tips-for-sheet-metal-bend-relief-small-holes-hole-distortion-near-bends-and-minimum-flange-widths"
+],
+"https://www.thefabricator.com/thefabricator/article/bending/formable-aluminum-press-brake-bending-6061-with-the-20-rule": [
+200,
+""
+],
+"https://www.trfastenings.com/Knowledge-Base/Engineering-Data/tapping-sizes-and-clearance-holes": [
+200,
+""
+],
+"https://www.uaf.edu/makerspace/processes/laser-cutters/": [
 200,
 ""
 ],

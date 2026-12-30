@@ -40,6 +40,16 @@ window.HOWTO_REG = {
     ["www.onshape.com", "Onshape (PTC)", "CAD and manufacturing references", 1],
     ["cad.onshape.com", "Onshape (PTC)", "CAD and manufacturing references", 1],
     ["learn.onshape.com", "Onshape (PTC)", "CAD and manufacturing references", 1],
+    ["www.osha.gov", "OSHA (US workplace safety agency)", "Safety references", 1],
+    ["www.nhs.uk", "NHS (UK health service)", "Safety references", 1],
+    ["www.uaf.edu", "University of Alaska Fairbanks", "Safety references", 2],
+    ["www.colorado.edu", "University of Colorado Boulder", "Safety references", 2],
+    ["datasheets.tdx.henkel.com", "Henkel (Loctite)", "Manufacturer manuals", 1],
+    ["www.trfastenings.com", "TR Fastenings", "CAD and manufacturing references", 2],
+    ["www.thefabricator.com", "The Fabricator (trade magazine)", "CAD and manufacturing references", 2],
+    ["www.albanycountyfasteners.com", "Albany County Fasteners", "CAD and manufacturing references", 2],
+    ["markforged.com", "Markforged", "CAD and manufacturing references", 1],
+    ["help.prusa3d.com", "Prusa Research", "CAD and manufacturing references", 1],
     ["gm0.org", "Game Manual 0 (FTC community)", "Educational tutorials", 3],
     ["github.com/gamemanual0", "Game Manual 0 (FTC community)", "GitHub repositories", 3],
     ["learnroadrunner.com", "Learn Road Runner (community)", "Educational tutorials", 3],
@@ -81,6 +91,7 @@ window.HOWTO_REG = {
   /* What changed, and why. Add a line for every real change. Reviewer stays empty until a team member
      has really reviewed it. */
   revisions: [
+    ["2026-12-30", "New category: Making Parts (7 guides)", "Workshop safety, laser and CNC, bending, drilling and tapping, screws and rivets, inserts in prints, stronger prints and TPU. With our own drawings", "Written with an AI assistant for G-Force from the FIRST Safety Manual, OSHA, REV, FTC Docs, Game Manual 0, maker data sheets and manual TU15. Common workshop steps, such as turning a tap back to break the chip, are general practice and have no single source. We did not make the example parts", ""],
     ["2026-12-30", "8 new CAD guides", "Onshape from zero, assemblies, kit parts, plates, gears and belts, a full drivetrain, checking for hits and size, and CAD as a team. With our own drawings", "Written with an AI assistant for G-Force from Onshape help, REV docs, Game Manual 0 and manual TU15. The example sizes are examples, no part was made from them", ""],
     ["2026-12-25", "Rookie coding course added", "34 short lessons with a code box and a simulated robot, from the first variable to the first autonomous. Also new: the FLOWER pipe colours from Team Update 15 in the rule update tracker", "Every lesson answer passes its own check, and every start code fails it, in our browser simulator. Not run on a real robot", ""],
     ["2026-12-25", "How To checked against manual TU15", "PARK counts only in your own LOADING ZONE (changed in TU14); TU15 only adds a note for volunteers under T404. The rule update tracker now includes TU14 and TU15", "Compared TU14 with TU15 word by word and picture by picture, with an AI assistant, for G-Force", ""],

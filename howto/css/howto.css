@@ -172,3 +172,12 @@ dialog.big{background:#111;color:var(--ink);border:0;border-radius:18px;padding:
 @media(max-width:900px){.rk{grid-template-columns:minmax(0,1fr);gap:30px}.rk-e textarea{font-size:16px}.rk-e{font-size:16px}}
 /* phones: bigger things to tap */
 @media(max-width:760px){.fl select{font-size:16px}.logo{min-height:42px}.crumbs a{padding:9px 0;margin:-9px 0}.tocm summary{padding:10px 0;margin:-10px 0}.tocm a{padding:10px 0}}
+
+/* Drawings in tools-build.js: whole on wide screens, in parts under each other on phones */
+.figwide svg, .figparts svg { display: block; width: 100%; height: auto; }
+.figparts, .fignotes { display: none; }
+@media (max-width: 640px) {
+  .figwide { display: none; }
+  .figparts { display: grid; gap: 14px; }
+  .fignotes { display: block; margin: 12px 0 0; font-size: 15px; }
+}

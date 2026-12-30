@@ -94,7 +94,7 @@ Do it again for each new plastic.
 | Heat-set insert | High | You open it often |
 | Bolt right through, nut behind | Highest | Anything that carries load |
 
-A heat-set insert is a small brass nut that you melt in with a soldering iron. Work with an adult, in fresh air.
+A heat-set insert is a small brass nut that you melt in with a soldering iron. Work with an adult, in fresh air. Step by step: [inserts and nuts in prints](#a/heat-set).
 
 ## Make it strong
 
@@ -133,7 +133,7 @@ Start with PLA or PETG. They do most jobs.
 | Infill | 20% | 30 to 40% |
 | Top and bottom | 4 layers | 5 |
 
-More walls help more than more infill.
+More walls help more than more infill. For high loads and TPU, see [stronger prints](#a/strong-prints).
 
 ## Direction
 
@@ -424,7 +424,7 @@ If you are not sure how wide a strut should be, make it wider. You can cut again
 
 ## Send it out
 
-Right-click the flat face and export a **DXF**. Tell the workshop the material, the thickness, the units and how many you need.
+Right-click the flat face and export a **DXF**. Tell the workshop the material, the thickness, the units and how many you need. [Get a plate cut](#a/cut-service) has a note you can copy.
 
 ## Test it
 

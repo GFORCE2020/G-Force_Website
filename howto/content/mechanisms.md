@@ -731,6 +731,7 @@ The rules let you use raw materials such as sheet, extrusions, metal, plastic, r
 - **Stiff where precision matters** (lifts, shooters), **tough where hits happen** (bumpers, intakes).
 - Print direction matters: a printed part is weakest **between layers**. Turn it so the load does not pull layers apart.
 - Do not use this season's balls as robot parts (R305).
+- How to make the part: [get a plate cut](#a/cut-service), [bend sheet metal](#a/sheet-bending), [cut and drill by hand](#a/drill-tap-cut).
 
 === test-mechanism
 title: Test a mechanism properly before it goes on the robot
