@@ -460,7 +460,8 @@ After a quick or online match, watch it again in 3D, jump to any moment, change 
 #### 💻 Run my code
 - Paste your auto, or add its files. It reads **Pedro Pathing**, **Road Runner** and Pedro Visualizer `.pp` files, then draws the paths and drives them.
 - It shoots, runs the intake and waits where your code says so. If it guesses wrong, add simple comments such as `// shoot`, `// intake on` or `// wait 1.5`.
-- **Alliance partner:** a second robot can run its own auto code next to yours, with its own list of paths, intake, shooting and turret choices.
+- **Alliance partner:** a second robot can run its own auto code next to yours, with its own list of paths, intake, shooting and turret choices. Leave and park points count for both robots.
+- **Auto score:** every run ends with a score table (how many, points for each, ranking points), counted like the manual: 30 seconds, then nothing more counts.
 - Lifts, other servos and sensors in the code are not run. A path that works here still needs testing on a real robot.
 
 #### 🎯 Challenges (every season)

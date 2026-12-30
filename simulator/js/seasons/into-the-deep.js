@@ -206,7 +206,7 @@ export default {
         return null;
       },
 
-      periodEnd(period, robot) {
+      periodEnd(period, robot, mate) {
         const a = own();
         // NET ZONE: SAMPLES (neutral or own colour) in your NET ZONE
         const net = pieces.free().filter(p => (p.type === 'yellow' || p.type === a) && !p.meta.specimen && pieceTouchesZone(p, kit.zones['net' + a])).length;
@@ -220,6 +220,10 @@ export default {
           else if (st.ascent === 2) match.add('ASCENT level 2', 15, 'TELEOP');
           else if (nearLowRung(robot)) match.add('ASCENT level 1', 3, 'TELEOP');
           else if (obs) match.add('PARK: OBSERVATION ZONE', 3, 'TELEOP');
+        }
+        if (mate) { // the partner parks for its own points
+          if (ctx.fractionIn(mate, kit.zones['obs' + a]) > 0) match.add('PARK: OBSERVATION ZONE', 3, period);
+          else if (nearLowRung(mate)) match.add('ASCENT level 1', 3, period);
         }
       },
 

@@ -161,6 +161,7 @@ export class Match {
     this.countdown = 0;
     this.blitz = false;        // 60-second challenge
     this.autoOnly = false;     // 30-second AUTO challenge
+    this.code = null;          // Run my code: {late} — scored as AUTO until the auto time is over
   }
 
   get total() { return this.log.reduce((a, e) => a + e.pts, 0); }
@@ -169,11 +170,11 @@ export class Match {
 
   // side: set by rules that score both alliances; this.side is the alliance of the player
   add(label, pts, period = this.scorePeriod, side) {
-    if (!pts) return;
+    if (!pts || period === 'LATE') return;
     (side && this.side && side !== this.side ? this.opp : this.log).push({ period, label, pts });
   }
 
-  get scorePeriod() { return this.period === 'AUTO' ? 'AUTO' : this.period === 'PRACTICE' ? 'PRACTICE' : 'TELEOP'; }
+  get scorePeriod() { return this.code ? (this.code.late ? 'LATE' : 'AUTO') : this.period === 'AUTO' ? 'AUTO' : this.period === 'PRACTICE' ? 'PRACTICE' : 'TELEOP'; }
 
   // Remaining seconds in the current period (for the HUD).
   get remaining() {

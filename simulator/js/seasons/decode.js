@@ -240,7 +240,6 @@ export default {
         st.shots = { hit: 0, miss: 0 };
         st.scored = 0;            // artifacts through the SQUARE (for GOAL RP)
         st.pool = { red: 3, blue: 3 }; // ALLIANCE AREA artifacts left after a 3-artifact preload
-        st.start = null;
         // SPIKE MARKS: near (audience) GPP, middle PGP, far (GOAL side) PPG
         const rows = [[36, 'GPP'], [12, 'PGP'], [-12, 'PPG']];
         for (const sx of [-1, 1]) for (const [z, pat] of rows) [...pat].forEach((c, i) => ball(c, sx * 48 + (i - 1) * 5.1, z));
@@ -251,7 +250,7 @@ export default {
 
       preload(robot, partner) {
         for (const c of 'PPG') { const p = ball(c, robot.x, robot.z); holdPiece(robot, p); }
-        if (!partner) st.start = { x: robot.x, z: robot.z };
+        robot.startAt = { x: robot.x, z: robot.z };
       },
 
       motif() { return st.motifId; },
@@ -331,7 +330,8 @@ export default {
         return null;
       },
 
-      periodEnd(period, robot) {
+      periodEnd(period, robot, mate) {
+        const team = mate ? [robot, mate] : [robot]; // LEAVE and BASE are for every robot
         const a = own();
         const pattern = () => {
           let n = 0;
@@ -340,18 +340,22 @@ export default {
         };
         if (period === 'AUTO') {
           const lines = [kit.zones.launchBig, kit.zones.launchSmall];
-          const onLine = lines.some(z => robot.poly().some(([x, zz]) => inZone(x, zz, z)) && !robot.poly().every(([x, zz]) => inZone(x, zz, z)));
-          const moved = st.start && Math.hypot(robot.x - st.start.x, robot.z - st.start.z) > 6;
-          if (!onLine && moved) match.add('LEAVE', 3, 'AUTO');
+          for (const r of team) {
+            const onLine = lines.some(z => r.poly().some(([x, zz]) => inZone(x, zz, z)) && !r.poly().every(([x, zz]) => inZone(x, zz, z)));
+            const moved = r.startAt && Math.hypot(r.x - r.startAt.x, r.z - r.startAt.z) > 6;
+            if (!onLine && moved) match.add('LEAVE', 3, 'AUTO');
+          }
           const pm = pattern(); if (pm) match.add(`PATTERN (${pm} match ${st.motif})`, pm * 2, 'AUTO');
         }
         if (period === 'TELEOP') {
           const pm = pattern(); if (pm) match.add(`PATTERN (${pm} match ${st.motif})`, pm * 2, 'TELEOP');
           const depot = pieces.free().filter(p => pieceTouchesZone(p, kit.zones['depot' + a])).length;
           if (depot) match.add(`DEPOT (${depot})`, depot, 'TELEOP');
-          const f = ctx.fractionIn(robot, kit.zones['base' + cap(a)]);
-          if (f > 0.98) match.add('BASE: fully returned', 10, 'TELEOP');
-          else if (f > 0) match.add('BASE: partially returned', 5, 'TELEOP');
+          for (const r of team) {
+            const f = ctx.fractionIn(r, kit.zones['base' + cap(a)]);
+            if (f > 0.98) match.add('BASE: fully returned', 10, 'TELEOP');
+            else if (f > 0) match.add('BASE: partially returned', 5, 'TELEOP');
+          }
         }
       },
 

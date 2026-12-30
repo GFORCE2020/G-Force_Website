@@ -586,7 +586,8 @@ export default {
         return null;
       },
 
-      periodEnd(period, robot) { endRobot(robot, period); if (period !== 'AUTO') endField(own(robot), period); },
+      // mate: the alliance partner, when it runs its own code (LEAVE and PARK are for every robot, 10.5.4)
+      periodEnd(period, robot, mate) { endRobot(robot, period); if (mate) endRobot(mate, period); if (period !== 'AUTO') endField(own(robot), period); },
       // versus matches: every robot, then each alliance's part of the field
       versusEnd(period, robots) { robots.forEach(r => endRobot(r, period)); if (period !== 'AUTO') ['red', 'blue'].forEach(a => endField(a, period)); },
 
@@ -599,6 +600,9 @@ export default {
           { name: 'POLLINATOR 2 RP', got: t >= 7, detail: `HIVE TIPS ${t} / 7` },
         ];
       },
+
+      // the end is only counted when everything has come to rest (10.5 A)
+      moving: () => hives.red.swing > 0 || hives.blue.swing > 0,
 
       // for AI robots: what is where (positions are where the robot should go)
       scout(a) {

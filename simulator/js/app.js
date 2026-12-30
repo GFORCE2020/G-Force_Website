@@ -591,7 +591,8 @@ export function boot(season) {
   /* ---------- modes ---------- */
   app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 
-  function stopFollower() { if (state.follower) { state.follower.stop(); state.follower = null; } if (state.codeRun) robot.intakeOn = false; state.autoByPath = false; state.codeRun = null; state.pathTime = null; }
+  const mate = () => bots.list.find(b => b.coded)?.r; // the partner that runs its own code
+  function stopFollower() { state.codeScore = null; if (state.follower) { state.follower.stop(); state.follower = null; } if (state.codeRun) robot.intakeOn = false; state.autoByPath = false; state.codeRun = null; state.pathTime = null; }
 
   // the Daily challenge gives everyone the same robot; this puts your own back
   function leaveDaily() { if (!state.daily) return; state.daily = null; applyRobot(activeRobot()); }
@@ -756,7 +757,7 @@ export function boot(season) {
       if (f.state === 'running') { f.pause(); state.userPausedPath = true; q('pause').textContent = '▶ Resume'; }
       else if (f.state === 'paused') { f.resume(); state.userPausedPath = false; q('pause').textContent = '❚❚ Pause'; }
     };
-    q('stop').onclick = () => { if (state.partnerRun) { state.partnerRun.stop(); state.partnerRun = null; } if (state.follower || state.codeRun) { if (state.follower) state.follower.stop(); state.codeRun = null; toast('Path stopped.'); } };
+    q('stop').onclick = () => { state.codeScore = null; if (state.partnerRun) { state.partnerRun.stop(); state.partnerRun = null; } if (state.follower || state.codeRun) { if (state.follower) state.follower.stop(); state.codeRun = null; toast('Path stopped.'); } };
   }
 
   function renderPathDetails() {
@@ -994,7 +995,7 @@ export function boot(season) {
     const f = list[0].samples[0], held = robot.held.slice();
     if (f && list[0] !== codeParsed.first) robot.setPose(f.x, f.z, f.h);
     else { const st = codeParsed.start, p = toSim(st.x, st.y); robot.setPose(p.x, p.z, headingToSim(st.h)); }
-    robot.held = held;
+    robot.held = held; robot.startAt = { x: robot.x, z: robot.z };
     state.codeRun = { list, steps, i: -1, speed, clock: 0, collisions: 0, wait: 0, paused: false, turret: codeOpt('turret', !!codeParsed.turret || !!robot.config.turret || settings.autoAim), shotsFired: 0 };
     nextCodeChain();
   }
@@ -1003,7 +1004,9 @@ export function boot(season) {
     if (!list.length) return toast('Tick at least one path.', 'warn');
     stopFollower();
     resetField({ preload: false });
+    match.reset('free'); // every run starts at 0 points
     startCode(list, speed); bump('codeRuns');
+    state.codeScore = match.code = { t: 0, late: false, rest: 0 };
     if (rules.preload) rules.preload(robot);
     startPartner(speed);
     state.userPausedPath = false;
@@ -1011,6 +1014,21 @@ export function boot(season) {
     editor.active = false;
     if (rig.mode === 'top') setCamera(settings.camera === 'top' ? 'third' : settings.camera);
     const pb = panel.querySelector('[data-pp="pause"]'); if (pb) pb.textContent = '❚❚ Pause';
+  }
+  // Run my code is scored like a real auto: leave and park when both robots are done, or at 30 s; nothing after that counts
+  const codeDone = (text, ...x) => { if (state.codeScore) state.codeScore.note = text; else toast(text, ...x); }; // shown with the score
+  const atRest = () => !pieces.flying.length && !(rules.moving && rules.moving());
+  function scoreCodeRun(dt) {
+    const c = state.codeScore; if (!c || (state.codeRun && state.codeRun.paused) || state.follower?.state === 'paused') return;
+    const over = !state.codeRun && !(state.partnerRun && !state.partnerRun.done);
+    if (!over) c.t += dt; else c.rest += dt;
+    if (!c.late && (c.t >= season.timing.auto || (over && (atRest() || c.rest > 3)))) { rules.periodEnd('AUTO', robot, mate()); c.late = true; }
+    if (!over || !c.late || (!atRest() && c.rest < 3)) return;
+    state.codeScore = null;
+    const long = c.t > season.timing.auto + 0.05, rp = rules.rankingPoints ? rules.rankingPoints() : [];
+    modal('Auto finished', el(`<div class="results"><div class="big-score">${match.total}<small>auto points · ${state.alliance} alliance (${mate() ? 'your robot and your partner' : 'one robot'}) · ${c.t.toFixed(1)} s</small></div>
+      ${long ? `<p class="hint">Your code took ${c.t.toFixed(1)} s. An auto is ${season.timing.auto} s, so nothing after that is counted.</p>` : ''}
+      ${breakdownHTML()}${rpHTML(rp)}<p class="small">${esc(c.note || '')} This is a practice estimate, with no fouls.</p></div>`), { wide: true });
   }
   // start the next step of a code run: a path to follow, or a wait (Road Runner waitSeconds)
   function nextCodeChain() {
@@ -1147,7 +1165,7 @@ export function boot(season) {
         <div class="row wrap"><button type="button" data-pt="files">Add files (.java, .pp)</button><input type="file" data-pt="file" accept=".java,.kt,.txt,.pp,.json" multiple hidden></div>
         <p class="small" data-pt="msg">${partnerMsg(p)}</p>
         <div data-pt="list"></div>
-        <p class="small">Leave and park points count for your robot only. In teleop the partner stays where its code ended. Two-robot matches are not put on a leaderboard.</p>
+        <p class="small">Leave and park points count for both robots. In teleop the partner stays where its code ended. Two-robot matches are not put on a leaderboard.</p>
       </div></section>`;
   }
   function bindPartner() {
@@ -1246,7 +1264,7 @@ export function boot(season) {
         const w0 = state.matchPath.waypoints[0];
         const held = robot.held.slice();
         robot.setPose(w0.x, w0.z, w0.h ?? 0);
-        robot.held = held;
+        robot.held = held; robot.startAt = { x: robot.x, z: robot.z };
         state.follower = new PathFollower(robot, samples, { speed: 0.8 });
         state.follower.onCollision = what => toast(`Collision: robot hit ${what}.`, 'bad', 1500);
         state.autoByPath = true;
@@ -1262,12 +1280,18 @@ export function boot(season) {
   }
 
   function breakdownHTML() {
-    const rows = match.log.map(e => `<tr><td>${esc(nice(e.period))}</td><td>${esc(nice(e.label))}</td><td class="n">${e.pts}</td></tr>`).join('');
-    return `<table class="bd"><tr><th>Period</th><th>Scored</th><th>Pts</th></tr>${rows || '<tr><td colspan="3">No points yet.</td></tr>'}
-      <tr class="tot"><td></td><td>Auto</td><td class="n">${match.byPeriod('AUTO')}</td></tr>
-      <tr class="tot"><td></td><td>Teleop</td><td class="n">${match.byPeriod('TELEOP')}</td></tr>
-      <tr class="tot"><td></td><td><b>Total</b></td><td class="n"><b>${match.total}</b></td></tr></table>`;
+    // the same thing scored more than once is one row: how many, points for each, points together
+    const sum = new Map();
+    for (const e of match.log) {
+      const k = e.label.match(/ \((\d+)[^)]*\)|, (\d+) elements/), n = k ? +(k[1] || k[2]) : 1, label = k ? e.label.replace(k[0], '') : e.label, id = e.period + label, r = sum.get(id) || { per: e.period, label, n: 0, pts: 0 };
+      r.n += n; r.pts += e.pts; sum.set(id, r);
+    }
+    const rows = [...sum.values()].map(r => `<tr><td>${esc(nice(r.per))}</td><td>${esc(nice(r.label))}</td><td class="n">${r.n}</td><td class="n">${+(r.pts / r.n).toFixed(1)}</td><td class="n">${r.pts}</td></tr>`).join('');
+    const tot = (name, v) => `<tr class="tot"><td></td><td colspan="3">${name}</td><td class="n">${v}</td></tr>`;
+    return `<table class="bd"><tr><th>Period</th><th>Scored</th><th class="n">Count</th><th class="n">Each</th><th class="n">Pts</th></tr>${rows || '<tr><td colspan="5">No points yet.</td></tr>'}
+      ${match.code ? '' : tot('Auto', match.byPeriod('AUTO')) + tot('Teleop', match.byPeriod('TELEOP'))}${tot('<b>Total</b>', `<b>${match.total}</b>`)}</table>`;
   }
+  const rpHTML = rp => rp.length ? `<h3>Ranking points (${mate() ? 'your robot and your partner' : 'one robot only, for practice'})</h3><ul>${rp.map(r => `<li>${r.got ? '✓' : '✗'} ${esc(nice(r.name))} — ${esc(nice(r.detail))}</li>`).join('')}</ul>` : '';
 
   function showResults() {
     if (state.versus) { state.savedMatch = null; return versus.finish(); }
@@ -1275,8 +1299,8 @@ export function boot(season) {
     const body = el(`<div class="results">
       <div class="big-score">${match.total}<small>points · ${state.alliance} alliance (${bots.list.some(b => b.coded) ? 'your robot and your partner' : 'one robot'})</small></div>
       ${breakdownHTML()}
-      ${rp.length ? `<h3>Ranking-point thresholds (one robot only, for practice)</h3><ul>${rp.map(r => `<li>${r.got ? '✓' : '✗'} ${esc(nice(r.name))} — ${esc(nice(r.detail))}</li>`).join('')}</ul>` : ''}
-      <p class="small">This is a practice estimate for ${state.practice ? 'your robot only, with no fouls' : 'a single robot with no opponents or fouls'}. Official scores come from the referees and the official scoring system.</p>
+      ${rpHTML(rp)}
+      <p class="small">This is a practice estimate for ${mate() ? 'two robots, with no fouls' : state.practice ? 'your robot only, with no fouls' : 'a single robot with no opponents or fouls'}. Official scores come from the referees and the official scoring system.</p>
       <div class="row"><button data-again>Play again</button></div></div>`);
     // ask straight away, under the score: global leaderboard first, this device as well
     if (state.practice) body.querySelector('.big-score').after(el('<p class="hint">Practice match: not saved, not on a leaderboard.</p>'));
@@ -1575,7 +1599,7 @@ export function boot(season) {
     if (match.period === 'AUTO' && match.t >= T.auto) {
       stopFollower();
       if (state.partnerRun) { state.partnerRun.stop(); state.partnerRun = null; }
-      if (state.versus) rules.versusEnd('AUTO', versus.robots()); else rules.periodEnd('AUTO', robot);
+      if (state.versus) rules.versusEnd('AUTO', versus.robots()); else rules.periodEnd('AUTO', robot, mate());
       layer.periodEnd('AUTO');
       clip('autoend', sfx.periodEnd);
       if (match.autoOnly) { robot.frozen = true; match.running = false; finishChallenge({ points: match.total }); return; }
@@ -1603,7 +1627,9 @@ export function boot(season) {
           rules.periodEnd('TELEOP', robot); return finishChallenge({ points: dailyPoints(daily) });
         }
         if (match.blitz) { match.running = false; robot.frozen = true; sfx.end(); finishChallenge({ points: match.total }); return; }
-        if (state.versus) rules.versusEnd('TELEOP', versus.robots()); else rules.periodEnd('TELEOP', robot);
+        robot.frozen = true;
+        if (!atRest() && match.t < T.teleop + 0.9) return; // balls that are still flying count when they land
+        if (state.versus) rules.versusEnd('TELEOP', versus.robots()); else rules.periodEnd('TELEOP', robot, mate());
         layer.periodEnd('TELEOP');
         endMatch();
       }
@@ -1638,12 +1664,12 @@ export function boot(season) {
     // a path that is blocked (e.g. pushing into the GATE or a wall) moves on after the stuck
     // time-out, like Pedro's path end timeout does on the real robot
     if (state.codeRun && !state.codeRun.paused && !(state.follower && state.follower.state === 'paused')) state.codeRun.clock += dt;
-    runCodeCommands(dt); turnTurret(dt);
+    runCodeCommands(dt); turnTurret(dt); scoreCodeRun(dt);
     if (state.codeRun && !state.follower && !state.codeRun.paused) {
       state.codeRun.wait -= dt;
       if (state.codeRun.wait <= 0) {
         if (state.codeRun.i < state.codeRun.steps.length - 1) nextCodeChain();
-        else { state.pathTime = state.codeRun.clock; toast(`Code paths finished: ${state.codeRun.list.length} chain${state.codeRun.list.length === 1 ? '' : 's'} in ${state.codeRun.clock.toFixed(1)} s${state.codeRun.clock > season.timing.auto ? `, longer than the ${season.timing.auto} s auto` : ''}.`, 'ok', 4000); state.codeRun = null; }
+        else { state.pathTime = state.codeRun.clock; codeDone(`Code paths finished: ${state.codeRun.list.length} chain${state.codeRun.list.length === 1 ? '' : 's'} in ${state.codeRun.clock.toFixed(1)} s${state.codeRun.clock > season.timing.auto ? `, longer than the ${season.timing.auto} s auto` : ''}.`, 'ok', 4000); state.codeRun = null; }
       }
     }
     if (state.codeRun && state.follower && state.follower.state === 'stopped' && state.follower.stuck) {
@@ -1657,7 +1683,7 @@ export function boot(season) {
       if (run.i < run.steps.length - 1) nextCodeChain();
       else {
         run.collisions += state.follower.collisions; state.pathTime = run.clock;
-        toast(`Code paths finished: ${run.list.length} chain${run.list.length === 1 ? '' : 's'} in ${run.clock.toFixed(1)} s${run.clock > season.timing.auto ? ` (longer than the ${season.timing.auto} s auto)` : ''} with ${run.collisions} collision warning${run.collisions === 1 ? '' : 's'}${run.blocked ? ` and ${run.blocked} blocked path${run.blocked === 1 ? '' : 's'}` : ''}.`, 'ok', 4000);
+        codeDone(`Code paths finished: ${run.list.length} chain${run.list.length === 1 ? '' : 's'} in ${run.clock.toFixed(1)} s${run.clock > season.timing.auto ? ` (longer than the ${season.timing.auto} s auto)` : ''} with ${run.collisions} collision warning${run.collisions === 1 ? '' : 's'}${run.blocked ? ` and ${run.blocked} blocked path${run.blocked === 1 ? '' : 's'}` : ''}.`, 'ok', 4000);
         state.follower.state = 'finished'; state.codeRun = null;
       }
     }
@@ -1681,7 +1707,7 @@ export function boot(season) {
     if (robot.estop) robot.cmd = { fwd: 0, strafe: 0, turn: 0, brake: true };
     const partnerLive = !!state.partnerRun && (state.view === 'code' ? !(state.codeRun && state.codeRun.paused) : match.period === 'AUTO' && match.running);
     if (partnerLive) state.partnerRun.update(dt);
-    if (bots.list.length) bots.think(dt, match.running && (match.period === 'AUTO' || match.period === 'TELEOP'), match.period === 'AUTO');
+    if (bots.list.length) bots.think(dt, match.running && (match.period === 'AUTO' || (match.period === 'TELEOP' && match.t < season.timing.teleop)), match.period === 'AUTO');
     if (partnerLive) state.partnerRun.robot.frozen = false; // in Run code there is no match clock
     if (state.versus && versus.still) { // the host's computer (or the replay) moves everything but our own robot
       if (versus.kind !== 'replay') for (let i = 0; i < n; i++) { robot.update(dt / n, world); if (bots.list.length) bots.collide(); }

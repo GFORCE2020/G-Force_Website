@@ -250,8 +250,9 @@ export default {
         return null;
       },
 
-      periodEnd(period, robot) {
+      periodEnd(period, robot, mate) {
         const a = own();
+        if (mate && ctx.fractionIn(mate, kit.zones['backstage' + a]) > 0.98) match.add(period === 'AUTO' ? 'Navigating: parked Backstage' : 'Parked Backstage', 5, period);
         const board = st.board[a].length;
         const back = pieces.free().filter(p => !p.meta.marker && pieceTouchesZone(p, kit.zones['backstage' + a])).length;
         const inBack = ctx.fractionIn(robot, kit.zones['backstage' + a]) > 0.98;
