@@ -778,12 +778,13 @@ export function boot(season) {
   }
   function renderCodePanel() {
     panel.innerHTML = `<h2>Run my code</h2>
-      <p class="tip">Works with <b>Pedro Pathing</b>, <b>Road Runner</b> and Pedro Visualizer <b>.pp</b> files.</p>
-      <label>Season <select data-x="season">${SEASONS.map(x => `<option value="${x.id}" ${x.id === season.id ? 'selected' : ''}>${esc(x.name)} · ${esc(x.year)}</option>`).join('')}</select></label>
-      <label>Your auto code <textarea data-pc="code" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" class="code-in" placeholder="Paste your auto .java code here.\nIf your paths or poses are in another file, add that too."></textarea></label>
+      <p class="hint">Works with Pedro Pathing, Road Runner and Pedro Visualizer .pp files.</p>
+      <label class="line">Season <select data-x="season">${SEASONS.map(x => `<option value="${x.id}" ${x.id === season.id ? 'selected' : ''}>${esc(x.name)} · ${esc(x.year)}</option>`).join('')}</select></label>
+      <section class="pcard rc"><h3>Your robot</h3>
+      <label>Your auto code <textarea data-pc="code" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" class="code-in" placeholder="Paste your auto .java code here.\nIf your paths or poses are in another file, add that too."></textarea></label>
       <div class="row wrap"><button data-pc="files">+ Add files (.java, .pp)</button><button data-pc="clear" class="ghost">Clear</button></div>
       <input type="file" data-pc="file" accept=".java,.kt,.txt,.pp,.json" multiple hidden>
-      <div class="pc-result"></div>
+      <div class="pc-result"></div></section>
       ${partnerCard()}
       <button data-pc="run" class="primary big" hidden>▶ Run code</button>
       <div class="pc-run" hidden>
@@ -851,14 +852,13 @@ export function boot(season) {
         ${!r.chains.length && r.needs && r.needs.length ? `<div class="warnbox"><b>One more file needed.</b><br>The paths are in ${r.needs.map(n => `<code>${esc(n)}.java</code>`).join(', ')}. Add that file too.</div>` : !r.chains.length ? '<div class="warnbox"><b>Can’t find any paths in this code.</b><br>Paste the whole auto file. Pedro Pathing needs <code>Paths.line(...)</code>, <code>pathBuilder()</code> or <code>new Path(...)</code>. Road Runner needs <code>actionBuilder(...)</code> or <code>trajectorySequenceBuilder(...)</code>.</div>' : ''}
         ${bad.length ? `<div class="warnbox"><b>${lib}: can’t read ${pl(bad.length)}.</b><br>If it names a pose, add the file that pose is in.<ul>${bad.map(c => `<li><b>${esc(c.name)}</b> (line ${c.line}): ${esc(c.error)}</li>`).join('')}</ul></div>` : ''}
         ${ok.length ? `<details class="tuck" open><summary>Paths and commands</summary>
-          <p class="small">Order: ${r.orderFrom === 'followPath' ? 'as your code follows them' : r.orderFrom === 'viz' ? 'as in the Visualizer file' : 'as they are written in the code'}. ${r.cmdFrom === 'comments' ? 'Shoot and intake are read from your <code>//</code> command comments.' : r.cmdFrom === 'code' ? 'Shoot and intake are read from the commands in your code.' : 'Shoot and intake are guessed from each path’s name.'} Change any of them here.</p>
+          <p class="small">Order: ${r.orderFrom === 'followPath' ? 'as your code follows them' : r.orderFrom === 'viz' ? 'as in the Visualizer file' : 'as they are written in the code'}. ${r.cmdFrom === 'comments' ? 'Shoot and intake are read from your <code>//</code> command comments.' : r.cmdFrom === 'code' ? 'Shoot and intake are read from the commands in your code.' : 'Shoot and intake are guessed from each path’s name.'} You can change them here.</p>
           <label class="chk"><input type="checkbox" data-pc="pre" ${codeOpt('pre', !!r.preShoot) ? 'checked' : ''}> Shoot the preload at the start</label>
-          <div class="grid3 pc-size"><label>Robot length <small>(in)</small><input type="number" data-pc="len" min="8" max="30" step="0.5" value="${robot.config.length}"></label><label>Robot width <small>(in)</small><input type="number" data-pc="wid" min="8" max="30" step="0.5" value="${robot.config.width}"></label><label class="chk"><input type="checkbox" data-pc="outline" ${codeOpt('outline', true) ? 'checked' : ''}> Outline</label></div>
-          <p class="small">Same as the robot size in the Pedro Visualizer: front to back and side to side, in inches (1 Pedro unit = 1 in). It is saved to your robot in Robot setup.</p>
           ${rules.aimPoint ? `<label class="chk"><input type="checkbox" data-pc="turret" ${codeOpt('turret', !!r.turret || !!robot.config.turret || settings.autoAim) ? 'checked' : ''}> Turret aims for me${r.turret ? ' <span class="small">(your code has a turret)</span>' : ''}</label>` : ''}
-          <ol class="pc-chains">${r.chains.map((c, i) => c.error ? '' : `<li><label class="chk"><input type="checkbox" data-ci="${i}" ${c.used ? 'checked' : ''}> <b>${esc(c.name)}</b> <span class="small">· ${c.len.toFixed(0)} in${c.waits ? ` · waits ${+c.waits.toFixed(2)} s` : ''}${c.cmd && c.cmd.wait ? ` · then waits ${+c.cmd.wait.toFixed(2)} s` : ''}</span></label>
-            <select data-cmd="${i}" class="cmd-sel" aria-label="What ${esc(c.name)} does">${CMDS.map(([v, t]) => `<option value="${v}" ${cmdValue(chainCmd(c)) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></li>`).join('')}</ol>
+          <ol class="pc-chains">${r.chains.map((c, i) => c.error ? '' : pathRow(c, i, cmdValue(chainCmd(c)))).join('')}</ol>
           ${r.start ? `<p class="small">Start: x ${r.start.x.toFixed(1)}, y ${r.start.y.toFixed(1)}, ${deg(r.start.h)}° (Pedro 0–144 coordinates${/rr|mixed/.test(r.kind) ? '; Road Runner (0, 0) is the field centre' : ''}).</p>` : ''}</details>` : ''}
+        ${ok.length ? `<details class="tuck"><summary>Robot size and outline</summary><div class="grid3 pc-size"><label>Robot length <small>(in)</small><input type="number" data-pc="len" min="8" max="30" step="0.5" value="${robot.config.length}"></label><label>Robot width <small>(in)</small><input type="number" data-pc="wid" min="8" max="30" step="0.5" value="${robot.config.width}"></label><label class="chk"><input type="checkbox" data-pc="outline" ${codeOpt('outline', true) ? 'checked' : ''}> Outline</label></div>
+          <p class="small">Same as the robot size in the Pedro Visualizer: front to back and side to side, in inches (1 Pedro unit = 1 in). It is saved to your robot in Robot setup.</p></details>` : ''}
         ${ok.length && /rr|mixed/.test(r.kind) ? `<details class="tuck"><summary>Path facing the wrong way?</summary><label>Road Runner axes <select data-pc="rrrot">
           <option value="0">x → red side, y → goal wall (assumed)</option><option value="90">turned 90° left</option><option value="180">turned 180°</option><option value="270">turned 90° right</option></select></label></details>` : ''}
         ${r.warnings.length || r.skipped.length ? `<details class="tuck"><summary>Notes (${r.warnings.length + (r.skipped.length ? 1 : 0)})</summary>${r.warnings.map(w => `<p class="small">⚠ ${esc(w)}</p>`).join('')}
@@ -925,6 +925,9 @@ export function boot(season) {
   }
   // shoot / intake per path: what you picked, else what the code or the path's name says
   const CMDS = [['none', 'Just drive'], ['intake', 'Intake on'], ['shoot', 'Shoot at end'], ['both', 'Intake + shoot']];
+  // one path in the list: on or off, its name and length, and what it does. who: '' for your robot, 'p' for the partner
+  const pathRow = (c, i, val, who = '') => `<li><label class="chk"><input type="checkbox" data-${who}ci="${i}" ${c.used ? 'checked' : ''}> <b>${esc(c.name)}</b> <span class="small">${c.len.toFixed(0)} in${c.waits ? ` · waits ${+c.waits.toFixed(2)} s` : ''}${c.cmd && c.cmd.wait ? ` · then waits ${+c.cmd.wait.toFixed(2)} s` : ''}</span></label>
+            <select data-${who}cmd="${i}" class="cmd-sel" aria-label="What ${who ? 'the partner does in ' + esc(c.name) : esc(c.name) + ' does'}">${CMDS.map(([v, t]) => `<option value="${v}" ${val === v ? 'selected' : ''}>${t}</option>`).join('')}</select></li>`;
   const cmdKey = c => c.name + '#' + codeParsed.chains.filter(x => x.name === c.name).indexOf(c);
   const cmdPicks = () => store.get('pccmd:' + season.id, {}) || {};
   function chainCmd(c) {
@@ -1066,8 +1069,33 @@ export function boot(season) {
   const partner = { on: false, robot: 'p-twin', code: '', rot: 0, ...(store.get('partner:' + season.id, {}) || {}) };
   const savePartner = () => store.set('partner:' + season.id, partner);
   const partnerConfig = () => { const list = loadRobots(); return list.find(r => r.id === partner.robot) || list[0]; };
-  const partnerCode = () => readPartnerCode(partner.code, partner.rot);
+  const partnerCode = () => readPartnerCode(partner.code, partner.rot, partner.opts);
   const partnerOn = () => !blank && partner.on && !!partnerCode();
+  const partnerMsg = p => !partner.code.trim() ? 'No code yet. Both robots run their code together in auto.' : !p ? 'Could not read a path in this code.'
+    : !p.list.length ? 'Every path is off, so the partner stands still.' : `✓ ${p.list.length} path${p.list.length === 1 ? '' : 's'} ready. Both robots run their code at the same time; their points add up.`;
+  // the partner's own list of paths and commands, like the one for your robot
+  const partnerList = p => !p ? '' : `<details class="tuck" ${state.partnerListShut ? '' : 'open'}><summary>Partner's paths and commands</summary>
+      <label class="chk"><input type="checkbox" data-pt="pre" ${p.pre ? 'checked' : ''}> Shoot the preload at the start</label>
+      ${rules.aimPoint ? `<label class="chk"><input type="checkbox" data-pt="turret" ${p.turret ?? (!!p.r.turret || !!partnerConfig().turret || settings.autoAim) ? 'checked' : ''}> Turret aims for the partner</label>` : ''}
+      <ol class="pc-chains">${p.all.map((c, i) => pathRow(c, i, cmdValue(c.cmd || {}), 'p')).join('')}</ol></details>`;
+  function drawPartner() {
+    const p = partnerCode(), box = panel.querySelector('[data-pt="list"]'); if (!box) return;
+    panel.querySelector('[data-pt="msg"]').textContent = partnerMsg(p);
+    box.innerHTML = partnerList(p);
+    if (!p) return;
+    const pick = (k, v) => { partner.opts = { ...partner.opts, [k]: v }; savePartner(); };
+    const moved = () => { panel.querySelector('[data-pt="msg"]').textContent = partnerMsg(partnerCode()); if (!state.partnerRun) placePartner(); };
+    box.querySelector('details').ontoggle = e => { state.partnerListShut = !e.target.open; };
+    for (const k of ['pre', 'turret']) { const cb = box.querySelector(`[data-pt="${k}"]`); if (cb) cb.onchange = () => pick(k, cb.checked); }
+    box.querySelectorAll('[data-pci]').forEach(cb => cb.onchange = () => { pick('use', { ...partner.opts?.use, [p.all[+cb.dataset.pci].key]: cb.checked }); moved(); });
+    box.querySelectorAll('[data-pcmd]').forEach(s => s.onchange = () => {
+      const c = p.all[+s.dataset.pcmd], cmd = { ...partner.opts?.cmd };
+      if (s.value === cmdValue(c.own)) delete cmd[c.key]; else cmd[c.key] = s.value;
+      pick('cmd', cmd);
+    });
+  }
+  // new code: every path is back as the code has it (as for your robot)
+  const newPartnerCode = text => { partner.code = text; if (partner.opts) delete partner.opts.use; savePartner(); };
   function partnerCard() {
     if (blank) return '';
     const p = partnerCode(), robots = loadRobots();
@@ -1077,7 +1105,8 @@ export function boot(season) {
         <label>Partner robot <select data-pt="robot">${robots.map(r => `<option value="${esc(r.id)}" ${r.id === partnerConfig().id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
         <label>Partner's auto code <textarea class="code-in" data-pt="code" rows="5" spellcheck="false" placeholder="Paste Pedro Pathing or Road Runner code, or a .pp file">${esc(partner.code)}</textarea></label>
         <div class="row wrap"><button type="button" data-pt="files">Add files (.java, .pp)</button><input type="file" data-pt="file" accept=".java,.kt,.txt,.pp,.json" multiple hidden></div>
-        <p class="small" data-pt="msg">${!partner.code.trim() ? 'No code yet. Both robots run their code together in auto.' : p ? `✓ ${p.list.length} path${p.list.length === 1 ? '' : 's'} ready. Both robots run their code at the same time; their points add up.` : 'Could not read a path in this code.'}</p>
+        <p class="small" data-pt="msg">${partnerMsg(p)}</p>
+        <div data-pt="list"></div>
         <p class="small">Leave and park points count for your robot only. In teleop the partner stays where its code ended. Two-robot matches are not put on a leaderboard.</p>
       </div></section>`;
   }
@@ -1087,12 +1116,13 @@ export function boot(season) {
     q('on').onchange = () => { partner.on = q('on').checked; again(); };
     q('robot').onchange = () => { partner.robot = q('robot').value; again(); };
     let t = 0;
-    q('code').oninput = () => { partner.code = q('code').value; savePartner(); clearTimeout(t); t = setTimeout(() => { const p = partnerCode(); q('msg').textContent = !partner.code.trim() ? 'No code yet.' : p ? `✓ ${p.list.length} path${p.list.length === 1 ? '' : 's'} ready. Both robots run their code at the same time; their points add up.` : 'Could not read a path in this code.'; placePartner(); }, 400); };
+    q('code').oninput = () => { newPartnerCode(q('code').value); clearTimeout(t); t = setTimeout(() => { drawPartner(); if (!state.partnerRun) placePartner(); }, 400); };
+    drawPartner();
     q('files').onclick = () => q('file').click();
     q('file').onchange = async () => {
       const texts = await Promise.all([...q('file').files].map(f => f.text()));
       const pp = texts.find(x => readPartnerCode(x) && /"startPoint"|"lines"/.test(x));
-      partner.code = pp || texts.join('\n\n'); q('file').value = ''; again();
+      newPartnerCode(pp || texts.join('\n\n')); q('file').value = ''; again();
     };
   }
   // the partner robot waits at its code's start

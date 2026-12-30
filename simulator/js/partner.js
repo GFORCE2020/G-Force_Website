@@ -17,20 +17,33 @@ export function holdCmd(r, p) {
   return { fwd: k((ex * fx + ez * fz) * 0.09), strafe: k((ex * rx + ez * rz) * 0.09 / 0.85), turn: k(-e * 2), boost: false, brake: false };
 }
 
-// the paths in a piece of code that can run, or null when there are none
-export function readPartnerCode(text, rot = 0) {
+// The paths in a piece of code that can run, or null when there are none.
+// opts are your choices in the partner's list: use = {path: on or off}, cmd = {path: 'none', 'intake', 'shoot' or 'both'},
+// pre = shoot the preload, turret = the turret aims. What is not in them stays as the code says.
+export function readPartnerCode(text, rot = 0, opts = {}) {
   if (!String(text || '').trim()) return null;
   let r; try { r = parsePedro(text, { rrRot: rot }); } catch { return null; }
-  const list = r.chains.filter(c => c.used && !c.error).map(c => { c.run = chainRunSteps(c); return c; }).filter(c => c.run.some(s => s.samples));
-  return list.length ? { r, list } : null;
+  const all = r.chains.filter(c => !c.error).map(c => { c.run = chainRunSteps(c); return c; }).filter(c => c.run.some(s => s.samples));
+  const first = all.find(c => c.used), seen = {};
+  if (!first) return null;
+  for (const c of all) {
+    c.key = c.name + '#' + (seen[c.name] = (seen[c.name] ?? -1) + 1);
+    c.used = opts.use?.[c.key] ?? c.used;
+    c.len = c.run.reduce((a, s) => a + (s.samples ? s.samples[s.samples.length - 1].d : 0), 0);
+    c.waits = c.run.reduce((a, s) => a + (s.wait || 0), 0);
+    const v = opts.cmd?.[c.key]; c.own = c.cmd || {};
+    if (v) c.cmd = { ...c.own, intake: v === 'intake' || v === 'both', shoot: v === 'shoot' || v === 'both' };
+  }
+  return { r, all, first, list: all.filter(c => c.used), pre: opts.pre ?? !!r.preShoot, turret: opts.turret };
 }
 
 export class PartnerRun {
-  constructor(robot, { r, list }, { rules, speed = 0.7, aim = false }) {
-    Object.assign(this, { robot, rules, speed, aim: aim || !!r.turret || !!robot.config.turret });
+  constructor(robot, { r, list, first, pre, turret }, { rules, speed = 0.7, aim = false }) {
+    Object.assign(this, { robot, rules, speed, aim: turret ?? (aim || !!r.turret || !!robot.config.turret) });
     const steps = [];
-    if (r.preShoot) steps.push({ shoot: true });
-    if (r.preWait) steps.push({ wait: r.preWait });
+    const begin = !list.length || list[0] === first; // without its first path the robot starts at the next one
+    if (begin && list.length && pre) steps.push({ shoot: true });
+    if (begin && list.length && r.preWait) steps.push({ wait: r.preWait });
     for (const c of list) {
       const cmd = c.cmd || {}, last = c.run.map(s => !!s.samples).lastIndexOf(true);
       c.run.forEach((st, k) => {
@@ -41,8 +54,8 @@ export class PartnerRun {
     }
     this.steps = steps; this.i = -1; this.f = null; this.shots = 0; this.wait = 0; this.intakeT = 0; this.done = false; this.scored = 0;
     // where the code starts
-    const st = r.start, first = list[0].run.find(s => s.samples).samples[0];
-    this.start = st ? { ...toSim(st.x, st.y), h: headingToSim(st.h) } : { x: first.x, z: first.z, h: first.h };
+    const st = begin && r.start, at = (list[0] || first).run.find(s => s.samples).samples[0];
+    this.start = st ? { ...toSim(st.x, st.y), h: headingToSim(st.h) } : { x: at.x, z: at.z, h: at.h };
   }
   place() { this.robot.setPose(this.start.x, this.start.z, this.start.h); this.hold = { ...this.start }; }
 

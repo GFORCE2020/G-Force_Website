@@ -437,7 +437,8 @@ body:not(.menu-page) .toasts { bottom: auto; top: 170px; width: max-content; max
 /* Run my code: what each path does */
 .pc-chains li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 6px; }
 .pc-chains li .chk { flex: 1 1 60%; min-width: 0; }
-.pc-chains .cmd-sel { width: auto; flex: 0 0 auto; padding: 4px 8px; font-size: .8rem; min-height: 36px; }
+.pcard .pc-chains label { margin: 0; }
+.pc-chains .cmd-sel { width: auto; flex: 0 0 auto; padding: 4px 38px 4px 12px; background-position: right 14px center; font-size: .8rem; min-height: 36px; }
 .code-help { font-size: .78rem; line-height: 1.5; background: rgba(0,0,0,.35); border-radius: 8px; padding: 8px 10px; overflow-x: auto; white-space: pre; margin: 6px 0; }
 .results .global-send { border: 1px solid var(--acc); border-radius: 12px; padding: 12px 14px; margin: 12px 0; background: rgba(200,255,0,.06); }
 .results .global-send h3 { margin: 0 0 4px; }
@@ -738,3 +739,20 @@ html:has(body.in-intro), body.in-intro { overflow: hidden !important; }
 .modal:has(> .controls-edit), .modal:has(.controls-edit) { width: min(1120px, 95vw); max-width: none; }
 .controls-edit .pad3d { height: clamp(340px, calc(92vh - 270px), 560px); }
 .kb [data-code] { cursor: pointer; transition: transform .15s; } .kb [data-code]:hover { transform: translateY(-3px); } .kb .ask, .kb .ask small { color: #0b0b0b !important; } .kb .ask { background: #fff !important; }
+
+/* the side panel has more room, and Run my code has one card for each robot */
+@media (min-width: 1101px) { .stage { grid-template-columns: minmax(0, 1fr) 370px; } .stage:has([data-pc="code"]) { grid-template-columns: minmax(0, 1fr) clamp(410px, 31vw, 480px); } .panel { padding: 24px 22px 16px; } }
+.panel .line { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 14px 0 18px; } .panel .line select { width: auto; flex: 0 1 260px; margin: 0; }
+.panel:has(.rc) .pcard { background: #1c1c1a; border: 0; border-radius: 22px; padding: 20px 18px; margin: 0 0 16px; }
+.panel:has(.rc) .pcard h3 { font: 400 24px/1.1 Anton, Impact, sans-serif; margin: 0 0 14px; }
+.panel:has(.rc) .pcard label:not(.chk) { margin: 16px 0 0; } .panel:has(.rc) .pcard h3 + label:not(.chk) { margin-top: 0; }
+.panel:has(.rc) .pcard .row { margin: 12px 0; } .panel:has(.rc) .pcard label.chk { margin: 12px 0; }
+.panel:has(.rc) .pcard textarea.code-in { font-size: 13px; line-height: 1.55; padding: 14px; margin-top: 8px; }
+.panel .pcard .okbox { border-radius: 14px; padding: 12px 14px; margin: 14px 0; } .panel .pcard .small { line-height: 1.5; }
+.panel .pcard details.tuck { margin: 0; border-color: #33332f; } .panel .pcard details.tuck > summary { padding: 16px 2px; font-size: 15px; align-items: center; } .panel .pcard details.tuck[open] { padding-bottom: 14px; } .panel .pcard details.tuck > summary + p { margin-top: 0; }
+.panel .pc-chains { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 8px; }
+.panel .pc-chains li { flex-wrap: nowrap; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 10px 10px 12px; border-radius: 16px; background: #0b0b0b; }
+.panel .pcard .pc-chains li label.chk { flex: 1 1 auto; min-width: 0; margin: 0; display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 0 12px; align-items: center; } .pc-chains li .chk input { grid-row: 1 / span 2; } .pc-chains li .chk b { overflow-wrap: anywhere; line-height: 1.25; } .pc-chains li .chk .small { grid-column: 2; font-size: 12.5px; }
+.panel .pc-chains .cmd-sel { flex: 0 0 158px; width: 158px; min-height: 42px; font-size: 14px; padding: 6px 36px 6px 12px; background-color: #1c1c1a; } .pc-chains li:has(.chk input:not(:checked)) .cmd-sel, .pc-chains li:has(.chk input:not(:checked)) b { opacity: .45; }
+@media (max-width: 420px) { .panel .pc-chains li { flex-wrap: wrap; } .panel .pc-chains .cmd-sel { flex: 1 1 100%; } }
+@media (max-width: 900px), (max-height: 520px) { .panel:has(.rc) .pcard textarea.code-in, .panel .pc-chains .cmd-sel { font-size: 16px; } }
