@@ -425,20 +425,60 @@ export function boot(season) {
     } catch (e) { toast('Screenshot failed: ' + e.message, 'bad'); }
   }
   const recBtn = app.querySelector('[data-act="record"]');
+  const showRec = () => { const on = !!state.recorder?.active; for (const b of [recBtn, ...panel.querySelectorAll('[data-rec]')]) { b.textContent = on ? '■ Stop and save video' : '● Record video'; b.classList.toggle('rec', on); } };
+  async function saveVideo() {
+    const r = state.recorder; if (!r || !r.active) return;
+    const keep = r.seconds > 2, end = r.stop(keep); showRec();
+    try { const blob = await end; if (keep) toast(`Video saved to your downloads (${(blob.size / 1e6).toFixed(1)} MB).`, 'ok', 4500); } catch (e) { toast('Could not save the video: ' + e.message, 'bad'); }
+  }
+
+  /* ---------- "Save a video of every run": starts and stops by itself ---------- */
+  let autoVideo = store.get('autoVideo', false) === true, vidRun = '', vidIdle = 0;
+  // what is running now ('' for nothing); also the name of the file
+  function runName() {
+    if (state.mode === 'build' || state.versus === 'replay') return '';
+    if (state.view === 'code') return state.codeRun || (state.partnerRun && !state.partnerRun.done) ? 'auto-code' : '';
+    if (state.view === 'path') return state.follower && ['running', 'paused'].includes(state.follower.state) ? 'path' : '';
+    if (state.challenge) return state.challenge.done ? '' : state.challenge.task ? 'daily-challenge' : 'challenge';
+    if (match.kind !== 'match' || !['COUNTDOWN', 'AUTO', 'TRANSITION', 'TELEOP'].includes(match.period)) return '';
+    return state.versus === 'online' ? 'online-match' : state.versus ? 'ai-match' : state.practice ? 'practice-match' : 'match';
+  }
+  function watchVideo(dt) {
+    const r = state.recorder, on = !!r?.active; if (on) r.pause(state.paused);
+    const now = runName();
+    if (now && now !== vidRun) { // a new run: a video that is still open belongs to the last one
+      if (on && r.auto) saveVideo();
+      vidRun = now; vidIdle = 0;
+      if (autoVideo && !(on && !r.auto)) try {
+        const x = state.recorder = new Recorder({ source: renderer.domElement, seasonTitle: season.title, fileBase: `${fileBase}-${now}`, maxWidth: 1280, bits: 4_000_000 });
+        x.auto = true; x.start(); showRec();
+      } catch (e) { setAutoVideo(false); toast('Could not record: ' + e.message, 'bad', 4500); }
+    } else if (now) vidIdle = 0;
+    else if (vidRun && (vidIdle += dt) > 1.5) { vidRun = ''; if (on && r.auto) saveVideo(); } // a moment more, to see how it ended
+  }
+  function setAutoVideo(on) { autoVideo = on; store.set('autoVideo', on); panel.querySelectorAll('[data-vid]').forEach(x => { x.checked = on; }); }
+  // the choice in every panel that starts a run, and a Record button where a run has no end
+  function addVideoRow() {
+    if (panel.querySelector('.vid-row') || state.mode === 'build' || !panel.firstElementChild) return;
+    const go = panel.querySelector(':scope > button.big'), free = !go && !['path', 'challenge'].includes(state.view);
+    const row = el(free ? '<div class="vid-row"><button type="button" data-rec></button><p class="small">Saved as a WebM file in your downloads, without sound.</p></div>'
+      : `<div class="vid-row"><label class="chk"><input type="checkbox" data-vid ${autoVideo ? 'checked' : ''}> <span>Save a video of every run<small>To your downloads when it ends, without sound</small></span></label></div>`);
+    if (go) go.before(row); else if (free) panel.append(row); else panel.querySelector('h2').after(row);
+    const b = row.querySelector('[data-rec]'), c = row.querySelector('[data-vid]');
+    if (b) { b.onclick = () => recBtn.click(); showRec(); }
+    if (c) c.onchange = () => { const s = recordingSupport(); if (c.checked && !s.ok) { c.checked = false; return toast(s.why, 'warn', 5000); } setAutoVideo(c.checked); };
+  }
+  new MutationObserver(addVideoRow).observe(panel, { childList: true });
+  window.addEventListener('beforeunload', e => { if (state.recorder?.active && state.recorder.seconds > 2) e.preventDefault(); });
+
   recBtn.onclick = async () => {
-    if (state.recorder && state.recorder.active) {
-      recBtn.textContent = '● Record video'; recBtn.classList.remove('rec');
-      const blob = await state.recorder.stop();
-      toast(`Saved WebM video (${(blob.size / 1e6).toFixed(1)} MB).`, 'ok');
-      return;
-    }
+    if (state.recorder && state.recorder.active) return saveVideo();
     const sup = recordingSupport();
     if (!sup.ok) { modal('Video recording not available', el(`<p>${esc(sup.why)}</p>`)); return; }
     try {
       state.recorder = new Recorder({ source: renderer.domElement, seasonTitle: season.title, fileBase });
-      state.recorder.start();
-      recBtn.textContent = '■ Stop recording'; recBtn.classList.add('rec');
-      toast('Recording… press Stop recording to save the WebM file.', 'ok');
+      state.recorder.start(); showRec();
+      toast('Recording… press Stop and save video when you are done.', 'ok');
     } catch (e) { toast('Could not start recording: ' + e.message, 'bad'); }
   };
   app.querySelector('[data-act="labels"]').onclick = () => { state.labels = !state.labels; kit.setLabelsVisible(state.labels); };
@@ -1699,7 +1739,8 @@ export function boot(season) {
       slowT = real > 0.04 && real < 0.5 ? slowT + real : Math.max(0, slowT - real * 2);
       if (slowT > 5) { gfx.glow = false; slowT = 0; toast('Glow effects are off to keep the simulator smooth. Medium graphics in Settings is faster still.', 'warn', 4500); }
     }
-    if (state.recorder?.active) state.recorder.drawFrame(match.kind === 'match' ? `${match.period} ${fmtTime(match.remaining)} · ${match.total} pts` : '');
+    watchVideo(real);
+    if (state.recorder?.active) state.recorder.drawFrame(state.codeRun ? `Auto code ${state.codeRun.clock.toFixed(1)} s · ${match.total} pts` : match.kind === 'match' ? `${match.period} ${fmtTime(match.remaining)} · ${state.versus ? `${match.total} : ${match.oppTotal}` : match.total + ' pts'}` : '');
     updateHUD();
   }
 

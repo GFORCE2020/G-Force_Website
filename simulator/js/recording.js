@@ -13,8 +13,8 @@ export function recordingSupport() {
 }
 
 export class Recorder {
-  constructor({ source, seasonTitle, fileBase }) {
-    this.source = source; this.seasonTitle = seasonTitle; this.fileBase = fileBase;
+  constructor({ source, seasonTitle, fileBase, maxWidth = 1920, bits = 8_000_000 }) {
+    this.source = source; this.maxWidth = maxWidth; this.bits = bits; this.seasonTitle = seasonTitle; this.fileBase = fileBase;
     this.active = false;
   }
 
@@ -22,25 +22,32 @@ export class Recorder {
     const sup = recordingSupport();
     if (!sup.ok) throw new Error(sup.why);
     const w = this.source.width, h = this.source.height;
-    // keep the recording a sensible size (max 1920 wide) for smooth encoding
-    const k = Math.min(1, 1920 / w);
+    // keep the recording a sensible size for smooth encoding
+    const k = Math.min(1, this.maxWidth / w);
     this.canvas = document.createElement('canvas');
     this.canvas.width = Math.round(w * k / 2) * 2; this.canvas.height = Math.round(h * k / 2) * 2;
     this.ctx = this.canvas.getContext('2d');
     this.stream = this.canvas.captureStream(30);
     this.chunks = [];
-    this.rec = new MediaRecorder(this.stream, { mimeType: sup.mime, videoBitsPerSecond: 8_000_000 });
+    this.rec = new MediaRecorder(this.stream, { mimeType: sup.mime, videoBitsPerSecond: this.bits });
     this.rec.ondataavailable = e => { if (e.data && e.data.size) this.chunks.push(e.data); };
     this.done = new Promise(res => { this.rec.onstop = res; });
     this.rec.start(500);
-    this.startedAt = performance.now();
+    this.startedAt = performance.now(); this.pausedAt = 0;
     this.active = true;
     this.drawFrame('');
   }
 
+  // The pause menu also pauses the video.
+  pause(on) {
+    if (!this.active || on === !!this.pausedAt) return;
+    if (on) { this.pausedAt = performance.now(); this.rec.pause(); }
+    else { this.startedAt += performance.now() - this.pausedAt; this.pausedAt = 0; this.rec.resume(); }
+  }
+
   // Call right after each renderer.render() so the WebGL buffer still holds the frame.
   drawFrame(extra) {
-    if (!this.active) return;
+    if (!this.active || this.pausedAt) return;
     const c = this.canvas;
     this.ctx.drawImage(this.source, 0, 0, c.width, c.height);
     drawBranding(this.ctx, c.width, c.height, this.seasonTitle, extra);
@@ -53,16 +60,17 @@ export class Recorder {
     this.ctx.fillText(`${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`, c.width - 100 * s, 48 * s);
   }
 
-  get seconds() { return this.active ? (performance.now() - this.startedAt) / 1000 : 0; }
+  get seconds() { return this.active ? ((this.pausedAt || performance.now()) - this.startedAt) / 1000 : 0; }
 
-  async stop() {
+  // save: false throws the video away
+  async stop(save = true) {
     if (!this.active) return null;
     this.active = false;
     this.rec.stop();
     await this.done;
     this.stream.getTracks().forEach(t => t.stop());
     const blob = new Blob(this.chunks, { type: 'video/webm' });
-    download(blob, `${this.fileBase}-${stamp()}.webm`);
+    if (save) download(blob, `${this.fileBase}-${stamp()}.webm`);
     return blob;
   }
 }

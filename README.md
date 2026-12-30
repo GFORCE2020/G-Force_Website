@@ -547,7 +547,7 @@ On every season page and in the main menu.
 
 #### 📸 Export and share
 - **PNG:** a high-resolution picture of the top-down view or the current 3D view, with team branding.
-- **WebM video:** records the run with branding and the season title. If the browser can't record, it says so.
+- **WebM video:** records the run with branding and the season title. Turn on **Save a video of every run** to get one for each auto, match, AI match and challenge by itself, or press **Record video** in free drive and replays. There is no sound. If the browser can't record, it says so.
 
 #### 🏆 Leaderboard and progress
 Your progress and the local leaderboard are saved in this browser's `localStorage` (prefix `gforce-sim:`). After a run you can choose to send it to the **global leaderboard**. That goes through the three public relay servers and anyone can read it, so use a nickname. **Remove my scores** takes yours off.
