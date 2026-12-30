@@ -4,7 +4,7 @@ level: Beginner
 sum: Glasses on, part clamped, mentor there: the rules for every tool
 tags: safety, workshop, tools, safety glasses, mentor, drill, saw, first aid
 find: how to be safe in the workshop; do we need safety glasses; can I wear gloves with a drill; what tools are allowed in the pit; can we solder at an event; what to do with a burn
-related: drill-tap-cut, cut-service, screws-rivets, inspection
+related: drill-tap-cut, cut-service, soldering, inspection
 src: FIRST Safety Manual | https://www.firstinspires.org/hubfs/web/program/all/safety-manual.pdf
 src: BIOBUZZ Competition Manual TU15, E101 and E504 to E509 | https://ftc-resources.firstinspires.org/ftc/game/manual
 src: OSHA, hand and power tools | https://www.osha.gov/sites/default/files/publications/OSHA3080.pdf
@@ -477,7 +477,7 @@ level: Intermediate
 sum: Give a printed part a metal thread that lasts
 tags: heat set insert, threaded insert, embedded nut, 3d print, soldering iron, m3, m4
 find: how to put a thread in a 3d print; how to use heat set inserts; what temperature for heat set inserts; how to put a nut in a print; insert pulls out; screws strip in 3d prints
-related: cad-fit, strong-prints, screws-rivets
+related: cad-fit, strong-prints, screws-rivets, soldering
 src: FTC Docs, working with screws | https://ftc-docs.firstinspires.org/en/latest/manufacturing/3d_printing/designing_and_slicing/working_with_screws/working_with_screws.html
 src: Markforged, using heat set inserts | https://markforged.com/resources/blog/heat-set-inserts
 ---

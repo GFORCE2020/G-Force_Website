@@ -442,7 +442,7 @@ Battery: 12 V NiMH, fused -> Main switch: one only -> Control Hub: XT30 -> Expan
 - Use a charger made for NiMH packs, set to the right current. Never leave it charging alone.
 - Never plug a charger into the hub. The hub is for batteries only.
 - Number your batteries. Write down the date and any problem.
-- A charged pack shows more than 12 V at rest. Under load it drops, and that is normal. A pack that drops much more than your others is tired.
+- A charged pack shows more than 12 V at rest. Under load it drops, and that is normal. A pack that drops much more than your others is tired. [Test your batteries](#a/battery-test) shows how to measure it and keep a log.
 
 ## Check the voltage in code
 
@@ -498,7 +498,7 @@ Same parts, same sport. Which one do you want to repair?
 - **Leave a small loop** at each end, so you can plug it in again.
 - **Put power and sensor wires apart** where you can.
 - **Hubs on plastic or wood**, not right on the metal. It helps against static.
-- **Label both ends.** Tape and a pen are enough.
+- **Label both ends.** Tape and a pen are enough. The [wiring plan](#a/wiring-plan) guide has a port table to copy.
 
 ## Wires that move
 

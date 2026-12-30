@@ -22,7 +22,9 @@ window.HOWTO_COURSES = [
     chapters: [
       ["The hubs", ["hub-ports", "expansion-hub", "robot-config", "driver-hub"], "Draw your robot's wiring with port numbers. Check it against the real robot."],
       ["Power", ["power-wiring", "volts-amps", "wiring-tidy"], "Pull gently on every connector. Fix each one that moves."],
-      ["Sensors", ["encoders", "imu-basics", "sensors-digital", "sensors-color-distance", "sensors-analog"], "Show three sensor values on the Driver Hub at the same time."],
+      ["Work with wires", ["wiring-plan", "crimping", "soldering", "static-ground"], "With a mentor, make one cable, pull on it hard, and prove with the beep test that it is good."],
+      ["Measure and test", ["multimeter", "broken-wire", "battery-test"], "Run the sag test on all your batteries and give each one a place: match or practice."],
+      ["Sensors", ["encoders", "imu-basics", "sensors-digital", "sensors-color-distance", "sensors-analog", "i2c-problems"], "Show three sensor values on the Driver Hub at the same time."],
       ["When it fails", ["fix-motor", "fix-encoder", "fix-sensor", "fix-battery", "fix-disconnect"], "Let a teammate unplug one cable in secret. Find it using telemetry only."]],
     project: "Wire a test board with one motor, one servo and one sensor, and a program that uses all three." },
   { id: "java", name: "Java and the FTC SDK", level: "Beginner", pic: "as-layout", sum: "From your first variable to a TeleOp your drivers like",

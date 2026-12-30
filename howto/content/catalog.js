@@ -24,10 +24,11 @@ window.HOWTO_CATS = [
   ["pid",            "PID and Tuning",                 "Make a mechanism go where you ask and stay there"],
   ["cad",            "CAD and 3D Printing",            "Design it, print it and have it fit"],
   ["making",         "Making Parts",                   "Cut, bend, drill, join and print parts that last"],
+  ["electronics",    "Hands-on Electronics",           "Crimp, solder, measure, find a fault and test batteries"],
   ["strategy",       "Scouting and Strategy",          "Collect the right data and pick the right plan"],
   ["gforce",         "G-Force Tools",                  "Our Scorer, Scouting app and Simulator"],
   ["fixes",          "Troubleshooting",                "See a problem, find the cause, fix it"]
 ];
-/* The 26th category is the glossary (glossary.md). It has its own page. */
+/* The 27th category is the glossary (glossary.md). It has its own page. */
 window.HOWTO_FEATURED = ["pollen-overview", "opmode-first", "motor-direction", "mecanum-teleop", "rr-start", "pedro-start"];
 window.HOWTO_POPULAR  = ["hub-ports", "gamepad-buttons", "motor-encoder", "servo-basics", "imu-turn", "pid-basics", "visionportal-start", "apriltag-biobuzz"];

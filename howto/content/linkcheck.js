@@ -176,6 +176,14 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://docs.revrobotics.com/duo-control/control-system-overview/cables-and-connectors/jst-ph-sensors-and-rs485": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-control/control-system-overview/cables-and-connectors/jst-vh-motor-power": [
+200,
+""
+],
 "https://docs.revrobotics.com/duo-control/control-system-overview/control-hub-basics": [
 200,
 ""
@@ -192,6 +200,14 @@ window.HOWTO_LINKCHECK = {
 200,
 "https://docs.revrobotics.com/duo-control/hello-robot-blocks/part-3/using-encoder"
 ],
+"https://docs.revrobotics.com/duo-control/sensors/5v-sensors": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-control/sensors/5v-sensors/sensor-compatibility-chart": [
+200,
+""
+],
 "https://docs.revrobotics.com/duo-control/sensors/analog": [
 200,
 ""
@@ -200,7 +216,15 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://docs.revrobotics.com/duo-control/sensors/i2c": [
+200,
+""
+],
 "https://docs.revrobotics.com/duo-control/troubleshooting-the-control-system/12v-battery-best-practices-and-troubleshooting": [
+200,
+""
+],
+"https://docs.revrobotics.com/duo-control/troubleshooting-the-control-system/expansion-hub-troubleshooting": [
 200,
 ""
 ],
@@ -348,7 +372,23 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://ftc-docs.firstinspires.org/en/latest/robot_building/best_practices/robot-grounding.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/robot_building/wiring_guide/wiring-guide.html": [
+200,
+""
+],
 "https://ftc-docs.firstinspires.org/en/latest/tech_tips/tech-tips/tech-tip-apriltag-clusters/tech-tip-apriltag-clusters.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/tech_tips/tech-tips/tech-tip-battery-care/tech-tip-battery-care.html": [
+200,
+""
+],
+"https://ftc-docs.firstinspires.org/en/latest/tech_tips/tech-tips/tech-tip-battery-voltage-sag/tech-tip-battery-voltage-sag.html": [
 200,
 ""
 ],
@@ -548,6 +588,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://gm0.org/en/latest/docs/power-and-electronics/connectors-and-wires.html": [
+200,
+""
+],
 "https://gm0.org/en/latest/docs/power-and-electronics/wiring.html": [
 200,
 ""
@@ -577,6 +621,22 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/DcMotorSimple.html": [
+200,
+""
+],
+"https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/HardwareDevice.html": [
+200,
+""
+],
+"https://learn.adafruit.com/adafruit-guide-excellent-soldering/preparation": [
+200,
+""
+],
+"https://learn.sparkfun.com/tutorials/how-to-use-a-multimeter/all": [
+200,
+""
+],
+"https://learn.sparkfun.com/tutorials/working-with-wire/all": [
 200,
 ""
 ],

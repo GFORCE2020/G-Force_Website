@@ -285,7 +285,7 @@ A free knowledge hub for building, wiring, programming and competing in FTC: htt
 
 - **Rookie coding course:** 34 short lessons in nine parts, from your first variable to your first autonomous. Each lesson has one idea, one question and one task. You write Java with the real FTC SDK names in the page, and a simulated robot runs it and tells you what to fix. It runs a small part of Java for learning, and these lessons have not been run on a real robot. The idea of a step-by-step path like this comes from [Rookie Route](https://rookieroute.org); our lessons, code and simulator are our own.
 - **Courses:** eight to follow from top to bottom: FTC fundamentals, mechanical engineering, electronics and hardware, Java and the FTC SDK, autonomous, Pedro Pathing, Road Runner, and computer vision. Your place is kept in your browser.
-- **Guides:** short lessons on hardware, CAD, making parts, wiring, motors and servos, drivetrains, TeleOp, autonomous, Limelight, VisionPortal, AprilTags and more. The search box finds them in your own words, like "how do I reverse a motor?".
+- **Guides:** short lessons on hardware, CAD, making parts, electronics, wiring, motors and servos, drivetrains, TeleOp, autonomous, Limelight, VisionPortal, AprilTags and more. The search box finds them in your own words, like "how do I reverse a motor?".
 - **Tools:** small things you can play with, such as a Control Hub port explorer, a PID simulator, a mecanum visualizer, a gear ratio calculator, an encoder calculator and an HSV threshold explorer.
 - **Fix a problem:** pick what's going wrong (a motor doesn't move, the heading jumps) and follow the checks in order.
 - **Code, Glossary and Saved:** examples you can copy, FTC words explained, and the guides you saved.

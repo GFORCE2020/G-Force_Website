@@ -108,6 +108,72 @@ ${mid(160, 250, "the insert is pulled into the plastic", { c: L, s: 14 })}${mid(
 ${mid(165, 28, "Printed lying down: strong", { b: 700, c: L })}${pa("M60 70H270V100H90V170H60Z", { f: BOX })}${[0, 1, 2].map(i => pa(`M${67 + i * 8} 168V${78 + i * 7}H268`, { c: MUT, w: 1.2 })).join("")}${ar("ml", "M250 106V160", BLUE)}${tx(208, 182, "load", { c: BLUE })}
 ${mid(495, 28, "Printed standing up: weak", { b: 700, c: RED })}${pa("M390 70H600V100H420V170H390Z", { f: BOX })}${[80, 90].map(y => pa(`M392 ${y}H598`, { c: MUT, w: 1.2 })).join("")}${[100, 110, 120, 130, 140, 150, 160].map(y => pa(`M392 ${y}H418`, { c: MUT, w: 1.2 })).join("")}${pa("M382 112L396 108L406 114L428 108", { c: RED, w: 4 })}${ar("ml", "M580 106V160", BLUE)}${tx(538, 182, "load", { c: BLUE })}
 ${mid(165, 222, "the lines run around the corner", { c: MUT, s: 14 })}${mid(495, 222, "a crack runs between two layers", { c: MUT, s: 14 })}`,
-      "The thin lines show how the plastic was laid down. Turn the part so that the load goes along them.", [[0, 0, 330, 236], [330, 0, 330, 236]])
+      "The thin lines show how the plastic was laid down. Turn the part so that the load goes along them.", [[0, 0, 330, 236], [330, 0, 330, 236]]),
+    /* ---------- Hands-on electronics ---------- */
+    "el-crimp": fig(680, 250, "A good crimp holds the coat and the bare wire. A bad one holds only one of them", `
+${[0, 340].map((o, i) => { const good = !i; const cx = good ? 118 : 84; return mid(o + 170, 28, good ? "Good" : "Bad", { b: 700, s: 18, c: good ? L : RED })
+  + re(o + 14, 92, cx, 34, { r: 4, f: "#8f2f2a", c: "#c4534b" }) + [98, 105, 112, 119].map(y => pa(`M${o + 14 + cx} ${y}H${o + (good ? 206 : 184)}`, { c: "#e6a35a", w: 4 })).join("")
+  + pa(`M${o + 100} 134H${o + 306}V84H${o + 226}V134`, { f: BOX, c: INK }) + re(o + 100, 86, 32, 46, { r: 3, f: "#55554f", c: L }) + re(o + 156, 86, 36, 46, { r: 3, f: "#55554f", c: BLUE })
+  + mid(o + 116, 160, "back wings", { c: L, s: 14 }) + mid(o + 210, 160, "front wings", { c: BLUE, s: 14 })
+  + mid(o + 170, 200, good ? "back wings hold the coat," : "back wings hold bare wire,", { s: 14 }) + mid(o + 170, 220, good ? "front wings hold bare wire" : "so every pull bends the threads", { s: 14 }); }).join("")}`,
+      "The contact seen from above. The back wings take the pull. The front wings carry the current.", [[0, 0, 340, 240], [340, 0, 340, 240]]),
+
+    "el-solder": fig(680, 250, "Join two wires: tube on first, heat the wire from below, then shrink the tube over the joint", `${arr("es")}
+${mid(170, 28, "Heat the wire", { b: 700 })}${re(20, 96, 100, 24, { r: 4, f: "#8f2f2a", c: "#c4534b" })}${re(222, 96, 100, 24, { r: 4, f: "#8f2f2a", c: "#c4534b" })}${pa("M120 104H206M136 112H222M120 116H200", { c: "#e6a35a", w: 5 })}
+${re(28, 90, 46, 36, { r: 4, f: "none", c: L })}${mid(52, 80, "tube", { c: L, s: 14 })}${pa("M171 122L196 176L212 170L182 120Z", { f: "#55554f", c: INK })}${tx(216, 180, "iron, below", { s: 14 })}${pa("M172 100L214 58", { c: "#d8d8d2", w: 5 })}${tx(220, 62, "solder, on the wire", { s: 13 })}
+${mid(170, 222, "the wire melts the solder, not the iron", { c: MUT, s: 14 })}
+${mid(510, 28, "Then cover it", { b: 700 })}${re(360, 96, 100, 24, { r: 4, f: "#8f2f2a", c: "#c4534b" })}${re(560, 96, 100, 24, { r: 4, f: "#8f2f2a", c: "#c4534b" })}${re(440, 90, 140, 36, { r: 8, f: "#2d330d", c: L })}${mid(510, 113, "heat shrink", { c: L, s: 14 })}${ar("es", "M510 176V134", RED)}${mid(510, 194, "warm air, all around", { c: RED, s: 14 })}
+${mid(510, 222, "the tube covers the coat on both sides", { c: MUT, s: 14 })}`,
+      "Slide the tube on before you solder, and keep it far away from the heat.", [[0, 0, 340, 240], [340, 0, 340, 240]]),
+
+    "el-meter": fig(680, 270, "A multimeter: black lead in COM, red lead in V, and the three settings to use", `
+${mid(170, 28, "The leads", { b: 700 })}${re(40, 44, 260, 190, { r: 16 })}${[[90, "10A", RED], [170, "COM", INK], [250, "V Ω", L]].map(h => ci(h[0], 110, 18, { f: BG, c: h[2], w: 4 }) + mid(h[0], 82, h[1], { b: 700, c: h[2] })).join("")}
+${pa("M78 98L102 122M102 98L78 122", { c: RED, w: 5 })}${pa("M170 110V214", { c: "#8c8c86", w: 7 })}${pa("M250 110V214", { c: "#d2453c", w: 7 })}${tx(180, 176, "black", { s: 14 })}${tx(204, 206, "red", { s: 14, c: "#ff8b83" })}${mid(170, 256, "never use the 10A hole here", { c: RED, s: 14 })}
+${mid(510, 28, "Three settings", { b: 700 })}${[["V ⎓", "volts: power on", L], ["•)))", "beep: power off", BLUE], ["Ω", "ohms: power off", BLUE]].map((r, i) => re(366, 48 + i * 64, 74, 50, { c: r[2] }) + mid(403, 80 + i * 64, r[0], { b: 700, s: 18 }) + tx(454, 79 + i * 64, r[1], { s: 16 })).join("")}`,
+      "The places of the holes and signs differ from meter to meter. Read the words, not the position.", [[0, 0, 340, 266], [340, 0, 340, 250]]),
+
+    "el-swap": fig(680, 250, "Swap test: change the cables between two motors and see where the fault goes", `
+${[0, 340].map((o, i) => mid(o + 170, 28, i ? "After: cables swapped" : "Before", { b: 700 })
+  + re(o + 20, 60, 70, 130, {}) + mid(o + 55, 130, "hub", {}) + ci(o + 270, 86, 26, { f: BOX, c: i ? RED : L }) + mid(o + 270, 91, "A", { b: 700 }) + ci(o + 270, 164, 26, { f: BOX, c: i ? L : RED }) + mid(o + 270, 169, "B", { b: 700 })
+  + pa(`M${o + 90} 86H${o + 244}`, { c: i ? BLUE : INK, w: 6 }) + pa(`M${o + 90} 164H${o + 244}`, { c: i ? INK : BLUE, w: 6 })
+  + mid(o + 166, 74, i ? "blue cable" : "white cable", { s: 14, c: i ? BLUE : INK }) + mid(o + 166, 152, i ? "white cable" : "blue cable", { s: 14, c: i ? INK : BLUE })
+  + mid(o + 170, 222, i ? "now A stops: the blue cable is bad" : "B does not turn", { c: RED, s: 15 })).join("")}`,
+      "The fault went with the blue cable, so both motors and both ports are fine.", [[0, 0, 340, 240], [340, 0, 340, 240]]),
+
+    "el-plan": fig(640, 340, "Example wiring plan: battery, switch and two hubs in red, motors in lime, servo and sensor in blue", `
+${re(70, 20, 340, 300, { f: "none", c: LINE, r: 10 })}
+${re(90, 240, 80, 56, { c: RED })}${mid(130, 273, "battery", { s: 14 })}${re(196, 250, 66, 36, { c: RED })}${mid(229, 273, "switch", { s: 14 })}
+${re(196, 160, 100, 60, {})}${mid(246, 186, "Control", { s: 14 })}${mid(246, 204, "Hub", { s: 14 })}${re(196, 66, 100, 60, {})}${mid(246, 92, "Expansion", { s: 14 })}${mid(246, 110, "Hub", { s: 14 })}
+${pa("M170 268H196M229 250V220M229 160V126", { c: RED, w: 4 })}
+${[[82, 40, "LF"], [354, 40, "RF"], [82, 176, "LB"], [354, 176, "RB"]].map(p => re(p[0], p[1], 44, 34, { c: L }) + mid(p[0] + 22, p[1] + 22, p[2], { b: 700, s: 14 })).join("")}
+${pa("M126 193H196M296 193H354M126 57H150V176H196M354 57H330V176H296", { c: L, w: 3 })}
+${re(346, 104, 58, 30, { c: BLUE })}${mid(375, 124, "STOP", { s: 13 })}${re(330, 250, 66, 32, { c: BLUE })}${mid(363, 271, "CLAW", { s: 13 })}${pa("M296 108H346", { c: BLUE, w: 3 })}${pa("M280 220V266H330", { c: BLUE, w: 3 })}
+${tx(430, 60, "red: power", { c: RED })}${tx(430, 86, "lime: motors", { c: L })}${tx(430, 112, "blue: servo, sensor", { c: BLUE })}${tx(430, 160, "battery, switch, hub,", {})}${tx(430, 180, "second hub:", {})}${tx(430, 200, "one line, no way around", {})}`,
+      "A simplified example, not our robot. Port numbers belong in the table next to it. The data cable between the hubs is not drawn.", [[62, 12, 356, 316]], "Red: power, from the battery through the switch to the hub and the second hub. Lime: motors. Blue: a servo and a sensor."),
+
+    "el-relief": fig(680, 220, "A tie 1 to 2 inches from the plug takes the pull. Without it the plug takes the pull", `${arr("er")}
+${[0, 340].map((o, i) => mid(o + 170, 28, i ? "No strain relief" : "Strain relief", { b: 700, c: i ? RED : L }) + re(o + 20, 60, 60, 90, {}) + mid(o + 50, 110, "hub", { s: 14 }) + re(o + 80, 92, 28, 26, { f: "#55554f", c: INK, r: 3 })).join("")}
+${pa("M108 105C130 132 150 132 176 106H290", { c: BLUE, w: 6 })}${re(170, 88, 12, 36, { r: 2, f: L, c: L })}${re(120, 128, 170, 14, { r: 0 })}${mid(214, 160, "frame", { c: MUT, s: 14 })}${ar("er", "M110 72H174", L, 1)}${mid(150, 62, "1 to 2 in", { c: L, s: 14 })}${ar("er", "M262 84H314", MUT)}${tx(272, 74, "pull", { c: MUT, s: 14 })}${mid(170, 200, "the tie takes the pull", { c: L, s: 14 })}
+${pa("M448 105H630", { c: BLUE, w: 6 })}${ar("er", "M602 84H654", MUT)}${tx(612, 74, "pull", { c: MUT, s: 14 })}${pa("M434 78L444 88M456 78L450 88", { c: RED, w: 4 })}${mid(510, 200, "the plug takes the pull", { c: RED, s: 14 })}`,
+      "Leave a little slack between the tie and the plug, so that you can still unplug it.", [[0, 0, 340, 214], [340, 0, 340, 214]]),
+
+    "el-static": fig(680, 270, "A hub on plastic, more than 10 millimetres from the frame, with an approved resistive strap", `${arr("et")}
+${mid(170, 28, "Risky", { b: 700, c: RED, s: 18 })}${re(30, 190, 280, 26, { r: 0, f: "#55554f", c: INK })}${mid(170, 209, "metal frame", { s: 14 })}${re(90, 128, 120, 60, {})}${mid(150, 163, "hub", {})}${re(210, 150, 28, 20, { r: 3, f: "#3b3b37", c: INK })}${pa("M242 166L252 172L246 178L258 188", { c: RED, w: 4 })}${tx(260, 166, "spark", { c: RED, s: 14 })}${mid(170, 248, "right on the metal, plug close to it", { c: MUT, s: 14 })}
+${mid(510, 28, "Better", { b: 700, c: L, s: 18 })}${re(370, 190, 280, 26, { r: 0, f: "#55554f", c: INK })}${mid(560, 209, "metal frame", { s: 14 })}${re(400, 146, 180, 14, { r: 2, f: "#2d330d", c: L })}${re(416, 160, 14, 30, { r: 0, f: "#2d330d", c: L })}${re(550, 160, 14, 30, { r: 0, f: "#2d330d", c: L })}${re(430, 84, 110, 60, {})}${mid(485, 119, "hub", {})}${tx(588, 140, "plastic", { c: L, s: 14 })}
+${ar("et", "M488 164V186", BLUE, 1)}${tx(498, 180, "gap", { c: BLUE, s: 13 })}${pa("M430 100H384V190", { c: BLUE, w: 4 })}${re(375, 126, 18, 34, { r: 3, f: BG, c: BLUE })}${tx(352, 74, "approved strap", { c: BLUE, s: 14 })}${mid(510, 248, "plastic below, gap over 10 mm, strap", { c: MUT, s: 14 })}`,
+      "The box in the strap is its resistor. Only the three straps in the table are legal (R605).", [[0, 0, 340, 260], [340, 0, 340, 260]]),
+
+    "el-sag": fig(660, 260, "Example of voltage during a hard drive: a healthy battery drops a little, a tired one a lot", `
+${pa("M70 30V210H640", { c: LINE })}${[[13, 48], [11, 108], [9, 168]].map(v => pa(`M70 ${v[1]}H640`, { c: "#33332f", w: 1 }) + tx(20, v[1] + 5, v[0] + " V", { s: 14, c: MUT })).join("")}
+${pa("M70 44H190C204 46 206 92 220 94L300 90C340 98 380 94 430 98C444 96 448 54 462 52H630", { c: L, w: 4 })}${pa("M70 48H190C204 52 206 146 220 150L300 140C340 156 380 148 430 156C444 152 448 70 470 64H630", { c: RED, w: 4 })}
+${tx(310, 80, "healthy battery", { c: L })}${tx(310, 184, "tired battery", { c: RED })}${mid(130, 232, "rest", { c: MUT })}${mid(325, 232, "hard driving", { c: MUT })}${mid(550, 232, "rest", { c: MUT })}`,
+      "Both look the same at rest. An example drawn by us, not a measurement.", [[10, 20, 424, 226]]),
+
+    "el-i2c": fig(680, 250, "Two sensors with the same address clash on one bus and work on two buses", `
+${mid(170, 28, "One port: they clash", { b: 700, c: RED })}${re(16, 80, 70, 100, {})}${mid(51, 135, "hub", {})}${pa("M86 130H170M170 94V166M170 94H200M170 166H200", { c: BLUE, w: 4 })}${mid(126, 120, "bus 1", { c: BLUE, s: 14 })}
+${mid(510, 28, "Two ports: both work", { b: 700, c: L })}${re(356, 80, 70, 100, {})}${mid(391, 135, "hub", {})}${pa("M426 94H540M426 166H540", { c: BLUE, w: 4 })}${mid(482, 84, "bus 1", { c: BLUE, s: 14 })}${mid(482, 156, "bus 2", { c: BLUE, s: 14 })}
+${[[200, 0], [540, 1]].map(p => [70, 142].map(y => re(p[0], y, 122, 48, { c: p[1] ? L : RED }) + mid(p[0] + 61, y + 21, "colour sensor", { s: 14 }) + mid(p[0] + 61, y + 39, "address 5", { s: 14, c: MUT })).join("")).join("")}
+${mid(170, 224, "both answer at the same time", { c: RED, s: 14 })}${mid(510, 224, "each one has its own street", { c: L, s: 14 })}`,
+      "Address 5 is only an example number. The real one is in the sensor's data sheet.", [[0, 0, 340, 240], [340, 0, 340, 240]])
   });
 })();

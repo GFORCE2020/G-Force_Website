@@ -169,7 +169,7 @@ The value is always the same, jumps around, or the OpMode says the device is not
 
 ## Fix
 
-Put each I2C sensor with the same address on its own bus. Shade colour sensors. Turn the value around with `!`.
+Put each I2C sensor with the same address on its own bus. Shade colour sensors. Turn the value around with `!`. More on addresses, cables and 5 V sensors: [I2C problems](#a/i2c-problems).
 
 ## Stop it happening again
 
@@ -237,7 +237,7 @@ The robot gets slow in the last minute, or the hub restarts when all motors star
 
 ## Fix
 
-Replace the battery or plug. Free the mechanism. Start motors a little after each other.
+Replace the battery or plug. [Test all your batteries](#a/battery-test) to find the weak one. Free the mechanism. Start motors a little after each other.
 
 ## Stop it happening again
 
@@ -272,7 +272,7 @@ The robot stops. The Driver Hub says the connection is lost.
 
 ## Fix
 
-New switch or plug, with a tie next to it. Protect the switch from hits. For static: keep the electronics away from the frame with plastic, and use only approved grounding.
+New switch or plug, with a tie next to it. Protect the switch from hits. For static: keep the electronics away from the frame with plastic, and use only [approved grounding](#a/static-ground).
 
 ## Stop it happening again
 
