@@ -345,6 +345,10 @@ Practise FTC driving, autos and matches on a real-size 3D field, right in your b
 |:---:|:---:|
 | Free drive on the BIOBUZZ field | Run my code: paste your auto and see its paths |
 
+| [![Two autos together](assets/readme/sim-partner.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=code) | [![The score after an auto](assets/readme/sim-score.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=code) |
+|:---:|:---:|
+| Your auto and your partner's auto together | The score after every auto |
+
 | [![Quick match against AI robots](assets/game/mode-quick.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=versus) | [![Play online with a room code](assets/game/mode-online.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/seasons/biobuzz?mode=online) |
 |:---:|:---:|
 | Quick match: a full match against AI robots | Play online: send a code to a friend |
@@ -432,7 +436,7 @@ There are five: **top-down**, **third-person**, **follow**, **free** and **cinem
 If it runs slowly, pick **Low** graphics. It leaves out the smallest parts and the extra light effects.
 
 #### 🏁 Play a match
-A countdown, then **30 s AUTO**, an **8 s transition** and **2:00 TELEOP**, with each season's own scoring and end-game cues. The results screen shows a points breakdown and a practice ranking-point check.
+A countdown, then **30 s AUTO**, an **8 s transition** and **2:00 TELEOP**, with each season's own scoring and end-game cues. The results screen shows how many of each thing you scored, the points for each and a practice ranking-point check. Points follow section 10.5 of the manual: leave and auto park are checked at the end of auto, and balls still in the air at 0:00 count when they land.
 
 **Practice match** puts other robots on the field, a partner and two opponents, and can start at any part of the match. They drive and get in the way, but don't score, except a partner running its own code. It isn't saved or ranked.
 
@@ -459,9 +463,11 @@ After a quick or online match, watch it again in 3D, jump to any moment, change 
 
 #### 💻 Run my code
 - Paste your auto, or add its files. It reads **Pedro Pathing**, **Road Runner** and Pedro Visualizer `.pp` files, then draws the paths and drives them.
+- Under **Paths and commands** you can turn each path on or off and pick **Just drive**, **Intake on**, **Shoot at end** or **Intake + shoot**.
 - It shoots, runs the intake and waits where your code says so. If it guesses wrong, add simple comments such as `// shoot`, `// intake on` or `// wait 1.5`.
 - **Alliance partner:** a second robot can run its own auto code next to yours, with its own list of paths, intake, shooting and turret choices. Leave and park points count for both robots.
-- **Auto score:** every run ends with a score table (how many, points for each, ranking points), counted like the manual: 30 seconds, then nothing more counts.
+- **Auto score:** every run ends with a score table (how many, points for each, ranking points), counted like the manual. Every run starts at 0, and nothing after 30 seconds counts.
+- **Video:** turn on **Save a video of every run** to keep each run as a video file.
 - Lifts, other servos and sensors in the code are not run. A path that works here still needs testing on a real robot.
 
 #### 🎯 Challenges (every season)
@@ -616,7 +622,7 @@ Field layouts and scoring come from the official manuals. Each season page links
   - they don't push the season's own game pieces.
 - **Custom (copy) fields:** official structures can't be moved or deleted one by one; your objects are added on top. Use a Blank field for a fully custom layout.
 - **Controllers:** tested with simulated Gamepad API devices (Xbox, DualSense, DualShock and generic IDs) in Chromium, not real hardware. Real pads can report different axis or button numbers; use the test screen and remapping to fix that.
-- **Scoring:** fouls aren't simulated. In a practice match the other robots drive but don't score, except a partner running its own code.
+- **Scoring:** fouls aren't simulated. After 0:00 the simulator waits at most 0.9 seconds for flying balls. In a practice match the other robots drive but don't score, except a partner running its own code.
 - **Start positions** are practice positions chosen for the simulator.
 - **Precision park:** where the park zone is narrower than the robot (the BIOBUZZ loading zone and the INTO THE DEEP observation zone), the challenge needs at least half the robot inside.
 
@@ -640,7 +646,7 @@ Field layouts and scoring come from the official manuals. Each season page links
 | Controller isn't detected | Browsers only see a controller after you press one of its buttons, so press any button with the page open. Then check the controller test screen. |
 | Buttons or sticks do the wrong thing | Open the controller test screen to see what the pad reports, and remap it in Settings. |
 | The robot won't move | Check that emergency stop isn't on: press `B`, or View/Share on a controller. |
-| Video recording doesn't work | WebM recording needs MediaRecorder and `canvas.captureStream`. Some browsers, like some Safari versions, don't have them; the app shows a message instead. PNG export still works. |
+| Video recording doesn't work | WebM recording needs MediaRecorder and `canvas.captureStream`. Some browsers, like some Safari versions, don't have them; the app shows a message instead. PNG export still works. If only the first video is saved, allow this site to download more than one file. |
 | My paths, fields or robots disappeared | They're saved in this browser only. Another browser, another device, private mode or clearing site data won't have them. Export fields and robots as JSON to back them up or move them to another device. |
 
 **Browser support:** Chrome and Edge are the targets. It was developed and tested in a Chromium-based browser, and WebGL is required.
@@ -708,6 +714,9 @@ simulator/          the FTC simulator
   show.html, js/show.js      the live match on the homepage's Simulator page
   js/path-planner.js, path-simulator.js   path editor and follower
   js/scoring.js, challenges.js           pieces, match clock, challenges
+  js/bots.js, partner.js     other robots in practice, and the partner that runs its own code
+  js/daily.js                the daily challenge
+  js/ranked.js, global.js, global-rules.js   the global leaderboard and its checks
   js/screenshot.js, recording.js         PNG and WebM export
   js/sound.js, storage.js, ui.js         sound, localStorage, dialogs/settings
   js/seasons/*.js            one file per season (field + rules)
