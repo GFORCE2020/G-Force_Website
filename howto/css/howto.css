@@ -13,7 +13,7 @@ main:focus{outline:0}
 
 /* top bar, same look as the main site */
 body>nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px max(20px,calc((100vw - 1180px)/2));background:#0b0b0b;border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--lime);font:400 22px var(--head);letter-spacing:.03em}.logo b{font-weight:400}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--lime);font:400 22px var(--head);letter-spacing:.03em}.logo b{font-weight:400;display:block;line-height:1.1}.logo small{display:block;font:700 13px/1.25 "Space Grotesk",system-ui,sans-serif;letter-spacing:0;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}.logo:hover small{color:#fff}
 .links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .links a{text-decoration:none;font-weight:700;font-size:15px;padding:9px 12px;border-radius:99px;white-space:nowrap}
 .links a:hover,.links a[aria-current]{color:var(--lime)}
