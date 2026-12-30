@@ -104,6 +104,8 @@
 "/assets/app/simulator-192.png"
 ],
 "scout": [
+"/assets/app/scout.json",
+"/assets/app/scout-192.png",
 "/scout/analytics.js",
 "/scout/app.js",
 "/scout/events.js",
@@ -126,6 +128,8 @@
 "/assets/app/charts.js"
 ],
 "scouter": [
+"/scout/report.js",
+"/assets/app/report.js",
 "/scouter/app.js",
 "/scouter/",
 "/scouter/sync.js",

@@ -330,3 +330,7 @@ body.present #uDev,body.present #uSlot{display:none}
 .anview{margin:0 0 12px}.anpick .in{width:auto;min-width:170px;flex:0 1 240px}.anpick i,.ancmp th i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
 .ancmp th{min-width:92px;vertical-align:top}.ancmp th button{font:700 15px "Space Grotesk",sans-serif;background:none;border:0;color:var(--ink);cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}.ancmp th small{display:block;color:var(--mut);font-weight:500;text-transform:none;letter-spacing:0}
 .ancmp td{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}.ancmp td:first-child,.ancmp th:first-child{position:sticky;left:0;background:var(--card);white-space:normal;min-width:104px}.ancmp td:nth-child(2){font-weight:500}.ancmp td.best,.ancmp td.best:nth-child(2){font-weight:700;color:var(--lime)}#tCmp h3.d,#yCmp h3.d{font:400 24px Anton,Impact,sans-serif;margin:24px 0 10px;display:block}
+/* the labelled "Install as app" button: on wide screens the one in the top bar is enough */
+[data-install][hidden]{display:none!important}.inst{margin:0 0 14px}.inst .pri{flex:1;justify-content:center}.inst:not(:has(button:not([hidden]))){display:none}@media(min-width:621px){.inst{display:none}}
+#kForm{margin-top:26px;display:grid;gap:12px;justify-items:center}#kForm .f{width:100%}#kForm .lmsg{margin:0}
+@media(max-width:620px){.whoami~#giB{display:none}}

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b0b0b">
 <title>G-FORCE Scout · BIOBUZZ 2026–27</title>
-<link rel="icon" type="image/png" href="logo.png">
+<link rel="icon" type="image/png" href="logo.png"><link rel="manifest" href="/assets/app/scout.json"><link rel="apple-touch-icon" href="/assets/app/scout-180.png"><meta name="apple-mobile-web-app-title" content="G Scout">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -21,6 +21,7 @@
     <p>This scouting tool is for G-Force 19013 and our sister teams.</p>
     <p class="mut">Open it from the contact form on the G-Force website.</p>
     <a class="pri" href="../index.html#contact">Go to the G-Force website</a>
+    <form id="kForm" autocomplete="off" hidden><label class="f">Or type the opening word here<input class="in" id="kWord" type="password" autocomplete="off" autocapitalize="off" required></label><p class="lmsg" id="kMsg" role="status"></p><button class="ghost" type="submit">Open</button></form>
   </div>
 </div>
 
@@ -53,7 +54,7 @@
     <label class="check qcheck"><input type="checkbox" id="lQuick" checked> Remember me on this device</label>
     <p class="lmsg" id="lMsg"></p>
     <button class="pri" type="submit">Start scouting</button>
-    <div class="row lfoot"><a class="ghost" href="../index.html">← Back to website</a><button type="button" class="linkbtn" id="lBackQ" hidden>Quick sign in</button><button type="button" class="linkbtn" id="lDevShow">I'm a dev</button></div>
+    <div class="row lfoot"><a class="ghost" href="../index.html">← Back to website</a><button class="ghost" type="button" data-install hidden>Install as app</button><button type="button" class="linkbtn" id="lBackQ" hidden>Quick sign in</button><button type="button" class="linkbtn" id="lDevShow">I'm a dev</button></div>
   </form>
 </div>
 
@@ -327,6 +328,7 @@
       <button class="ghost" id="xPit">Pit CSV</button>
       <button class="ghost" id="xJson">Full backup (.json)</button>
       <label class="ghost file">Import backup<input type="file" id="xImport" accept=".json,application/json" hidden></label>
+      <button class="ghost" type="button" data-install hidden>Install as app</button>
     </div>
     <div class="f">Layout<div class="chips" id="sLayout"><button type="button" data-v="auto">Auto</button><button type="button" data-v="phone">Phone</button><button type="button" data-v="tablet">Tablet</button></div></div>
     <p class="fine">Download a backup after each event day. Importing adds entries and keeps the newest copy of each.</p>
@@ -354,6 +356,7 @@
 <div id="toast" role="status"></div>
 <script src="../gf-link.js"></script>
 <script type="module" src="app.js"></script>
+<script src="/assets/app/install.js" data-app="scout" data-name="G-FORCE Scout"></script>
 <script src="/assets/app/offline.js" data-app="scout"></script>
 </body>
 </html>

@@ -31,6 +31,7 @@ const SIS = new Set(SISTERS.map(t => t.n));
 const sisName = n => (SISTERS.find(t => t.n === n) || {}).name || '';
 const REGIONS = ['Delhi', 'Mumbai', 'Pune', 'Nationals']; // where the scouting happened; after the qualifiers, Nationals in Teams shows all of it together
 // one-way fingerprints of the team code and of each dev's own word (the words themselves are not in this file)
+const OPEN_FP = '16e795eb808a6ff64689c17cd692c3d4e32b2671448e6673fcf2198b77b6a2bc';
 const CODE_FP = '8e51793e72b83aaf7cd0d492909ae5852d7a93f421a859a49d82baa581bd9729';
 const PASS_FP = 'b15786582ce441179d5bf3f05f8b4ba7633ad76e99071fb51bc5f42614195bfe';
 const DEV_FPS = new Set([
@@ -68,6 +69,11 @@ function toast(msg, bad) {
 /* ---------- access ---------- */
 if (localStorage.getItem(LS + 'ok') !== '1') {
   $('#lock').hidden = false;
+  // an installed app on an iPhone has its own storage, so the website can't open it: type the word here instead
+  if (matchMedia('(display-mode:standalone)').matches || navigator.standalone === true) {
+    $('#kForm').hidden = false;
+    $('#kForm').onsubmit = async e => { e.preventDefault(); if ((await fp($('#kWord').value)) === OPEN_FP) { localStorage.setItem(LS + 'ok', '1'); location.reload(); } else { $('#kWord').value = ''; $('#kMsg').textContent = 'That word is not right.'; } };
+  }
 } else {
   login(); // every time the page opens or reloads; saved entries and half-filled forms stay on the device
 }

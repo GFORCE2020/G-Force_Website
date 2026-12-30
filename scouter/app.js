@@ -8,6 +8,7 @@ import { fieldView, compare, timelineOf } from '../scout/field.js';
 import { official, label, fouls } from '../scout/official.js';
 import { ftcTab } from '../scout/ftc.js';
 import { steady, scoreLine, createCompare, pc } from '../scout/analytics.js';
+import { scoutFile } from '../scout/report.js';
 
 const LS = 'gforce-scouter:'; // separate from the team's own scouter
 const UA = navigator.userAgent, iPadOS = navigator.maxTouchPoints > 1 && /Macintosh/.test(UA);
@@ -498,6 +499,7 @@ function main(me) {
     L.sort((a, b) => k === 'team' ? +a.team - +b.team : ((b[k] ?? -1) - (a[k] ?? -1)) || (+a.team - +b.team));
     const lm = live('m').filter(inR), lp = live('p').filter(inR);
     $('#tHead').innerHTML = [[all.length, 'Teams'], [lm.length, 'Matches scouted'], [lp.length, 'Pit interviews'], [new Set([...lm, ...lp].map(r => r.scout)).size, 'Scouts']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+    $('#tDl').hidden = tview === 'compare' || !L.length; $('#tXls').onclick = () => { const on = new Set(L.map(t => t.team)); teamXlsx(L, [...lm, ...lp].filter(r => on.has(r.team)), treg === 'All' ? 'All events' : treg); };
     if (tview === 'compare') { cmpTeams.render(); return; }
     if (!L.length) { box.innerHTML = `<div class="empty"><div class="hex"></div><p>${f ? 'No team matches that search.' : 'No scouting data yet. Save a match or a pit interview and it shows up here on every device.'}</p></div>`; return; }
     box.innerHTML = L.map((t, i) => `<button class="team${t.team === me.team ? ' us' : ''}" data-t="${esc(t.team)}">
@@ -768,6 +770,12 @@ function main(me) {
     const rows = [['Team', 'Team name', 'Location', 'Scout', 'Scout team', 'Region', 'Saved', 'Autos', ...qs.map(q => q.t)], ...L.map(r => [r.team, r.teamName, r.loc, r.scout, r.by || '', r.region || '', new Date(r.upd).toISOString(), (r.autos || []).map(a => a.name).join(' | '), ...qs.map(q => r.a[q.id] ?? '')])];
     dl(`gforce-biobuzz-pit-${stamp()}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv'); toast('Pit CSV downloaded');
   }
+  // an Excel file with graphs: all teams, the drivers, a sheet for each team, and every answer
+  function teamXlsx(teams, L, where) {
+    if (!L.length) { toast('Nothing scouted yet', true); return; }
+    try { dl(`gforce-biobuzz-scouting-${stamp()}.xlsx`, scoutFile({ teams, M: L.filter(r => r.kind === 'm'), P: L.filter(r => r.kind === 'p'), where }), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); toast('Excel file with graphs downloaded'); } catch (e) { toast('The Excel file could not be made. Use the CSV buttons.', true); }
+  }
+  $('#xXls').onclick = () => teamXlsx(stats(), [...live('m'), ...live('p')], 'All events');
   $('#xMatch').onclick = () => matchCsv(live('m')); $('#xPit').onclick = () => pitCsv(live('p'));
   $('#xJson').onclick = () => { dl(`gforce-biobuzz-scouting-${stamp()}.json`, JSON.stringify({ app: 'gforce-scouter', season: 'biobuzz', saved: Date.now(), recs: Object.values(recs) }), 'application/json'); toast('Backup downloaded'); };
   $('#xImport').onchange = async e => {

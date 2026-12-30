@@ -48,6 +48,7 @@
 <main>
 <!-- ============ MATCH ============ -->
 <section class="view" id="v-match">
+  <div class="row inst"><button class="pri" type="button" data-install hidden>Install as app</button></div>
   <details class="card" id="help">
     <summary><b>New here? How to use it</b></summary>
     <ol>
@@ -56,7 +57,7 @@
       <li><b>Teams:</b> see every team you scouted, ranked by average. Tap one for the details.</li>
       <li><b>FTC Scout + Events:</b> type a team number or an event. You see the live FTC Events page with the FTCScout numbers under it.</li>
       <li><b>Us:</b> type your team number, add your autos and check if they fit with another team's auto.</li>
-      <li><b>Share:</b> make a room code so your team's phones share the same data. It also has CSV and backups.</li>
+      <li><b>Share:</b> make a room code so your team's phones share the same data. It also has an Excel file with graphs, CSV and backups.</li>
     </ol>
     <p class="fine">You can skip any question. Entries save on this device, even without internet. <a href="../G-FORCE-Tools-Guide.pdf" target="_blank" rel="noopener">Full guide (PDF)</a></p>
   </details>
@@ -149,6 +150,7 @@
   </div>
   <div id="tList"></div>
   <div class="card" id="tCmp" hidden></div>
+  <div class="row wrap yfoot" id="tDl" hidden><button class="pri" type="button" id="tXls">Download Excel with graphs</button></div>
   <p class="fine">Averages come from your scouts' answers. "Avg contribution" uses the final score contribution, or AUTO + TeleOp + Endgame points when that is blank.</p>
 </section>
 
@@ -259,10 +261,12 @@
   <div class="card">
     <h2 class="d">Backup</h2>
     <div class="row wrap">
+      <button class="pri" type="button" id="xXls">Download Excel with graphs</button>
       <button class="ghost" id="xMatch">Match CSV</button>
       <button class="ghost" id="xPit">Pit CSV</button>
       <button class="ghost" id="xJson">Full backup (.json)</button>
       <label class="ghost file">Import backup<input type="file" id="xImport" accept=".json,application/json" hidden></label>
+      <button class="ghost" type="button" data-install hidden>Install as app</button>
     </div>
     <div class="f">Layout<div class="chips" id="sLayout"><button type="button" data-v="auto">Auto</button><button type="button" data-v="phone">Phone</button><button type="button" data-v="tablet">Tablet</button></div></div>
     <p class="fine">Download a backup after each event day. Importing adds entries and keeps the newest copy of each.</p>

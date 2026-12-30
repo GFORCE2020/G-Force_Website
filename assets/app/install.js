@@ -1,17 +1,18 @@
 /* install.js: installs a G-FORCE tool (Scorer, Simulator, Scouter, How To, Rule Finder) as its own app.
    Each tool's name, icon and address are in assets/app/<tool>.json.
-   On a tool page it adds the "Install app" button. On the main website (data-app="home") the "Install as app" buttons
+   On a tool page it adds the "Install app" button, and shows any [data-install] button the page has. On the main website (data-app="home") the "Install as app" buttons
    install the tool of the section on screen, without leaving the website.
    Tap: the browser's own install box, or short steps where the browser has none. */
 (function () {
   var me = document.currentScript.dataset, ask = null, waiting = 0, b, d, home = me.app === 'home';
-  var app = home ? '' : me.app, NAME = { scorer: 'BIOBUZZ Scorer', simulator: 'G-FORCE FTC Simulator', scouter: 'BIOBUZZ Scouter', howto: 'FTC How To', rules: 'BIOBUZZ Rule Finder' };
-  var PLACE = { scorer: '#undoBtn', simulator: '#full', scouter: '#lay', howto: '#openSearch', rules: '#rAll' }; // the button goes just before this
+  var app = home ? '' : me.app, NAME = { scorer: 'BIOBUZZ Scorer', simulator: 'G-FORCE FTC Simulator', scouter: 'BIOBUZZ Scouter', scout: 'G-FORCE Scout', howto: 'FTC How To', rules: 'BIOBUZZ Rule Finder' };
+  var PLACE = { scorer: '#undoBtn', simulator: '#full', scouter: '#lay', scout: '#lay', howto: '#openSearch', rules: '#rAll' }; // the button goes just before this
   if (window.top !== window) return; // shown inside another page: nothing to install here
   if (matchMedia('(display-mode:standalone)').matches || navigator.standalone === true) { document.documentElement.classList.add('in-app'); return; } // already the app
   // Chrome sends this when the page's app file is ready to install
-  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; if (b) b.hidden = false; if (waiting) { clearTimeout(waiting); waiting = 0; box(); } else if (d && d.open) paint(); });
-  addEventListener('appinstalled', function () { ask = null; if (b) b.hidden = true; if (d && d.open) d.close(); });
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; seen(true); if (waiting) { clearTimeout(waiting); waiting = 0; box(); } else if (d && d.open) paint(); });
+  addEventListener('appinstalled', function () { ask = null; seen(false); if (d && d.open) d.close(); });
+  function seen(on) { if (b) b.hidden = !on; if (!home) document.querySelectorAll('[data-install]').forEach(function (x) { x.hidden = !on; }); }
   function file(name) { // tell the browser which app this page offers (none on the rest of the website)
     var l = document.querySelector('link[rel="manifest"]'); if (l) l.remove();
     ask = null; if (!name) return;
@@ -74,7 +75,7 @@
         if (/iPhone|iPad|iPod|Instagram|FBAN|FBAV/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) return; // iPhone: the tool's own page must be open to add it
         e.preventDefault(); go();
       });
-    } else b.onclick = go;
+    } else { b.onclick = go; document.querySelectorAll('[data-install]').forEach(function (x) { x.onclick = go; }); seen(true); }
     d.onclick = function (e) { if (e.target === d || e.target.closest('.gi-x')) d.close(); else if (e.target.closest('.gi-now') && ask) box(); };
     // keys pressed in the box must not reach the tool behind it (Escape still closes the box)
     d.addEventListener('keydown', function (e) { e.stopPropagation(); });

@@ -1,0 +1,32 @@
+{
+  "id": "/scout/",
+  "name": "G-FORCE Scout",
+  "short_name": "G Scout",
+  "description": "Match and pit scouting for G-Force and our sister teams. Made by Team G-FORCE #19013.",
+  "lang": "en",
+  "start_url": "/scout/",
+  "scope": "/scout/",
+  "display": "standalone",
+  "background_color": "#0b0b0b",
+  "theme_color": "#0b0b0b",
+  "icons": [
+    {
+      "src": "/assets/app/scout-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/scout-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app/scout-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
