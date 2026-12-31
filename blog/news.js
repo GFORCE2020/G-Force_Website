@@ -421,14 +421,15 @@ window.GF_BLOG = {
     {
       id: "a011", slug: "biobuzz-manual-tu15-changes", featured: true,
       title: "BIOBUZZ manual TU15: one new note about field parts",
-      published: "2026-12-25", modified: "",
+      published: "2026-12-25", modified: "2026-12-31",
       category: "Game Manual Updates", tags: ["BIOBUZZ", "Competition Manual", "TU15", "T404", "FIELD"],
       summary: "We compared TU15 with TU14 word by word and picture by picture. One thing changed: a note under T404 tells volunteers what to keep equal when an event is short of field parts. Points, fouls and robot rules are the same.",
       sourceDoc: "biobuzz-cm-tu15", compareWith: "biobuzz-cm-tu14", manualVersion: "TU15", teamUpdate: "15",
-      sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"], ["FIRST Tech Challenge Q&A", "https://ftc-qa.firstinspires.org/"]],
+      sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"], ["FTC Team Updates, all in one PDF", "https://ftc-resources.firstinspires.org/ftc/game/tu-combined"], ["FIRST Tech Challenge Q&A", "https://ftc-qa.firstinspires.org/"]],
       related: ["a010", "a005", "a001"],
       body: [
         ["p", "The newest BIOBUZZ Competition Manual is labelled “Version: TU15”. FIRST’s page lists it as updated on 24 December 2026. We compared it with TU14, and only one thing changed. Your robot, your strategy and your scoring stay the same."],
+        ["note", "Added on 31 December 2026: Team Update 15 itself also says that some official FIELDS now come with substitute parts. FLOWER pipes may be yellow instead of green. FIRST says the parts work the same and do not change the game. If your AUTO or camera code looks for green pipes, test it with yellow ones too."],
         ["h", "T404 · All competition FIELDS must match"],
         ["official", "T404: “All competition FIELDS at an event must be consistent with each other.” TU15 adds to the note below the rule: if an event is short of field parts, volunteers put things in this order. First, both ALLIANCES get a FIELD that works the same. Second, both ALLIANCES get a FIELD that looks the same. Third, if possible, every competition FIELD works and looks the same."],
         ["changes", [
@@ -437,7 +438,7 @@ window.GF_BLOG = {
             latest: "The note also says what volunteers should do when an event is short of field parts. First, the FIELD must work the same for both ALLIANCES. Second, it should look the same for both ALLIANCES. Third, if possible, all competition FIELDS should work and look the same.",
             what: "A new note tells volunteers what to keep equal first when field parts run short.",
             impact: "At a small or busy event, two competition FIELDS may not be exactly the same, but both sides of one FIELD should work the same.",
-            action: "Use the measurement and calibration time (T405) if your event has it, and check your AUTO on each competition FIELD. If something works differently for one ALLIANCE, tell the FTA or the Head REFEREE." }
+            action: "Use the measurement and calibration time (T405) if your event has it, and check your AUTO on each competition FIELD. If something works differently for one ALLIANCE, tell the FTA (the FIRST Technical Advisor, the volunteer who helps the event run smoothly, safely and by FIRST’s rules) or the Head REFEREE." }
         ]],
         ["note", "The rule itself did not change. The new part is mostly for the volunteers who build the FIELDS. For teams it means that being fair to both ALLIANCES in a MATCH comes first, and making every FIELD at the event the same comes after that."],
         ["ul", [
@@ -459,15 +460,15 @@ window.GF_BLOG = {
           "How To: checked against TU15, and its rule update tracker now includes TU14 and TU15."
         ]],
         ["link", ["Read every rule, with FIRST's statement and ours", "#rules"]],
-        ["note", "How we compared: we extracted the text of both PDFs and compared every word, then compared every picture. We did not use the separate Team Update 15 post, so this comes from the manual itself. The boxes marked “Official · from FIRST” are short quotes or close summaries of the manual. Everything else is our own explanation. The official manual and the Head Referee are final."]
+        ["note", "How we compared: we extracted the text of both PDFs and compared every word, then compared every picture. The rule change comes from the manual itself. The part about FLOWER pipes comes from the separate Team Update 15. The boxes marked “Official · from FIRST” are short quotes or close summaries of the manual. Everything else is our own explanation. The official manual and the Head Referee are final."]
       ]
     },
     {
       id: "a010", slug: "biobuzz-manual-tu14-changes", featured: false,
       title: "BIOBUZZ manual TU14: PARK, replays and one typo",
-      published: "2026-12-21", modified: "",
+      published: "2026-12-21", modified: "2026-12-31",
       category: "Game Manual Updates", tags: ["BIOBUZZ", "Competition Manual", "TU14", "PARK", "T201", "R603"],
-      summary: "We compared TU14 with TU13 word by word and picture by picture. PARK now only counts in your own alliance's LOADING ZONE, T201 explains when a field problem is an ARENA FAULT, and R603 fixes a typo. Point values did not change.",
+      summary: "We compared TU14 with TU13 word by word and picture by picture. PARK now only counts in your own alliance's LOADING ZONE, T201 explains when a field problem is an ARENA FAULT (an error in how the field or its equipment works), and R603 fixes a typo. Point values did not change.",
       sourceDoc: "biobuzz-cm-tu14", compareWith: "biobuzz-cm-tu13", manualVersion: "TU14", teamUpdate: "14",
       sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"], ["Field Acceptance Checklist", "https://ftc-resources.firstinspires.org/ftc/archive/2027/field/field-check"], ["Field Mitigation Guide", "https://ftc-resources.firstinspires.org/ftc/archive/2027/field/field-mitigation-guide"], ["FIRST Tech Challenge Q&A", "https://ftc-qa.firstinspires.org/"]],
       related: ["a005", "a006", "a001"],
@@ -475,7 +476,7 @@ window.GF_BLOG = {
         ["p", "The newest BIOBUZZ Competition Manual is labelled “Version: TU14”. We compared it with TU13. Three things changed. For each one below, you first get the rule as FIRST wrote it, then what it means in our words."],
         ["h", "PARK · Section 10.5.4 and the Glossary"],
         ["official", "TU14, Section 10.5.4: “To qualify for PARK points, a ROBOT must move so that it is at least partially in its ALLIANCE’S LOADING ZONE.”"],
-        ["note", "TU13 said “the LOADING ZONE”. TU14 makes it clear that only your own alliance's LOADING ZONE counts. A robot parked in the other alliance's LOADING ZONE gets no PARK points. The Glossary entry for PARK says the same. PARK is still worth 5 points per robot in AUTO and 5 in TELEOP, and it still counts towards the SWARM ranking point."],
+        ["note", "TU13 said “the LOADING ZONE”. TU14 makes it clear that only your own alliance's LOADING ZONE counts. A robot parked in the other alliance's LOADING ZONE gets no PARK points. The Glossary entry for PARK says the same. PARK is still worth 5 points per robot in AUTO and 5 in TELEOP, and it still counts towards the SWARM ranking point, which you get when your ALLIANCE’S LEAVE and PARK points together reach the target (16 at most events)."],
         ["ul", [
           "Drivers: at the end of AUTO and TELEOP, head for your own LOADING ZONE.",
           "Programmers: make sure every AUTO path ends in your alliance's LOADING ZONE, on both the red and the blue side.",
@@ -485,7 +486,7 @@ window.GF_BLOG = {
         ["official", "T201: “Replays are allowed, but rare.” TU14 adds a note under item C (field elements moving beyond normal tolerances): field tolerances and accepted behaviour are set by the Field Acceptance Checklist, the Field Mitigation Guide helps fix field problems, some variation is expected in normal play, and unexpected behaviour is not a “broken FIELD element” if it cannot be reproduced during a Field Acceptance Check."],
         ["note", "If something on the field acts strangely in your match, that alone will not get you a replay. Field staff check it against the Field Acceptance Checklist. If they cannot make it happen again, it does not count as an ARENA FAULT, so there is no replay. Replays are still only for real ARENA FAULTS, or for matches stopped to prevent damage or injury."],
         ["ul", [
-          "If something looks wrong, go to the Question Box straight after the match (Section 13.3) and describe exactly what happened and when.",
+          "If something looks wrong, go to the Question Box straight after the match (Section 13.3). It is the marked place near the field where teams ask about a match. Send up to two people with a DRIVE TEAM badge, and describe exactly what happened and when.",
           "A video from the stands helps you explain it, but the Head Referee decides."
         ]],
         ["h", "R603 · Connect the ROBOT battery through the Main Power Switch"],
@@ -594,15 +595,15 @@ window.GF_BLOG = {
     {
       id: "a006", slug: "biobuzz-team-updates-02-to-11", featured: false,
       title: "BIOBUZZ: every version compared with the one before it",
-      published: "2026-12-13", modified: "",
+      published: "2026-12-13", modified: "2026-12-31",
       category: "Team Updates", tags: ["BIOBUZZ", "Team Updates", "Rule changes", "G401", "G407", "G411", "G412", "G420", "G426", "R612"],
-      summary: "V1 to TU13, one step at a time, with the official dates. Find the version you last read and start from there.",
-      sourceDoc: "biobuzz-tu13", compareWith: "", docs: ["biobuzz-tu00", "biobuzz-tu01", "biobuzz-tu02", "biobuzz-tu03", "biobuzz-tu04", "biobuzz-tu05", "biobuzz-tu06", "biobuzz-tu07", "biobuzz-tu08", "biobuzz-tu09", "biobuzz-tu10", "biobuzz-tu11", "biobuzz-tu12"],
-      manualVersion: "TU13", teamUpdate: "00 to 13",
-      sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"], ["FIRST Tech Challenge Q&A", "https://ftc-qa.firstinspires.org/"]],
-      related: ["a005", "a008", "a009", "a007"],
+      summary: "V1 to TU15, one step at a time, with the official dates. Find the version you last read and start from there.",
+      sourceDoc: "biobuzz-cm-tu15", compareWith: "", docs: ["biobuzz-tu00", "biobuzz-tu01", "biobuzz-tu02", "biobuzz-tu03", "biobuzz-tu04", "biobuzz-tu05", "biobuzz-tu06", "biobuzz-tu07", "biobuzz-tu08", "biobuzz-tu09", "biobuzz-tu10", "biobuzz-tu11", "biobuzz-tu12", "biobuzz-tu13", "biobuzz-cm-tu14"],
+      manualVersion: "TU15", teamUpdate: "00 to 15",
+      sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"], ["FTC Team Updates, all in one PDF", "https://ftc-resources.firstinspires.org/ftc/game/tu-combined"], ["FIRST Tech Challenge Q&A", "https://ftc-qa.firstinspires.org/"]],
+      related: ["a011", "a010", "a005", "a008", "a009", "a007"],
       body: [
-        ["p", "FIRST posts a Team Update almost every week, and each one changes the version before it. Everything below is already inside the TU13 manual. The dates are the ones printed on each update."],
+        ["p", "FIRST posts a Team Update almost every week, and each one changes the version before it. All rule changes below are already inside the TU15 manual. The dates are the ones printed on each update."],
         ["h", "V1 · Kickoff, 12 September 2026 (Team Update 00)"],
         ["ul", [
           "R503: the limit is 8 motors and 8 servos. The servo limit was reduced to 8.",
@@ -662,7 +663,7 @@ window.GF_BLOG = {
         ["h", "TU08 against TU07 · 5 November 2026"],
         ["ul", [
           "G405: an element that leaves the FIELD because a ROBOT blocked a shot is not a deliberate ejection.",
-          "R612: slip rings and sliding contacts on critical power paths must be unmodified COTS parts.",
+          "R612: slip rings and sliding contacts on critical power paths must be unmodified COTS parts. COTS means a standard part that any team can buy from a shop (Commercial-Off-The-Shelf).",
           "T402: a ROBOT can only be DISABLED for a rule violation. “ROBOT failure” was removed."
         ]],
         ["h", "TU09 against TU08 · 12 November 2026"],
@@ -680,7 +681,20 @@ window.GF_BLOG = {
         ["link", ["Read TU12 against TU11", "#post-biobuzz-tu12-against-tu11"]],
         ["h", "TU13 against TU12 · 10 December 2026"],
         ["ul", ["No rule changes. Two section numbers moved."]],
-        ["note", "Two versions are checked PDF against PDF: TU12 with V1, and TU13 with TU12. We do not have the manuals for the weeks in between, so for those steps we used the changes marked in each Team Update. The TU12 manual also fixes a wrong label in Figure 10-2 (a blue CELL was labelled red) that no Team Update mentions. The bullets are our short summaries. The official manual always wins."]
+        ["h", "TU14 against TU13 · 17 December 2026"],
+        ["ul", [
+          "10.5.4: PARK only counts in your own ALLIANCE’S LOADING ZONE.",
+          "T201: strange FIELD behaviour is not a “broken FIELD element” if FIELD STAFF cannot make it happen again in a Field Acceptance Check.",
+          "R603: a spelling fix. The rule is the same."
+        ]],
+        ["link", ["Read TU14 against TU13", "#post-biobuzz-manual-tu14-changes"]],
+        ["h", "TU15 against TU14 · 24 December 2026"],
+        ["ul", [
+          "T404: a new note says what volunteers should keep equal first when an event is short of field parts.",
+          "Team Update 15 also says some official FIELDS now come with substitute parts. FLOWER pipes may be yellow instead of green."
+        ]],
+        ["link", ["Read TU15 against TU14", "#post-biobuzz-manual-tu15-changes"]],
+        ["note", "Four steps are checked PDF against PDF: TU12 with V1, TU13 with TU12, TU14 with TU13, and TU15 with TU14. We do not have the manuals for the weeks between V1 and TU12, so for those steps we used the changes marked in each Team Update. The TU12 manual also fixes a wrong label in Figure 10-2 (a blue CELL was labelled red) that no Team Update mentions. The bullets are our short summaries. The official manual always wins."]
       ]
     },
     {
@@ -710,16 +724,17 @@ window.GF_BLOG = {
     {
       id: "a001", slug: "biobuzz-manual-tu12-changes-since-v1", featured: false,
       title: "BIOBUZZ manual TU12: every rule that changed since V1",
-      published: "2026-12-10", modified: "2026-12-13",
+      published: "2026-12-10", modified: "2026-12-31",
       category: "Game Manual Updates", tags: ["BIOBUZZ", "Competition Manual", "TU12", "Rule changes", "G411", "G407", "R612"],
-      summary: "We compared the V1 and TU12 Competition Manuals line by line. Hoarding is now defined as 8 elements, sorting intakes get a warning, Regional Championship RP thresholds are set, and slip rings on power paths must be COTS.",
+      summary: "We compared the V1 and TU12 Competition Manuals line by line. Hoarding is now defined as 8 elements, sorting intakes get a warning, Regional Championship RP thresholds are set, and slip rings on power paths must be COTS (standard parts any team can buy).",
       sourceDoc: "biobuzz-cm-tu12", compareWith: "biobuzz-cm-v1", manualVersion: "TU12", teamUpdate: "12",
       sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"], ["FIRST Tech Challenge Q&A", "https://ftc-qa.firstinspires.org/"]],
       related: ["a005", "a006", "a009", "a002", "a003", "a004"],
       body: [
         ["p", "FIRST has published the BIOBUZZ Competition Manual labelled “Version: TU12”. This is the first manual we are tracking on this blog, so we compared it against the V1 manual from September, rule by rule, to find what actually changed for teams."],
-        ["note", "How we compared: we extracted the text of both PDFs and compared every rule (175 in each version) and every paragraph. Page-number, layout and formatting differences were ignored. The TU12 PDF has no yellow highlights or strikethroughs, so changes made in earlier Team Updates are not marked in the document itself. The rule text below is summarised; the official PDF is the final authority."],
+        ["note", "How we compared: we extracted the text of both PDFs and compared every rule (171 in each version) and every paragraph. Page-number, layout and formatting differences were ignored. The TU12 PDF has no yellow highlights or strikethroughs, so changes made in earlier Team Updates are not marked in the document itself. The rule text below is summarised; the official PDF is the final authority."],
         ["note", "Update, 13 December 2026: we added three smaller changes we had missed (G401, G419 and Section 10.8.4) and one corrected HIVE height in Figure 9-10. They are at the end of the list."],
+        ["note", "Correction, 31 December 2026: this article used to say 175 rules. V1, TU12 and TU15 all have 171. Our old count also took in four part numbers that look like rule numbers, such as the Logitech C270 webcam. No rule was added or removed, and our Rule Finder has all 171."],
         ["h", "What's new"],
         ["ul", [
           "Regional Championship ranking-point thresholds are now set: SWARM 16 points, POLLINATOR 1 at 4 TIPS, POLLINATOR 2 at 7 TIPS (Table 10-3). FIRST Championship is still TBA.",
