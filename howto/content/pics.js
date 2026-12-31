@@ -1,5 +1,14 @@
 /* Every photo: name -> [team, source, what it shows, width, height]. Licences are in img/CREDITS.txt. */
 window.HOWTO_IMG = {
+  "app-scorer-fast": ["", "own", "The fast screen of our Scorer, with example numbers", 960, 600],
+  "app-scorer-total": ["", "own", "The Total tab of our Scorer, with example numbers", 960, 600],
+  "app-scorer-timer": ["", "own", "The full screen timer of our Scorer, with example numbers", 960, 600],
+  "app-scouter-match": ["", "own", "Match scouting in our Scouting app", 960, 600],
+  "app-scouter-teams": ["", "own", "The team list in our Scouting app, with made-up teams and numbers", 960, 600],
+  "app-scouter-events": ["", "own", "FTC Scout + Events in our Scouting app", 960, 600],
+  "app-sim-drive": ["", "own", "A match in our Simulator", 960, 600],
+  "app-sim-code": ["", "own", "Run your own code in our Simulator", 960, 600],
+  "app-rules": ["", "own", "Our Rule finder answers a question", 960, 600],
   "app-scorer": ["", "own", "Our scorer", 900, 640],
   "app-scouter": ["", "own", "Our scouting app", 900, 640],
   "app-sim": ["", "own", "Our simulator", 780, 537],
@@ -107,20 +116,23 @@ window.HOWTO_IMG = {
   "xdrive": ["5040 Nuts and Bolts, Relic Recovery", "gm0", "An X-drive: four omni wheels, one on each corner", 486, 373]
 };
 /* Picture for each category card */
-window.HOWTO_CATPIC = {"competition": "app-scouter", "fundamentals": "field-robot", "hardware": "our-robot", "control-hub": "control-hub", "java": "as-layout", "motors": "mecanum-wheel", "chassis": "odo-robot", "teleop": "robot-9971", "autonomous": "double-fourbar", "driving": "robot-hang", "roadrunner": "odo-offsets", "meepmeep": "path-meep", "pedro": "path-pedro", "pedro-tools": "path-points", "vision": "ball-steps", "visionportal": "webcam-hub", "limelight": "limelight", "apriltags": "cell-detected", "pollen": "ball-detected", "mechanisms": "arm-claw", "projects": "robot-8393", "pid": "slides-up", "cad": "printing", "making": "our-plates", "electronics": "wiring-good", "strategy": "robot-hang", "event": "inspection", "judging": "robot-731", "team": "robot-9889", "gforce": "app-sim", "fixes": "wiring-bad", "glossary": "hub-inside"};
+window.HOWTO_CATPIC = {"competition": "app-scouter-events", "fundamentals": "field-robot", "hardware": "our-robot", "control-hub": "control-hub", "java": "as-layout", "motors": "mecanum-wheel", "chassis": "odo-robot", "teleop": "robot-9971", "autonomous": "double-fourbar", "driving": "robot-hang", "roadrunner": "odo-offsets", "meepmeep": "path-meep", "pedro": "path-pedro", "pedro-tools": "path-points", "vision": "ball-steps", "visionportal": "webcam-hub", "limelight": "limelight", "apriltags": "cell-detected", "pollen": "ball-detected", "mechanisms": "arm-claw", "projects": "robot-8393", "pid": "slides-up", "cad": "printing", "making": "our-plates", "electronics": "wiring-good", "strategy": "robot-hang", "event": "inspection", "judging": "robot-731", "team": "robot-9889", "gforce": "app-sim-drive", "fixes": "wiring-bad", "glossary": "hub-inside"};
+/* Pictures only for the cards, not at the top of the guide. "card-..." is a small picture (only in img/t) of our own drawing or code in that guide */
+window.HOWTO_CARD = {"java-methods": "card-java-methods", "opmode-first": "card-opmode-first", "sensor-homing": "belt-rig", "sensor-sort": "intake-wheels", "motor-choose": "chain-drive", "hsv-tool": "exposure", "pollen-annotate": "webcam-hub", "pollen-testing": "cell-detected", "judge-questions": "robot-7161", "onshape-first-part": "card-onshape-first-part", "onshape-assembly": "card-onshape-assembly", "cad-plate": "card-cad-plate", "cad-power": "card-cad-power", "cad-drivetrain": "card-cad-drivetrain", "cad-check": "card-cad-check", "ftc-scout": "card-ftc-scout", "ftc-events": "card-ftc-events", "advancement-path": "card-advancement-path", "advancement-points": "card-advancement-points", "qual-ranking": "card-qual-ranking", "playoff-bracket": "card-playoff-bracket", "soldering": "card-soldering", "multimeter": "card-multimeter", "sensor-wall": "card-sensor-wall", "sensor-count": "card-sensor-count", "sheet-bending": "card-sheet-bending", "drill-tap-cut": "card-drill-tap-cut", "motor-curve": "card-motor-curve", "motor-current": "card-motor-current", "servo-range": "card-servo-range", "servo-power": "card-servo-power", "project-field": "card-project-field", "award-choose": "card-award-choose", "java-inheritance": "card-java-inheritance", "opmode-types": "card-opmode-types", "java-debug": "card-java-debug", "java-constants": "card-java-constants", "java-clean": "card-java-clean", "servo-feedback": "card-servo-feedback", "cad-kit-parts": "gear-mesh", "cad-team": "prints", "swerve-idea": "hdrive", "league-play": "app-scorer-timer", "award-rules": "robot-9971", "registration-checkin": "inspection", "read-manual": "app-rules", "engineering-notebook": "plate-cad", "volts-amps": "switch", "sensor-choose": "webcam-limelight", "project-structure": "as-project", "workshop-safety": "our-robot", "weight-balance": "robot-hang", "bearings-shafts": "turret-center", "materials": "our-plates", "test-mechanism": "dash", "motor-care": "our-wheel", "motor-check": "motor-hub", "servo-choose": "printed-claw"};
 /* Picture for each guide card */
 window.HOWTO_PIC = {
+  "rule-finder-guide": "app-rules",
   "event-schedule": "timer",
   "pit-setup": "robot-8393",
   "pit-crew": "wiring-clean",
   "event-rules": "robot-9971",
-  "after-event": "app-scouter",
+  "after-event": "app-scouter-teams",
   "award-choose": "robot-731",
   "portfolio-pages": "plate-cad",
   "award-engineering": "double-fourbar",
   "award-community": "robot-9889",
   "outreach-words": "field-robot",
-  "judge-feedback": "app-scouter",
+  "judge-feedback": "robot-8644",
   "award-people": "robot-hang",
   "new-team": "our-robot",
   "season-calendar": "timer",
@@ -135,13 +147,13 @@ window.HOWTO_PIC = {
   "interview-plan": "timer",
   "judge-questions": "robot-9889",
   "drive-jobs": "robot-9889",
-  "human-player": "app-sim",
+  "human-player": "app-sim-drive",
   "practice-plan": "timer",
   "match-routine": "inspection",
   "drive-clean": "field-robot",
-  "match-review": "app-scouter",
+  "match-review": "app-scorer-total",
   "auto-plan": "field-robot",
-  "auto-red-blue": "app-sim",
+  "auto-red-blue": "app-sim-code",
   "auto-point": "odo-robot",
   "auto-heading": "control-hub",
   "auto-choose": "path-points",
@@ -157,7 +169,7 @@ window.HOWTO_PIC = {
   "loop-time": "hub-inside",
   "test-opmode": "inspection",
   "what-is-ftc": "field-robot",
-  "biobuzz-game": "app-sim",
+  "biobuzz-game": "app-sim-drive",
   "match-structure": "timer",
   "team-roles": "robot-9889",
   "inspection": "inspection",
@@ -287,13 +299,13 @@ window.HOWTO_PIC = {
   "cad-start": "plate-cad",
   "cad-fit": "printed-part",
   "print-settings": "printing",
-  "scouting-basics": "app-scouter",
+  "scouting-basics": "app-scouter-teams",
   "strategy-plan": "field-robot",
   "alliance-selection": "robot-hang",
   "driver-practice": "robot-6022",
-  "gforce-scorer": "app-scorer",
-  "gforce-scouting": "app-scouter",
-  "gforce-simulator": "app-sim"
+  "gforce-scorer": "app-scorer-fast",
+  "gforce-scouting": "app-scouter-match",
+  "gforce-simulator": "app-sim-drive"
 };
 /* Picture for each tool card */
 window.HOWTO_TOOLPIC = {"auto-steps": "path-points", "ports": "control-hub", "motor-sim": "motor-mounted", "servo-sim": "servo-plug", "gamepad": "driver-hub", "mecanum": "mecanum-wheel", "encoder-calc": "odo-pod", "gear-calc": "gear-mesh", "rpm-calc": "chain-drive", "pid-sim": "dash", "odometry": "odo-pods", "hwmap": "motor-hub", "hsv": "real-ball", "bbox": "ball-detected", "annotate": "ball-steps", "fov": "webcam-hub", "pixel": "path-points", "robot-coords": "our-limelight", "pipeline": "webcam-limelight"};

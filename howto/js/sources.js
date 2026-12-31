@@ -27,6 +27,7 @@
       (a.code || []).forEach(c => code.push({ file: c[0], info: c[1], guide: a.id }));
     });
     Object.entries(window.HOWTO_PIC || {}).forEach(([g, n]) => use(pics, n, "card:" + g));
+    Object.entries(window.HOWTO_CARD || {}).forEach(([g, n]) => { if (!/^card-/.test(n)) use(pics, n, "card:" + g); });
     Object.entries(window.HOWTO_CATPIC || {}).forEach(([c, n]) => use(pics, n, "category:" + c));
     Object.values(src).forEach(r => { r.org = org(r.url); });
     return (DB = { guides, src: Object.values(src).sort((a, b) => a.org.tier - b.org.tier || a.url.localeCompare(b.url)), pics, figs, code });

@@ -23,7 +23,7 @@ ${[0, 1, 2].map(i => `<rect x="46" y="${284 + i * 28}" width="588" height="22" r
 
     "events-map": fig(`<svg viewBox="0 0 680 230" role="img" aria-label="The pages of one event on FTC Events">${arr("em")}
 ${bx(250, 14, 180, 56, "Event Information", "/2026/CODE", 1)}
-${[["Schedule and scores", "qualifications"], ["Qualification Rankings", "/rankings"], ["Playoff Information", "/playoffs"], ["Advancement points", "/advancementpoints"], ["Awards", "/awards"]].map((r, i) => bx(8 + i * 134, 140, 128, 70, r[0].split(" ")[0] + (r[0].split(" ")[1] ? " " + r[0].split(" ")[1] : ""), r[1])).join("")}
+${[["Schedule", "/qualifications"], ["Rankings", "/rankings"], ["Playoffs", "/playoffs"], ["Advancement", "/advancementpoints"], ["Awards", "/awards"]].map((r, i) => bx(8 + i * 134, 140, 128, 70, r[0].split(" ")[0] + (r[0].split(" ")[1] ? " " + r[0].split(" ")[1] : ""), r[1])).join("")}
 ${[0, 1, 2, 3, 4].map(i => ar("em", `M340 74L${72 + i * 134} 134`, LINE)).join("")}
 </svg>`, "Every event page links to these pages. Simplified drawing by G-Force; the addresses follow the pattern season / event code."),
 
@@ -42,11 +42,11 @@ ${[["Inspire 1st", 60, L], ["Playoff winner", 40, BLUE], ["Alliance 1 lead or 1s
 ${tx(232, 290, "lime: judged awards   blue: robot performance", { c: MUT, s: 13 })}</svg>`, "The most points you can get from each source (TU15, Table 4-1). One Inspire win is worth more than winning the playoffs."),
 
     "rank-sort": fig(`<svg viewBox="0 0 680 120" role="img" aria-label="Order of qualification tie-breakers">${arr("rs")}
-${[["1", "Ranking score"], ["2", "Avg points, no fouls"], ["3", "Avg HIVE TIPS"], ["4", "Avg AUTO points"], ["5", "Random"]].map((r, i) => `${bx(6 + i * 135, 28, 122, 64, "#" + r[0], r[1], i === 0)}`).join("")}
+${[["1", "Ranking score"], ["2", "Avg, no fouls"], ["3", "Avg HIVE TIPS"], ["4", "Avg AUTO points"], ["5", "Random"]].map((r, i) => `${bx(6 + i * 135, 28, 122, 64, "#" + r[0], r[1], i === 0)}`).join("")}
 ${[0, 1, 2, 3].map(i => ar("rs", `M${130 + i * 135} 60H${139 + i * 135}`)).join("")}</svg>`, "If the first is equal, look at the next one (TU15, Table 13-1)."),
 
     "bracket": fig(`<svg viewBox="0 0 680 300" role="img" aria-label="Double elimination: winners stay up, losers drop down, two losses and you are out">${arr("br")}
-${tx(20, 30, "UPPER BRACKET", { b: 700, c: L, s: 14 })}${tx(20, 200, "LOWER BRACKET", { b: 700, c: BLUE, s: 14 })}
+${tx(20, 30, "UPPER BRACKET", { b: 700, c: L, s: 14 })}${tx(108, 200, "LOWER BRACKET", { b: 700, c: BLUE, s: 14 })}
 ${bx(20, 44, 150, 52, "Match", "all start here")}${bx(250, 44, 150, 52, "Win: stay up")}${bx(500, 112, 160, 64, "Final", "", 1)}
 ${bx(20, 214, 150, 52, "Lose once", "drop down")}${bx(250, 214, 150, 52, "Win: keep going")}
 ${ar("br", "M174 70H244")}${ar("br", "M95 100V208", RED)}${ar("br", "M174 240H244", BLUE)}${ar("br", "M404 70C460 70 520 80 560 106")}${ar("br", "M404 240C460 240 520 220 560 182", BLUE)}

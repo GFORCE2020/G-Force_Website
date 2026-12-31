@@ -399,6 +399,9 @@ The manual has **171 rules**. Our [Rule finder](../index.html#rules) lets you se
 2. Type what happened, for example **pollen out of the field**, **how many balls can I hold** or **robot size**.
 3. The best matching rules come first, each with a short explanation and its page in manual TU15.
 4. You can also type a rule number like `G417`, or just `G4` to see all G4xx rules.
+5. For things that happen often, such as "we are pinned", you first get an answer: what to do now and which penalty is possible.
+
+Want to learn them? **Start the quiz** asks 10 quick questions: no foul, minor or major?
 
 ## Good to know
 

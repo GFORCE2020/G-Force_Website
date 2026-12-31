@@ -39,11 +39,11 @@
     return `<li><a class="it" href="#a/${a.id}"><span class="t">${esc(a.title)}</span><span class="s">${esc(a.sum || "")}</span><span class="m">${badge(a)}<span>${a.min} min</span>${p > 94 ? `<span class="done">Read</span>` : p > 4 ? `<span>${p}% read</span>` : ""}</span></a></li>`;
   }
   const rows = a => `<ul class="items">${a.map(item).join("")}</ul>`;
-  const IMG = window.HOWTO_IMG, PIC = window.HOWTO_PIC, CATPIC = window.HOWTO_CATPIC;
-  const thumb = n => IMG[n] ? `<img src="img/t/${n}.jpg" alt="" loading="lazy" width="480" height="300">` : "";
+  const IMG = window.HOWTO_IMG, PIC = window.HOWTO_PIC, CATPIC = window.HOWTO_CATPIC, CARD = window.HOWTO_CARD || {};
+  const thumb = n => IMG[n] || /^card-/.test(n) ? `<img src="img/t/${n}.jpg" alt="" loading="lazy" width="480" height="300">` : "";
   function card(a) {
     const p = mem.prog[a.id] || 0, m = `<span class="m">${badge(a)}<span>${a.min} min</span>${p > 94 ? `<span class="done">Read</span>` : p > 4 ? `<span>${p}% read</span>` : ""}</span>`;
-    return `<li><a class="card${isFix(a) ? " fx" : ""}" href="#a/${a.id}">${isFix(a) ? "" : thumb(PIC[a.id] || CATPIC[a.cat])}<span class="b"><b>${esc(a.title)}</b><span class="s">${esc(a.sum || "")}</span>${m}</span></a></li>`;
+    return `<li><a class="card${isFix(a) ? " fx" : ""}" href="#a/${a.id}">${isFix(a) ? "" : thumb(CARD[a.id] || PIC[a.id] || CATPIC[a.cat])}<span class="b"><b>${esc(a.title)}</b><span class="s">${esc(a.sum || "")}</span>${m}</span></a></li>`;
   }
   const list = a => `<ul class="grid">${a.map(card).join("")}</ul>`;
   const pick = ids => ids.map(i => G[i]).filter(Boolean);

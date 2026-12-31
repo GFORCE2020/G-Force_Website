@@ -2,8 +2,11 @@ PHOTOS ON THE HOW TO PAGES
 (the folder "t" holds smaller copies of the same photos)
 
 1. OURS
-app-scorer, app-scouter, app-sim, ball-steps, our-launcher, our-limelight, our-plates, our-robot, our-wheel, real-ball
-Photos and screenshots by G-Force #19013. ball-steps is real OpenCV output on real-ball.
+app-rules, app-scorer-fast, app-scorer-total, app-scorer-timer, app-scouter-match, app-scouter-teams, app-scouter-events, app-sim-drive, app-sim-code,
+app-scorer, app-scouter, app-sim (older versions), ball-steps, our-launcher, our-limelight, our-plates, our-robot, our-wheel, real-ball
+Photos and screenshots by G-Force #19013. The teams and numbers in the app pictures are made up, except our own number 19013.
+The "card-" pictures in the folder "t" are small copies of our own drawings and code in the guides.
+ball-steps is real OpenCV output on real-ball.
 
 2. GAME MANUAL 0
 https://gm0.org  Source: https://github.com/gamemanual0/gm0
