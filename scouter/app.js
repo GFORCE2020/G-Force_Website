@@ -172,6 +172,17 @@ function main(me) {
     }).catch(() => null).finally(() => { delete looking[n]; });
     return looking[n];
   }
+  // the name in a form: one the scout typed always stays; one that FTCScout filled in changes with the team number.
+  // d: the draft. d.ftc: what FTCScout last said, and for which team (kept on this device only, never saved in an entry)
+  const ftcOf = (team, name) => { const n = names[team]; return { team, name: n && n.name === name ? name : '' }; };
+  function fillName(d, v) {
+    const f = d.ftc || ftcOf(d.team, d.teamName), auto = !d.teamName || d.teamName === f.name;
+    if (v) { if (auto) d.teamName = v.name; d.ftc = { team: d.team, name: v.name }; if ('loc' in d) d.loc = v.loc; }
+    else if (f.team !== d.team) { if (auto) d.teamName = ''; d.ftc = null; if ('loc' in d) d.loc = ''; } // FTCScout doesn't know this number: drop the last team's name
+  }
+  // a box is still empty: put it, with its label, in the middle of the screen, clear of the bar at the top
+  function need(input, msg) { toast(msg, true); input.focus({ preventScroll: true }); input.closest('label').scrollIntoView({ block: 'center' }); }
+  const some = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   function teamInput(input, out, onName) {
     let t;
     input.addEventListener('input', () => {
@@ -181,7 +192,7 @@ function main(me) {
       t = setTimeout(async () => {
         const v = await lookup(n);
         if (input.value.trim() !== n) return;
-        out.innerHTML = v ? `<b>${esc(v.name)}</b>${v.loc ? ' · ' + esc(v.loc) : ''}` : 'Not found on FTCScout — type the name below.';
+        out.innerHTML = v ? `<b>${esc(v.name)}</b>${v.loc ? ' · ' + esc(v.loc) : ''}` : 'Not found on FTCScout — type the name above.';
         onName(v);
       }, 450);
     });
@@ -237,7 +248,7 @@ function main(me) {
   }
 
   /* ================= MATCH ================= */
-  let md = load('mdraft', null) || blankMatch();
+  let md = load('mdraft', null) || blankMatch(); if (!md.ftc) md.ftc = ftcOf(md.team, md.teamName);
   function blankMatch(keep = {}) { return { id: null, team: '', teamName: '', match: '', mtype: keep.mtype || 'q', alliance: keep.alliance || 'red', a: {} }; }
   const mBox = $('#mForm');
   const saveMDraft = () => save('mdraft', md);
@@ -259,7 +270,7 @@ function main(me) {
   $('#mNum').oninput = e => { md.match = e.target.value.trim(); saveMDraft(); };
   $('#mName').oninput = e => { md.teamName = e.target.value.trim(); saveMDraft(); };
   $('#mTeam').addEventListener('input', e => { md.team = e.target.value.trim(); saveMDraft(); });
-  teamInput($('#mTeam'), $('#mWho'), v => { if (v) { md.teamName = v.name; $('#mName').value = v.name; saveMDraft(); } });
+  teamInput($('#mTeam'), $('#mWho'), v => { fillName(md, v); $('#mName').value = md.teamName; saveMDraft(); });
   $('#mType').onclick = e => { const b = e.target.closest('button'); if (!b) return; md.mtype = b.dataset.v; saveMDraft(); renderMatchTop(); };
   $('#mAll').onclick = e => { const b = e.target.closest('button'); if (!b) return; md.alliance = b.dataset.v; saveMDraft(); renderMatchTop(); };
   function renderMatchTop() {
@@ -269,8 +280,8 @@ function main(me) {
   $('#mJump').onclick = e => { const b = e.target.closest('button'); if (b) $('#sec-' + b.dataset.s).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   $('#mClear').onclick = () => { if (!confirm('Clear this form? Answers that are not saved will be lost.')) return; md = blankMatch(md); saveMDraft(); offClear(); renderMatch(); };
   $('#mSave').onclick = () => {
-    if (!/^\d{1,6}$/.test(md.team)) { toast('Enter the team number', true); $('#mTeam').focus(); return; }
-    if (!/^\d{1,4}$/.test(md.match)) { toast('Enter the match number', true); $('#mNum').focus(); return; }
+    if (!/^\d{1,6}$/.test(md.team)) { need($('#mTeam'), 'Enter the team number'); return; }
+    if (!/^\d{1,4}$/.test(md.match)) { need($('#mNum'), 'Enter the match number'); return; }
     const old = md.id && recs[md.id];
     if (old && !old.del && !canEdit(old)) { toast('This form is editing another scout\'s entry. Press Clear to start your own.', true); return; }
     const rec = { id: md.id || newId('m'), kind: 'm', team: md.team, teamName: md.teamName || (names[md.team] || {}).name || '', match: +md.match, mtype: md.mtype, alliance: md.alliance, scout: old ? old.scout : who(), by: old ? old.by || '' : me.team, region: old ? old.region || me.region : me.region, dev: old ? old.dev || devId : devId, a: { ...md.a }, at: old ? old.at : Date.now() };
@@ -299,14 +310,14 @@ function main(me) {
   function editMatch(id) {
     const r = recs[id]; if (!r) return;
     if (!canEdit(r)) { toast('This entry cannot be changed', true); return; }
-    md = { id: r.id, team: r.team, teamName: r.teamName, match: String(r.match), mtype: r.mtype, alliance: r.alliance, a: { ...r.a } };
+    md = { id: r.id, team: r.team, teamName: r.teamName, ftc: ftcOf(r.team, r.teamName), match: String(r.match), mtype: r.mtype, alliance: r.alliance, a: { ...r.a } };
     saveMDraft(); closeSheet(); offClear(); go('match'); renderMatch();
     toast(`Editing ${r.team} · ${r.mtype === 'p' ? 'P' : 'Q'}${r.match}`);
   }
   renderMatch();
 
   /* ================= PIT ================= */
-  let pd = load('pdraft', null) || blankPit();
+  let pd = load('pdraft', null) || blankPit(); if (!pd.ftc) pd.ftc = ftcOf(pd.team, pd.teamName);
   function blankPit() { return { team: '', teamName: '', loc: '', a: {}, photo: '', autos: [], quick: true }; }
   const savePDraft = () => save('pdraft', pd);
   let pitView = null, selAuto = 0;
@@ -327,14 +338,14 @@ function main(me) {
   }
   function loadPitFor(team) {
     const ex = recs['p-' + team];
-    if (ex && !ex.del) { pd = { team, teamName: ex.teamName, loc: ex.loc || '', a: { ...ex.a }, photo: ex.photo || '', autos: JSON.parse(JSON.stringify(ex.autos || [])), quick: pd.quick }; selAuto = 0; savePDraft(); renderPit(); toast(`Loaded saved pit data for ${team}`); return true; }
+    if (ex && !ex.del) { pd = { team, teamName: ex.teamName, ftc: ftcOf(team, ex.teamName), loc: ex.loc || '', a: { ...ex.a }, photo: ex.photo || '', autos: JSON.parse(JSON.stringify(ex.autos || [])), quick: pd.quick }; selAuto = 0; savePDraft(); renderPit(); toast(`Loaded saved pit data for ${team}`); return true; }
     return false;
   }
   $('#pTeam').addEventListener('input', e => {
     const t = e.target.value.trim(); pd.team = t; savePDraft();
     if (/^\d{2,6}$/.test(t) && recs['p-' + t] && !recs['p-' + t].del) loadPitFor(t); else { $('#pSaved').hidden = true; }
   });
-  teamInput($('#pTeam'), $('#pWho'), v => { if (v) { pd.teamName = v.name; pd.loc = v.loc; $('#pName').value = v.name; savePDraft(); } });
+  teamInput($('#pTeam'), $('#pWho'), v => { fillName(pd, v); $('#pName').value = pd.teamName; savePDraft(); });
   $('#pName').oninput = e => { pd.teamName = e.target.value.trim(); savePDraft(); };
   $('#pMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; pd.quick = b.dataset.v === 'quick'; savePDraft(); renderPit(); };
   $('#pPhotoIn').onchange = async e => {
@@ -361,7 +372,7 @@ function main(me) {
   }
   $('#pClear').onclick = () => { if (!confirm('Clear this pit form? Unsaved answers will be lost.')) return; pd = { ...blankPit(), quick: pd.quick }; selAuto = 0; savePDraft(); renderPit(); };
   $('#pSave').onclick = () => {
-    if (!/^\d{1,6}$/.test(pd.team)) { toast('Enter the team number', true); $('#pTeam').focus(); return; }
+    if (!/^\d{1,6}$/.test(pd.team)) { need($('#pTeam'), 'Enter the team number'); return; }
     const oldP = recs['p-' + pd.team], rec = { id: 'p-' + pd.team, kind: 'p', team: pd.team, teamName: pd.teamName, loc: pd.loc, scout: who(), by: me.team, region: (oldP && !oldP.del && oldP.region) || me.region, dev: devId, a: { ...pd.a }, photo: pd.photo, autos: pd.autos };
     if (JSON.stringify(rec).length > 400000) { toast('Too big to sync: remove the photo or shorten the code', true); return; }
     const sent = commit(rec);
@@ -413,7 +424,7 @@ function main(me) {
     const a = cur(); if (!a) return;
     $('#aTime').textContent = timeText();
     $('#aWarn').innerHTML = pitView.notes().map(n => `<span class="cmp warn">${esc(n)}</span>`).join('');
-    if (a.kind === 'draw') $('#aMsg').textContent = (a.pts || []).length ? `${a.pts.length} points` : 'Tap the field to place the start point, then each place the robot drives to.';
+    if (a.kind === 'draw') $('#aMsg').textContent = (a.pts || []).length ? some(a.pts.length, 'point', 'points') : 'Tap the field to place the start point, then each place the robot drives to.';
     else {
       const p = pitView.parsed();
       if (!a.code) $('#aMsg').textContent = 'Paste Pedro Pathing or Road Runner code, then press Read code.';
@@ -498,7 +509,7 @@ function main(me) {
     let L = all.filter(t => !f || t.team.includes(f) || (t.name || '').toLowerCase().includes(f));
     L.sort((a, b) => k === 'team' ? +a.team - +b.team : ((b[k] ?? -1) - (a[k] ?? -1)) || (+a.team - +b.team));
     const lm = live('m').filter(inR), lp = live('p').filter(inR);
-    $('#tHead').innerHTML = [[all.length, 'Teams'], [lm.length, 'Matches scouted'], [lp.length, 'Pit interviews'], [new Set([...lm, ...lp].map(r => r.scout)).size, 'Scouts']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+    $('#tHead').innerHTML = [[all.length, 'Team', 'Teams'], [lm.length, 'Match scouted', 'Matches scouted'], [lp.length, 'Pit interview', 'Pit interviews'], [new Set([...lm, ...lp].map(r => r.scout)).size, 'Scout', 'Scouts']].map(([v, one, many]) => [v, v === 1 ? one : many]).map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
     $('#tDl').hidden = tview === 'compare' || !L.length; $('#tXls').onclick = () => { const on = new Set(L.map(t => t.team)); teamXlsx(L, [...lm, ...lp].filter(r => on.has(r.team)), treg === 'All' ? 'All events' : treg); };
     if (tview === 'compare') { cmpTeams.render(); return; }
     if (!L.length) { box.innerHTML = `<div class="empty"><div class="hex"></div><p>${f ? 'No team matches that search.' : 'No scouting data yet. Save a match or a pit interview and it shows up here on every device.'}</p></div>`; return; }
@@ -647,7 +658,7 @@ function main(me) {
 
   usView.onTime = (t, d) => { $('#uPlay').textContent = t == null ? '▶ Run our auto' : '■ Stop'; $('#uTime').textContent = t == null ? (d ? '' : `about ${usView.duration().toFixed(1)} s`) : `${t.toFixed(1)} / ${d.toFixed(1)} s · ${usView.doing(t)}`; };
   $('#uPlay').onclick = () => usView.playing() ? usView.stop() : (usView.play() || toast('No auto to run yet', true));
-  $('#uEdit').onclick = () => { go('pit'); if (!loadPitFor(usT)) { pd = { ...blankPit(), team: usT, quick: false }; savePDraft(); renderPit(); lookup(usT).then(v => { if (v && pd.team === usT) { pd.teamName = v.name; pd.loc = v.loc; savePDraft(); renderPit(); } }); } };
+  $('#uEdit').onclick = () => { go('pit'); if (!loadPitFor(usT)) { pd = { ...blankPit(), team: usT, quick: false }; savePDraft(); renderPit(); lookup(usT).then(v => { if (v && pd.team === usT) { fillName(pd, v); savePDraft(); renderPit(); } }); } };
   $('#uPresent').onclick = () => {
     const on = !document.body.classList.contains('present');
     document.body.classList.toggle('present', on);
@@ -737,7 +748,7 @@ function main(me) {
     $('#sCode').textContent = room;
     $('#sRelays').textContent = !room ? '' : up ? `${up} of 3 relays connected` : 'Not connected. Entries are saved here and sent when you are back online.';
     $('#sPeers').innerHTML = peers.length ? peers.map(p => `<li class="${p.me ? 'me' : ''}"><span class="dot"></span>${esc(p.n || 'Scout')}${p.team ? ` <small>${esc(p.team)}</small>` : ''}${p.me ? ' <small>(this device)</small>' : ''}</li>`).join('') : '<li class="mut">Waiting for the relays…</li>';
-    $('#sCounts').textContent = `${live('m').length} match entries · ${live('p').length} pit interviews on this device`;
+    $('#sCounts').textContent = `${some(live('m').length, 'match entry', 'match entries')} · ${some(live('p').length, 'pit interview', 'pit interviews')} on this device`;
   }
   /* who you are: all optional, only shown next to the entries you save */
   $('#iName').value = me.name; $('#iTeam').value = me.team; $('#iEvent').value = me.region;
