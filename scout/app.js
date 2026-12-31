@@ -325,8 +325,16 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     if (v) { if (auto) d.teamName = v.name; d.ftc = { team: d.team, name: v.name }; if ('loc' in d) d.loc = v.loc; }
     else if (f.team !== d.team) { if (auto) d.teamName = ''; d.ftc = null; if ('loc' in d) d.loc = ''; } // FTCScout doesn't know this number: drop the last team's name
   }
-  // an entry opened for editing may come from another phone: ask FTCScout if its name was filled in or typed
-  function learnName(d, keep) { const t = d.team; if (d.teamName && !d.ftc.name) lookup(t).then(v => { if (v && d.ftc && d.ftc.team === t && d.teamName === v.name) { d.ftc.name = v.name; keep(); } }); }
+  // an entry opened for editing may come from another phone: ask FTCScout if its name was filled in or typed.
+  // If the answer comes after the number was changed, the filled-in name still makes way for the new team's
+  function learnName(d, keep) {
+    const t = d.team, was = d.teamName; if (!was || d.ftc.name) return;
+    lookup(t).then(v => {
+      if (!v || v.name !== was || d.teamName !== was) return;
+      if (d.ftc && d.ftc.team === t) d.ftc.name = was; else d.teamName = d.ftc ? d.ftc.name : '';
+      keep();
+    });
+  }
   // a box is still empty: put it, with its label, in the middle of the screen, clear of the bar at the top
   function need(input, msg) { toast(msg, true); input.focus({ preventScroll: true }); input.closest('label').scrollIntoView({ block: 'center' }); }
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -398,7 +406,8 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   let md = load('mdraft', null) || blankMatch(); if (!md.ftc) md.ftc = ftcOf(md.team, md.teamName);
   function blankMatch(keep = {}) { return { id: null, team: '', teamName: '', match: '', mtype: keep.mtype || 'q', alliance: keep.alliance || 'red', a: {} }; }
   const mBox = $('#mForm');
-  const saveMDraft = () => save('mdraft', md);
+  const saveMDraft = () => save('mdraft', md), keepM = () => { $('#mName').value = md.teamName; saveMDraft(); };
+  learnName(md, keepM);
   function renderMatch() {
     $('#mTeam').value = md.team; $('#mName').value = md.teamName; $('#mNum').value = md.match;
     $('#mWho').innerHTML = md.teamName ? `<b>${esc(md.teamName)}</b>` : '';
@@ -457,7 +466,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   function editMatch(id) {
     const r = recs[id]; if (!r) return;
     if (!canEdit(r)) { toast('Only the scout who saved this (or the scouting lead) can change it', true); return; }
-    md = { id: r.id, team: r.team, teamName: r.teamName, ftc: ftcOf(r.team, r.teamName), match: String(r.match), mtype: r.mtype, alliance: r.alliance, a: { ...r.a } }; learnName(md, saveMDraft);
+    md = { id: r.id, team: r.team, teamName: r.teamName, ftc: ftcOf(r.team, r.teamName), match: String(r.match), mtype: r.mtype, alliance: r.alliance, a: { ...r.a } }; learnName(md, keepM);
     saveMDraft(); closeSheet(); go('match'); offClear(); renderMatch();
     toast(`Editing ${r.team} · ${r.mtype === 'p' ? 'P' : 'Q'}${r.match}`);
   }
@@ -466,7 +475,8 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   /* ================= PIT ================= */
   let pd = load('pdraft', null) || blankPit(); if (!pd.ftc) pd.ftc = ftcOf(pd.team, pd.teamName);
   function blankPit() { return { team: '', teamName: '', loc: '', a: {}, photo: '', autos: [], quick: true }; }
-  const savePDraft = () => save('pdraft', pd);
+  const savePDraft = () => save('pdraft', pd), keepP = () => { $('#pName').value = pd.teamName; savePDraft(); };
+  learnName(pd, keepP);
   let pitView = null, selAuto = 0;
   function renderPit() {
     $('#pTeam').value = pd.team; $('#pName').value = pd.teamName;
@@ -486,7 +496,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   function loadPitFor(team) {
     if (!canTeam(team)) { notYours(team); return false; }
     const ex = recs['p-' + team];
-    if (ex && !ex.del) { pd = { team, teamName: ex.teamName, ftc: ftcOf(team, ex.teamName), loc: ex.loc || '', a: { ...ex.a }, photo: ex.photo || '', autos: JSON.parse(JSON.stringify(ex.autos || [])), quick: pd.quick }; learnName(pd, savePDraft); selAuto = 0; savePDraft(); renderPit(); toast(`Loaded saved pit data for ${team}`); return true; }
+    if (ex && !ex.del) { pd = { team, teamName: ex.teamName, ftc: ftcOf(team, ex.teamName), loc: ex.loc || '', a: { ...ex.a }, photo: ex.photo || '', autos: JSON.parse(JSON.stringify(ex.autos || [])), quick: pd.quick }; learnName(pd, keepP); selAuto = 0; savePDraft(); renderPit(); toast(`Loaded saved pit data for ${team}`); return true; }
     return false;
   }
   $('#pTeam').addEventListener('input', e => {
