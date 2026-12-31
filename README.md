@@ -25,7 +25,7 @@ Everything here is under **Artifacts** in the website's menu. It's all free, wor
 | [![The scouter](assets/readme/scouter.jpg)](https://g-force-website.omotecgforce.workers.dev/scouter/) | [![The How To home page](assets/readme/howto.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/) |
 | **[Scouter](https://g-force-website.omotecgforce.workers.dev/scouter/)**<br>Match and pit scouting, shared with your team. [More](#the-scouter) | **[How To](https://g-force-website.omotecgforce.workers.dev/howto/)**<br>Courses and guides to build, wire and code a robot, with a rookie coding course. [More](#how-to) |
 | [![The blog](assets/readme/blog.jpg)](https://g-force-website.omotecgforce.workers.dev/#blog) | [![The rules page](assets/readme/rules.jpg)](https://g-force-website.omotecgforce.workers.dev/#rules) |
-| **[Blog](https://g-force-website.omotecgforce.workers.dev/#blog)**<br>What changed in each new manual. [More](#the-blog) | **[Rules](https://g-force-website.omotecgforce.workers.dev/#rules)**<br>The Rule Finder: type what happened, see what to do and the penalty. All 171 rules, also in simple words. [More](#the-rules) |
+| **[Blog](https://g-force-website.omotecgforce.workers.dev/#blog)**<br>What changed in each new manual. [More](#the-blog) | **[Rule Finder](https://g-force-website.omotecgforce.workers.dev/#rules)**<br>Type what happened, see what to do and the penalty. All 171 rules, also in simple words. [More](#the-rules) |
 
 These tools are unofficial. The official game manual and the Head Referee always have the final say.
 

@@ -135,11 +135,13 @@
     return T.filter(t => { const tw = words(t[0]); return tw.length && tw.every(w => qs.includes(w)); }).slice(0, 4);
   }
 
+  // the website lights up its menu item on scroll: ask it to look again, now that the page is drawn
+  const lit = () => requestAnimationFrame(() => dispatchEvent(new Event("scroll")));
   function quiz(V) {
-    if (window.GF_QUIZ) return window.GF_QUIZ(V);
+    if (window.GF_QUIZ) { window.GF_QUIZ(V); return lit(); }
     V.innerHTML = '<p class="note">Loading the quiz…</p>';
     const s = document.createElement("script"); s.src = (window.GF_RULES_PAGE || window.GF_BLOG_PAGE ? "../" : "") + "blog/quiz.js";
-    s.onload = () => { if (location.hash === "#rules-quiz") window.GF_QUIZ(V); };
+    s.onload = () => { if (location.hash === "#rules-quiz") { window.GF_QUIZ(V); lit(); } };
     s.onerror = () => { s.remove(); if (location.hash === "#rules-quiz") V.innerHTML = '<a class="bback" href="#rules">← All the rules</a><div class="bempty"><b>The quiz could not load.</b> Check your connection and open it again.</div>'; };
     document.body.appendChild(s);
   }
@@ -157,7 +159,7 @@
     const S = D.sections;
     const own = !!window.GF_RULES_PAGE; // true on /rules/, the page of the Rule Finder app
     let h = own ? '' : '<a class="bback" href="#blog">← All updates</a>';
-    h += '<h2 class="d">The <em>rules</em></h2>';
+    h += '<h2 class="d">Rule <em>finder</em></h2>';
     h += '<p class="note">Something happened in a match? Type it in your own words, or tap it below, and see what to do now, the penalty and the rule. You can also ask about points, robot parts, judging and the event. All ' + D.rules.length + ' rules from the ' + esc(D.manual) + ', version ' + esc(D.version) + ' (' + esc(D.season) + ').</p>';
     if (!own && !window.GF_BLOG_PAGE) h += '<a class="gi" href="rules/?install=1" target="_blank" rel="noopener">Install as app</a>';
     h += '<div class="btools"><input id="rq" type="search" placeholder="Ask anything: pollen out, motors, G417" aria-label="Type what happened, a question or a rule number" value="' + esc(q) + '" autocomplete="off"></div>';
@@ -166,7 +168,7 @@
     if (!focus) h += '<a class="rfind" href="#rules-quiz"><div><b>Practise the rules</b><br><span>10 quick questions. No foul, minor foul or major foul?</span></div><i>Start the quiz →</i></a>';
     h += '<div id="rout" aria-live="polite"></div>';
     V.innerHTML = h;
-    document.title = "BIOBUZZ Rules · G-FORCE #19013";
+    document.title = "BIOBUZZ Rule Finder · G-FORCE #19013"; lit();
     const out = V.querySelector("#rout"), inp = V.querySelector("#rq");
 
     // under the box: examples, and while you type, questions and rules you may mean
