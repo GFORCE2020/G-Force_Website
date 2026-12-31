@@ -24,7 +24,7 @@
 
   /* tiny MQTT 3.1.1 client: QoS 0, retained messages, last will, auto-reconnect */
   function Mq(o) {
-    var ws = null, me = { up: false, name: o.name }, buf = new Uint8Array(0), ping = null, wait = 1000, dead = false;
+    var ws = null, me = { up: false, name: o.name }, buf = new Uint8Array(0), ping = null, wait = 1000, dead = false, retry = null;
     var te = new TextEncoder(), td = new TextDecoder();
     function str(s) { var b = te.encode(s); return [b.length >> 8, b.length & 255].concat(Array.from(b)); }
     function bin(b) { return [b.length >> 8, b.length & 255].concat(Array.from(b)); }
@@ -34,9 +34,10 @@
       return new Uint8Array([h].concat(len, body));
     }
     function send(p) { try { if (ws && ws.readyState === 1) ws.send(p); } catch (e) {} }
-    function later() { if (dead) return; setTimeout(open, wait); wait = Math.min(wait * 2, 15000); }
+    function later() { if (dead) return; clearTimeout(retry); retry = setTimeout(open, wait); wait = Math.min(wait * 2, 15000); }
     function open() {
       if (dead) return;
+      clearTimeout(retry); retry = null; me.tried = Date.now();
       try { ws = new WebSocket(o.url, ['mqtt']); } catch (e) { return later(); }
       ws.binaryType = 'arraybuffer';
       ws.onopen = function () {
@@ -47,6 +48,7 @@
         send(pkt(16, str('MQTT').concat([4, fl, 0, 30], pl)));
       };
       ws.onmessage = function (ev) {
+        me.rx = Date.now();
         var a = new Uint8Array(ev.data), c = new Uint8Array(buf.length + a.length); c.set(buf); c.set(a, buf.length); buf = c;
         for (;;) {
           if (buf.length < 2) return;
@@ -63,7 +65,7 @@
             }
           } else if (t === 3) {
             var tl = (body[0] << 8) | body[1], topic = td.decode(body.subarray(2, 2 + tl)), off = 2 + tl + (((fb >> 1) & 3) ? 2 : 0);
-            if (o.onMsg) o.onMsg(topic, td.decode(body.subarray(off)), !!(fb & 1));
+            if (o.onMsg) o.onMsg(topic, td.decode(body.subarray(off)), !!(fb & 1), me);
           } else if (t === 9 && o.onSub) o.onSub(me);
         }
       };
@@ -71,7 +73,19 @@
       ws.onerror = function () {};
     }
     me.pub = function (topic, payload, retain) { if (!me.up) return false; send(pkt(48 | (retain ? 1 : 0), str(topic).concat(Array.from(te.encode(payload))))); return true; };
-    me.close = function (last) { dead = true; clearInterval(ping); if (last) last(me); try { send(new Uint8Array([224, 0])); if (ws) ws.close(); } catch (e) {} };
+    me.ping = function () { send(new Uint8Array([192, 0])); };
+    /* leave a connection that no longer answers and make a new one at once */
+    me.kick = function () {
+      if (dead) return;
+      var old = ws, was = me.up;
+      if (old) { old.onopen = old.onmessage = old.onclose = old.onerror = null; send(new Uint8Array([224, 0])); try { old.close(); } catch (e) {} }
+      me.up = false; clearInterval(ping); buf = new Uint8Array(0); wait = 1000;
+      if (was && o.onDown) o.onDown(me);
+      open();
+    };
+    /* waiting for the next try? Do not wait any longer */
+    me.now = function () { if (!dead && !me.up && retry && Date.now() - me.tried > 2000) { wait = 1000; open(); } };
+    me.close = function (last) { dead = true; clearInterval(ping); clearTimeout(retry); if (last) last(me); try { send(new Uint8Array([224, 0])); if (ws) ws.close(); } catch (e) {} };
     open();
     return me;
   }
@@ -84,25 +98,43 @@
 
   function session(code, opts) {
     opts = opts || {};
-    var myId = Math.random().toString(36).slice(2, 10), seq = 0, seen = {}, kept = {}, dev = {}, ready = false, closed = false;
+    var myId = Math.random().toString(36).slice(2, 10), seq = 0, seen = {}, kept = {}, got = {}, dev = {}, on = {}, ready = false, closed = false, left = false;
     var base = ROOT + code + '/', hello = JSON.stringify({ i: myId, q: 0, v: { r: opts.role || '' } });
     function up() { return relays.filter(function (r) { return r.up; }).length; }
     function status() { if (opts.onStatus) opts.onStatus(up(), BROKERS.length); }
-    function onMsg(topic, payload, retained) {
+    /* A phone that slept or changed network can keep a dead connection that still looks open, and everything sent into it is lost.
+       So each relay has to answer a ping after every message (relays answer in order: an answer means the message arrived).
+       No answer: connect again and send what is still missing. `l` tells the others how late a message is */
+    function probe(r, ms, ok) {
+      if (!r.up) return;
+      var t = Date.now(), n = r.bad || 0; r.ping();
+      setTimeout(function check() {
+        if (closed || !r.up || r.tried > t) return;
+        if (r.rx >= t) { if (ok) ok(); r.bad = 0; } else { r.bad = Math.min(2, n + 1); r.kick(); }
+      }, ms << n);
+    }
+    function give(r, key) {
+      var k = kept[key], late = Date.now() - k.at;
+      if (r.pub(base + key, JSON.stringify(late > 300 ? { i: k.i, q: k.q, at: k.at, l: late, v: k.v } : k), true)) probe(r, 1500, function () { got[r.name + '|' + key] = k.q; });
+    }
+    function wake() { if (!closed) relays.forEach(function (r) { if (r.up) probe(r, 1200); else r.now(); }); }
+    function devs() { dev = {}; Object.keys(on).forEach(function (id) { Object.keys(on[id]).forEach(function (n) { dev[id] = on[id][n]; }); }); if (opts.onDevices) opts.onDevices(Object.assign({}, dev)); }
+    function onMsg(topic, payload, retained, r) {
       if (closed || topic.indexOf(base) !== 0) return;
       var key = topic.slice(base.length);
       if (key.indexOf('dev/') === 0) {
-        var id = key.slice(4); if (id === myId) return;
+        var id = key.slice(4); if (id === myId) { if (!payload && !left) r.pub(base + key, hello, true); return; } // a late goodbye of our own old connection
         var d = null; try { d = payload ? JSON.parse(payload) : null; } catch (e) {}
-        if (d && d.v && d.v.r) dev[id] = d.v.r; else delete dev[id];
-        if (opts.onDevices) opts.onDevices(Object.assign({}, dev));
+        on[id] = on[id] || {}; if (d && d.v && d.v.r) on[id][r.name] = d.v.r; else delete on[id][r.name]; // here while any relay still has it
+        devs();
         return;
       }
       if (!payload) return;
       var o; try { o = JSON.parse(payload); } catch (e) { return; }
       if (!o || o.i === myId) return;
       var sk = key + '|' + o.i; if (seen[sk] >= o.q) return; seen[sk] = o.q;
-      if (opts.onData) opts.onData(key, o.v, retained ? Math.max(0, Date.now() - (o.at || Date.now())) : 0);
+      if (!retained && !o.l) delete kept[key]; // theirs is newer than ours
+      if (opts.onData) opts.onData(key, o.v, retained ? Math.max(0, Date.now() - (o.at || Date.now())) : Math.max(0, +o.l || 0));
     }
     var relays = BROKERS.map(function (b, k) {
       return Mq({
@@ -111,7 +143,7 @@
         onMsg: onMsg,
         onUp: function (r) {
           r.pub(base + 'dev/' + myId, hello, true);
-          Object.keys(kept).forEach(function (key) { r.pub(base + key, kept[key], true); });
+          Object.keys(kept).forEach(function (key) { if (got[r.name + '|' + key] !== kept[key].q) give(r, key); });
           if (!ready) setTimeout(function () { if (closed || ready) return; ready = true; if (opts.onReady) opts.onReady(); }, opts.wait == null ? 900 : opts.wait);
           status();
         },
@@ -119,20 +151,23 @@
       });
     });
     function bye() { relays.forEach(function (r) { r.pub(base + 'dev/' + myId, '', true); }); }
-    window.addEventListener('pagehide', function () { if (!closed) bye(); });
+    window.addEventListener('pagehide', function () { if (!closed) { left = true; bye(); } });
+    window.addEventListener('pageshow', function (e) { if (closed || !e.persisted) return; left = false; relays.forEach(function (r) { r.pub(base + 'dev/' + myId, hello, true); }); wake(); });
+    window.addEventListener('online', wake);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+    var beat = setInterval(function () { relays.forEach(function (r) { if (r.up) probe(r, 4000); else if (Date.now() - r.tried > 20000) r.kick(); }); }, 8000);
     return {
       id: myId, code: code,
       send: function (key, value) {
         if (closed) return;
-        var p = JSON.stringify({ i: myId, q: ++seq, at: Date.now(), v: value });
-        kept[key] = p;
-        relays.forEach(function (r) { r.pub(base + key, p, true); });
+        kept[key] = { i: myId, q: ++seq, at: Date.now(), v: value };
+        relays.forEach(function (r) { if (r.up) give(r, key); else r.now(); });
       },
       up: up, total: BROKERS.length,
       relays: function () { return relays.map(function (r) { return { name: r.name, up: r.up }; }); },
       devices: function () { return Object.assign({}, dev); },
       ready: function () { return ready; },
-      close: function () { if (closed) return; closed = true; relays.forEach(function (r) { r.close(function (x) { x.pub(base + 'dev/' + myId, '', true); }); }); }
+      close: function () { if (closed) return; closed = true; clearInterval(beat); relays.forEach(function (r) { r.close(function (x) { x.pub(base + 'dev/' + myId, '', true); }); }); }
     };
   }
 

@@ -106,11 +106,14 @@
   };
   var snd = { ctx: null, buf: {}, src: [] };
   function sndOn() { return app.ui.sound !== false; }
+  /* linked to a laptop or TV display: the sounds come from there, and the scorer phones stay quiet */
+  function sndAway() { return sync.on && (sync.role === 'red' || sync.role === 'blue') && Object.keys(sync.dev || {}).some(function (k) { return sync.dev[k] === 'tv'; }); }
+  function sndWait() { return sndOn() && (!snd.ctx || snd.ctx.state !== 'running'); } // a browser gives no sound before the first click on the page
   function sndInit() {
     try {
       if (snd.ctx) { if (snd.ctx.state === 'suspended') snd.ctx.resume(); return; }
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      snd.ctx = new AC();
+      snd.ctx = new AC(); snd.ctx.onstatechange = function () { if (!sndWait()) tmp.sndAt = performance.now(); if (tmp.tv) tvPaint(); };
       Object.keys(CLIPS).forEach(function (k) {
         var bin = atob(CLIPS[k]), u = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
@@ -119,7 +122,7 @@
     } catch (e) {}
   }
   function sndPlay(k) {
-    if (!sndOn() || !snd.ctx) return;
+    if (!sndOn() || sndAway() || !snd.ctx) return;
     if (!snd.buf[k]) { synth(k); return; }
     try {
       var x = snd.ctx.createBufferSource(); x.buffer = snd.buf[k]; x.connect(snd.ctx.destination); x.start(0);
@@ -375,7 +378,7 @@
     }
     $('#tvMeta').textContent = tName(lm.type) + ' ' + lm.matchNo;
     $('#tvSync').textContent = sync.on ? 'Linked \u00b7 ' + sync.n + ' device' + (sync.n === 1 ? '' : 's') : 'Link phones';
-    $('#tvSnd').textContent = 'Sound ' + (sndOn() ? 'on' : 'off');
+    $('#tvSnd').textContent = sndWait() ? 'Click for sound' : 'Sound ' + (sndOn() ? 'on' : 'off');
     var j = $('#tvJoin'), show = sync.on;
     j.hidden = !show;
     if (show && j.getAttribute('data-c') !== sync.code) { j.setAttribute('data-c', sync.code); j.innerHTML = '<span>Join code</span><b>' + esc(sync.code) + '</b><span>On a phone: open the scorer \u2192 Link devices \u2192 type this code</span>'; }
@@ -462,7 +465,7 @@
     var c = clk();
     return '<div class="clock-card' + (c.late ? ' late' : '') + '"><button class="ck-main" data-act="clock" aria-label="Start or pause match clock"' + fk('clock') + '>' +
       '<span><span class="ck-title">' + c.label + '</span><span class="ck-hint">' + c.hint + '</span></span><span class="ck-time">' + shown(c) + '</span></button>' +
-      '<div class="ck-tools"><button data-act="snd" aria-pressed="' + sndOn() + '"' + fk('snd') + '>Sound ' + (sndOn() ? 'on' : 'off') + '</button><button data-act="tv"' + fk('tvbtn') + '>Full screen timer</button></div>' +
+      '<div class="ck-tools"><button data-act="snd" aria-pressed="' + sndOn() + '"' + fk('snd') + '>' + (sndAway() ? 'Sound on the laptop' : 'Sound ' + (sndOn() ? 'on' : 'off')) + '</button><button data-act="tv"' + fk('tvbtn') + '>Full screen timer</button></div>' +
       '<button class="ck-reset" data-act="clockreset"' + (c.e === 0 ? ' hidden' : '') + fk('ckreset') + '>Reset</button>' +
       '<div class="ck-bar" style="width:' + (c.frac * 100).toFixed(1) + '%"></div></div>';
   }
@@ -1226,7 +1229,10 @@
         nectarWarn(); break;
       case 'clock': if (app.edit && !tmp.tv) { toast('Save or cancel the edit first'); break; } clockToggle(); break;
       case 'clockreset': clockReset(); break;
-      case 'snd': app.ui.sound = !sndOn(); if (!app.ui.sound) sndStop(); else sndInit(); save(); if (tmp.tv) tvPaint(); else render(); break;
+      case 'snd':
+        if (sndAway()) { toast('The sound plays on the linked laptop'); break; }
+        if (tmp.tv && sndOn() && (sndWait() || performance.now() - (tmp.sndAt || -1e4) < 800)) { sndInit(); break; } // this click only wakes the sound
+        app.ui.sound = !sndOn(); if (!app.ui.sound) sndStop(); else sndInit(); save(); if (tmp.tv) tvPaint(); else render(); break;
       case 'tv': tvEnter(); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) {} break;
       case 'tvoff': tvExit(); try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} break;
       case 'preset': app.thr = { swarm: DEFAULT_THR.swarm, p1: DEFAULT_THR.p1, p2: DEFAULT_THR.p2 }; render(); break;
@@ -1442,7 +1448,7 @@
       ses = GFLink.session(code, {
         role: role, wait: host ? 0 : 900,
         onData: onData,
-        onDevices: function (d) { sync.dev = d; sync.n = Object.keys(d).length; paintLink(); },
+        onDevices: function (d) { var q = sndAway(); sync.dev = d; sync.n = Object.keys(d).length; if (sndAway() !== q) { if (!q) sndStop(); softRender(); } paintLink(); },
         onStatus: function (u) { if (u) sync.slow = false; paintLink(); },
         onReady: function () { if (!sync.on) return; sync.ready = true; if (host) clkSend(); syncPush(); }
       });
