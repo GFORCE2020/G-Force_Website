@@ -202,6 +202,7 @@
     var c = clk();
     document.body.classList.toggle('tmon', running());
     var fe = document.getElementById('fearly'); if (fe && fe.textContent !== earlyText()) fe.textContent = earlyText();
+    var fn = document.getElementById('fnote'); if (fn && fn.textContent !== noteText()) fn.textContent = noteText();
     var h = $('#hClock');
     if (h) { h.classList.toggle('live', clock.run); h.classList.toggle('late', !!c.late); h.querySelector('.ph').textContent = c.cdn ? 'READY' : c.code === 'WAIT' ? 'PICK UP' : c.code; h.querySelector('.tm').textContent = c.cdn ? c.cdn : shown(c); }
     document.querySelectorAll('.clock-card').forEach(function (el) {
@@ -216,12 +217,27 @@
   }
   function tick() {
     var c = clk(); cues(c.me);
-    if (c.code === 'END' && clock.run) { clock.base = elapsedMs(); clock.run = false; clearInterval(clock.timer); clock.timer = null; sndPlay(c.md !== 'brk' && MODES[c.md].to === T_END ? 'telestart' : 'matchend'); renderStatusOnly(); }
+    if (c.code === 'END' && clock.run) { clock.base = elapsedMs(); clock.run = false; clearInterval(clock.timer); clock.timer = null; lateStart(); sndPlay(c.md !== 'brk' && MODES[c.md].to === T_END ? 'telestart' : 'matchend'); renderStatusOnly(); }
     paintClock(); phaseSync();
   }
   /* the fast screen, and moving from Auto to TeleOp with the timer. Manual TU15, 10.5 B: a tip that is complete before TeleOp starts counts as Auto */
   function active() { return cmode() !== 'brk' && (clock.run || !!clock.cd || elapsedMs() > 0); }
-  function running() { return cmode() !== 'brk' && (clock.run || !!clock.cd); } // the 3-2-1 and the drivers' pick up count as on; paused, over and Break do not
+  function running() { return cmode() !== 'brk' && (clock.run || !!clock.cd || late()); } // the 3-2-1, the drivers' pick up and the minute after the match count as on; paused, over and Break do not
+  /* late points: when the match timer has run to 0:00, the fast screen stays for 1 more minute. It goes by the time of day, so it stays right when the phone sleeps */
+  function late() { return !!clock.over && app.ui.fast !== false; }
+  function lateLeft() { return Math.max(0, Math.min(60, (clock.over - Date.now()) / 1000)); }
+  function lateStart() {
+    var M = MODES[cmode()]; lateStop(); if (cmode() === 'brk' || M.to !== M_END) return;
+    var past = elapsedMs() - (M.to - M.from) * 1000; if (past >= 60000) return; // the match ended while this page was asleep
+    clock.over = Date.now() + 60000 - Math.max(0, past); clock.overI = setInterval(lateTick, 250);
+  }
+  function lateStop() { clock.over = 0; clearInterval(clock.overI); }
+  function lateTick() {
+    if (!clock.over) return;
+    if (lateLeft() <= 0 && !busy() && !document.querySelector('.ovl:not([hidden])')) lateStop(); // never in the middle of a tap or behind an open box
+    paintClock(); phaseSync();
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) lateTick(); });
   function phase() { var M = MODES[cmode()]; return M.from >= T_END || (M.to > T_END && !clock.cd && M.from + elapsedMs() / 1000 >= T_END) ? 'tele' : 'auto'; }
   function fastOn() { return !app.edit && app.ui.fast !== false && (app.ui.tab === 'auto' || app.ui.tab === 'tele') && running() && tmp.fv !== false; }
   function busy() { var a = document.activeElement; return (tmp.ptr && performance.now() - tmp.ptr < 900) || (a && a.tagName === 'INPUT' && $('#view').contains(a)); }
@@ -239,7 +255,7 @@
   }
   document.addEventListener('pointerdown', function () { tmp.ptr = performance.now(); }, { capture: true, passive: true });
   ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(function () { tmp.ptr = 0; }, 0); }, { capture: true, passive: true }); });
-  function cdStop() { clearTimeout(clock.cd); clearInterval(clock.cdi); clock.cd = null; clock.cdi = null; }
+  function cdStop() { lateStop(); clearTimeout(clock.cd); clearInterval(clock.cdi); clock.cd = null; clock.cdi = null; }
   function startRun(remote) {
     cdStop();
     tmp.tvSaved = null; clock.t0 = performance.now(); clock.run = true; clearInterval(clock.timer); clock.timer = setInterval(tick, 100);
@@ -281,7 +297,7 @@
     if (c.cd) { if (!clock.cd) { clock.run = false; clock.base = 0; clearInterval(clock.timer); clock.timer = null; cdStart(false, ago); } }
     else {
       if (clock.cd) cdStop();
-      var el = Math.max(0, +c.el || 0), run = !!c.run;
+      var el = Math.max(0, +c.el || 0), run = !!c.run, was = clock.run;
       if (run !== clock.run || !run || Math.abs(elapsedMs() - el) > 250) {
         if (run && !clock.run && el < 1500) clock.done = {};
         if (!run && el === 0) clock.done = {};
@@ -289,6 +305,7 @@
         clearInterval(clock.timer); clock.timer = run ? setInterval(tick, 100) : null;
         if (!run) sndStop();
         if (!run && el === 0) tmp.fv = undefined;
+        if (run || clk().code !== 'END') lateStop(); else if (was) lateStart();
       }
     }
     if (changed) softRender(); renderStatusOnly(); paintClock();
@@ -438,7 +455,7 @@
     var md = cmode();
     return clockCardOld() + '<div class="seg small cmodes" role="group" aria-label="Timer parts">' + cmodeBtns(md) + '</div><p class="cmsum">' + (md === 'brk' ? 'Runs: ' + cmodeSum(md) : 'Runs: <b>' + cmodeSum(md) + '</b> \u00b7 turn on more parts to run them back-to-back') + '</p>' +
       (md === 'brk' ? '<div class="group" style="padding-block:0"><div class="row"><div class="t"><b>Break length</b><small>minutes \u00b7 a beep 30 seconds before the end</small></div><div class="stepper"><button data-act="brk" data-d="-1" aria-label="Shorter break"' + fk('brk', -1) + '>' + ICON.minus + '</button><output>' + brkLen() / 60 + '</output><button data-act="brk" data-d="1" aria-label="Longer break"' + fk('brk', 1) + '>' + ICON.plus + '</button></div></div></div>' : '') +
-      '<div class="group" style="padding-block:0"><div class="row"><div class="t"><b>Fast scoring screen</b><small>' + (app.ui.fast !== false ? 'On: big buttons while the timer runs' : 'Off: this usual screen stays while the timer runs') + '</small></div><button class="sw" role="switch" aria-checked="' + (app.ui.fast !== false) + '" aria-label="Fast scoring screen while the timer runs, on this device" data-act="fastopt"' + fk('fastopt') + '><i></i></button></div></div>' +
+      '<div class="group" style="padding-block:0"><div class="row"><div class="t"><b>Fast scoring screen</b><small>' + (app.ui.fast !== false ? 'On: big buttons while the timer runs, and 1 minute after the match' : 'Off: this usual screen stays while the timer runs') + '</small></div><button class="sw" role="switch" aria-checked="' + (app.ui.fast !== false) + '" aria-label="Fast scoring screen while the timer runs, on this device" data-act="fastopt"' + fk('fastopt') + '><i></i></button></div></div>' +
       '<button class="livebtn' + (sync.on && (sync.host || sync.n) ? ' on' : '') + '" data-act="sync"' + fk('livebtn') + '>' + syncLabel() + '</button>';
   }
   function clockCardOld() {
@@ -475,11 +492,13 @@
   }
   /* TeleOp points chosen before TeleOp has started */
   function earlyText() { return (clk().code === 'WAIT' ? 'Drivers pick up controllers.' : clock.cd ? 'Auto is about to start.' : 'Auto is still on.') + ' Points here go to TeleOp.'; }
+  /* the line above the buttons once TeleOp has started. After the match it shows how long the fast screen stays */
+  function noteText() { var A = app.ui.tab === 'auto'; return clock.over ? 'Match over. ' + (A ? 'Points here go to Auto. ' : '') + 'Closes in ' + mmss(lateLeft()) : A ? 'TeleOp is on. Points here go to Auto.' : 'Tip done before TeleOp?'; }
   function fastView(ph) {
     var m = app.m, now = active() ? phase() : ph, A = ph === 'auto', S = locked() ? [sync.role] : ['red', 'blue'];
-    var line = A ? (now === 'auto' ? 'Tips that finish before TeleOp starts count as Auto' : '<b>TeleOp is on. Points here go to Auto.</b>')
+    var line = A ? (now === 'auto' ? 'Tips that finish before TeleOp starts count as Auto' : '<b id="fnote">' + noteText() + '</b>')
       : now === 'auto' ? '<b id="fearly">' + earlyText() + '</b>'
-      : '<span>Tip done before TeleOp?</span>' + S.map(function (c) { var p = 'm.' + c + '.autoTips', v = get(p); return '<button class="' + c + '" data-act="step" data-p="' + p + '" data-d="1" data-min="0" data-max="20" aria-label="Add 1 ' + cap(c) + ' hive tip to Auto, now ' + v + '"' + fk('late', c) + '>+ Auto ' + v + '</button>'; }).join('');
+      : '<span id="fnote">' + noteText() + '</span>' + S.map(function (c) { var p = 'm.' + c + '.autoTips', v = get(p); return '<button class="' + c + '" data-act="step" data-p="' + p + '" data-d="1" data-min="0" data-max="20" aria-label="Add 1 ' + cap(c) + ' hive tip to Auto, now ' + v + '"' + fk('late', c) + '>+ Auto ' + v + '</button>'; }).join('');
     return '<div class="fast' + (S.length === 1 ? ' one' : '') + '"><div class="ftop"><div class="seg small" role="group" aria-label="Points go to">' + [['auto', 'Auto'], ['tele', 'TeleOp']].map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" aria-pressed="' + (t[0] === ph) + '"' + fk('fph', t[0]) + '>' + t[1] + '</button>'; }).join('') + '</div><button class="btn" data-act="fast" data-v="0"' + fk('ffull') + '>Full view</button></div>' +
       '<div class="fline">' + line + '</div><div class="fcols">' + S.map(function (c) {
         return '<section class="fcol ' + c + '" aria-label="' + cap(c) + ' alliance"><h2>' + cap(c) + '</h2>' + fcount(c, 'Hive tips', 'm.' + c + (A ? '.autoTips' : '.teleTips'), 20, 20, 1) +
@@ -639,7 +658,8 @@
       '<h3 class="gt" style="margin-top:18px">Fast scoring screen</h3>' +
       '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li>It shows while the timer is running, with big buttons for tips, park and fouls. Garden and flowers are on the Field tab, one tap away. A foul button shows who made the foul and who gets the points.</li>' +
       '<li>It moves from Auto to TeleOp with the timer. A tip that is done before TeleOp starts is an Auto tip: if you are late, tap + Auto.</li>' +
-      '<li>Before the start, when paused and after the match you get the usual screen with the same scores. You can also score a whole match there without the timer.</li>' +
+      '<li>When the timer reaches 0:00 at the end of the match, it stays for 1 more minute for late points. Then the usual screen comes back by itself. Tap Full view to go there sooner.</li>' +
+      '<li>Before the start, when paused and after that minute you get the usual screen with the same scores. You can also score a whole match there without the timer.</li>' +
       '<li>Tap Full view for everything else, and Back to fast scoring to return.</li>' +
       '<li>Do not want it? Turn off Fast scoring screen under the timer. This device remembers your choice.</li></ul>' +
       '<h3 class="gt" style="margin-top:18px">Fix, practise and back up</h3>' +
