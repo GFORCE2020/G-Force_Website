@@ -108,7 +108,7 @@ window.GF_BLOG = {
       related: ["a002", "a003", "a004"],
       body: [
         ["p", "FIRST has published the BIOBUZZ Competition Manual labelled “Version: TU12”. This is the first manual we are tracking on this blog, so we compared it against the V1 manual from September, rule by rule, to find what actually changed for teams."],
-        ["note", "How we compared: we extracted the text of both PDFs and compared every rule (175 in each version) and every paragraph. Page-number, layout and formatting differences were ignored. The TU12 PDF has no yellow highlights or strikethroughs, so changes made in earlier Team Updates are not marked in the document itself. The rule text below is summarised; the official PDF is the final authority."],
+        ["note", "How we compared: we extracted the text of both PDFs and compared every rule (171 in each version) and every paragraph. Page-number, layout and formatting differences were ignored. The TU12 PDF has no yellow highlights or strikethroughs, so changes made in earlier Team Updates are not marked in the document itself. The rule text below is summarised; the official PDF is the final authority."],
         ["h", "What's new"],
         ["ul", [
           "Regional Championship ranking-point thresholds are now set: SWARM 16 points, POLLINATOR 1 at 4 TIPS, POLLINATOR 2 at 7 TIPS (Table 10-3). FIRST Championship is still TBA.",
