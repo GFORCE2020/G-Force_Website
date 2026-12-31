@@ -76,7 +76,7 @@
   // "What now?" answers: what happened, what to do next, the cost and the rules
   let NDX = null;
   const FILL = new Set("our us they them their was were went go got get has have had this that there out up off on another other someone something did does happened happen happens what now then he she you your me robot match came come here".split(" "));
-  const BUILD = new Set("size servo motor wire gauge legal wiring camera weight cube battery sensor hub inspire".split(" ")); // building questions go straight to the rules
+  const BUILD = new Set("size servo motor wire gauge legal wiring camera weight cube battery sensor hub inspire wireless allowed".split(" ")); // building questions go straight to the rules
   function nowIndex() {
     return NDX || (NDX = (window.GF_NOW || []).concat((window.GF_FACTS || []).map(f => ({ fact: 1, q: f.q, a: f.a, p: f.p, kw: f.k }))).map(n => ({ n, qW: new Set(words(n.q)), kW: new Set(words(n.kw)), aW: new Set(words(n.a)), ph: n.kw.toLowerCase().split(",").map(s => words(s).join(" ")) })));
   }
@@ -162,7 +162,7 @@
     h += '<h2 class="d">Rule <em>finder</em></h2>';
     h += '<p class="note">Something happened in a match? Type it in your own words, or tap it below, and see what to do now, the penalty and the rule. You can also ask about points, robot parts, judging and the event. All ' + D.rules.length + ' rules from the ' + esc(D.manual) + ', version ' + esc(D.version) + ' (' + esc(D.season) + ').</p>';
     if (!own && !window.GF_BLOG_PAGE) h += '<a class="gi" href="rules/?install=1" target="_blank" rel="noopener">Install as app</a>';
-    h += '<div class="btools"><input id="rq" type="search" placeholder="Ask anything: pollen out, motors, G417" aria-label="Type what happened, a question or a rule number" value="' + esc(q) + '" autocomplete="off"></div>';
+    h += '<div class="btools rbox"><input id="rq" type="search" placeholder="Ask anything: pollen out, motors, G417" aria-label="Type what happened, a question or a rule number" value="' + esc(q) + '" autocomplete="off"><button type="button" id="rclr" aria-label="Clear the search" hidden>×</button></div>';
     h += '<div class="rex" id="rsug" aria-label="Suggested searches"></div>';
     h += '<div class="rwarn"><b>Only the rule statement is FIRST’s wording.</b> We wrote every answer, title, simple version and explanation ourselves to help you fast. Before a match or an argument, read the rule in the <a href="' + esc(D.source) + '" target="_blank" rel="noopener">official manual ↗</a> (the page number is on each rule) and check the <a href="' + esc(D.qa) + '" target="_blank" rel="noopener">official Q&amp;A ↗</a>. The Head Referee decides.</div>';
     if (!focus) h += '<a class="rfind" href="#rules-quiz"><div><b>Practise the rules</b><br><span>10 quick questions. No foul, minor foul or major foul?</span></div><i>Start the quiz →</i></a>';
@@ -170,6 +170,11 @@
     V.innerHTML = h;
     document.title = "BIOBUZZ Rule Finder · G-FORCE #19013"; lit();
     const out = V.querySelector("#rout"), inp = V.querySelector("#rq");
+
+    // our own clear button, because not every browser puts one in a search box
+    if (!document.getElementById("rclrcss")) { const c = document.createElement("style"); c.id = "rclrcss"; c.textContent = '.rbox{position:relative}.rbox #rq{padding-right:56px}.rbox #rq::-webkit-search-cancel-button{display:none}#rclr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:inherit;font:700 26px/1 sans-serif;cursor:pointer}#rclr[hidden]{display:none}#rclr:hover,#rclr:focus-visible{color:#d4ff1a}'; document.head.appendChild(c); }
+    const clr = V.querySelector("#rclr"), cross = () => { clr.hidden = !inp.value; };
+    clr.onclick = () => { inp.value = ""; inp.dispatchEvent(new Event("input")); inp.focus(); };
 
     // under the box: examples, and while you type, questions and rules you may mean
     function suggest(q) {
@@ -182,6 +187,9 @@
       V.querySelector("#rsug").innerHTML = head + " " + L.map(e => '<button type="button" data-q="' + esc(L === EX ? e : e.replace(/^([IEGARTC]\d+) .*/, "$1")) + '">' + esc(e) + '</button>').join("");
     }
     function show(typed) {
+      cross();
+      if (/^\s*\S?\s*$/.test(typed) || !words(typed).some(w => !STOP.has(w))) typed = ""; // one letter, "the", "?": nothing to search for yet, so keep the full list
+      if (typed) sec = "all"; // a search looks in every section, and clearing it brings back every rule
       let q = correct(typed);
       suggest(q);
       const qs = words(q).filter(w => !STOP.has(w)), fixed = q !== typed ? '<p class="rfix">Showing results for <b>' + esc(q) + '</b></p>' : "";
