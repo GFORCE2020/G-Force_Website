@@ -9,13 +9,13 @@ const go=u=>!OWN||/^(https?:|#(blog$|post-|rule))/.test(u)?u:ROOT+(u[0]==="#"?"i
 let cat="All",q="";
 function data(){return window.GF_BLOG||null}
 function docOf(id){const B=data();return B&&B.DOCS.find(d=>d.id===id)}
-function meta(p){return '<div class="bmeta"><span>'+esc(p.category)+'</span>'+(p.manualVersion?'<span>Manual '+esc(p.manualVersion)+'</span>':'')+'<time datetime="'+esc(p.published)+'">'+fmt(p.published)+(p.modified?' · updated '+fmt(p.modified):'')+'</time></div>'}
+function meta(p){return '<div class="bmeta">'+(p.label?'<span class="blab">'+esc(p.label)+'</span>':'')+'<span>'+esc(p.category)+'</span>'+(p.manualVersion?'<span>Manual '+esc(p.manualVersion)+'</span>':'')+'<time datetime="'+esc(p.published)+'">'+fmt(p.published)+(p.modified?' · updated '+fmt(p.modified):'')+'</time></div>'}
 function card(p){return '<a class="bcard st" href="#post-'+esc(p.slug)+'">'+meta(p)+'<h3>'+esc(p.title)+'</h3><p>'+esc(p.summary)+'</p><span class="go">Read the article →</span></a>'}
 function list(noAnim){const B=data();if(!B){V.innerHTML='<div class="bempty"><b>Updates could not load.</b> The file blog/news.js is missing.</div>';return}
  const P=B.POSTS.slice().sort((a,b)=>b.published.localeCompare(a.published)),cnt=c=>P.filter(p=>p.category===c).length;
- const match=p=>(cat==="All"||p.category===cat)&&(!q||(p.title+" "+p.summary+" "+p.tags.join(" ")+" "+p.category+" "+(p.manualVersion||"")).toLowerCase().includes(q));
+ const match=p=>(cat==="All"||p.category===cat)&&(!q||((p.label||"")+" "+p.title+" "+p.summary+" "+p.tags.join(" ")+" "+p.category+" "+(p.manualVersion||"")).toLowerCase().includes(q));
  const F=P.filter(match),feat=cat==="All"&&!q?P.find(p=>p.featured):null,rest=F.filter(p=>p!==feat);
- let h='<h2 class="d">FTC <em>news</em> &amp; updates</h2><p class="note">Rule changes, manual versions and G-Force news, explained. Tracking since '+fmt(B.trackingStart)+'. Official text is marked in lime; everything else is our own analysis.</p>'+GI;
+ let h='<h2 class="d">FTC <em>news</em> &amp; updates</h2><p class="note">FTC and FIRST news, rule changes, manual versions and G-Force news, explained. Tracking since '+fmt(B.trackingStart)+'. Posts marked “Official source” use only pages from FIRST and its partners, told in our own words. Official text is marked in lime; everything else is our own analysis.</p>'+GI;
  h+='<a class="rfind" href="#rules"><div><b>Rules</b><br><span>All '+(window.GF_RULES_N||171)+' BIOBUZZ rules in plain words. Type what happened, like “pollen out, what now?”, and see what to do.</span></div><i>Open the rules →</i></a>';
  h+='<div class="btools"><input id="bq" type="search" placeholder="Search updates, rules, tags…" aria-label="Search updates" value="'+esc(q)+'"></div>';
  h+='<div class="bcats" role="group" aria-label="Filter by category"><button type="button" data-c="All" aria-pressed="'+(cat==="All")+'">All<i>'+P.length+'</i></button>'+B.CATEGORIES.map(c=>'<button type="button" data-c="'+esc(c)+'" aria-pressed="'+(cat===c)+'"'+(cnt(c)?'':' disabled')+'>'+esc(c)+'<i>'+cnt(c)+'</i></button>').join("")+'</div>';
@@ -41,7 +41,7 @@ function article(slug){const B=data();const p=B&&B.POSTS.find(x=>x.slug===slug);
  const d=docOf(p.sourceDoc),c=docOf(p.compareWith);
  let h='<article class="bart"><a class="bback" href="#blog">← All updates</a>'+GI+meta(p)+'<h1>'+esc(p.title)+'</h1>';
  h+='<div class="binfo"><div><small>Published</small><b>'+fmt(p.published)+'</b></div><div><small>Last updated</small><b>'+(p.modified?fmt(p.modified):"Not updated")+'</b></div><div><small>Category</small><b>'+esc(p.category)+'</b></div>'+
-  (d?'<div><small>Source document</small><b>'+esc(d.name)+'</b></div>':'')+'<div><small>Manual version</small><b>'+esc(p.manualVersion||"Version not identified")+'</b></div><div><small>Team Update</small><b>'+esc(p.teamUpdate||"None")+'</b></div>'+(c?'<div><small>Compared with</small><b>'+esc(vn(c))+'</b></div>':'')+'</div>';
+  (d?'<div><small>Source document</small><b>'+esc(d.name)+'</b></div>':'')+(p.sourceDate?'<div><small>Source dated</small><b>'+esc(p.sourceDate)+'</b></div><div><small>We read it on</small><b>'+fmt(p.checked)+'</b></div>':'<div><small>Manual version</small><b>'+esc(p.manualVersion||"Version not identified")+'</b></div><div><small>Team Update</small><b>'+esc(p.teamUpdate||"None")+'</b></div>')+(c?'<div><small>Compared with</small><b>'+esc(vn(c))+'</b></div>':'')+'</div>';
  PV=c?'Previous · '+vn(c):'Previous';LV='Latest · Manual '+(p.manualVersion||'');h+='<div class="bbody">'+p.body.map(block).join("")+'</div>';
  h+='<div class="btags">'+p.tags.map(t=>'<span>#'+esc(t)+'</span>').join("")+'</div>';
  h+='<div class="bsrc"><h2 style="font:400 26px Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 8px">Official sources</h2><ul>'+p.sources.map(s=>'<li><a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[0])+' ↗</a></li>').join("")+'</ul></div>';
