@@ -28,7 +28,7 @@ import season from '../js/seasons/centerstage.js';
 try { if (!phoneGate('../../index.html')) boot(season); }
 catch (e) {
   console.error(e);
-  document.getElementById('app').innerHTML = '<div style="padding:24px;max-width:640px"><h2>The simulator could not start</h2><p>' + String(e.message).replace(/[<>&]/g, '') + '</p><p>It needs a browser with WebGL (current Chrome or Edge recommended). <a href="../index.html">Back to the menu</a></p></div>';
+  document.getElementById('app').innerHTML = '<div style="padding:24px;max-width:640px"><h2>The simulator could not start</h2><p>' + String(e.message).replace(/[<>&]/g, '') + '</p><p>It needs a browser with WebGL (current Chrome or Edge recommended).</p><p>On a school laptop or Chromebook, open Chrome’s Settings, then System, turn on “Use graphics acceleration when available” and restart Chrome. If the switch is missing or locked, your school’s admin may have to do it.</p><p><a href="../index.html">Back to the menu</a></p></div>';
 }
 </script>
 <script src="/assets/app/offline.js" data-app="simulator"></script>

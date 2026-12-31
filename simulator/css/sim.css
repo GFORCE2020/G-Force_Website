@@ -149,7 +149,7 @@ ul.small { padding-left: 18px; }
 .menu-wrap { min-height: 100%; display: flex; flex-direction: column; }
 .intro { position: fixed; inset: 0; background: var(--bg); z-index: 40; display: grid; place-items: center; transition: opacity .6s; }
 .intro.hide { opacity: 0; pointer-events: none; }
-.intro[hidden] { display: none; }
+.intro[hidden] { display: none; } .intro.hide .intro-card, .intro.hide .intro-skip { visibility: hidden; }
 .intro-inner { text-align: center; }
 .intro img { width: 150px; height: 150px; animation: spin-in 1.2s ease-out; }
 @keyframes spin-in { from { transform: scale(.4) rotate(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -666,7 +666,7 @@ html:has(body.in-intro), body.in-intro { overflow: hidden !important; }
 .gg-set { background: #1c1c1a; border-radius: 24px; padding: 18px 20px; display: grid; gap: 12px; } .gg-set h3 { margin: 0; font: 400 26px var(--an); } .gg-set output { float: right; font-weight: 700; color: var(--acc); }
 .st { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 36px; margin-top: 12px; } .st-nav { display: flex; flex-direction: column; gap: 6px; align-self: start; position: sticky; top: 14px; } .st-nav button { justify-content: flex-start; border-radius: 16px; padding: 12px 18px; font: 400 22px var(--an); border-color: transparent; } .st-nav .st-all { font: 500 14px "Space Grotesk", sans-serif; color: var(--mute); margin-top: 14px; } .st-main > h3:first-child { font: 400 32px var(--an); margin: 0 0 14px; }
 .st-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 0; border-bottom: 1px solid var(--line); } .st-row b { font-size: 17px; } .st-row small { display: block; color: #b5b5ab; font-size: 14px; max-width: 46ch; } .st-sl { display: flex; align-items: center; gap: 12px; width: 300px; } .st-sl output { width: 50px; text-align: right; font-weight: 700; }
-.st-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; margin-bottom: 14px; } .st-keys > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; } .st-keys .keycap { min-width: 74px; margin-left: 6px; }
+.st-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; margin-bottom: 14px; } .st-keys > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; } .st-keys .keycap { min-width: 74px; margin-left: 6px; } .st-keys > div > span:last-child { flex: none; white-space: nowrap; }
 .kb { display: grid; gap: 6px; max-width: 920px; margin-bottom: 14px; } .kb > div { display: flex; gap: 6px; } .kb span { min-width: 0; height: 54px; border-radius: 10px; background: #1a1a18; color: #6d6d65; display: flex; flex-direction: column; align-items: center; justify-content: center; } .kb b { font-size: 15px; line-height: 1.2; } .kb small { font-size: 10.5px; line-height: 1.1; text-align: center; font-weight: 700; } .kb .on { background: var(--acc); color: #0b0b0b; box-shadow: 0 3px 0 #8fae00; } .kb .use { background: #34342f; color: #f4f4ee; }
 
 /* career and tournament */

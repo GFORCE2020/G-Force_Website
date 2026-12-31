@@ -13,7 +13,7 @@ const ROWS = [
   [['ControlLeft', 'Ctrl', 1.5], ['AltLeft', 'Alt', 1.5], ['Space', 'Space', 6.5], ['AltRight', 'Alt', 1.5], ['ArrowLeft', '←'], ['ArrowDown', '↓'], ['ArrowRight', '→'], ['ControlRight', 'Ctrl', 1]],
 ];
 const MAIN = ['forward', 'back', 'left', 'right', 'rotL', 'rotR', 'boost', 'stop', 'intake', 'autoIntake', 'score', 'scoreAlt', 'camera', 'reset', 'pause'];
-const SHORT = { forward: 'Forward', back: 'Back', left: 'Left', right: 'Right', rotL: 'Turn left', rotR: 'Turn right', stop: 'Stop', boost: 'Boost', intake: 'Intake', autoIntake: 'Auto intake', score: 'Launch', scoreAlt: 'Drop', camera: 'Camera', reset: 'Reset', pause: 'Menu' };
+const SHORT = { forward: 'Forward', back: 'Back', left: 'Left', right: 'Right', rotL: 'Turn left', rotR: 'Turn right', stop: 'Stop', boost: 'Boost', intake: 'Intake', autoIntake: 'Auto intake', score: 'Launch', scoreAlt: 'Drop', camera: 'Camera', reset: 'Reset', pause: 'Menu', interact: 'Interact', mechanism: 'Use part', nextMech: 'Next part', prevMech: 'Prev part', gate: 'Gate', liftUp: 'Lift up', liftDown: 'Lift down', armUp: 'Arm up', armDown: 'Arm down', claw: 'Claw', attachment: 'Deploy', estop: 'E-stop' };
 export const keyboardPicture = keys => { const by = {}; for (const [a, l] of Object.entries(keys)) l.forEach(c => { by[c] = a; }); return `<div class="kb" aria-hidden="true">${ROWS.map(r => `<div>${r.map(([c, t, w = 1]) => { const a = by[c]; return `<span class="${a ? MAIN.includes(a) ? 'on' : 'use' : ''}" style="flex:${w}" ${a ? `data-act="${a}" data-code="${c}"` : ''}><b>${esc(t)}</b>${a && SHORT[a] ? `<small>${SHORT[a]}</small>` : ''}</span>`; }).join('')}</div>`).join('')}</div>`; };
 
 // a click on a key in the picture is a click on its box in the list
