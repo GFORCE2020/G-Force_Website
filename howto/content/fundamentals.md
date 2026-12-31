@@ -4,7 +4,7 @@ level: Beginner
 sum: FIRST, FTC, the season and the words everyone uses on day one
 tags: first, ftc, season, beginner
 find: what is ftc; what is first robotics; how does an ftc season work; how do I start an ftc team
-related: match-structure, biobuzz-game, team-roles, robot-parts
+related: match-structure, biobuzz-game, team-roles, robot-parts, new-team
 src: FIRST Tech Challenge | https://www.firstinspires.org/robotics/ftc
 src: FTC game manuals | https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html
 ---
@@ -172,7 +172,7 @@ level: Beginner
 sum: Share the work so that nothing important belongs to only one person
 tags: team, roles, planning, organisation
 find: what roles are in an ftc team; how to organise an ftc team; what does the drive coach do; what does the coding lead do
-related: what-is-ftc, judging-portfolio, event-day, drive-jobs
+related: what-is-ftc, judging-portfolio, event-day, drive-jobs, new-team, team-meetings, handover
 ---
 Small teams share roles. Big teams split them. Both work if each job has a name next to it.
 
@@ -254,7 +254,7 @@ ver: BIOBUZZ 2026-27, TU15
 sum: What judges may use, how the interview works, and a portfolio that gets read
 tags: awards, judging, portfolio, notebook, inspire, think, control
 find: how does ftc judging work; what awards can we win; how many pages is the portfolio; how to write an engineering portfolio; what is the inspire award
-related: team-roles, what-is-ftc, event-day, interview-plan, judge-questions
+related: team-roles, what-is-ftc, event-day, interview-plan, judge-questions, award-choose, portfolio-pages
 src: BIOBUZZ Competition Manual, section 6 | https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html
 ---
 Judges pick award winners from **what they see and hear at that event**: your interview, any follow-up talk, and your portfolio. You can win awards even without a working robot.
@@ -290,6 +290,8 @@ You may use AI tools to help write it, if you say so in the document.
 | Reach | Bringing new people into FIRST | No |
 | Sustain | Making sure the team lives on | No |
 
+What each one must have: [which award fits your team](#a/award-choose). A plan for the 15 pages: [page by page](#a/portfolio-pages).
+
 ## Write pages that win
 
 For each big choice, show four things:
@@ -313,7 +315,7 @@ level: Beginner
 sum: What to bring, when to do it, and how to stay calm between matches
 tags: competition, event, pit, packing, preparation, safety
 find: what to bring to an ftc competition; how to prepare for a competition; what to do between matches; pit checklist
-related: inspection, scouting-basics, alliance-selection, power-wiring, match-routine, match-review, packing-list, event-india
+related: inspection, scouting-basics, alliance-selection, power-wiring, match-routine, match-review, packing-list, event-india, event-schedule, pit-crew, after-event
 src: BIOBUZZ Competition Manual, section 3 | https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html
 ---
 ## The order of the day
@@ -447,7 +449,7 @@ ver: BIOBUZZ 2026-27, TU15
 sum: A simple way to record decisions every week, so the portfolio almost writes itself
 tags: engineering notebook, notebook, portfolio, documentation, design process, judging
 find: do we need an engineering notebook; what to write in an engineering notebook; how to document our robot; notebook vs portfolio
-related: judging-portfolio, team-roles, award-rules
+related: judging-portfolio, team-roles, award-rules, portfolio-pages
 src: BIOBUZZ Competition Manual TU15, A201 (portfolio) | https://ftc-resources.firstinspires.org/ftc/game/manual
 ---
 **Important:** the TU15 manual does not ask for an engineering notebook. Judges use your interview and your **portfolio** (A201). The portfolio is short: 1 cover page and at most 15 pages, only about work since 1 January 2026.

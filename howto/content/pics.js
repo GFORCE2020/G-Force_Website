@@ -107,9 +107,29 @@ window.HOWTO_IMG = {
   "xdrive": ["5040 Nuts and Bolts, Relic Recovery", "gm0", "An X-drive: four omni wheels, one on each corner", 486, 373]
 };
 /* Picture for each category card */
-window.HOWTO_CATPIC = {"competition": "app-scouter", "fundamentals": "field-robot", "hardware": "our-robot", "control-hub": "control-hub", "java": "as-layout", "motors": "mecanum-wheel", "chassis": "odo-robot", "teleop": "robot-9971", "autonomous": "double-fourbar", "driving": "robot-hang", "roadrunner": "odo-offsets", "meepmeep": "path-meep", "pedro": "path-pedro", "pedro-tools": "path-points", "vision": "ball-steps", "visionportal": "webcam-hub", "limelight": "limelight", "apriltags": "cell-detected", "pollen": "ball-detected", "mechanisms": "arm-claw", "projects": "robot-8393", "pid": "slides-up", "cad": "printing", "making": "our-plates", "electronics": "wiring-good", "strategy": "robot-hang", "event": "inspection", "judging": "robot-731", "gforce": "app-sim", "fixes": "wiring-bad", "glossary": "hub-inside"};
+window.HOWTO_CATPIC = {"competition": "app-scouter", "fundamentals": "field-robot", "hardware": "our-robot", "control-hub": "control-hub", "java": "as-layout", "motors": "mecanum-wheel", "chassis": "odo-robot", "teleop": "robot-9971", "autonomous": "double-fourbar", "driving": "robot-hang", "roadrunner": "odo-offsets", "meepmeep": "path-meep", "pedro": "path-pedro", "pedro-tools": "path-points", "vision": "ball-steps", "visionportal": "webcam-hub", "limelight": "limelight", "apriltags": "cell-detected", "pollen": "ball-detected", "mechanisms": "arm-claw", "projects": "robot-8393", "pid": "slides-up", "cad": "printing", "making": "our-plates", "electronics": "wiring-good", "strategy": "robot-hang", "event": "inspection", "judging": "robot-731", "team": "robot-9889", "gforce": "app-sim", "fixes": "wiring-bad", "glossary": "hub-inside"};
 /* Picture for each guide card */
 window.HOWTO_PIC = {
+  "event-schedule": "timer",
+  "pit-setup": "robot-8393",
+  "pit-crew": "wiring-clean",
+  "event-rules": "robot-9971",
+  "after-event": "app-scouter",
+  "award-choose": "robot-731",
+  "portfolio-pages": "plate-cad",
+  "award-engineering": "double-fourbar",
+  "award-community": "robot-9889",
+  "outreach-words": "field-robot",
+  "judge-feedback": "app-scouter",
+  "award-people": "robot-hang",
+  "new-team": "our-robot",
+  "season-calendar": "timer",
+  "team-meetings": "our-plates",
+  "new-members": "mecanum-wheel",
+  "decisions": "arm-claw",
+  "team-money": "hub-inside",
+  "sponsors": "printing",
+  "handover": "as-layout",
   "packing-list": "wiring-good",
   "event-india": "field-robot",
   "interview-plan": "timer",

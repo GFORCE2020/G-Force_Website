@@ -812,6 +812,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://info.firstinspires.org/hubfs/web/program/ftc/outreach-terms-and-definitions.pdf": [
+200,
+""
+],
 "https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/AnalogInput.html": [
 200,
 ""
@@ -932,6 +936,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://webaim.org/resources/contrastchecker/": [
+200,
+""
+],
 "https://www.adafruit.com/product/2168": [
 200,
 ""
@@ -943,6 +951,10 @@ window.HOWTO_LINKCHECK = {
 "https://www.colorado.edu/ehs/laser-cutters": [
 200,
 "https://www.colorado.edu/ehs/laboratory-research-safety/laser-safety/laser-cutters"
+],
+"https://www.firstinspires.org/brand": [
+200,
+""
 ],
 "https://www.firstinspires.org/community-blog/biobuzz-kickoff-and-season-resources": [
 200,
@@ -956,7 +968,23 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://www.firstinspires.org/programs/cost-and-registration": [
+200,
+""
+],
+"https://www.firstinspires.org/programs/ftc/get-started": [
+200,
+""
+],
 "https://www.firstinspires.org/programs/youth-protection-program": [
+200,
+""
+],
+"https://www.firstinspires.org/resources/library/ftc/leadership-award": [
+200,
+""
+],
+"https://www.firstinspires.org/resources/library/fundraising-toolkit": [
 200,
 ""
 ],

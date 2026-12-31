@@ -327,7 +327,7 @@ ver: BIOBUZZ 2026-27, TU15
 sum: One judged award per event, Inspire limits, home region and how many awards an event gives
 tags: awards, inspire, eligibility, one award, home region, judged awards
 find: can we win two awards; can we win inspire twice; can we win inspire outside our region; how many awards at an event; do we need a portfolio
-related: judging-portfolio, advancement-points, advancement-path, interview-plan
+related: judging-portfolio, advancement-points, advancement-path, interview-plan, award-choose, award-people
 src: BIOBUZZ Competition Manual TU15, section 6 (A211 to A215) | https://ftc-resources.firstinspires.org/ftc/game/manual
 area: Competitions
 ---
@@ -352,7 +352,7 @@ ver: BIOBUZZ 2026-27, TU15
 sum: What must be done before you can play, and what to bring to check-in
 tags: registration, first dashboard, check-in, ypp, roster, eligibility, adults, competition ready
 find: how to register an ftc team; what is the first dashboard; when must we check in; do we need an adult at the event; what to bring to check in
-related: event-day, inspection, advancement-path, event-india
+related: event-day, inspection, advancement-path, event-india, new-team
 src: BIOBUZZ Competition Manual TU15, section 3 (I101 to I103) | https://ftc-resources.firstinspires.org/ftc/game/manual
 src: FIRST Dashboard | https://my.firstinspires.org/Dashboard/
 area: Competitions

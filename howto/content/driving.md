@@ -390,7 +390,7 @@ level: Beginner
 sum: Five minutes, three questions and one change, before the next match begins
 tags: review, debrief, video, improve, notes, cycle time, drive team
 find: how to review a match; how to learn from a match video; what to talk about after a match; how to improve between matches; match debrief questions
-related: match-routine, practice-plan, scouting-basics, engineering-notebook, auto-log
+related: match-routine, practice-plan, scouting-basics, engineering-notebook, auto-log, after-event
 ---
 After a match everybody talks at once: "the launcher", "the partner", "that robot". Ten minutes later nothing has changed. A short, fixed talk is better.
 

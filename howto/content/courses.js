@@ -4,9 +4,10 @@ window.HOWTO_COURSES = [
   { id: "start", name: "FTC Fundamentals", level: "Beginner", pic: "field-robot", sum: "How the competition works, and how a team gets ready for it",
     chapters: [
       ["The competition", ["what-is-ftc", "match-structure", "biobuzz-game", "read-manual"], "Explain the game to someone at home in two minutes, without looking at your notes."],
-      ["Your team", ["team-roles", "judging-portfolio", "engineering-notebook"], "Write one notebook page about a decision your team made this week, with the reason."],
-      ["Talk to the judges", ["interview-plan", "judge-questions"], "Give your five minute talk to someone from outside the team. Then let them ask five questions."],
-      ["Ready for the event", ["inspection", "packing-list", "event-day", "driver-practice"], "Do a full inspection on your own robot with the checklist. Write down everything that fails."],
+      ["Run the team", ["season-calendar", "team-meetings", "new-members", "decisions", "team-money", "sponsors", "handover"], "Fill in the table with two people for each job. Give one empty field a date."],
+      ["Your team", ["new-team", "team-roles", "judging-portfolio", "engineering-notebook"], "Write one notebook page about a decision your team made this week, with the reason."],
+      ["Talk to the judges", ["award-choose", "portfolio-pages", "award-engineering", "award-community", "outreach-words", "interview-plan", "judge-questions", "judge-feedback", "award-people"], "Give your five minute talk to someone from outside the team. Then let them ask five questions."],
+      ["Ready for the event", ["inspection", "packing-list", "event-schedule", "event-rules", "pit-setup", "pit-crew", "event-day", "after-event", "event-india", "driver-practice"], "Do a full inspection on your own robot with the checklist. Write down everything that fails."],
       ["The drive team", ["drive-jobs", "human-player", "practice-plan", "match-routine", "drive-clean", "match-review"], "Play one full practice match with the routine read aloud. Then do the five minute review."],
       ["Strategy", ["strategy-plan", "scouting-basics", "alliance-selection"], "Watch one match video and scout all four robots."]],
     project: "Make a one page season plan: what your robot will do, who does what, and the dates." },

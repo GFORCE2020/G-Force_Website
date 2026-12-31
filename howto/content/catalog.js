@@ -30,6 +30,7 @@ window.HOWTO_CATS = [
   ["strategy",       "Scouting and Strategy",          "Collect the right data and pick the right plan"],
   ["event",          "Event Day",                      "Pack, set up, play and go home with nothing missing"],
   ["judging",        "Awards and Judging",             "The interview, the portfolio and what each award asks for"],
+  ["team",           "Running a Team",                 "Start, plan, meet, pay for it and hand it over"],
   ["gforce",         "G-Force Tools",                  "Our Scorer, Scouting app and Simulator"],
   ["fixes",          "Troubleshooting",                "See a problem, find the cause, fix it"]
 ];

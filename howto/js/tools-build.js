@@ -298,6 +298,25 @@ ${re(226, 160, 56, 56, { c: INK })}${mid(254, 193, "robot", { s: 14 })}${ar("da"
 ${[0, 340].map((o, i) => mid(o + 170, 26, i ? "Clear: go back" : "PIN: 3 seconds at most", { b: 700, c: i ? L : RED }) + pa(`M${o + 40} 44V160`, { c: INK, w: 6 }) + re(o + 46, 72, 60, 60, { c: BLUE, f: BG }) + mid(o + 76, 107, "them", { s: 14 })).join("")}
 ${re(108, 72, 60, 60, { c: RED, f: BG })}${mid(138, 107, "you", { s: 14 })}${ar("pr", "M226 102H176", RED)}${mid(170, 190, "coach counts: one, two, clear", { s: 14 })}
 ${re(568, 72, 60, 60, { c: RED, f: BG })}${mid(598, 107, "you", { s: 14 })}${ar("pr", "M450 102H564", L, 1)}${mid(507, 90, "2 ft or more", { s: 14, c: L })}${mid(510, 190, "stay away longer than 3 seconds", { s: 14 })}`,
-      "Seen from above, not to scale. The rule is G421 in manual TU15.", [[0, 6, 340, 200], [340, 6, 340, 200]])
+      "Seen from above, not to scale. The rule is G421 in manual TU15.", [[0, 6, 340, 200], [340, 6, 340, 200]]),
+
+    /* ---------- events and awards ---------- */
+    "pit-layout": fig(340, 330, "A pit from above: robot table in the middle, batteries and laptop at the back, tools at the side, visitors in front", `${arr("pt")}
+${re(30, 34, 280, 240, { r: 0, c: INK, f: BG, d: 1 })}${mid(170, 24, "about 10 ft, sometimes less", { c: MUT, s: 14 })}
+${re(42, 46, 92, 44, { c: BLUE })}${mid(88, 73, "Batteries", { c: BLUE, s: 14 })}${re(206, 46, 92, 44, { c: INK })}${mid(252, 73, "Laptop", { s: 14 })}
+${re(42, 110, 54, 96, { c: INK })}${mid(69, 162, "Tools", { s: 14 })}
+${re(126, 118, 90, 74, { c: L, w: 3 })}${mid(171, 160, "Robot", { c: L, b: 700 })}
+${ci(111, 155, 9, { c: MUT })}${ci(230, 155, 9, { c: MUT })}${re(246, 110, 56, 96, { c: MUT })}${mid(274, 162, "Spares", { c: MUT, s: 14 })}
+${re(60, 226, 110, 34, { c: INK })}${mid(115, 248, "Things to show", { s: 14 })}${ci(200, 243, 9, { f: L, c: L })}${tx(214, 248, "host", { c: L, s: 14 })}
+${ar("pt", "M170 312V280", L)}${tx(182, 304, "visitors and judges", { c: MUT, s: 14 })}`,
+      "One idea, not to scale. Grey circles are the two people who repair. The way in front stays free (E503).", [[0, 8, 340, 312]]),
+
+    "award-map": fig(340, 270, "Inspire stands on three legs: the robot awards, the team awards and Think", `${arr("am")}
+${re(110, 14, 120, 44, { c: L, w: 3 })}${mid(170, 42, "Inspire", { c: L, b: 700, s: 17 })}
+${ar("am", "M66 112L128 62", MUT)}${ar("am", "M170 112V62", MUT)}${ar("am", "M274 112L212 62", MUT)}
+${re(8, 116, 104, 140, { c: BLUE })}${mid(60, 138, "Robot", { c: BLUE, b: 700 })}${mid(60, 172, "Innovate", { s: 14 })}${mid(60, 200, "Control", { s: 14 })}${mid(60, 228, "Design", { s: 14 })}
+${re(118, 116, 104, 140, { c: INK })}${mid(170, 138, "Paper", { b: 700 })}${mid(170, 172, "Think", { s: 14 })}
+${re(228, 116, 104, 140, { c: RED })}${mid(280, 138, "Team", { c: RED, b: 700 })}${mid(280, 172, "Connect", { s: 14 })}${mid(280, 200, "Reach", { s: 14 })}${mid(280, 228, "Sustain", { s: 14 })}`,
+      "Inspire needs one strong award from each side, and Think (table 6-2 in manual TU15).", [[0, 6, 340, 258]])
   });
 })();
