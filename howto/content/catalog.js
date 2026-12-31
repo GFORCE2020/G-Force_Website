@@ -28,6 +28,8 @@ window.HOWTO_CATS = [
   ["making",         "Making Parts",                   "Cut, bend, drill, join and print parts that last"],
   ["electronics",    "Hands-on Electronics",           "Crimp, solder, measure, find a fault and test batteries"],
   ["strategy",       "Scouting and Strategy",          "Collect the right data and pick the right plan"],
+  ["event",          "Event Day",                      "Pack, set up, play and go home with nothing missing"],
+  ["judging",        "Awards and Judging",             "The interview, the portfolio and what each award asks for"],
   ["gforce",         "G-Force Tools",                  "Our Scorer, Scouting app and Simulator"],
   ["fixes",          "Troubleshooting",                "See a problem, find the cause, fix it"]
 ];

@@ -508,6 +508,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://ftc-events.firstinspires.org/2026/INMUQ": [
+200,
+""
+],
 "https://ftc-events.firstinspires.org/services/API": [
 200,
 ""
@@ -515,6 +519,22 @@ window.HOWTO_LINKCHECK = {
 "https://ftc-qa.firstinspires.org/": [
 200,
 "https://game-qa.firstinspires.org/boards/2027/FTC/QA"
+],
+"https://ftc-resources.firstinspires.org/ftc/archive/2027/event/inspection-check": [
+200,
+""
+],
+"https://ftc-resources.firstinspires.org/ftc/archive/2027/event/interview-feedback": [
+200,
+""
+],
+"https://ftc-resources.firstinspires.org/ftc/archive/2027/volunteer/judge": [
+200,
+""
+],
+"https://ftc-resources.firstinspires.org/ftc/event/question-bank": [
+200,
+""
 ],
 "https://ftc-resources.firstinspires.org/ftc/field": [
 200,
@@ -788,6 +808,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://info.firstinspires.org/hubfs/web/program/all/safety-manual.pdf": [
+200,
+""
+],
 "https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/AnalogInput.html": [
 200,
 ""
@@ -924,13 +948,25 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://www.firstinspires.org/find-local-support": [
+200,
+""
+],
 "https://www.firstinspires.org/hubfs/web/program/all/safety-manual.pdf": [
+200,
+""
+],
+"https://www.firstinspires.org/programs/youth-protection-program": [
 200,
 ""
 ],
 "https://www.firstinspires.org/robotics/ftc": [
 200,
 "https://www.firstinspires.org/programs/ftc/"
+],
+"https://www.firstrobotics.co.in/first-tech-challenge/": [
+200,
+""
 ],
 "https://www.gobilda.com/2000-series-dual-mode-servo-25-2-torque/": [
 200,

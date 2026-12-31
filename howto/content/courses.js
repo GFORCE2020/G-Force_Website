@@ -5,7 +5,8 @@ window.HOWTO_COURSES = [
     chapters: [
       ["The competition", ["what-is-ftc", "match-structure", "biobuzz-game", "read-manual"], "Explain the game to someone at home in two minutes, without looking at your notes."],
       ["Your team", ["team-roles", "judging-portfolio", "engineering-notebook"], "Write one notebook page about a decision your team made this week, with the reason."],
-      ["Ready for the event", ["inspection", "event-day", "driver-practice"], "Do a full inspection on your own robot with the checklist. Write down everything that fails."],
+      ["Talk to the judges", ["interview-plan", "judge-questions"], "Give your five minute talk to someone from outside the team. Then let them ask five questions."],
+      ["Ready for the event", ["inspection", "packing-list", "event-day", "driver-practice"], "Do a full inspection on your own robot with the checklist. Write down everything that fails."],
       ["The drive team", ["drive-jobs", "human-player", "practice-plan", "match-routine", "drive-clean", "match-review"], "Play one full practice match with the routine read aloud. Then do the five minute review."],
       ["Strategy", ["strategy-plan", "scouting-basics", "alliance-selection"], "Watch one match video and scout all four robots."]],
     project: "Make a one page season plan: what your robot will do, who does what, and the dates." },

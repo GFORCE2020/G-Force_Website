@@ -208,7 +208,7 @@ ver: BIOBUZZ 2026-27, TU15
 sum: Check the same things the inspectors check, at home, with no surprises
 tags: inspection, rules, size, safety, checklist
 find: how to pass robot inspection; what size can an ftc robot be; what do inspectors check; expansion limit; do I need a team number sign
-related: robot-parts, power-wiring, driver-hub, event-day
+related: robot-parts, power-wiring, driver-hub, event-day, packing-list
 src: FTC self inspection guide | https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/self_inspect/self-inspect.html
 src: BIOBUZZ Competition Manual, sections 3 and 12 | https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html
 ---
@@ -254,7 +254,7 @@ ver: BIOBUZZ 2026-27, TU15
 sum: What judges may use, how the interview works, and a portfolio that gets read
 tags: awards, judging, portfolio, notebook, inspire, think, control
 find: how does ftc judging work; what awards can we win; how many pages is the portfolio; how to write an engineering portfolio; what is the inspire award
-related: team-roles, what-is-ftc, event-day
+related: team-roles, what-is-ftc, event-day, interview-plan, judge-questions
 src: BIOBUZZ Competition Manual, section 6 | https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html
 ---
 Judges pick award winners from **what they see and hear at that event**: your interview, any follow-up talk, and your portfolio. You can win awards even without a working robot.
@@ -303,6 +303,8 @@ For each big choice, show four things:
 
 ## Practise
 
+Plan [your ten minutes](#a/interview-plan) and use our [practice questions](#a/judge-questions).
+
 Ask a friend who knows nothing about robots to interview you. If they understand your robot, a judge will too.
 
 === event-day
@@ -311,7 +313,7 @@ level: Beginner
 sum: What to bring, when to do it, and how to stay calm between matches
 tags: competition, event, pit, packing, preparation, safety
 find: what to bring to an ftc competition; how to prepare for a competition; what to do between matches; pit checklist
-related: inspection, scouting-basics, alliance-selection, power-wiring, match-routine, match-review
+related: inspection, scouting-basics, alliance-selection, power-wiring, match-routine, match-review, packing-list, event-india
 src: BIOBUZZ Competition Manual, section 3 | https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html
 ---
 ## The order of the day
@@ -323,6 +325,8 @@ Check in: an adult and a student -> Inspection -> Judging -> Qualification match
 Check in is no later than 45 minutes before qualification matches start, unless your event says otherwise (I102).
 
 ## Pack the night before
+
+This is the short list. The full one, box by box, is in [the event packing list](#a/packing-list).
 
 - [ ] Robot, battery, spare batteries, charger
 - [ ] Driver Hub, its charger, gamepads and a spare cable

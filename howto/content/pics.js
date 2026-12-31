@@ -107,9 +107,13 @@ window.HOWTO_IMG = {
   "xdrive": ["5040 Nuts and Bolts, Relic Recovery", "gm0", "An X-drive: four omni wheels, one on each corner", 486, 373]
 };
 /* Picture for each category card */
-window.HOWTO_CATPIC = {"competition": "app-scouter", "fundamentals": "field-robot", "hardware": "our-robot", "control-hub": "control-hub", "java": "as-layout", "motors": "mecanum-wheel", "chassis": "odo-robot", "teleop": "robot-9971", "autonomous": "double-fourbar", "driving": "robot-hang", "roadrunner": "odo-offsets", "meepmeep": "path-meep", "pedro": "path-pedro", "pedro-tools": "path-points", "vision": "ball-steps", "visionportal": "webcam-hub", "limelight": "limelight", "apriltags": "cell-detected", "pollen": "ball-detected", "mechanisms": "arm-claw", "projects": "robot-8393", "pid": "slides-up", "cad": "printing", "making": "our-plates", "electronics": "wiring-good", "strategy": "robot-hang", "gforce": "app-sim", "fixes": "wiring-bad", "glossary": "hub-inside"};
+window.HOWTO_CATPIC = {"competition": "app-scouter", "fundamentals": "field-robot", "hardware": "our-robot", "control-hub": "control-hub", "java": "as-layout", "motors": "mecanum-wheel", "chassis": "odo-robot", "teleop": "robot-9971", "autonomous": "double-fourbar", "driving": "robot-hang", "roadrunner": "odo-offsets", "meepmeep": "path-meep", "pedro": "path-pedro", "pedro-tools": "path-points", "vision": "ball-steps", "visionportal": "webcam-hub", "limelight": "limelight", "apriltags": "cell-detected", "pollen": "ball-detected", "mechanisms": "arm-claw", "projects": "robot-8393", "pid": "slides-up", "cad": "printing", "making": "our-plates", "electronics": "wiring-good", "strategy": "robot-hang", "event": "inspection", "judging": "robot-731", "gforce": "app-sim", "fixes": "wiring-bad", "glossary": "hub-inside"};
 /* Picture for each guide card */
 window.HOWTO_PIC = {
+  "packing-list": "wiring-good",
+  "event-india": "field-robot",
+  "interview-plan": "timer",
+  "judge-questions": "robot-9889",
   "drive-jobs": "robot-9889",
   "human-player": "app-sim",
   "practice-plan": "timer",
