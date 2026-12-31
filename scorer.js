@@ -475,15 +475,15 @@
   }
 
   /* ---------- fast screen: only what this part of the match needs, big, Red and Blue together ---------- */
-  function fcount(c, name, path, max, pts, big) {
-    var v = get(path), a = ' data-act="step" data-p="' + path + '" data-min="0" data-max="' + max + '"';
-    return '<div class="fq' + (big ? ' big' : '') + '"><button class="fadd"' + a + ' data-d="1" aria-label="Add 1 to ' + cap(c) + ' ' + name + ', now ' + v + '"' + (v >= max ? ' disabled' : '') + fk('f' + path, 1) + '><span>' + name + '<small>+' + pts + ' each</small></span><b>' + v + '</b></button>' +
-      '<button class="fsub"' + a + ' data-d="-1" aria-label="Take 1 from ' + cap(c) + ' ' + name + '"' + (v <= 0 ? ' disabled' : '') + fk('f' + path, -1) + '>' + ICON.minus + '</button></div>';
+  function fcount(c, name, path, max, pts, big, full) {
+    var v = get(path), say = full || cap(c) + ' ' + name, a = ' data-act="step" data-p="' + path + '" data-min="0" data-max="' + max + '"';
+    return '<div class="fq' + (big ? ' big' : '') + '"><button class="fadd"' + a + ' data-d="1" aria-label="Add 1 to ' + say + ', now ' + v + '"' + (v >= max ? ' disabled' : '') + fk('f' + path, 1) + '><span>' + name + '<small>+' + pts + ' each</small></span><b>' + v + '</b></button>' +
+      '<button class="fsub"' + a + ' data-d="-1" aria-label="Take 1 from ' + say + '"' + (v <= 0 ? ' disabled' : '') + fk('f' + path, -1) + '>' + ICON.minus + '</button></div>';
   }
   function frobots(c, name, key, pts) {
-    return '<div class="fb"><span>' + name + ' \u00b7 +' + pts + '</span><div>' + [0, 1].map(function (i) {
+    return '<div class="fb' + (key === 'telePark' ? ' pk' : '') + '"><span>' + name + ' \u00b7 +' + pts + '</span><div>' + [0, 1].map(function (i) {
       var p = 'm.' + c + '.robots.' + i + '.' + key, on = !!get(p), t = app.m.teams[c][i] || 'Robot ' + (i + 1);
-      return '<button class="ftog" data-act="tog" data-p="' + p + '" aria-pressed="' + on + '" aria-label="' + cap(c) + ' ' + esc(t) + ' ' + name.toLowerCase() + '"' + fk('f' + p) + '>' + esc(t) + '</button>';
+      return '<button class="ftog" data-act="tog" data-p="' + p + '" aria-pressed="' + on + '" aria-label="' + cap(c) + ' ' + esc(t) + ' ' + name.toLowerCase() + '"' + fk('f' + p) + '>' + (key === 'telePark' ? '<i>Park </i>' : '') + esc(t) + '</button>';
     }).join('') + '</div></div>';
   }
   function ffouls(c) {
@@ -505,8 +505,10 @@
     return '<div class="fast' + (S.length === 1 ? ' one' : '') + '"><div class="ftop"><div class="seg small" role="group" aria-label="Points go to">' + [['auto', 'Auto'], ['tele', 'TeleOp']].map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" aria-pressed="' + (t[0] === ph) + '"' + fk('fph', t[0]) + '>' + t[1] + '</button>'; }).join('') + '</div><button class="btn" data-act="fast" data-v="0"' + fk('ffull') + '>Full view</button></div>' +
       '<div class="fline">' + line + '</div><div class="fcols">' + S.map(function (c) {
         return '<section class="fcol ' + c + '" aria-label="' + cap(c) + ' alliance"><h2>' + cap(c) + '</h2>' + fcount(c, 'Hive tips', 'm.' + c + (A ? '.autoTips' : '.teleTips'), 20, 20, 1) +
-          (A ? frobots(c, 'Leave', 'leave', 3) + frobots(c, 'Park', 'autoPark', 5) : frobots(c, 'Park', 'telePark', 5)) + ffouls(c) + '</section>';
-      }).join('') + '</div><div class="flinks">' + (A ? '' : '<button class="btn" data-act="tab" data-v="field"' + fk('ffl') + '>Flowers<small>and garden</small></button><button class="btn" data-act="cells"' + fk('fce') + '>Cells</button>') +
+          (A ? frobots(c, 'Leave', 'leave', 3) + frobots(c, 'Park', 'autoPark', 5) :
+            /* Garden and CELL are counted when everything has stopped (manual TU15, 10.5 C and E), so they are on the TeleOp side only */
+            fcount(c, 'Garden', 'm.garden.' + c, 56, 1) + fcount(c, 'In CELL', 'm.' + c + '.cell', 30, 2, 0, cap(c) + ' left in upward CELL') + frobots(c, 'Park', 'telePark', 5)) + ffouls(c) + '</section>';
+      }).join('') + '</div><div class="flinks">' + (A ? '' : '<button class="btn" data-act="tab" data-v="field"' + fk('ffl') + '>Flowers</button>') +
       (window.GFFoulHelp ? '<button class="btn" data-act="fhelp"' + fk('ffh') + '>Which foul?</button>' : '') + '<button class="btn" data-act="tab" data-v="total"' + fk('fto') + '>Total</button></div></div>';
   }
   /* above the other views: back to the fast screen, or the match that is being edited */
@@ -547,7 +549,7 @@
       robSw('Park in your loading zone', '5 points each \u00b7 your alliance\u2019s zone, judged when everything stops', c, r, 'telePark') + '</div>' +
       '<h3 class="gt">Alliance \u00b7 ' + cap(c) + '</h3><div class="group">' +
       st('Hive tips', '20 points each \u00b7 TeleOp tips only', 'm.' + c + '.teleTips', { max: 20 }) +
-      '<i id="cellrow"></i>' + st('Left in upward CELL', '2 points each \u00b7 POLLEN or NECTAR', 'm.' + c + '.cell', { max: 30 }) +
+      st('Left in upward CELL', '2 points each \u00b7 POLLEN or NECTAR', 'm.' + c + '.cell', { max: 30 }) +
       st('In ' + cap(c) + ' Garden', '1 point each \u00b7 either alliance can place them', 'm.garden.' + c, { max: 56 }) + '</div>' +
       '<h3 class="gt">Flowers \u00b7 set on the Field tab</h3><div class="group">' +
       '<div class="row"><div class="t"><b>Owned flowers</b><small>' + ev.ownedCount + ' owned \u00b7 ' + ev.ownedEls + ' elements \u00d7 2 points</small></div><span class="val">' + ev.flowerPts + '</span></div>' +
@@ -659,7 +661,8 @@
       '<li><b>Score:</b> start the timer, pick Red or Blue, and tap + as they score. Flowers and gardens are on the Field tab.</li>' +
       '<li><b>Save:</b> check the Total tab, then tap Save and next match.</li></ol>' +
       '<h3 class="gt" style="margin-top:18px">Fast scoring screen</h3>' +
-      '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li>It shows while the timer is running, with big buttons for tips, park and fouls. Garden and flowers are on the Field tab, one tap away. A foul button shows who made the foul and who gets the points.</li>' +
+      '<ul style="margin:8px 0 0;padding-left:22px;display:grid;gap:8px"><li>It shows while the timer is running, with big buttons for tips, park and fouls. Flowers are on the Field tab, one tap away. A foul button shows who made the foul and who gets the points.</li>' +
+      '<li>Garden and In CELL are on the TeleOp side. In CELL is the POLLEN and NECTAR left in the upward CELL. Count both at the end, when everything has stopped. You have 1 more minute after the match.</li>' +
       '<li>It moves from Auto to TeleOp with the timer. A tip that is done before TeleOp starts is an Auto tip: if you are late, tap + Auto.</li>' +
       '<li>When the timer reaches 0:00 at the end of the match, it stays for 1 more minute for late points. Then the usual screen comes back by itself. Tap Full view to go there sooner.</li>' +
       '<li>Before the start, when paused and after that minute you get the usual screen with the same scores. You can also score a whole match there without the timer.</li>' +
@@ -1238,7 +1241,6 @@
       case 'preset': app.thr = { swarm: DEFAULT_THR.swarm, p1: DEFAULT_THR.p1, p2: DEFAULT_THR.p2 }; render(); break;
       case 'fast': tmp.fv = b.dataset.v === '1' ? undefined : false; if (tmp.fv !== false && active()) app.ui.tab = phase(); render(true); break;
       case 'fastopt': app.ui.fast = app.ui.fast === false; tmp.fv = undefined; if (fastOn()) { app.ui.tab = phase(); render(true); tmp.swap = performance.now(); } else render(); toast('Fast scoring screen ' + (app.ui.fast ? 'on' : 'off')); break;
-      case 'cells': tmp.fv = false; app.ui.tab = 'tele'; render(true); var cr = document.getElementById('cellrow'); if (cr && cr.nextElementSibling) cr.nextElementSibling.scrollIntoView({ block: 'center' }); break;
       case 'edit': editStart(app.hist[+b.dataset.i]); break;
       case 'editsave': editSave(); break;
       case 'editstop': editEnd(); toast('Not changed'); break;
