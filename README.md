@@ -195,7 +195,7 @@ What's in it:
   - **Simulator:** a live 3D match, every way to play, a try-out of the career workshop, the keyboard and controller buttons, and a Play button.
   - **Scouter:** what the public scouter can do, with pictures, the steps, how to share entries with your team, and a button to open it.
   - **How To:** our learning hub, with courses, guides, tools and fixes.
-  - **Tools guide:** a 33-page [PDF](https://g-force-website.omotecgforce.workers.dev/G-FORCE-Tools-Guide.pdf) on using all the tools, with pictures, a points page and an event-day checklist.
+  - **Tools guide:** a 34-page [PDF](https://g-force-website.omotecgforce.workers.dev/G-FORCE-Tools-Guide.pdf) on using all the tools, with pictures, a points page and an event-day checklist.
   - **Blog:** FTC news and updates. Rule changes between manual versions (what changed, why it matters, what to do), a manual version history, team news, search and category filters. The **Rules** page opens from here too.
 - **About FIRST:** what FIRST, FTC and the CANOPY season are, and how this year's game scores.
 - **Community:**
@@ -287,7 +287,7 @@ A free knowledge hub for building, wiring, programming and competing in FTC: htt
 
 - **Rookie coding course:** 34 short lessons in nine parts, from your first variable to your first autonomous. Each lesson has one idea, one question and one task. You write Java with the real FTC SDK names in the page, and a simulated robot runs it and tells you what to fix. It runs a small part of Java for learning, and these lessons have not been run on a real robot. The idea of a step-by-step path like this comes from [Rookie Route](https://rookieroute.org); our lessons, code and simulator are our own.
 - **Courses:** eight to follow from top to bottom: FTC fundamentals, mechanical engineering, electronics and hardware, Java and the FTC SDK, autonomous, Pedro Pathing, Road Runner, and computer vision. Your place is kept in your browser.
-- **Guides:** short lessons on hardware, CAD, making parts, electronics, wiring, motors and servos, drivetrains, build projects, TeleOp, autonomous, Limelight, VisionPortal, AprilTags and more. The search box finds them in your own words, like "how do I reverse a motor?".
+- **Guides:** short lessons on hardware, CAD, making parts, electronics, wiring, motors and servos, drivetrains, build projects, TeleOp, autonomous, driving, Limelight, VisionPortal, AprilTags, awards and judging, running a team, event day and more. There are 262. The search box finds them in your own words, like "how do I reverse a motor?".
 - **Tools:** small things you can play with, such as a Control Hub port explorer, a PID simulator, a mecanum visualizer, a gear ratio calculator, an encoder calculator and an HSV threshold explorer.
 - **Fix a problem:** pick what's going wrong (a motor doesn't move, the heading jumps) and follow the checks in order.
 - **Code, Glossary and Saved:** examples you can copy, FTC words explained, and the guides you saved.
@@ -701,7 +701,7 @@ scorer.js           BIOBUZZ scorer: scoring, timer, full screen timer, analytics
 gf-link.js          linking the laptop and phones through the relay servers
 assets/scorer/      the scorer's pictures
 scouter/            the public scouter (index.html, app.js, sync.js)
-G-FORCE-Tools-Guide.pdf   the 33-page guide to all the tools
+G-FORCE-Tools-Guide.pdf   the 34-page guide to all the tools
 simulator/          the FTC simulator
   index.html                 main menu
   seasons/*.html             one page per season
