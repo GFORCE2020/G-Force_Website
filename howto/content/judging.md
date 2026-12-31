@@ -207,7 +207,7 @@ The manual has a table for each award, with points that are **required** and poi
 | **Innovate** | Engineering work that shows how the idea grew. The idea is creative or unique. It works most of the time | - |
 | **Design** | The robot is elegant, simple or easy to repair. The **whole** robot counts, not one part | - |
 | **Connect** | A plan for what the team wants to learn, with goals **and** steps | - |
-| **Reach** | Your goals for outreach, the plan behind it and how it helps FIRST grow. And: you brought in new people | - |
+| **Reach** | Your goals for outreach, the plan behind it and how it helps FIRST grow. And: you brought in **new teams, coaches, mentors or volunteers** who were never part of FIRST before | - |
 | **Sustain** | A plan for the future: money, season or long term. And: how you check that it works | - |
 | **Inspire** | Strong in one robot award, one team award **and** Think. Kind, and everybody takes part | Must |
 
@@ -218,7 +218,7 @@ A dash means that the manual does not ask for one. Still hand it in: it helps to
 ## Two that people mix up
 
 - **Innovate or Design?** Innovate can be **one** clever mechanism. Design is about the whole robot, and how its parts fit together.
-- **Connect or Reach?** Connect: **you learn** from people who work in science and technology. Reach: **others join** FIRST because of you.
+- **Connect or Reach?** Connect: **you learn** from people who work in science and technology. Reach: **new teams, coaches, mentors or volunteers** join FIRST because of you.
 
 ## Choose in three steps
 
@@ -262,7 +262,7 @@ It is only an idea. Your best stories decide.
 | 10 | Sensors and code: a table with part, problem, what it does | Control |
 | 11 | Autonomous: drawing and how often it works | Control |
 | 12 | What we wanted to learn and from whom | Connect |
-| 13 | Outreach: goal, plan, numbers | Reach |
+| 13 | Outreach: goal, plan, and which new teams, coaches, mentors or volunteers came to FIRST | Reach |
 | 14 | Money and risks | Sustain |
 | 15 | Next year | Sustain |
 
@@ -408,13 +408,18 @@ How to find people: parents, your school, former members, companies nearby, othe
 
 ## Reach: others join because of us
 
-Two things are required: a clear plan, and **new people** in FIRST. So think about what comes after the event:
+Two things are required (table 6-5):
+
+1. **A clear plan:** your goals, why you do it this way, and how it helps FIRST grow.
+2. **New people in FIRST:** new **teams, coaches, mentors or volunteers** who were never part of FIRST before.
+
+A child who tried the robot, or a student who joins your own team, is a good result. But neither is one of those four groups. So think about what comes after the event:
 
 | Weak | Strong |
 |---|---|
-| "We showed the robot at a fair" | "We showed it, 14 children tried it, 3 came to our open day, 1 started" |
+| "We showed the robot at a fair" | "We showed it at a school. A teacher there had never heard of FIRST. We met three times, and now that school has a **new team** and the teacher is its **coach**" |
 
-The numbers are an example. Count as you go, and count low if you are not sure.
+This is an example. Write down who is new, and ask if they were in FIRST before. Count as you go, and count low if you are not sure.
 
 Regular work counts more than one big day (6.1.4). One hour every month with the same group is better than one large show.
 
@@ -491,6 +496,10 @@ These numbers are our examples. The document says: if you are not sure, guess **
 ## Advocated
 
 You met people who decide, such as officials or heads of schools, about better support for STEM or FIRST for **everybody**. Asking your own school for a bigger room for your own team does not count.
+
+## Reached is not recruited
+
+The Reach Award also asks for people who **joined**: new teams, coaches, mentors or volunteers who were never part of FIRST before (table 6-5). 200 people at your table are "reached". One of them who becomes a mentor is "recruited". Keep two separate lists.
 
 ## How to count without cheating
 

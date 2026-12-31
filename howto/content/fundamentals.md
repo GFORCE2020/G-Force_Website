@@ -287,7 +287,7 @@ You may use AI tools to help write it, if you say so in the document.
 | Design | A whole robot that is efficient and well made | No |
 | Innovate | One creative and reliable idea | No |
 | Connect | Learning from people who work in STEM | No |
-| Reach | Bringing new people into FIRST | No |
+| Reach | Bringing new teams, coaches, mentors or volunteers into FIRST | No |
 | Sustain | Making sure the team lives on | No |
 
 What each one must have: [which award fits your team](#a/award-choose). A plan for the 15 pages: [page by page](#a/portfolio-pages).
