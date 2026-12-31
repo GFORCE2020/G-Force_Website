@@ -106,14 +106,19 @@
   };
   var snd = { ctx: null, buf: {}, src: [] };
   function sndOn() { return app.ui.sound !== false; }
-  /* linked to a laptop or TV display: the sounds come from there, and the scorer phones stay quiet */
-  function sndAway() { return sync.on && (sync.role === 'red' || sync.role === 'blue') && Object.keys(sync.dev || {}).some(function (k) { return sync.dev[k] === 'tv'; }); }
+  /* linked to a laptop or TV display: the sounds come from there and the scorer phones stay quiet, but only while that display
+     says that its browser really lets it play. A display that was just loaded, went to sleep or left says nothing, and the phone plays */
+  function sndAway() { return sync.on && (sync.role === 'red' || sync.role === 'blue') && !!sync.aud && Date.now() - sync.aud < 75000; }
+  function sndTell() { if (sync.on && ses && sync.role === 'tv') ses.send('aud', snd.ctx && snd.ctx.state === 'running' ? 1 : 0); }
+  function sndHear(v, age) { var q = sndAway(); sync.aud = v && age < 75000 ? Date.now() - age : 0; if (sndAway() !== q) { if (!q) sndStop(); softRender(); } }
+  setInterval(function () { sndTell(); if (sync.aud && !sndAway()) sndHear(0, 0); }, 15000);
+  window.addEventListener('pagehide', function () { if (sync.on && ses && sync.role === 'tv') ses.send('aud', 0); });
   function sndWait() { return sndOn() && (!snd.ctx || snd.ctx.state !== 'running'); } // a browser gives no sound before the first click on the page
   function sndInit() {
     try {
       if (snd.ctx) { if (snd.ctx.state === 'suspended') snd.ctx.resume(); return; }
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      snd.ctx = new AC(); snd.ctx.onstatechange = function () { if (!sndWait()) tmp.sndAt = performance.now(); if (tmp.tv) tvPaint(); };
+      snd.ctx = new AC(); snd.ctx.onstatechange = function () { if (!sndWait()) tmp.sndAt = performance.now(); if (tmp.tv) tvPaint(); sndTell(); };
       Object.keys(CLIPS).forEach(function (k) {
         var bin = atob(CLIPS[k]), u = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
@@ -123,6 +128,7 @@
   }
   function sndPlay(k) {
     if (!sndOn() || sndAway() || !snd.ctx) return;
+    if (snd.ctx.state !== 'running') try { snd.ctx.resume(); } catch (e) {} // it can stop when the device sleeps
     if (!snd.buf[k]) { synth(k); return; }
     try {
       var x = snd.ctx.createBufferSource(); x.buffer = snd.buf[k]; x.connect(snd.ctx.destination); x.start(0);
@@ -385,7 +391,7 @@
   }
 
   /* start decoding the match sounds on the first touch, so the very first beep is already the real one */
-  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { sndInit(); }, { once: true, capture: true, passive: true }); });
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { if (!snd.ctx || snd.ctx.state !== 'running') sndInit(); }, { capture: true, passive: true }); });
   function tvEnter() {
     tmp.tv = true; document.body.classList.add('tvmode'); sndInit(); tvPaint();
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {}
@@ -1422,6 +1428,7 @@
   }
   function onData(key, v, age) {
     if (key.indexOf('s/') === 0) applyKey(key.slice(2), v, age);
+    else if (key === 'aud') sndHear(v, age);
     else if (key === 'clk') clkApply(v, age);
     else if (key === 'saved') savedRecv(v, age);
     else if (key === 'edit') editRecv(v);
@@ -1440,7 +1447,7 @@
   }
   function linkStart(role, code, host) {
     linkStop(true);
-    sync.on = true; sync.role = role; sync.code = code; sync.host = host; sync.last = {}; sync.dev = {}; sync.n = 0; sync.ready = false; sync.slow = false;
+    sync.on = true; sync.role = role; sync.code = code; sync.host = host; sync.last = {}; sync.dev = {}; sync.aud = 0; sync.n = 0; sync.ready = false; sync.slow = false;
     if (role === 'red' || role === 'blue') app.ui.side = role;
     /* a device that joins takes the match that is already running; the one that makes the code shares its own */
     if (!host) { sync.last = pack(); sync.last.pr = '0'; }
@@ -1450,9 +1457,9 @@
       ses = GFLink.session(code, {
         role: role, wait: host ? 0 : 900,
         onData: onData,
-        onDevices: function (d) { var q = sndAway(); sync.dev = d; sync.n = Object.keys(d).length; if (sndAway() !== q) { if (!q) sndStop(); softRender(); } paintLink(); },
+        onDevices: function (d) { sync.dev = d; sync.n = Object.keys(d).length; paintLink(); },
         onStatus: function (u) { if (u) sync.slow = false; paintLink(); },
-        onReady: function () { if (!sync.on) return; sync.ready = true; if (host) clkSend(); syncPush(); }
+        onReady: function () { if (!sync.on) return; sync.ready = true; if (host) clkSend(); syncPush(); sndTell(); }
       });
     }
     if (role === 'tv') tvEnter(); else if (tmp.tv) tvExit();
@@ -1460,6 +1467,7 @@
   }
   function linkStop(silent) {
     clearTimeout(sync.pt); clearTimeout(upTimer);
+    if (ses && sync.role === 'tv') ses.send('aud', 0);
     if (ses) { ses.close(); ses = null; }
     var was = sync.role;
     sync.on = false; sync.role = ''; sync.host = false; sync.last = {}; sync.msg = ''; sync.n = 0; sync.dev = {}; sync.ready = false; sync.slow = false;
