@@ -230,7 +230,7 @@ What's in it:
 - **Timer:** buttons for **Full match**, **Auto** (0:30), **Drivers pick up** (0:08), **TeleOp** (2:00) and **Break** (1–15 minutes).
   - Turn on more than one part and they run back-to-back: Auto + Drivers pick up (0:38), Drivers pick up + TeleOp (2:08), or all three (Full match, 2:38). A line under the buttons says what will run.
   - Every timer starts with a spoken 3-2-1.
-  - **Sounds** are the real FTC match sounds: start, end of Auto, "drivers, pick up your controllers", the 3-2-1 before TeleOp, TeleOp start, 1:00 left, endgame and match end. They're built into `scorer.js`. If one can't play, a simple beep plays instead.
+  - **Sounds** are the real FTC match sounds: start, end of Auto, "drivers, pick up your controllers", the 3-2-1 before TeleOp, TeleOp start, 1:00 left, endgame and match end. They're built into `scorer.js`. If one can't play, a simple beep plays instead. With linked phones, click once on the laptop page so it can play the sounds. Until then the phone plays them.
   - The pick-up voice plays as soon as the 8 seconds start; after Auto, it waits for the end-of-Auto buzzer to finish.
   - **Full screen timer:** shows the time, both alliances' scores and a breakdown like a match display. At the end it shows a detailed results screen.
 - **Saved matches:** **Save and next match** (on the Total tab) keeps the full scoring of the match.
