@@ -4,7 +4,7 @@ area: Motors and servos
 sum: Sort it out in two minutes: code, cable or motor
 tags: motor, dead, not moving, stuck, hums
 find: motor will not move; motor not working; motor hums but does not turn; motor gets hot; one motor is slow
-related: motor-direction, hub-ports, robot-config, fix-config
+related: motor-direction, hub-ports, robot-config, fix-config, test-opmode
 ---
 ## What you see
 
@@ -353,7 +353,7 @@ area: Code and configuration
 sum: The names in the code and on the robot are not the same
 tags: configuration, hardwaremap, name, error, config
 find: unable to find a hardware device; hardware device not found; config name error; wrong configuration file
-related: robot-config, hardwaremap, hub-ports
+related: robot-config, hardwaremap, hub-ports, java-safe
 tools: hwmap
 ---
 ## What you see

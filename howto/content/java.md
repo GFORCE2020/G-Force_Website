@@ -130,7 +130,7 @@ level: Beginner
 sum: Make the robot choose, and make it repeat
 tags: java, if, else, switch, loop, while, for
 find: how do if statements work; how does a while loop work; what is a for loop; switch statement java; why is my robot stuck in a loop
-related: java-first, java-methods, auto-state
+related: java-first, java-methods, auto-state, java-timers
 ---
 ## if and else
 
@@ -207,7 +207,7 @@ level: Beginner
 sum: Write code once, use it everywhere, and keep it tidy
 tags: java, method, class, object, constructor, beginner
 find: what is a method in java; what is a class; what is an object; what is a constructor; how to organise robot code; how to make a robot class
-related: java-decisions, java-arrays, hardwaremap
+related: java-decisions, java-arrays, hardwaremap, java-robot-class, java-constants
 ---
 ## Methods
 
@@ -552,7 +552,7 @@ level: Beginner
 sum: Never lose working code again, and work on it together
 tags: git, github, version control, backup, team, commit
 find: how to use git for ftc; how to share code with my team; how to back up robot code; how to go back to old code; what is a commit; what is github
-related: java-setup, team-roles, event-day, read-logs
+related: java-setup, team-roles, event-day, read-logs, java-clean
 src: GitHub, hello world | https://docs.github.com/en/get-started/start-your-journey/hello-world
 src: Android Studio, version control | https://developer.android.com/studio/intro#version_control_basics
 ---
@@ -838,3 +838,742 @@ Still stuck? Copy the broken part into a tiny new OpMode that does only that one
 ## 5. Change one thing, test, repeat
 
 And put each fix into Git with a clear message, so you can undo it.
+
+=== java-timers
+title: Wait without stopping the robot
+level: Beginner
+ver: SDK 12.0
+sum: Use a stopwatch in place of sleep(), so that the sticks never go dead
+tags: timer, elapsedtime, sleep, cooldown, debounce, wait, teleop
+find: how to wait without sleep; robot freezes when I press a button; how to use elapsedtime; how to run a motor for half a second; what is debounce; how to make a cooldown
+related: java-decisions, auto-state, teleop-macro, gamepad-buttons
+src: ElapsedTime in the SDK docs | https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/util/ElapsedTime.html
+src: Game Manual 0, gamepad tutorial | https://gm0.org/en/latest/docs/software/tutorials/gamepad.html
+---
+`sleep(400)` in TeleOp means: for 400 ms nobody drives. The motors keep their last power and the sticks do nothing. A **stopwatch** fixes that. You ask it in each loop, "is it time yet?", and go on.
+
+```flow
+Button pressed: reset the stopwatch -> Loop goes on, sticks work -> Stopwatch says 0.4 s: stop the motor
+```
+
+## Three jobs for a stopwatch
+
+This program has a motor named `intake`. Press B and it runs backwards for 0.4 seconds to free a stuck ball. You can drive all the time.
+
+```java file=TimerTeleOp.java with=MecanumBase.java
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+@TeleOp(name = "Timers", group = "Test")
+public class TimerTeleOp extends LinearOpMode {
+    static final double CLEAR_TIME = 0.4;   // seconds, example number
+
+    @Override
+    public void runOpMode() {
+        MecanumBase base = new MecanumBase(hardwareMap);
+        DcMotorEx intake = hardwareMap.get(DcMotorEx.class, "intake");
+
+        ElapsedTime clearing = new ElapsedTime();
+        boolean isClearing = false;
+
+        waitForStart();
+        while (opModeIsActive()) {
+            // The sticks are read in every loop, also while the intake is busy.
+            base.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+
+            if (gamepad1.bWasPressed()) {
+                isClearing = true;
+                clearing.reset();                       // the stopwatch starts at 0
+            }
+            if (isClearing && clearing.seconds() > CLEAR_TIME) {
+                isClearing = false;
+            }
+
+            if (isClearing) intake.setPower(-0.6);
+            else intake.setPower(gamepad1.right_bumper ? 1.0 : 0);
+
+            telemetry.addData("Clearing", isClearing);
+            telemetry.update();
+        }
+        base.stop();
+        intake.setPower(0);
+    }
+}
+```
+
+### 1. Do something for a time
+
+That is the program above: one `boolean` that says "I am busy" and one stopwatch.
+
+### 2. Not too often: a cooldown
+
+```java frag
+Servo feeder = hardwareMap.get(Servo.class, "feeder");
+ElapsedTime sinceShot = new ElapsedTime();
+while (opModeIsActive()) {
+    if (gamepad2.right_bumper && sinceShot.seconds() > 0.5) {
+        feeder.setPosition(0.7);                // example position
+        sinceShot.reset();
+    }
+    if (sinceShot.seconds() > 0.2) feeder.setPosition(0.3);
+}
+```
+
+Hold the button and it feeds twice a second, not fifty times.
+
+### 3. Only when it is really true: a debounce
+
+A sensor can flicker for a moment. Believe it only when it stays true for a while.
+
+```java frag
+DigitalChannel beam = hardwareMap.get(DigitalChannel.class, "beam");
+ElapsedTime blocked = new ElapsedTime();
+while (opModeIsActive()) {
+    if (beam.getState()) blocked.reset();       // here true means: nothing in the way
+    boolean ballInside = blocked.seconds() > 0.1;
+    telemetry.addData("Ball inside", ballInside);
+    telemetry.update();
+}
+```
+
+Some sensors give true and false the other way round. Look at yours in telemetry first.
+
+## Test it
+
+1. Robot on blocks. Push the stick and hold it.
+2. Press B while you hold it. The wheels must **not** stop.
+3. Press B five times quickly. The intake must still end by itself.
+
+## Common mistakes
+
+- `new ElapsedTime()` inside the loop. It then starts again each time and never gets to 0.4.
+- `reset()` while the button is **held**, not when it is pressed. The time never ends. Use `bWasPressed()`.
+- One stopwatch for two jobs. Give each job its own.
+
+More than two steps, such as lift up, open, lift down? Then use [one button, many steps](#a/teleop-macro).
+
+=== java-constants
+title: Put every number in one place
+level: Beginner
+ver: SDK 12.0
+sum: Names in place of mystery numbers, so one change fixes TeleOp and all your autos
+tags: constants, static final, magic numbers, tuning, config names, units
+find: where do I put my constants; what is static final; how to share numbers between teleop and autonomous; what is a magic number; how to organise tuning values
+related: java-methods, java-robot-class, robot-config, pid-tuning
+src: Google Java Style Guide, names | https://google.github.io/styleguide/javaguide.html
+src: Oracle, naming conventions | https://www.oracle.com/java/technologies/javase/codeconventions-namingconventions.html
+---
+`lift.setTarget(812);` What is 812? Next month nobody knows. And it stands in five programs, so somebody changes only four.
+
+A **constant** is a number with a name. It never changes while the program runs.
+
+```java file=Tune.java
+package org.firstinspires.ftc.teamcode;
+
+/** Every number that we measure or tune. All of these are examples: use your own. */
+public final class Tune {
+    private Tune() { }                 // nobody needs to make a "new Tune()"
+
+    public static final class Lift {
+        public static final int DOWN_TICKS = 0;
+        public static final int LOW_TICKS = 350;
+        public static final int HIGH_TICKS = 812;     // measured 12 Dec, new belt
+        public static final int CLOSE_ENOUGH_TICKS = 20;
+    }
+
+    public static final class Drive {
+        public static final double SLOW_POWER = 0.35;
+        public static final double TICKS_PER_INCH = 41.8;
+    }
+
+    /** The names in the robot configuration. Written once, so a typing mistake shows at once. */
+    public static final class Names {
+        public static final String INTAKE = "intake";
+        public static final String LIFT_LEFT = "lift left";
+        public static final String LIFT_RIGHT = "lift right";
+    }
+}
+```
+
+Now every program says the same thing, in words:
+
+```java pseudo
+lift.setTarget(Tune.Lift.HIGH_TICKS);
+intake = hardwareMap.get(DcMotorEx.class, Tune.Names.INTAKE);
+```
+
+## What the words mean
+
+- **static**: it belongs to the class. You do not need an object.
+- **final**: the program cannot change it.
+- **CAPITALS_WITH_LINES**: the Java habit for constants. Everybody sees at once that it is one.
+
+## Four rules
+
+1. **Put the unit in the name.** `HIGH_TICKS`, `REACH_INCHES`, `WAIT_SECONDS`. Mixed units are a classic bug.
+2. **Say where it came from.** "Measured 12 Dec, new belt" tells you when to measure again.
+3. **Work it out if you can.** `537.7 / (Math.PI * 4.094)` is better than 41.8, because you see the wheel and the motor in it.
+4. **Leave 0, 1 and 2 alone** when they are obvious. `x / 2` needs no name.
+
+## One big file or many small ones?
+
+| Way | Good for |
+|---|---|
+| All in `Tune.java` | Small teams. One place to look on event day |
+| Each number in the class that uses it | Bigger code. `Claw` knows its own open position |
+
+Both are fine. The mistake is to have the same number in **two** places.
+
+> Pedro Pathing has its own `Constants.java` with settings that must keep their names. Leave that file alone and give yours another name, like `Tune`.
+
+## Try it
+
+Search your project for a number, for example with **Ctrl and Shift and F** in Android Studio. If the same number stands in two files, give it a name.
+
+=== java-robot-class
+title: One Robot class, short programs
+level: Intermediate
+ver: SDK 12.0
+sum: Put all parts in one class, so TeleOp and every auto start with one line
+tags: robot class, subsystem, architecture, code structure, teleop, autonomous
+find: how to structure ftc code; what is a subsystem; how to share code between teleop and autonomous; how to make a robot class; my teleop is too long
+related: java-methods, java-inheritance, java-constants, loop-time, java-clean
+src: Oracle Java Tutorials, objects | https://docs.oracle.com/javase/tutorial/java/concepts/object.html
+src: FTC SDK samples | https://github.com/FIRST-Tech-Challenge/FtcRobotController/tree/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples
+---
+Many teams start with one TeleOp of 400 lines. Then they copy half of it into autonomous. Then a motor changes, and one copy is wrong.
+
+A better shape has three floors:
+
+```flow
+OpMode: what should happen -> Robot: holds all parts -> Parts: how each one works
+```
+
+| Floor | Knows about | Example |
+|---|---|---|
+| OpMode | Buttons, steps of the auto | "Y was pressed, go high" |
+| Robot | Which parts there are | base, lift, claw |
+| Part | Its motors, sensors and numbers | power, ticks, limits |
+
+## The Robot class
+
+It uses parts from other guides: [`MecanumBase`](#a/mecanum-teleop), [`DualLift`](#a/motor-sync) and [`Claw`](#a/java-methods).
+
+```java file=Robot.java with=MecanumBase.java,DualLift.java,Claw.java
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
+/** Everything on our robot. TeleOp and autonomous both use this. */
+public class Robot {
+    public final MecanumBase base;
+    public final DualLift lift;
+    public final Claw claw;
+
+    public Robot(HardwareMap hw) {
+        // Read all encoders of a hub in one go. See the loop time guide.
+        for (LynxModule hub : hw.getAll(LynxModule.class)) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+        }
+        base = new MecanumBase(hw);
+        lift = new DualLift(hw);
+        claw = new Claw(hw);
+    }
+
+    /** Call this once in every loop, at the end. */
+    public void update() {
+        lift.update();
+    }
+}
+```
+
+## The TeleOp is now short
+
+```java file=RobotTeleOp.java with=Robot.java,Tune.java
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
+@TeleOp(name = "Robot TeleOp", group = "Match")
+public class RobotTeleOp extends LinearOpMode {
+    @Override
+    public void runOpMode() {
+        Robot robot = new Robot(hardwareMap);
+        telemetry.addLine("Ready");
+        telemetry.update();
+        waitForStart();
+
+        while (opModeIsActive()) {
+            // Driver 1 drives
+            robot.base.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+
+            // Driver 2 works the mechanisms
+            if (gamepad2.yWasPressed()) robot.lift.setTarget(Tune.Lift.HIGH_TICKS);
+            if (gamepad2.aWasPressed()) robot.lift.setTarget(Tune.Lift.DOWN_TICKS);
+            if (gamepad2.xWasPressed()) robot.claw.toggle();
+
+            robot.update();
+            telemetry.addData("Lift", robot.lift.position());
+            telemetry.update();
+        }
+        robot.base.stop();
+    }
+}
+```
+
+Your autonomous begins with the same line: `Robot robot = new Robot(hardwareMap);`
+
+## Rules that keep it clean
+
+1. **A part never reads a gamepad.** Then autonomous can use it too.
+2. **A part never waits.** No `sleep()`, no `while`. It has an `update()`.
+3. **Motors are private.** Only the lift class touches the lift motors.
+4. **Methods say what, not how.** `openClaw()` tells more than `setServo(0.3)`.
+5. **One loop, one `update()`.** Always at the same place.
+
+## Move old code step by step
+
+1. Commit your code that works. See [Git](#a/git-team).
+2. Take **one** mechanism out into its own class. Test it on the robot.
+3. Commit. Take the next one.
+
+Do not rewrite everything in one night. The week before an event is the wrong time to begin.
+
+## Common mistakes
+
+- `new Robot(...)` in the first line of the class, before INIT. `hardwareMap` is still empty there. Put it inside `runOpMode()`.
+- A part is broken or not mounted yet, and now **no** program starts. See [code that survives a missing part](#a/java-safe).
+
+=== java-safe
+title: Code that survives a missing part
+level: Intermediate
+ver: SDK 12.0
+sum: One loose sensor cable should cost you one sensor, not the whole match
+tags: robust, null, tryget, exception, try catch, fallback, limits
+find: how to stop my code from crashing; optional hardware in ftc; what does tryget do; how to use try catch in ftc; robot does not start because a sensor is missing
+related: fix-config, fix-teleop, java-robot-class, test-opmode, i2c-problems
+src: HardwareMap in the SDK docs | https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/HardwareMap.html
+src: Oracle Java Tutorials, catch blocks | https://docs.oracle.com/javase/tutorial/essential/exceptions/catch.html
+---
+If `hardwareMap.get` does not find a name, the program stops. For a drive motor that is right: you want to know. For a small colour sensor it is a pity. The robot could have played without it.
+
+## Must have or nice to have?
+
+| Part | If it is missing |
+|---|---|
+| Drive motors, main mechanism | Stop with an error. Use `get` |
+| Distance or colour sensor, lights, camera | Go on without it. Use `tryGet` |
+
+`tryGet` gives `null` when the part is not in the configuration. So you must ask before you use it.
+
+```java file=SafeDistance.java
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.hardware.DistanceSensor;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
+/** A distance sensor that may be missing. Then the robot goes on without it. */
+public class SafeDistance {
+    static final double MAX_INCHES = 40;      // further away we do not trust it. Example number
+
+    private final DistanceSensor sensor;      // null when it is not there
+
+    public SafeDistance(HardwareMap hw, String name) {
+        sensor = hw.tryGet(DistanceSensor.class, name);
+    }
+
+    public boolean isThere() {
+        return sensor != null;
+    }
+
+    /** Inches, or -1 when there is no answer that makes sense. */
+    public double inches() {
+        if (sensor == null) return -1;
+        double d = sensor.getDistance(DistanceUnit.INCH);
+        return d > 0 && d < MAX_INCHES ? d : -1;
+    }
+}
+```
+
+And the program always has a plan B:
+
+```java pseudo
+double d = front.inches();
+if (d < 0) driveForwardByEncoder(18);   // plan B
+else driveUntil(6);                     // plan A
+
+if (!front.isThere()) telemetry.addLine("!! Front sensor missing");
+```
+
+!> `tryGet` looks at the **configuration**. A sensor that is in the configuration but has a loose cable is a different thing: it may give strange numbers. That is why the class also checks the number.
+
+## Never trust an input
+
+- **Limit it.** `Range.clip(target, 0, HIGH_TICKS)` keeps a lift inside its travel.
+- **Give every wait an end.** A `while` without a timeout can hold your robot for the whole match.
+- **Check the list before you take from it.** `if (!list.isEmpty())`, then `list.get(0)`.
+- **Choose the safe side.** If the code does not know, the mechanism stops.
+
+## What about try and catch?
+
+`try` runs code. If it throws an error, `catch` runs in place of a crash. Use it for one small thing that may fail, like saving a file.
+
+```java pseudo
+try {
+    saveTheLog();
+} catch (RuntimeException e) {
+    telemetry.addData("Log not saved", e.getMessage());   // always tell somebody
+}
+```
+
+Do **not** put your whole program in one big `try`. And never leave `catch` empty. The robot then does nothing, and nobody knows why.
+
+## Test it
+
+1. Save a second robot configuration without the sensor. Activate it.
+2. Press INIT. The warning must show, and the rest must work.
+3. Go back to the right configuration. Pull the sensor cable with the robot **off**, then try again.
+4. Run plan B five times. A plan that nobody has tested is not a plan.
+
+=== loop-time
+title: Make your loop fast
+level: Advanced
+ver: SDK 12.0
+sum: Measure how long one loop takes, then read all encoders in one go
+tags: loop time, bulk read, lynxmodule, caching, performance, i2c
+find: my loop is slow; how to measure loop time; what is a bulk read; bulk caching auto or manual; why does my pid shake when the code is slow; how to make ftc code faster
+related: pid-tuning, java-robot-class, fix-fps, encoders, expansion-hub
+src: SDK sample ConceptMotorBulkRead.java | https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptMotorBulkRead.java
+src: Game Manual 0, bulk reads | https://gm0.org/en/latest/docs/software/tutorials/bulk-reads.html
+---
+Your loop looks at the sensors and changes the motors, again and again. **Loop time** is how long one round takes. With 20 ms the robot corrects itself 50 times a second. With 100 ms it corrects only 10 times, and by then a fast lift has gone past its target.
+
+## Measure first
+
+```java file=LoopClock.java
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+/** Shows the average and the worst loop time of the last 50 loops. */
+public class LoopClock {
+    private static final int LOOPS = 50;
+
+    private final ElapsedTime timer = new ElapsedTime();
+    private boolean first = true;
+    private double sum, worst, average, slowest;
+    private int count;
+
+    /** Call this once in every loop. */
+    public void tick() {
+        double ms = timer.milliseconds();
+        timer.reset();
+        if (first) {                    // the first time has no loop before it
+            first = false;
+            return;
+        }
+        sum += ms;
+        worst = Math.max(worst, ms);
+        if (++count == LOOPS) {
+            average = sum / LOOPS;
+            slowest = worst;
+            sum = 0;
+            worst = 0;
+            count = 0;
+        }
+    }
+
+    public String text() {
+        return String.format(java.util.Locale.US, "%.0f ms, worst %.0f ms", average, slowest);
+    }
+}
+```
+
+Look at the **worst** number too. One slow loop at the wrong moment is what you feel.
+
+## What costs time
+
+Each question to a hub is a small trip there and back. Four encoders are four trips.
+
+| Costs time | Better |
+|---|---|
+| Reading encoders one by one | One **bulk read** for the whole hub |
+| Reading the same encoder three times | Read once, keep it in a variable |
+| I2C sensors: colour, distance | Read them only when you need them. Bulk reads do not help here |
+| Battery voltage in every loop | Once a second |
+| `sleep()` | [A stopwatch](#a/java-timers) |
+
+## Bulk reads: three modes
+
+| Mode | What it does | Use it |
+|---|---|---|
+| `OFF` | One trip for each value. This is the default | Tiny test programs |
+| `AUTO` | One trip gets all values. When you ask for the **same** value again, it makes a new trip | Best place to begin |
+| `MANUAL` | You say when to read again, with `clearBulkCache()` | When you want the shortest loop |
+
+```java file=LoopTest.java with=LoopClock.java
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+
+import java.util.List;
+
+/** Reads all encoders. No motor moves. Change the mode and compare the loop time. */
+@TeleOp(name = "Loop time test", group = "Test")
+public class LoopTest extends LinearOpMode {
+    @Override
+    public void runOpMode() {
+        List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
+        List<DcMotorEx> motors = hardwareMap.getAll(DcMotorEx.class);
+        LynxModule.BulkCachingMode mode = LynxModule.BulkCachingMode.OFF;
+        LoopClock clock = new LoopClock();
+
+        waitForStart();
+        while (opModeIsActive()) {
+            LynxModule.BulkCachingMode want = mode;
+            if (gamepad1.xWasPressed()) want = LynxModule.BulkCachingMode.OFF;
+            if (gamepad1.aWasPressed()) want = LynxModule.BulkCachingMode.AUTO;
+            if (gamepad1.bWasPressed()) want = LynxModule.BulkCachingMode.MANUAL;
+            if (want != mode) {
+                mode = want;
+                for (LynxModule hub : hubs) hub.setBulkCachingMode(mode);
+            }
+
+            // MANUAL only: throw the old values away, ONCE per loop, at the top.
+            if (mode == LynxModule.BulkCachingMode.MANUAL) {
+                for (LynxModule hub : hubs) hub.clearBulkCache();
+            }
+
+            long sum = 0;
+            for (DcMotorEx m : motors) sum += m.getCurrentPosition();
+
+            clock.tick();
+            telemetry.addLine("X off, A auto, B manual");
+            telemetry.addData("Mode", mode);
+            telemetry.addData("Loop", clock.text());
+            telemetry.addData("Sum of encoders", sum);
+            telemetry.update();
+        }
+    }
+}
+```
+
+!> In `MANUAL` mode, if you forget `clearBulkCache()`, every encoder keeps its first value forever. A lift then runs into its end, because the code thinks it never moved. Begin with `AUTO`.
+
+## A good order inside the loop
+
+```flow
+Read everything once -> Decide -> Set motors and servos -> Telemetry
+```
+
+## Test it
+
+1. Run the test with each mode for ten seconds. Write the numbers down.
+2. Add `LoopClock` to your real TeleOp.
+3. Take one thing out, such as a colour sensor. Did the time change? Now you know what it costs.
+
+Do this again with the camera on. If vision is the slow part, see [slow vision](#a/fix-fps).
+
+=== test-opmode
+title: One program that checks every motor
+level: Beginner
+ver: SDK 12.0
+sum: Finds all motors by itself, so you can test the robot in the pit in two minutes
+tags: test, pit, motor test, encoder, check, configuration
+find: how to test all motors; pit check program; which motor is which; how to find a wrong port; test opmode for ftc; how to list all motors in the configuration
+related: robot-config, fix-motor, fix-encoder, match-routine, telemetry
+src: HardwareMap in the SDK docs | https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/HardwareMap.html
+---
+Someone changed a cable. Is it still right? This program asks the configuration for **all** motors, so it works on any robot without changes. You choose one, hold a button, and look.
+
+```java file=PartsCheck.java
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Turns one motor at a time, slowly, and only while you hold a button. */
+@TeleOp(name = "Check all motors", group = "Test")
+public class PartsCheck extends LinearOpMode {
+    static final double POWER = 0.2;
+
+    @Override
+    public void runOpMode() {
+        List<String> names = new ArrayList<>(hardwareMap.getAllNames(DcMotor.class));
+        VoltageSensor battery = hardwareMap.voltageSensor.iterator().next();
+        double volts = battery.getVoltage();
+
+        telemetry.addData("Motors in the configuration", names.size());
+        telemetry.addData("Battery", "%.1f V", volts);
+        telemetry.addLine("Robot on blocks. Hands away.");
+        telemetry.update();
+        waitForStart();
+        if (names.isEmpty()) return;
+
+        int i = 0;
+        while (opModeIsActive()) {
+            DcMotor motor = hardwareMap.get(DcMotor.class, names.get(i));
+
+            double power = 0;
+            if (gamepad1.right_bumper) power = POWER;
+            if (gamepad1.left_bumper) power = -POWER;
+            motor.setPower(power);
+
+            telemetry.addLine("D-pad: next motor. Hold RB plus, hold LB minus");
+            telemetry.addData("Motor", "%d of %d: %s", i + 1, names.size(), names.get(i));
+            telemetry.addData("Port", motor.getPortNumber());
+            telemetry.addData("Encoder", motor.getCurrentPosition());
+            telemetry.update();
+
+            int next = i;
+            if (gamepad1.dpadRightWasPressed()) next = (i + 1) % names.size();
+            if (gamepad1.dpadLeftWasPressed()) next = (i + names.size() - 1) % names.size();
+            if (next != i) {
+                motor.setPower(0);          // never leave the last one running
+                i = next;
+            }
+        }
+    }
+}
+```
+
+!> Wheels off the ground, and fingers away from belts and chains. Power is only 0.2, but a lift can still pinch. A lift or arm that stands at a hard stop may only go one way: tap the button for a moment first. This program knows no limits.
+
+## What to look at
+
+| You see | It means |
+|---|---|
+| The **wrong** motor turns | Two cables are swapped, or two names in the configuration |
+| It turns, the encoder stays | Encoder cable. See [encoder](#a/fix-encoder) |
+| Encoder goes **down** with plus | Motor and encoder disagree. The motor wires are swapped, or a separate encoder sits the other way round. Position control would run away |
+| Nothing turns | See [a motor does not move](#a/fix-motor) |
+| One wheel is much slower | Friction, or a tired motor. See [test a used motor](#a/motor-check) |
+
+## Make it yours
+
+Add lines for your sensors, so you can touch each one and see its number change:
+
+```java frag
+DigitalChannel bottom = hardwareMap.get(DigitalChannel.class, "lift bottom");
+while (opModeIsActive()) {
+    telemetry.addData("Lift bottom switch", bottom.getState());
+    telemetry.update();
+}
+```
+
+Servos are left out on purpose. A servo jumps to its place at full speed, and this program cannot know which place is safe. Use [set the range of a servo](#a/servo-range).
+
+## When to run it
+
+- After every repair and every cable you touch
+- In the pit after transport
+- Not on the match field: there you only have time for a short wiggle
+
+=== java-clean
+title: Clean code for a whole team
+level: Intermediate
+sum: Names, short methods, comments that help, and a second pair of eyes
+tags: clean code, naming, comments, code review, branch, pull request, refactor
+find: how to write clean code; how to name variables in java; how to review code; what is a pull request; how to work on code as a team; how to format code in android studio
+related: git-team, java-constants, java-robot-class, java-debug, engineering-notebook
+src: Google Java Style Guide | https://google.github.io/styleguide/javaguide.html
+src: GitHub, about pull requests | https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests
+---
+Clean code is not about beauty. At an event, somebody who did **not** write it must find the mistake in five minutes.
+
+## Before and after
+
+```java pseudo
+// Before: what does this do?
+if (g.a && !f && p < 812) { m1.setPower(.8); f = true; }
+
+// After: you can read it aloud
+if (liftUpPressed && !lift.isMoving() && lift.position() < HIGH_TICKS) {
+    lift.goHigh();
+}
+```
+
+## Names
+
+| What | How | Example |
+|---|---|---|
+| Class | Big first letter, a thing | `BallCounter` |
+| Method | Small first letter, a verb | `countBalls()` |
+| Variable | Small first letter | `ballsInside` |
+| Yes or no | Sounds like a question | `isFull`, `hasBall` |
+| Constant | Capitals and lines | `MAX_BALLS` |
+
+A longer name that is clear beats a short one that is not. Android Studio types it for you.
+
+## Methods
+
+- One method does **one** thing. If you need "and" to describe it, make two.
+- If you must scroll to read it, it is too long.
+- The same five lines in two places? Make a method.
+
+## Comments say why
+
+```java pseudo
+i++;                 // add one to i          <- useless, the code says it
+power = -power;      // motor is mounted upside down since the new gearbox   <- useful
+```
+
+Delete old code. Do not leave it as a comment "just in case". [Git](#a/git-team) keeps it for you.
+
+## Let the tool do the boring part
+
+In Android Studio on Windows:
+
+- **Ctrl, Alt and L** puts all lines in order
+- **Shift and F6** gives something a new name everywhere at once
+- **Ctrl and Alt and O** removes imports that nobody uses
+
+On a Mac the keys are different. You find all of them in the Code and Refactor menus.
+
+## Work side by side with branches
+
+```flow
+Main: always works on the robot -> Branch: your change -> Test on the robot -> Pull request: a teammate looks -> Back into main
+```
+
+A **pull request** on GitHub shows your changes and asks the others to look before they go into main.
+
+1. Make a branch with a clear name: `lift-hold-power`.
+2. Keep it small. One idea, one or two days.
+3. Test it on the robot. Write in the pull request **what you tested**.
+4. A teammate reads it. Then it goes into main.
+
+## The five minute review
+
+- [ ] Do I understand it without asking?
+- [ ] Does every loop ask `opModeIsActive()`?
+- [ ] Does every wait have a timeout?
+- [ ] Do motors stop at the end?
+- [ ] Are numbers named and with units?
+- [ ] Was it tested on the robot, and by whom?
+
+Talk about the code, not about the person. "This loop has no timeout" is better than "you forgot again".
+
+## Freeze before the event
+
+Choose a day, for example three days before. After that only fixes go in, no new ideas. Put a tag or a note on the last version that played well. On event day that is your way back.
+
+## Good for your portfolio
+
+A picture of a method before and after, with one line on why you changed it, shows judges how your team works. See [the engineering notebook](#a/engineering-notebook).

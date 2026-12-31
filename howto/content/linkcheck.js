@@ -84,6 +84,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://developer.android.com/studio/debug/device-file-explorer": [
+200,
+""
+],
 "https://developer.android.com/studio/debug/logcat": [
 200,
 "https://developer.android.com/studio/debug/logcat?auto_signin=false"
@@ -115,6 +119,10 @@ window.HOWTO_LINKCHECK = {
 "https://docs.github.com/en/get-started/start-your-journey/hello-world": [
 200,
 "https://docs.github.com/en/get-started/using-github/hello-world"
+],
+"https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests": [
+200,
+"https://docs.github.com/en/pull-requests/reference/pull-requests"
 ],
 "https://docs.google.com/document/d/1tyWrXDfMidwYyP_5H4mZyVgaEswhOC35gvdmP-V-5hA/edit": [
 200,
@@ -168,11 +176,19 @@ window.HOWTO_LINKCHECK = {
 200,
 "https://docs.opencv.org/4.13.0/javadoc/index.html"
 ],
+"https://docs.oracle.com/javase/tutorial/essential/exceptions/catch.html": [
+200,
+""
+],
 "https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html": [
 200,
 ""
 ],
 "https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html": [
+200,
+""
+],
+"https://docs.oracle.com/javase/tutorial/java/concepts/object.html": [
 200,
 ""
 ],
@@ -396,6 +412,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coordinate_system/field-coordinate-system.html": [
+200,
+""
+],
 "https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/playing_field_resources/playing_field_resources.html": [
 200,
 ""
@@ -548,6 +568,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptBlackboard.java": [
+200,
+""
+],
 "https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptGamepadEdgeDetection.java": [
 200,
 ""
@@ -581,6 +605,10 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotTeleopMecanumFieldRelativeDrive.java": [
+200,
+""
+],
+"https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorBNO055IMUCalibration.java": [
 200,
 ""
 ],
@@ -744,7 +772,15 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://gm0.org/en/latest/docs/software/tutorials/gamepad.html": [
+200,
+""
+],
 "https://gm0.org/en/latest/docs/software/tutorials/mecanum-drive.html": [
+200,
+""
+],
+"https://google.github.io/styleguide/javaguide.html": [
 200,
 ""
 ],
@@ -768,11 +804,23 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/Gamepad.html": [
+200,
+""
+],
 "https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/HardwareDevice.html": [
 200,
 ""
 ],
+"https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/HardwareMap.html": [
+200,
+""
+],
 "https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/Servo.html": [
+200,
+""
+],
+"https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/util/ElapsedTime.html": [
 200,
 ""
 ],
@@ -817,6 +865,10 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://pedropathing.com/docs/pathing/reference/coordinates": [
+200,
+""
+],
+"https://pedropathing.com/docs/pathing/reference/posefactory": [
 200,
 ""
 ],
@@ -941,6 +993,10 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://www.onshape.com/en/resource-center/tech-tips/tech-tip-importing-and-exporting-dxf-files": [
+200,
+""
+],
+"https://www.oracle.com/java/technologies/javase/codeconventions-namingconventions.html": [
 200,
 ""
 ],

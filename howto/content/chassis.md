@@ -105,7 +105,7 @@ level: Intermediate
 sum: Dead wheels, Pinpoint and OTOS, and how small counts become a position
 tags: odometry, dead wheels, localization, pinpoint, otos, pose, position
 find: what is odometry; what are dead wheels; how does localization work; do I need dead wheels; gobilda pinpoint setup; what is a pose; sparkfun otos
-related: encoders, rr-start, pedro-start, auto-reliable
+related: encoders, rr-start, pedro-start, auto-reliable, auto-point
 tools: odometry
 src: SDK sample SensorGoBildaPinpoint.java | https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorGoBildaPinpoint.java
 src: SDK sample SensorSparkFunOTOS.java | https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorSparkFunOTOS.java

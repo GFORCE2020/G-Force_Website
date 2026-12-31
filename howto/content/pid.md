@@ -144,7 +144,7 @@ ver: SDK 12.0
 sum: A safe order, live numbers, and a table from "what I see" to "what I change"
 tags: tuning, pid, kp, ki, kd, dashboard, panels
 find: how to tune pid; how to find kp; what order to tune pid; lift oscillates; lift does not reach the target; how to tune without uploading code
-related: pid-basics, pid-feedforward, rr-tuning, pedro-autotune
+related: pid-basics, pid-feedforward, rr-tuning, pedro-autotune, loop-time
 tools: pid-sim
 src: FTC Dashboard | https://acmerobotics.github.io/ftc-dashboard/
 ---

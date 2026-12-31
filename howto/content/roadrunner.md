@@ -358,7 +358,7 @@ ver: Road Runner 1.0
 sum: The idea first, then a picture, then code with a comment on every step
 tags: road runner, code, example, explained, autonomous, teleop, launcher, intake, red and blue, ready code
 find: road runner example code; road runner full autonomous; road runner teleop code; road runner red and blue; how to drive to a point in teleop with road runner; road runner launcher code
-related: pedro-codes, rr-auto, rr-actions, rr-tuning, meepmeep
+related: pedro-codes, rr-auto, rr-actions, rr-tuning, meepmeep, auto-red-blue
 src: Road Runner Actions | https://rr.brott.dev/docs/v1-0/actions/
 src: Road Runner trajectory builder reference | https://rr.brott.dev/docs/v1-0/builder-ref/
 src: Road Runner quickstart | https://github.com/acmerobotics/road-runner-quickstart
@@ -595,18 +595,18 @@ An autonomous is a list: go, shoot, collect, come back, shoot, park. Three ideas
 
 ### How red becomes blue
 
-In a mirrored field, blue is red in a mirror. In Road Runner's numbers, x stays the same, and y and the heading change their sign. So the code multiplies them with `side`, which is 1 for red and -1 for blue.
+The BIOBUZZ field is **turned** by 180° between red and blue. Road Runner's zero is in the middle, so x and y both change their sign, and the heading gets 180° more. The code multiplies x and y with `side`, which is 1 for red and -1 for blue.
 
 | Spot | Red: x, y, heading | Blue: x, y, heading |
 |---|---|---|
-| Start | -60, -36, 0° | -60, 36, 0° |
-| Score | -24, -24, 45° | -24, 24, -45° |
+| Start | -60, -36, 0° | 60, 36, 180° |
+| Score | -24, -24, 45° | 24, 24, -135° |
 | Balls | 0, -48, -90° | 0, 48, 90° |
-| Park | -12, -12, 0° | -12, 12, 0° |
+| Park | -12, -12, 0° | 12, 12, 180° |
 
 !> These spots are **examples to show the idea**. They are not BIOBUZZ positions, and this Park spot scores nothing. In BIOBUZZ, PARK counts only when the robot is at least partly inside your **own** alliance's LOADING ZONE. Measure your field and put in your own numbers.
 
-Is your field **turned** by 180° and not mirrored? Then blue is `new Pose2d(-x, -y, heading + Math.PI)`. Check the field drawing. Never assume.
+In another season the field may be **mirrored** and not turned. Then x stays the same, and only y and the heading change their sign. Check the field drawing every year. More in [one autonomous for red and blue](#a/auto-red-blue).
 
 ### The code
 
@@ -631,9 +631,9 @@ public class RrMatchAuto extends LinearOpMode {
 
     // ---------- the spots ----------
 
-    /** Write every spot for red. Multiplying by side flips y and the heading for blue. */
+    /** Write every spot for red. For blue it is turned by 180 degrees around the middle. */
     private Pose2d spot(double x, double y, double degrees) {
-        return new Pose2d(x, y * side, Math.toRadians(degrees) * side);
+        return new Pose2d(x * side, y * side, Math.toRadians(side > 0 ? degrees : degrees + 180));
     }
 
     // Methods, not variables, so they always use the newest "side".

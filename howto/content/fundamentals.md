@@ -55,7 +55,7 @@ ver: BIOBUZZ 2026-27, TU15
 sum: POLLEN, NECTAR, HIVES and FLOWERS, and what each one is worth
 tags: biobuzz, scoring, pollen, nectar, hive, flower, garden, points
 find: how many points is a hive tip; how do you score in biobuzz; what is pollen; what is nectar; ranking points in biobuzz; how big is a pollen ball
-related: match-structure, strategy-plan, gforce-scorer, pollen-overview
+related: match-structure, strategy-plan, gforce-scorer, pollen-overview, human-player
 src: BIOBUZZ Competition Manual, sections 9 and 10 | https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html
 ---
 Two alliances of two robots play on a 12 by 12 foot field. Robots collect balls and use them in three places: the HIVE, the FLOWERS and the GARDEN.
@@ -117,7 +117,7 @@ ver: BIOBUZZ 2026-27, TU15
 sum: AUTO, the 8 second gap, TELEOP, and what your drive team does in each
 tags: match, auto, teleop, endgame, drive team, timer
 find: how long is an ftc match; what is autonomous period; what is the 8 second transition; who is allowed on the drive team
-related: biobuzz-game, team-roles, auto-first, gforce-scorer
+related: biobuzz-game, team-roles, auto-first, gforce-scorer, match-routine, human-player
 src: BIOBUZZ Competition Manual, section 10 | https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html
 ---
 {{fig:match}}
@@ -172,7 +172,7 @@ level: Beginner
 sum: Share the work so that nothing important belongs to only one person
 tags: team, roles, planning, organisation
 find: what roles are in an ftc team; how to organise an ftc team; what does the drive coach do; what does the coding lead do
-related: what-is-ftc, judging-portfolio, event-day
+related: what-is-ftc, judging-portfolio, event-day, drive-jobs
 ---
 Small teams share roles. Big teams split them. Both work if each job has a name next to it.
 
@@ -311,7 +311,7 @@ level: Beginner
 sum: What to bring, when to do it, and how to stay calm between matches
 tags: competition, event, pit, packing, preparation, safety
 find: what to bring to an ftc competition; how to prepare for a competition; what to do between matches; pit checklist
-related: inspection, scouting-basics, alliance-selection, power-wiring
+related: inspection, scouting-basics, alliance-selection, power-wiring, match-routine, match-review
 src: BIOBUZZ Competition Manual, section 3 | https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html
 ---
 ## The order of the day

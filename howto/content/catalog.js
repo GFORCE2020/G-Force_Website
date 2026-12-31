@@ -11,6 +11,7 @@ window.HOWTO_CATS = [
   ["chassis",        "Chassis and Drivetrains",        "Tank, mecanum, X-drive, traction and odometry"],
   ["teleop",         "TeleOp Programming",             "Driving, buttons, toggles and driver helpers"],
   ["autonomous",     "Autonomous Programming",         "Making the robot move by itself, the same way each time"],
+  ["driving",        "Driving and Drive Team",         "Who does what, practice, the match routine and clean driving"],
   ["roadrunner",     "Road Runner",                    "Version 1.0 in full, with 0.5.x kept separate"],
   ["meepmeep",       "MeepMeep",                       "Preview a Road Runner path on your laptop"],
   ["pedro",          "Pedro Pathing",                  "Version 3: paths, TeleOp and Ivy commands"],
@@ -30,6 +31,6 @@ window.HOWTO_CATS = [
   ["gforce",         "G-Force Tools",                  "Our Scorer, Scouting app and Simulator"],
   ["fixes",          "Troubleshooting",                "See a problem, find the cause, fix it"]
 ];
-/* The 28th category is the glossary (glossary.md). It has its own page. */
+/* The last category is the glossary (glossary.md). It has its own page. */
 window.HOWTO_FEATURED = ["pollen-overview", "opmode-first", "motor-direction", "mecanum-teleop", "rr-start", "pedro-start"];
 window.HOWTO_POPULAR  = ["hub-ports", "gamepad-buttons", "motor-encoder", "servo-basics", "imu-turn", "pid-basics", "visionportal-start", "apriltag-biobuzz"];

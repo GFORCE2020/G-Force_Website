@@ -223,7 +223,7 @@ line(a, b).linear(a, b).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
 
 ## Both alliances
 
-`p.mirrorX(72)` gives you a new factory that mirrors every pose at x = 72. First check in the field drawing that a mirror is really what this season needs.
+The BIOBUZZ field is **turned** by 180 degrees between red and blue. `p.mirrorAroundPoint(72, 72)` gives you a new factory that turns every pose around the middle of the field. In a season with a mirrored field you would use `p.mirrorX(72)`. See [one autonomous for red and blue](#a/auto-red-blue).
 
 ## Common mistakes
 
@@ -408,7 +408,7 @@ ver: Pedro Pathing 3 with Ivy 1.1
 sum: The idea first, then a picture, then code with a comment on every step
 tags: pedro pathing, code, example, explained, autonomous, teleop, ivy, launcher, intake, red and blue, ready code
 find: pedro pathing example code; pedro pathing full autonomous; pedro teleop code; pedro red and blue; how to cancel a path in pedro; pedro launcher code
-related: rr-codes, pedro-auto, pedro-teleop, ivy, pedro-autotune
+related: rr-codes, pedro-auto, pedro-teleop, ivy, pedro-autotune, auto-red-blue
 src: Pedro autonomous guide | https://pedropathing.com/docs/pathing/guide/auto-usage
 src: Pedro TeleOp guide | https://pedropathing.com/docs/pathing/guide/teleop-usage
 src: Ivy docs | https://pedropathing.com/docs/ivy
@@ -659,18 +659,18 @@ An autonomous is a list: go, shoot, collect, come back, shoot, park. Three ideas
 
 ### How red becomes blue
 
-In a mirrored field, blue is red in a mirror. The mirror stands in the middle, at x = 72. So `p.mirrorX(72)` gives us a new factory, and every pose it makes is already on the blue side.
+The BIOBUZZ field is **turned** by 180° between red and blue. The middle is at 72, 72. So `p.mirrorAroundPoint(72, 72)` gives us a new factory, and every pose it makes is already on the blue side: 144 - x, 144 - y, heading + 180.
 
 | Spot | Red: x, y, heading | Blue: x, y, heading |
 |---|---|---|
-| Start | 36, 132, -90° | 108, 132, -90° |
-| Score | 48, 96, -45° | 96, 96, -135° |
+| Start | 36, 132, -90° | 108, 12, 90° |
+| Score | 48, 96, -45° | 96, 48, 135° |
 | Balls | 24, 72, 180° | 120, 72, 0° |
-| Park | 60, 84, -90° | 84, 84, -90° |
+| Park | 60, 84, -90° | 84, 60, 90° |
 
 !> These spots are **examples to show the idea**. They are not BIOBUZZ positions, and this Park spot scores nothing. In BIOBUZZ, PARK counts only when the robot is at least partly inside your **own** alliance's LOADING ZONE. Measure your field and put in your own numbers.
 
-Is your field **turned** by 180° and not mirrored? Then blue is `p.of(144 - x, 144 - y, heading + 180)`. Check the field drawing. Never assume.
+In another season the field may be **mirrored** and not turned. Then use `p.mirrorX(72)`. Check the field drawing every year. More in [one autonomous for red and blue](#a/auto-red-blue).
 
 ### The code
 
@@ -707,10 +707,10 @@ public class PedroMatchAuto extends OpMode {
 
     // ---------- the spots ----------
 
-    /** Write every spot for red. The factory mirrors them for blue. */
+    /** Write every spot for red. The factory turns them for blue. */
     private void setSpots() {
         PoseFactory p = PoseFactory.degrees();
-        if (blue) p = p.mirrorX(72);             // the mirror stands at x = 72
+        if (blue) p = p.mirrorAroundPoint(72, 72);   // turned by 180 degrees around the middle
         start = p.of(36, 132, -90);
         score = p.of(48, 96, -45);
         balls = p.of(24, 72, 180);

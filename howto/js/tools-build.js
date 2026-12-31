@@ -257,6 +257,47 @@ ${pa("M250 44L290 84", { c: L, w: 7 })}${tx(196, 78, "target", { c: L, b: 700 })
 ${ci(62, 164, 10, { c: BLUE, w: 4 })}${tx(80, 169, "FLOWER", { c: BLUE, s: 14 })}
 ${re(108, 196, 60, 60, { c: INK })}${mid(138, 231, "robot", { s: 14 })}${pa("M160 192L250 82", { c: L, w: 3, d: "7 6" })}
 ${mid(170, 312, "boards on two sides", { c: MUT, s: 14 })}`,
-      "One idea, not an official layout. The target stands where the middle of the full field would be. Exact places are in the official setup guide.", [[0, 10, 340, 312]])
+      "One idea, not an official layout. The target stands where the middle of the full field would be. Exact places are in the official setup guide.", [[0, 10, 340, 312]]),
+
+    /* ---------- autonomous and driving ---------- */
+    "bb-turn": fig(340, 350, "BIOBUZZ field from above: the red things on the left are in the opposite place of the blue things on the right, turned by 180 degrees", `${arr("bt")}
+${re(50, 50, 240, 240, { r: 0, c: INK, w: 3 })}${[1, 2, 3, 4, 5].map(i => pa(`M${50 + i * 40} 50V290M50 ${50 + i * 40}H290`, { c: LINE, w: 1 })).join("")}
+${re(50, 90, 20, 40, { r: 0, c: RED, f: "#3a1414" })}${re(270, 210, 20, 40, { r: 0, c: BLUE, f: "#12264a" })}
+${pa("M52 288H88", { c: RED, w: 7 })}${pa("M252 52H288", { c: BLUE, w: 7 })}
+${[[130, 54], [286, 130], [54, 210], [210, 286]].map(p => ci(p[0], p[1], 6, { c: INK, f: "#000", w: 3 })).join("")}
+${re(131, 132, 36, 74, { c: RED, f: BG })}${re(173, 134, 36, 74, { c: BLUE, f: BG })}
+${re(92, 252, 34, 34, { c: RED, f: BG })}${ar("bt", "M109 268V228", RED)}${re(214, 54, 34, 34, { c: BLUE, f: BG })}${ar("bt", "M231 72V112", BLUE)}
+${mid(170, 28, "blue GARDEN is at the top", { c: BLUE, s: 14 })}${mid(170, 318, "red GARDEN is at the bottom", { c: RED, s: 14 })}
+${tx(76, 115, "red zone", { c: RED, s: 14 })}${tx(264, 235, "blue zone", { c: BLUE, s: 14, a: "end" })}${mid(170, 342, "Turn the page: red and blue swap", { c: L, s: 14, b: 700 })}`,
+      "Seen from above, after figure 9-2 of manual TU15. Zones are the LOADING ZONES, small circles are the FLOWERS, the long boxes in the middle are the HIVES. The two robots are only an example of a turned start.", [[0, 8, 340, 342]]),
+
+    "goto-vec": fig(340, 330, "The arrow from the robot to the point is split into a part forward and a part left of the robot", `${arr("gv")}
+${ar("gv", "M40 292V232", MUT)}${ar("gv", "M40 292H100", MUT)}${mid(40, 222, "x", { c: MUT })}${tx(106, 297, "to the right is minus y", { c: MUT, s: 14 })}
+<g transform="rotate(-35 120 215)">${re(92, 187, 56, 56, { c: INK })}${pa("M112 197L120 187L128 197", { c: L, w: 3 })}</g>
+${ar("gv", "M120 215L59 128", BLUE)}${ar("gv", "M120 215L224 142", BLUE)}${pa("M57 125L163 50L227 140", { c: LINE, w: 2, d: "6 5" })}${ar("gv", "M120 215L161 58", L)}${ci(163, 50, 8, { f: L, c: L })}${tx(178, 48, "the point", { c: L, b: 700 })}
+${tx(10, 116, "forward", { c: BLUE, s: 14 })}${tx(236, 146, "right", { c: BLUE, s: 14 })}`,
+      "Green: where to go, as the field sees it. Blue: the same way, as the robot sees it. The code finds the two blue arrows.", [[0, 8, 340, 300]]),
+
+    "auto-budget": fig(340, 300, "Example time budget for 30 seconds: launch place 2.5, launch 4, first trip 9, second trip 9, park 3, left over 2.5 seconds", `
+${[["Drive", 2.5, BLUE], ["Launch 4", 4, L], ["Trip 1", 9, BLUE], ["Trip 2", 9, BLUE], ["PARK", 3, L], ["Free", 2.5, MUT]].reduce((a, s, i) => { a.o += tx(12, 47 + i * 40, s[0], { s: 15 }) + re(90 + a.t * 7.6, 30 + i * 40, s[1] * 7.6, 24, { r: 3, c: s[2], f: "#26261f" }) + (s[1] > 5 ? mid(90 + (a.t + s[1] / 2) * 7.6, 47 + i * 40, s[1] + " s", { s: 14 }) : a.t > 15 ? tx(84 + a.t * 7.6, 47 + i * 40, s[1] + " s", { s: 14, a: "end" }) : tx(96 + (a.t + s[1]) * 7.6, 47 + i * 40, s[1] + " s", { s: 14 })); a.t += s[1]; return a; }, { t: 0, o: "" }).o}
+${pa("M90 268H318M90 262V274M204 262V274M318 262V274", { c: MUT, w: 2 })}${mid(90, 291, "0", { s: 14, c: MUT })}${mid(204, 291, "15 s", { s: 14, c: MUT })}${mid(316, 291, "30 s", { s: 14, c: MUT })}`,
+      "Example times, not measured on a robot. Put in your own.", [[0, 18, 340, 280]]),
+
+    "drive-area": fig(340, 300, "The red alliance area beside the field with the loading zone on the wall", `${arr("da")}
+${re(20, 40, 124, 220, { r: 0, c: RED, f: BG })}${mid(82, 30, "ALLIANCE AREA", { c: RED, s: 14 })}
+${pa("M160 14V286", { c: INK, w: 6 })}${mid(246, 30, "FIELD", { c: MUT, s: 14 })}
+${re(164, 50, 44, 72, { r: 0, c: RED, f: "#3a1414" })}${tx(216, 82, "LOADING", { c: RED, s: 14 })}${tx(216, 100, "ZONE", { c: RED, s: 14 })}
+${ci(118, 86, 13, { f: L, c: L })}${tx(98, 91, "human", { a: "end", s: 14 })}
+${ci(118, 150, 13, { c: L })}${tx(98, 155, "driver 1", { a: "end", s: 14 })}
+${ci(118, 194, 13, { c: L })}${tx(98, 199, "driver 2", { a: "end", s: 14 })}
+${ci(66, 230, 13, { c: BLUE })}${tx(86, 235, "coach", { s: 14 })}
+${re(226, 160, 56, 56, { c: INK })}${mid(254, 193, "robot", { s: 14 })}${ar("da", "M242 156L212 126", L)}`,
+      "One idea for red, seen from above and not to scale. Everybody stays inside the ALLIANCE AREA. Find the places that suit your team.", [[0, 8, 340, 286]]),
+
+    "pin-rule": fig(680, 210, "Pinned against the wall: count to three. Then go back two feet for more than three seconds", `${arr("pr")}
+${[0, 340].map((o, i) => mid(o + 170, 26, i ? "Clear: go back" : "PIN: 3 seconds at most", { b: 700, c: i ? L : RED }) + pa(`M${o + 40} 44V160`, { c: INK, w: 6 }) + re(o + 46, 72, 60, 60, { c: BLUE, f: BG }) + mid(o + 76, 107, "them", { s: 14 })).join("")}
+${re(108, 72, 60, 60, { c: RED, f: BG })}${mid(138, 107, "you", { s: 14 })}${ar("pr", "M226 102H176", RED)}${mid(170, 190, "coach counts: one, two, clear", { s: 14 })}
+${re(568, 72, 60, 60, { c: RED, f: BG })}${mid(598, 107, "you", { s: 14 })}${ar("pr", "M450 102H564", L, 1)}${mid(507, 90, "2 ft or more", { s: 14, c: L })}${mid(510, 190, "stay away longer than 3 seconds", { s: 14 })}`,
+      "Seen from above, not to scale. The rule is G421 in manual TU15.", [[0, 6, 340, 200], [340, 6, 340, 200]])
   });
 })();

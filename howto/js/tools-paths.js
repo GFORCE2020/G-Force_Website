@@ -46,8 +46,8 @@
         <div class="row" style="margin:14px 0 0"><button type="button" data-prev>Back</button><button type="button" data-next>Next</button></div>`;
       const cv = c.$("canvas"), g = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       /* place on the floor, in Pedro numbers */
-      const at = k => { const [x, y, h] = SPOT[k]; return blue ? [144 - x, y, 180 - h] : [x, y, h]; };
-      const norm = a => ((a + 180) % 360 + 360) % 360 - 180;
+      const at = k => { const [x, y, h] = SPOT[k]; return blue ? [144 - x, 144 - y, norm(h + 180)] : [x, y, h]; };   // the BIOBUZZ field is turned by 180 degrees
+      const norm = a => { a = ((a + 180) % 360 + 360) % 360 - 180; return a === -180 ? 180 : a; };
       const show = (x, y, h) => lib ? [x, y, h] : [72 - y, x - 72, h + 90];                                   // what the library calls it
       const scr = (x, y) => { const q = show(x, y, 0); return lib ? [30 + q[0] / 144 * 500, 530 - q[1] / 144 * 500] : [280 + q[0] / 144 * 500, 280 - q[1] / 144 * 500]; };
       const ang = h => -(show(0, 0, h)[2]) * Math.PI / 180;
@@ -58,7 +58,7 @@
         const S = {}; for (const k in SPOT) { const a = at(k); S[k] = scr(a[0], a[1]); }
         g.setLineDash([9, 8]); for (const [a, b] of [["start", "score"], ["score", "balls"], ["score", "park"]]) line(S[a], S[b], "#8d8d85", 2.5); g.setLineDash([]);
         const r = scr(p[0], p[1]); g.save(); g.translate(...r); g.rotate(ang(p[2])); g.fillStyle = "#3b3b37"; g.strokeStyle = INK; g.lineWidth = 2; g.fillRect(-31, -31, 62, 62); g.strokeRect(-31, -31, 62, 62); g.fillStyle = L; g.beginPath(); g.moveTo(27, 0); g.lineTo(9, -11); g.lineTo(9, 11); g.fill(); g.restore();
-        g.font = "700 16px Space Grotesk,sans-serif"; g.textAlign = "center"; for (const k in S) { const q = at(k), v = show(...q), t = `${k} (${v[0]}, ${v[1]})`, w = g.measureText(t).width, left = !lib && (k === "score" || k === "park"), x = K.clamp(S[k][0] - (left ? w / 2 + 38 : 0), w / 2 + 8, 552 - w / 2), y = S[k][1] + (left ? 5 : k === "balls" || (lib ? k === "park" : k === "start" && !blue) ? 52 : -42); g.fillStyle = "rgba(11,11,11,.85)"; g.fillRect(x - w / 2 - 5, y - 16, w + 10, 22); g.fillStyle = INK; g.fillText(t, x, y); g.beginPath(); g.arc(...S[k], 5, 0, 7); g.fill(); }
+        g.font = "700 16px Space Grotesk,sans-serif"; g.textAlign = "center"; for (const k in S) { const q = at(k), v = show(...q), t = `${k} (${v[0]}, ${v[1]})`, w = g.measureText(t).width, side = blue ? { score: 1, park: -1 }[k] || 0 : !lib && (k === "score" || k === "park") ? -1 : 0, x = K.clamp(S[k][0] + side * (w / 2 + 38), w / 2 + 8, 552 - w / 2), y = S[k][1] + (side ? 5 : blue ? -42 : k === "balls" || (lib ? k === "park" : k === "start") ? 52 : -42); g.fillStyle = "rgba(11,11,11,.85)"; g.fillRect(x - w / 2 - 5, y - 16, w + 10, 22); g.fillStyle = INK; g.fillText(t, x, y); g.beginPath(); g.arc(...S[k], 5, 0, 7); g.fill(); }
       }
       const text = () => {
         const s = STEPS[n]; c.$("[data-h]").textContent = `${n + 1}. ${s[0]}`; c.$("[data-t]").textContent = s[4]; c.$("[data-w]").textContent = `Launcher ${s[2] ? "ON" : "off"}, intake ${s[3] ? "ON" : "off"}`; c.$("[data-j]").innerHTML = HT.paint(s[5 + lib], "java");

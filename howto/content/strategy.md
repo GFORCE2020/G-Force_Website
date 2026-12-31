@@ -59,7 +59,7 @@ ver: BIOBUZZ 2026-27, TU15
 sum: Turn the rules into a short list of things your robot must do
 tags: strategy, points, ranking points, biobuzz, plan, cycle
 find: what strategy is best for biobuzz; what should our robot do; how to plan a match; how to get ranking points; how to decide what to build
-related: biobuzz-game, scouting-basics, alliance-selection, gforce-simulator
+related: biobuzz-game, scouting-basics, alliance-selection, gforce-simulator, auto-plan
 src: BIOBUZZ Competition Manual, section 10 | https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html
 ---
 Do this before you build. Do it again after your first event.
@@ -182,7 +182,7 @@ ver: BIOBUZZ 2026-27
 sum: A plan for practice that makes a bigger difference than a new mechanism
 tags: driver, practice, drive team, training, coach, drills
 find: how to practice driving; how to train drivers; driver practice drills; what does the drive coach do; how many hours should drivers practice
-related: driver-feel, gforce-scorer, gforce-simulator, strategy-plan, team-roles
+related: driver-feel, gforce-scorer, gforce-simulator, strategy-plan, team-roles, practice-plan, drive-jobs, drive-clean
 ---
 The best upgrade costs nothing: hours on the sticks.
 

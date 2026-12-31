@@ -107,9 +107,31 @@ window.HOWTO_IMG = {
   "xdrive": ["5040 Nuts and Bolts, Relic Recovery", "gm0", "An X-drive: four omni wheels, one on each corner", 486, 373]
 };
 /* Picture for each category card */
-window.HOWTO_CATPIC = {"competition": "app-scouter", "fundamentals": "field-robot", "hardware": "our-robot", "control-hub": "control-hub", "java": "as-layout", "motors": "mecanum-wheel", "chassis": "odo-robot", "teleop": "robot-9971", "autonomous": "double-fourbar", "roadrunner": "odo-offsets", "meepmeep": "path-meep", "pedro": "path-pedro", "pedro-tools": "path-points", "vision": "ball-steps", "visionportal": "webcam-hub", "limelight": "limelight", "apriltags": "cell-detected", "pollen": "ball-detected", "mechanisms": "arm-claw", "projects": "robot-8393", "pid": "slides-up", "cad": "printing", "making": "our-plates", "electronics": "wiring-good", "strategy": "robot-hang", "gforce": "app-sim", "fixes": "wiring-bad", "glossary": "hub-inside"};
+window.HOWTO_CATPIC = {"competition": "app-scouter", "fundamentals": "field-robot", "hardware": "our-robot", "control-hub": "control-hub", "java": "as-layout", "motors": "mecanum-wheel", "chassis": "odo-robot", "teleop": "robot-9971", "autonomous": "double-fourbar", "driving": "robot-hang", "roadrunner": "odo-offsets", "meepmeep": "path-meep", "pedro": "path-pedro", "pedro-tools": "path-points", "vision": "ball-steps", "visionportal": "webcam-hub", "limelight": "limelight", "apriltags": "cell-detected", "pollen": "ball-detected", "mechanisms": "arm-claw", "projects": "robot-8393", "pid": "slides-up", "cad": "printing", "making": "our-plates", "electronics": "wiring-good", "strategy": "robot-hang", "gforce": "app-sim", "fixes": "wiring-bad", "glossary": "hub-inside"};
 /* Picture for each guide card */
 window.HOWTO_PIC = {
+  "drive-jobs": "robot-9889",
+  "human-player": "app-sim",
+  "practice-plan": "timer",
+  "match-routine": "inspection",
+  "drive-clean": "field-robot",
+  "match-review": "app-scouter",
+  "auto-plan": "field-robot",
+  "auto-red-blue": "app-sim",
+  "auto-point": "odo-robot",
+  "auto-heading": "control-hub",
+  "auto-choose": "path-points",
+  "auto-time": "timer",
+  "auto-to-teleop": "robot-9971",
+  "auto-log": "as-layout",
+  "controls-map": "robot-9889",
+  "heading-hold": "mecanum-wheel",
+  "teleop-macro": "slides-up",
+  "java-timers": "timer",
+  "java-robot-class": "our-robot",
+  "java-safe": "wiring-good",
+  "loop-time": "hub-inside",
+  "test-opmode": "inspection",
   "what-is-ftc": "field-robot",
   "biobuzz-game": "app-sim",
   "match-structure": "timer",
