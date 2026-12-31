@@ -50,7 +50,7 @@
   function searchBox(big) {
     return `<div class="sbox${big ? " big" : ""}"><label class="vh" for="q">Search the guides</label>
       <input id="q" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="qs" aria-autocomplete="list"
-      placeholder="What do you want to learn today? Try motors, Java, Road Runner, POLLEN detection..."><ul id="qs" role="listbox" aria-label="Suggestions" hidden></ul></div>`;
+      placeholder="What do you want to learn?"><ul id="qs" role="listbox" aria-label="Suggestions" hidden></ul></div>`;
   }
   const resRow = (r, i) => `<li role="option" id="o${i}"><a href="${r.href}" tabindex="-1"><b>${esc(r.title)}</b><span>${esc(r.sub)}</span><i>${r.type}</i></a></li>`;
   function wireSearch() {

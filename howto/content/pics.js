@@ -145,7 +145,7 @@ window.HOWTO_PIC = {
   "java-decisions": "robot-8644",
   "java-methods": "as-project",
   "java-arrays": "printed-part",
-  "opmode-first": "timer",
+  "opmode-first": "as-newclass",
   "hardwaremap": "motor-hub",
   "telemetry": "cell-telemetry",
   "git-team": "as-build",

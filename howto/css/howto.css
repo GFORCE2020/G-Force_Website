@@ -67,7 +67,7 @@ section{margin-top:72px}
 .end{margin-top:64px;color:var(--mut)}
 .ph{padding:26px 0 26px}.ph p{font-size:19px;color:#cfcfc6;max-width:680px;margin:14px 0 0}
 .crumbs{padding-top:26px;font-size:15px;color:var(--mut);display:flex;flex-wrap:wrap}.crumbs a{color:var(--mut)}.crumbs>*+*::before{content:"/";margin:0 9px;display:inline-block;color:#5a5a54}
-.fl{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.fl button,.fl select{background:var(--bg);border:1px solid #4a4a45;border-radius:99px;padding:8px 16px;min-height:42px;font:700 15px "Space Grotesk",sans-serif;color:var(--ink);max-width:100%}
+.fl{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.fl button,.fl select{background:var(--bg);border:1px solid #4a4a45;border-radius:99px;padding:8px 16px;min-height:42px;font:700 15px "Space Grotesk",sans-serif;color:var(--ink);max-width:100%}.fl select{appearance:none;padding-right:40px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f4f4ef' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center}
 .fl [aria-pressed=true]{background:var(--lime);color:#000;border-color:var(--lime)}
 .cnt{color:var(--mut);min-height:1.6em}
 
@@ -153,7 +153,7 @@ aside.tip{display:block;min-height:0}aside.tip b{display:inline;font-size:inheri
 .cover h1{font-size:clamp(40px,6.4vw,84px)}
 .zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px}.zoom:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .photo figcaption small{display:block;font-size:14px}
-.lead-pic{max-width:780px;margin-bottom:30px}.lead-pic img,.body>.photo img{max-height:460px;object-fit:contain;width:auto;max-width:100%}
+.lead-pic{max-width:780px;margin-bottom:30px}.lead-pic img,.body>.photo img{max-height:460px;object-fit:contain;width:min(100%,var(--w,100%),var(--h,100%));max-width:100%}
 .gal{display:grid;gap:16px 14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}.gal.n2{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .gal img{aspect-ratio:4/3;object-fit:cover;max-width:none}.gal figcaption{line-height:1.4}
 .gal.n1{grid-template-columns:1fr}

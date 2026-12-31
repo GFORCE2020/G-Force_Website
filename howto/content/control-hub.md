@@ -18,7 +18,17 @@ The Control Hub is the brain of the robot. It runs your Java, powers the motors 
 
 **Servo** plugs have no click. The ground wire, black or brown, must face the ground mark.
 
-**XT30** is the only place for the battery. Never put a charger in it.
+**XT30** is the only kind of plug for the battery. Never put a charger in it.
+
+## The short names
+
+| Name | In plain words |
+|---|---|
+| **JST-VH** | The 2 pin plug for motor power. It clicks in |
+| **XT30** | The strong 2 pin plug for the battery. The hub has two: one for the battery, one to pass power on to an Expansion Hub |
+| **I2C** | A way for smart sensors to talk to the hub. Several can share one port if each has its own address |
+| **RS485** | The 3 pin data port for the cable to an Expansion Hub |
+| **UART** | A 3 pin port only for finding faults inside the hub. Leave it empty |
 
 ## Camera: use USB 3.0
 

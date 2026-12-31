@@ -23,6 +23,8 @@ You want a lift at 1000 ticks. It is at 400. The **error** is 600. A PID control
 
 `power = kP x error + kI x sum of errors + kD x speed of the error`
 
+This is the version from the books. The class below writes the last part as **minus kD x speed of the mechanism**. While the target stays the same, that is the same thing: when the lift moves up, the error gets smaller just as fast. But when you choose a new target, the error jumps, and the book version gives the motor a sudden kick. This one does not.
+
 ## Play with it
 
 {{tool:pid-sim}}
@@ -60,7 +62,7 @@ public class Pid {
         this.maxPower = maxPower;
     }
 
-    /** Call this when you change to a new target or start again. */
+    /** Call this before you start, and again after a time when update() did not run. */
     public void reset() {
         sum = 0;
         first = true;
@@ -123,6 +125,10 @@ public class PidLift extends LinearOpMode {
 ```
 
 `RUN_WITHOUT_ENCODER` does not turn off the encoder. It only turns off the **built-in** control, so that two controllers do not fight.
+
+### Do I need `reset()` for a new target?
+
+Not with this class. D looks at the position, so a new target gives no kick. And if you use I, its sum may be the part that holds the weight of the lift. Setting it to 0 would let the lift drop a little. Call `reset()` before the first loop, and after a pause such as manual driving.
 
 ## Common mistakes
 

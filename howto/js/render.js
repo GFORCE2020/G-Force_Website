@@ -11,7 +11,7 @@
   function photo(n, cap, small) {
     const p = (window.HOWTO_IMG || {})[n]; if (!p) return "";
     const c = esc(cap || p[2]), eager = small === 2;
-    return `<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: ${c}"><img src="img/${small === 1 ? "t/" : ""}${n}.jpg" data-full="img/${n}.jpg" alt="${c}" width="${p[3]}" height="${p[4]}"${eager ? "" : ` loading="lazy"`}></button><figcaption>${cap ? inline(cap) : c} <small>${credit(p)}</small></figcaption></figure>`;
+    return `<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: ${c}"><img src="img/${small === 1 ? "t/" : ""}${n}.jpg" data-full="img/${n}.jpg" alt="${c}" width="${p[3]}" height="${p[4]}" style="--w:${p[3]}px;--h:${(460 * p[3] / p[4]).toFixed(1)}px"${eager ? "" : ` loading="lazy"`}></button><figcaption>${cap ? inline(cap) : c} <small>${credit(p)}</small></figcaption></figure>`;
   }
 
   const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

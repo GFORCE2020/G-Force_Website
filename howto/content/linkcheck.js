@@ -364,6 +364,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://ftc-docs.firstinspires.org/en/latest/apriltag/vision_portal/visionportal_previews/visionportal-previews.html": [
+200,
+""
+],
 "https://ftc-docs.firstinspires.org/en/latest/cad_resources/index.html": [
 200,
 ""
@@ -817,6 +821,10 @@ window.HOWTO_LINKCHECK = {
 ""
 ],
 "https://pedropathing.com/docs/pathing/tuning": [
+200,
+""
+],
+"https://pedropathing.com/docs/pathing/tuning/localization/pinpoint": [
 200,
 ""
 ],

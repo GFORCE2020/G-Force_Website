@@ -6,6 +6,7 @@ sum: Plug in a webcam, see the picture, and understand portal and processor
 tags: visionportal, webcam, camera, preview, processor, setup
 find: how to use a webcam in ftc; how to set up visionportal; how to see the camera on the driver hub; what is a vision processor; which webcam is legal
 related: visionportal-blobs, visionportal-controls, apriltag-basics, fix-camera
+src: VisionPortal previews | https://ftc-docs.firstinspires.org/en/latest/apriltag/vision_portal/visionportal_previews/visionportal-previews.html
 src: VisionPortal guide | https://ftc-docs.firstinspires.org/en/latest/apriltag/vision_portal/visionportal_overview/visionportal-overview.html
 ---
 **VisionPortal** is the camera system in the FTC SDK. It has two parts:
@@ -54,7 +55,7 @@ public class CameraCheck extends LinearOpMode {
                 .addProcessor(tags)
                 .build();
 
-        // The preview shows only during INIT, so this loop runs there too.
+        // Camera Stream on the Driver Hub works only during INIT, so this loop runs there too.
         while (opModeInInit() || opModeIsActive()) {
             telemetry.addLine("Three dots, then Camera Stream, to see the picture");
             telemetry.addData("Camera", portal.getCameraState());
@@ -74,7 +75,9 @@ public class CameraCheck extends LinearOpMode {
 2. On the Driver Hub: three dots, **Camera Stream**. Tap the picture to get a new one.
 3. FPS should stay steady. If it jumps, lower the resolution.
 
-!> The Driver Hub preview works only **before** START. That is normal.
+!> **Camera Stream** on the Driver Hub works only **before** START. That is normal.
+
+There is a second picture, called **LiveView**. The Control Hub makes it by itself, and it is separate from Camera Stream. You see it on a screen in the HDMI port of the hub, or on a laptop with the free program scrcpy.
 
 ## Common mistakes
 

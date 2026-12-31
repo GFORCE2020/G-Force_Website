@@ -13,10 +13,10 @@ Motor power is a number from **-1 to 1**. 1 is full speed one way, -1 is full sp
 ## Reverse a motor
 
 ```java frag
-lift.setDirection(DcMotorSimple.Direction.REVERSE);
+lift.setDirection(DcMotor.Direction.REVERSE);
 ```
 
-Put this line once, after `hardwareMap.get`. From now on, positive power turns it the other way, and the encoder count flips too.
+Put this line once, after `hardwareMap.get`. From now on, positive power turns it the other way, and the encoder count flips too. It needs only the import that you already have for the motor: `com.qualcomm.robotcore.hardware.DcMotor`. In other code you may see `DcMotorSimple.Direction.REVERSE`. That is the same thing, but it needs its own import.
 
 Why do we need it? Left and right motors face each other. If both turn the same way, the robot spins instead of driving. So one side is nearly always reversed.
 

@@ -7,6 +7,7 @@ tags: pedro pathing, install, constants, follower, quickstart
 find: how to install pedro pathing; what is pedro pathing; pedro pathing constants; what is a follower; pedro pathing 3 setup; can I use pedro pathing with tank drive
 related: pedro-autotune, pedro-auto, odometry, rr-start
 src: Pedro Pathing docs | https://pedropathing.com/docs/pathing
+src: Pedro Pathing docs, Pinpoint | https://pedropathing.com/docs/pathing/tuning/localization/pinpoint
 src: Pedro Pathing quickstart | https://github.com/Pedro-Pathing/Quickstart
 ---
 Pedro Pathing follows curves and corrects the robot all the time. If something pushes it, it goes back to the path.
@@ -14,7 +15,7 @@ Pedro Pathing follows curves and corrects the robot all the time. If something p
 ## You need
 
 - A drivetrain that moves sideways: **mecanum** or **swerve**. Tank will not work.
-- A localizer: Pinpoint, OctoQuad, OTOS, two wheels, three wheels, or three wheels and IMU.
+- A localizer: Pinpoint, OctoQuad, OTOS, two wheels, three wheels, or three wheels and IMU. A **localizer** tells the robot where it is. **Pinpoint** is a small goBILDA computer that reads two odometry wheels and has its own IMU. **OTOS** is a SparkFun sensor that looks at the floor, like a computer mouse, and also has an IMU.
 - **Android Studio**. OnBot Java and Blocks will not work.
 
 ## Install
@@ -70,8 +71,8 @@ public class Constants {
     // AutoTune gives you these numbers. The ones here are only examples.
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
-        c.xPodOffset.set(2.187);
-        c.yPodOffset.set(-4.572);
+        c.xPodOffset.set(2.187);     // inches from the turning center of the robot
+        c.yPodOffset.set(-4.572);    // inches too
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
     });
@@ -88,6 +89,8 @@ public class Constants {
     }
 }
 ```
+
+The two pod offsets are in **inches** in Pedro 3, unless you set `offsetUnits` to something else. goBILDA's own Pinpoint sample uses millimetres, so do not copy its numbers. AutoTune can measure them for you.
 
 The **Follower** joins three things: a localizer (where am I), a drivetrain (how do I move) and an algorithm (how do I correct). **Foresight** is Pedro 3's algorithm.
 
