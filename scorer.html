@@ -459,6 +459,10 @@ nav.tabs button[aria-current="page"] svg{animation:nbump .45s cubic-bezier(.2,1.
 .hvc{max-width:520px}.hvc .tbl{padding:4px 12px}.tr.tm b{font-size:13px;font-weight:600}
 .hrow button[data-act="hview"]{background:var(--accent);color:var(--accent-ink);border:0}
 .hrow button[data-act="hview"]{text-decoration:none;border-radius:10px;padding:0 14px;font-weight:700;min-height:36px}
+#drv .ra .pri{flex:1 1 100%}#drv .ra button{flex:1 1 auto;white-space:nowrap}
+#nwarn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:7;width:min(528px,calc(100vw - 24px));padding:10px 12px;border-radius:16px;background:var(--surface);border:2px solid var(--warn);box-shadow:0 12px 34px -8px rgba(0,0,0,.7)}#nwarn[hidden]{display:none}
+#nwarn p{font-size:13.5px;line-height:1.35}#nwarn p b{display:block;color:var(--warn)}#nwarn div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}
+#nwarn button{min-height:46px;border:0;border-radius:12px;padding:2px 6px;font-weight:700;font-size:14px;line-height:1.2;background:var(--surface-2);touch-action:manipulation}#nwarn .red{background:var(--red);color:var(--on-alliance)}#nwarn .blue{background:var(--blue);color:var(--on-alliance)}#nwarn small{display:block;font-size:12px;font-weight:600}
 /* fast scoring screen: one screen high, Red and Blue side by side */
 body.tmon #giB{display:none!important}
 body.fastv{--z:1;--nav:67px;padding-bottom:0}html[data-device="desktop"] body.fastv{--z:1.12}

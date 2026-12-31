@@ -201,6 +201,7 @@
   function paintClock() {
     var c = clk();
     document.body.classList.toggle('tmon', running());
+    var fe = document.getElementById('fearly'); if (fe && fe.textContent !== earlyText()) fe.textContent = earlyText();
     var h = $('#hClock');
     if (h) { h.classList.toggle('live', clock.run); h.classList.toggle('late', !!c.late); h.querySelector('.ph').textContent = c.cdn ? 'READY' : c.code === 'WAIT' ? 'PICK UP' : c.code; h.querySelector('.tm').textContent = c.cdn ? c.cdn : shown(c); }
     document.querySelectorAll('.clock-card').forEach(function (el) {
@@ -263,7 +264,7 @@
     renderStatusOnly(); paintClock(); phaseSync();
   }
   function clockReset(remote) {
-    tmp.resHide = false; cdStop(); sndStop(); clock.done = {};
+    tmp.resHide = false; cdStop(); sndStop(); clock.done = {}; nectarClear();
     clock.run = false; clock.base = 0; clearInterval(clock.timer); clock.timer = null;
     if (!remote) clkSend();
     tmp.fv = undefined; renderStatusOnly(); paintClock(); phaseSync();
@@ -472,10 +473,12 @@
       return '<button class="ftog" data-act="step" data-p="' + p + '" data-d="1" data-min="0" data-max="40" aria-label="' + k[1] + ' foul by ' + cap(c) + ', ' + k[2] + ' points to ' + o + ', now ' + v + '"' + fk('f' + p) + '>' + k[1] + (v ? ' <em>' + v + '</em>' : '') + '<small>+' + k[2] + ' to ' + o + '</small></button>';
     }).join('') + '</div></div>';
   }
+  /* TeleOp points chosen before TeleOp has started */
+  function earlyText() { return (clk().code === 'WAIT' ? 'Drivers pick up controllers.' : clock.cd ? 'Auto is about to start.' : 'Auto is still on.') + ' Points here go to TeleOp.'; }
   function fastView(ph) {
     var m = app.m, now = active() ? phase() : ph, A = ph === 'auto', S = locked() ? [sync.role] : ['red', 'blue'];
     var line = A ? (now === 'auto' ? 'Tips that finish before TeleOp starts count as Auto' : '<b>TeleOp is on. Points here go to Auto.</b>')
-      : now === 'auto' ? '<b>Auto is still on. Points here go to TeleOp.</b>'
+      : now === 'auto' ? '<b id="fearly">' + earlyText() + '</b>'
       : '<span>Tip done before TeleOp?</span>' + S.map(function (c) { var p = 'm.' + c + '.autoTips', v = get(p); return '<button class="' + c + '" data-act="step" data-p="' + p + '" data-d="1" data-min="0" data-max="20" aria-label="Add 1 ' + cap(c) + ' hive tip to Auto, now ' + v + '"' + fk('late', c) + '>+ Auto ' + v + '</button>'; }).join('');
     return '<div class="fast' + (S.length === 1 ? ' one' : '') + '"><div class="ftop"><div class="seg small" role="group" aria-label="Points go to">' + [['auto', 'Auto'], ['tele', 'TeleOp']].map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" aria-pressed="' + (t[0] === ph) + '"' + fk('fph', t[0]) + '>' + t[1] + '</button>'; }).join('') + '</div><button class="btn" data-act="fast" data-v="0"' + fk('ffull') + '>Full view</button></div>' +
       '<div class="fline">' + line + '</div><div class="fcols">' + S.map(function (c) {
@@ -572,6 +575,23 @@
       }).join('') + '<p class="note" style="padding-top:10px">Most rules that start with a verbal warning in the manual are left out. The Head REFEREE makes the call.</p></div></details>' +
       '<button class="btn primary" data-act="tab" data-v="total"' + fk('review') + '>Review match</button>' + foot();
   }
+  /* G410 (manual TU15): a ROBOT may not put NECTAR into a FLOWER before the last 60 seconds. The points still count, and it is a MAJOR FOUL for each NECTAR.
+     The scorer only asks: nothing is added until someone taps, and one tap adds one foul */
+  function earlyNow() { var M = MODES[cmode()]; return !app.edit && cmode() !== 'brk' && clock.run && M.from + elapsedMs() / 1000 < M_END - 60; }
+  function nectarIn(a, b) { return !!((b.owner && b.owner !== a.owner) || (b.bottom && b.bottom !== a.bottom)); } // only the owner and the bottom bonus are surely NECTAR
+  function nectarWarn(i) {
+    tmp.nw = tmp.nw || []; if (i !== undefined) tmp.nw.push(i);
+    var el = document.getElementById('nwarn'), L = tmp.nw, S = locked() ? [sync.role] : ['red', 'blue'];
+    clearTimeout(tmp.nwT);
+    if (!L.length) { if (el) el.hidden = true; return; }
+    if (!el) { document.body.insertAdjacentHTML('beforeend', '<div id="nwarn" role="alert" hidden></div>'); el = document.getElementById('nwarn'); }
+    el.innerHTML = '<p><b>NECTAR in Flower ' + (L[0] + 1) + ' before 1:00 left (G410)</b>The points count. If a robot put it in, it is a major foul. ' + (S.length > 1 ? 'Whose robot?' : 'Was it a ' + cap(S[0]) + ' robot?') + '</p><div>' + S.map(function (c) {
+      return '<button class="' + c + '" data-act="nfoul" data-c="' + c + '">Foul by ' + cap(c) + '<small>+20 to ' + cap(other(c)) + '</small></button>';
+    }).join('') + '<button data-act="nfoul" data-c="">No foul</button></div>';
+    if (i === undefined || L.length === 1) tmp.nwAt = performance.now();
+    el.hidden = false; tmp.nwT = setTimeout(nectarClear, 15000);
+  }
+  function nectarClear() { tmp.nw = []; nectarWarn(); }
   // the FLOWER from the side, to the sizes in manual Figure 9-12 (7.6 px = 1 in), with an example of what counts
   function flowerHelp() {
     var ball = function (y, r, k) { return '<circle cx="48" cy="' + y + '" r="' + r + '" class="' + k + '"/>'; };
@@ -847,7 +867,7 @@
     if (!tmp.undo || !tmp.undo.length) { toast('Nothing to undo'); return; }
     var u = tmp.undo.pop(), m = JSON.parse(u.m), o = locked() ? other(sync.role) : '';
     if (o) { m[o] = app.m[o]; m.teams[o] = app.m.teams[o]; m.garden[o] = app.m.garden[o]; } // a linked phone only takes back its own side
-    app.m = m; app.thr = JSON.parse(u.thr);
+    app.m = m; app.thr = JSON.parse(u.thr); nectarClear();
     if (u.cut) app.hist = app.hist.filter(function (h) { return u.cut.indexOf(h.id) < 0; });
     if (u.put) { var at = -1; app.hist.forEach(function (h, i) { if (u.put.h.id && h.id === u.put.h.id) at = i; }); if (at >= 0) app.hist[at] = u.put.h; else app.hist.splice(Math.min(u.put.i, app.hist.length), 0, u.put.h); }
     toast('Undone'); render();
@@ -1178,7 +1198,12 @@
       case 'tog': set(p, !get(p)); render(); break;
       case 'togboth': var rbs = app.m[b.dataset.c].robots, kk = b.dataset.k, nv = !(rbs[0][kk] && rbs[1][kk]); rbs[0][kk] = nv; rbs[1][kk] = nv; render(); break;
       case 'step': var v = get(p) + (+b.dataset.d); v = Math.min(+b.dataset.max, Math.max(+b.dataset.min, v)); set(p, v); render(); break;
-      case 'set': var val = b.dataset.v; if (b.dataset.num != null) val = +val; set(p, val); render(); break;
+      case 'set': var val = b.dataset.v, fm = /^m\.flowers\.(\d)\.(owner|bottom)$/.exec(p), had = fm && get(p); if (b.dataset.num != null) val = +val; set(p, val); render(); if (fm && val && val !== had && earlyNow()) nectarWarn(+fm[1]); break;
+      case 'nfoul':
+        if (!tmp.nw || !tmp.nw.length || (ev.detail && performance.now() - tmp.nwAt < 400)) break; // not a tap that was meant for what was under the message
+        var nc = b.dataset.c; tmp.nw.shift();
+        if (nc && app.m[nc].fouls.major < 40) { pushUndo(); app.m[nc].fouls.major += 1; render(); toast('G410: major foul by ' + cap(nc) + ', +20 to ' + cap(other(nc))); }
+        nectarWarn(); break;
       case 'clock': if (app.edit && !tmp.tv) { toast('Save or cancel the edit first'); break; } clockToggle(); break;
       case 'clockreset': clockReset(); break;
       case 'snd': app.ui.sound = !sndOn(); if (!app.ui.sound) sndStop(); else sndInit(); save(); if (tmp.tv) tvPaint(); else render(); break;
@@ -1223,7 +1248,7 @@
   });
   document.addEventListener('input', function (ev) {
     var t = ev.target; if (!t.dataset || !t.dataset.input) return;
-    var v = t.value.replace(/[^0-9A-Za-z]/g, '').slice(0, 5); if (v !== t.value) t.value = v;
+    var v = t.value.replace(/[^0-9]/g, '').slice(0, 5); if (v !== t.value) t.value = v; // team numbers have digits only
     set(t.dataset.input, v);
     var parts = t.dataset.input.split('.'), key = parts[2] + '.' + parts[3];
     document.querySelectorAll('[data-team="' + key + '"]').forEach(function (n) { n.textContent = v ? 'Team ' + v : 'Robot ' + (+parts[3] + 1); });
@@ -1356,10 +1381,10 @@
     }, 120);
   };
   function softRender() { clearTimeout(rtimer); rtimer = setTimeout(function () { if (tmp.ptr && performance.now() - tmp.ptr < 900) softRender(); else render(false); }, 40); }
-  function applyKey(k, v) {
+  function applyKey(k, v, age) {
     var m = live(), J; try { J = JSON.parse(v); } catch (e) { return; }
     if (k === 'red' || k === 'blue') { var a = J && cleanSide(J.a); if (!a) return; m[k] = a; m.teams[k] = cleanTeams(J.t); m.garden[k] = whole(J.g, 99); }
-    else if (k === 'fl') { var fl = cleanFlowers(J); if (!fl) return; m.flowers = fl; }
+    else if (k === 'fl') { var fl = cleanFlowers(J); if (!fl) return; var of = m.flowers; m.flowers = fl; if (locked() && !age && earlyNow()) fl.forEach(function (f, i) { if (nectarIn(of[i], f)) nectarWarn(i); }); } // each linked phone can log a foul of its own side
     else if (k === 'meta') { if (!J) return; m.matchNo = whole(J.n, 9999) || 1; m.type = J.ty === 'playoff' ? 'playoff' : sync.last.pr === '1' ? 'practice' : 'qual'; }
     else if (k === 'pr') { sync.last.pr = J ? '1' : '0'; if (m.type !== 'playoff') m.type = J ? 'practice' : 'qual'; }
     else return;
@@ -1368,7 +1393,7 @@
     softRender();
   }
   function onData(key, v, age) {
-    if (key.indexOf('s/') === 0) applyKey(key.slice(2), v);
+    if (key.indexOf('s/') === 0) applyKey(key.slice(2), v, age);
     else if (key === 'clk') clkApply(v, age);
     else if (key === 'saved') savedRecv(v, age);
     else if (key === 'edit') editRecv(v);
