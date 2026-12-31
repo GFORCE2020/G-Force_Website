@@ -217,7 +217,7 @@ What's in it:
 [![Which foul is it? Type what happened and see the call](assets/readme/scorer-foul.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer)
 
 - **Scoring:** the Auto, TeleOp, Fouls, Field and Total tabs, ranking-point meters, undo (`Ctrl+Z`) and sharing.
-- **Fast screen:** while the timer runs, Red and Blue sit side by side with big buttons, and it moves to TeleOp by itself. With the timer off you see the usual layout and can still score. A switch under the timer turns the fast screen off.
+- **Fast screen:** while the timer runs, Red and Blue sit side by side with big buttons, and it moves to TeleOp by itself. It stays 1 more minute after the match for late points. With the timer off you see the usual layout and can still score. A switch under the timer turns the fast screen off.
 - **Saved matches:** edit one later, mark a match as Practice (no ranking points), and download or restore a backup file.
 - **Driver graphs:** the scorer remembers driver names and makes an Excel file with graphs for each driver, or a CSV. Both are made in the browser by `assets/app/report.js`.
 - **Field tab:** the FLOWERS and GARDENS are together.
