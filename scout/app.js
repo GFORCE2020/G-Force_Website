@@ -317,6 +317,19 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     }).catch(() => null).finally(() => { delete looking[n]; });
     return looking[n];
   }
+  // the name in a form: one the scout typed always stays; one that FTCScout filled in changes with the team number.
+  // d: the draft. d.ftc: what FTCScout last said, and for which team (kept on this device only, never saved in an entry)
+  const ftcOf = (team, name) => { const n = names[team]; return { team, name: n && n.name === name ? name : '' }; };
+  function fillName(d, v) {
+    const f = d.ftc || ftcOf(d.team, d.teamName), auto = !d.teamName || d.teamName === f.name;
+    if (v) { if (auto) d.teamName = v.name; d.ftc = { team: d.team, name: v.name }; if ('loc' in d) d.loc = v.loc; }
+    else if (f.team !== d.team) { if (auto) d.teamName = ''; d.ftc = null; if ('loc' in d) d.loc = ''; } // FTCScout doesn't know this number: drop the last team's name
+  }
+  // an entry opened for editing may come from another phone: ask FTCScout if its name was filled in or typed
+  function learnName(d, keep) { const t = d.team; if (d.teamName && !d.ftc.name) lookup(t).then(v => { if (v && d.ftc && d.ftc.team === t && d.teamName === v.name) { d.ftc.name = v.name; keep(); } }); }
+  // a box is still empty: put it, with its label, in the middle of the screen, clear of the bar at the top
+  function need(input, msg) { toast(msg, true); input.focus({ preventScroll: true }); input.closest('label').scrollIntoView({ block: 'center' }); }
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   function teamInput(input, out, onName) {
     let t;
     input.addEventListener('input', () => {
@@ -326,7 +339,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
       t = setTimeout(async () => {
         const v = await lookup(n);
         if (input.value.trim() !== n) return;
-        out.innerHTML = v ? `<b>${esc(v.name)}</b>${v.loc ? ' · ' + esc(v.loc) : ''}` : 'Not found on FTCScout — type the name below.';
+        out.innerHTML = v ? `<b>${esc(v.name)}</b>${v.loc ? ' · ' + esc(v.loc) : ''}` : 'Not found on FTCScout — type the name above.';
         onName(v);
       }, 450);
     });
@@ -382,7 +395,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   }
 
   /* ================= MATCH ================= */
-  let md = load('mdraft', null) || blankMatch();
+  let md = load('mdraft', null) || blankMatch(); if (!md.ftc) md.ftc = ftcOf(md.team, md.teamName);
   function blankMatch(keep = {}) { return { id: null, team: '', teamName: '', match: '', mtype: keep.mtype || 'q', alliance: keep.alliance || 'red', a: {} }; }
   const mBox = $('#mForm');
   const saveMDraft = () => save('mdraft', md);
@@ -404,7 +417,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   $('#mNum').oninput = e => { md.match = e.target.value.trim(); saveMDraft(); };
   $('#mName').oninput = e => { md.teamName = e.target.value.trim(); saveMDraft(); };
   $('#mTeam').addEventListener('input', e => { md.team = e.target.value.trim(); saveMDraft(); });
-  teamInput($('#mTeam'), $('#mWho'), v => { if (v) { md.teamName = v.name; $('#mName').value = v.name; saveMDraft(); } });
+  teamInput($('#mTeam'), $('#mWho'), v => { fillName(md, v); $('#mName').value = md.teamName; saveMDraft(); });
   $('#mType').onclick = e => { const b = e.target.closest('button'); if (!b) return; md.mtype = b.dataset.v; saveMDraft(); renderMatchTop(); };
   $('#mAll').onclick = e => { const b = e.target.closest('button'); if (!b) return; md.alliance = b.dataset.v; saveMDraft(); renderMatchTop(); };
   function renderMatchTop() {
@@ -414,8 +427,8 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   $('#mJump').onclick = e => { const b = e.target.closest('button'); if (b) $('#sec-' + b.dataset.s).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   $('#mClear').onclick = () => { if (!confirm('Clear this form? Answers that are not saved will be lost.')) return; md = blankMatch(md); saveMDraft(); offClear(); renderMatch(); };
   $('#mSave').onclick = () => {
-    if (!/^\d{1,6}$/.test(md.team)) { toast('Enter the team number', true); $('#mTeam').focus(); return; }
-    if (!/^\d{1,4}$/.test(md.match)) { toast('Enter the match number', true); $('#mNum').focus(); return; }
+    if (!/^\d{1,6}$/.test(md.team)) { need($('#mTeam'), 'Enter the team number'); return; }
+    if (!/^\d{1,4}$/.test(md.match)) { need($('#mNum'), 'Enter the match number'); return; }
     const old = md.id && recs[md.id];
     if (old && !old.del && !canEdit(old)) { toast('This form is editing another scout\'s entry. Press Clear to start your own.', true); return; }
     const rec = { id: md.id || newId('m'), kind: 'm', team: md.team, teamName: md.teamName || (names[md.team] || {}).name || '', match: +md.match, mtype: md.mtype, alliance: md.alliance, scout: old ? old.scout : me.name, by: old ? old.by || '' : me.team, region: old ? old.region || me.region : me.region, dev: old ? old.dev || devId : devId, a: { ...md.a }, at: old ? old.at : Date.now() };
@@ -444,14 +457,14 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   function editMatch(id) {
     const r = recs[id]; if (!r) return;
     if (!canEdit(r)) { toast('Only the scout who saved this (or the scouting lead) can change it', true); return; }
-    md = { id: r.id, team: r.team, teamName: r.teamName, match: String(r.match), mtype: r.mtype, alliance: r.alliance, a: { ...r.a } };
+    md = { id: r.id, team: r.team, teamName: r.teamName, ftc: ftcOf(r.team, r.teamName), match: String(r.match), mtype: r.mtype, alliance: r.alliance, a: { ...r.a } }; learnName(md, saveMDraft);
     saveMDraft(); closeSheet(); go('match'); offClear(); renderMatch();
     toast(`Editing ${r.team} · ${r.mtype === 'p' ? 'P' : 'Q'}${r.match}`);
   }
   renderMatch();
 
   /* ================= PIT ================= */
-  let pd = load('pdraft', null) || blankPit();
+  let pd = load('pdraft', null) || blankPit(); if (!pd.ftc) pd.ftc = ftcOf(pd.team, pd.teamName);
   function blankPit() { return { team: '', teamName: '', loc: '', a: {}, photo: '', autos: [], quick: true }; }
   const savePDraft = () => save('pdraft', pd);
   let pitView = null, selAuto = 0;
@@ -473,14 +486,14 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   function loadPitFor(team) {
     if (!canTeam(team)) { notYours(team); return false; }
     const ex = recs['p-' + team];
-    if (ex && !ex.del) { pd = { team, teamName: ex.teamName, loc: ex.loc || '', a: { ...ex.a }, photo: ex.photo || '', autos: JSON.parse(JSON.stringify(ex.autos || [])), quick: pd.quick }; selAuto = 0; savePDraft(); renderPit(); toast(`Loaded saved pit data for ${team}`); return true; }
+    if (ex && !ex.del) { pd = { team, teamName: ex.teamName, ftc: ftcOf(team, ex.teamName), loc: ex.loc || '', a: { ...ex.a }, photo: ex.photo || '', autos: JSON.parse(JSON.stringify(ex.autos || [])), quick: pd.quick }; learnName(pd, savePDraft); selAuto = 0; savePDraft(); renderPit(); toast(`Loaded saved pit data for ${team}`); return true; }
     return false;
   }
   $('#pTeam').addEventListener('input', e => {
     const t = e.target.value.trim(); pd.team = t; savePDraft();
     if (/^\d{2,6}$/.test(t) && recs['p-' + t] && !recs['p-' + t].del && canTeam(t)) loadPitFor(t); else { $('#pSaved').hidden = true; }
   });
-  teamInput($('#pTeam'), $('#pWho'), v => { if (v) { pd.teamName = v.name; pd.loc = v.loc; $('#pName').value = v.name; savePDraft(); } });
+  teamInput($('#pTeam'), $('#pWho'), v => { fillName(pd, v); $('#pName').value = pd.teamName; savePDraft(); });
   $('#pName').oninput = e => { pd.teamName = e.target.value.trim(); savePDraft(); };
   $('#pMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; pd.quick = b.dataset.v === 'quick'; savePDraft(); renderPit(); };
   $('#pPhotoIn').onchange = async e => {
@@ -507,7 +520,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   }
   $('#pClear').onclick = () => { if (!confirm('Clear this pit form? Unsaved answers will be lost.')) return; pd = { ...blankPit(), quick: pd.quick }; selAuto = 0; savePDraft(); renderPit(); };
   $('#pSave').onclick = () => {
-    if (!/^\d{1,6}$/.test(pd.team)) { toast('Enter the team number', true); $('#pTeam').focus(); return; }
+    if (!/^\d{1,6}$/.test(pd.team)) { need($('#pTeam'), 'Enter the team number'); return; }
     if (!canTeam(pd.team)) { notYours(pd.team); return; }
     const oldP = recs['p-' + pd.team], rec = { id: 'p-' + pd.team, kind: 'p', team: pd.team, teamName: pd.teamName, loc: pd.loc, scout: me.name, by: me.team, region: (oldP && !oldP.del && oldP.region) || me.region, dev: devId, a: { ...pd.a }, photo: pd.photo, autos: pd.autos };
     if (JSON.stringify(rec).length > 400000) { toast('Too big to sync: remove the photo or shorten the code', true); return; }
@@ -560,7 +573,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     const a = cur(); if (!a) return;
     $('#aTime').textContent = timeText();
     $('#aWarn').innerHTML = pitView.notes().map(n => `<span class="cmp warn">${esc(n)}</span>`).join('');
-    if (a.kind === 'draw') $('#aMsg').textContent = (a.pts || []).length ? `${a.pts.length} points` : 'Tap the field to place the start point, then each place the robot drives to.';
+    if (a.kind === 'draw') $('#aMsg').textContent = (a.pts || []).length ? plural(a.pts.length, 'point', 'points') : 'Tap the field to place the start point, then each place the robot drives to.';
     else {
       const p = pitView.parsed();
       if (!a.code) $('#aMsg').textContent = 'Paste Pedro Pathing or Road Runner code, then press Read code.';
@@ -649,7 +662,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
         <div><div class="d big">${esc(team)}</div><div class="nm">${esc(t.name || '—')}</div><div class="mut">${esc((p && p.loc) || n.loc || '')}</div>
         <button class="ghost sm" data-act="off">Official results</button> <a class="link" href="https://ftcscout.org/teams/${esc(team)}" target="_blank" rel="noopener">FTCScout page ↗</a></div>
         <button class="x" data-x="close" aria-label="Close">×</button></div>
-      <div class="tiles">${[[fmt(t.total), 'Avg contribution'], [fmt(t.auto), 'Avg AUTO'], [fmt(t.tele), 'Avg TeleOp'], [fmt(t.end), 'Avg Endgame'], [fmt(t.cycles), 'Avg cycles'], [fmt(t.fouls), 'Fouls / match'], [pc(t.autoOk), 'Auto success'], [pc(t.cons), 'Consistency'], [pc(t.rel), 'Reliability'], [t.best == null || t.best < 0 ? '–' : fmt(t.best), 'Best match'], [t.n, 'Matches'], [t.partner == null ? '–' : Math.round(t.partner) + '%', 'Want as partner']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="tiles">${[[fmt(t.total), 'Avg contribution'], [fmt(t.auto), 'Avg AUTO'], [fmt(t.tele), 'Avg TeleOp'], [fmt(t.end), 'Avg Endgame'], [fmt(t.cycles), 'Avg cycles'], [fmt(t.fouls), 'Fouls / match'], [pc(t.autoOk), 'Auto success'], [pc(t.cons), 'Consistency'], [pc(t.rel), 'Reliability'], [t.best == null || t.best < 0 ? '–' : fmt(t.best), 'Best match'], [t.n, t.n === 1 ? 'Match' : 'Matches'], [t.partner == null ? '–' : Math.round(t.partner) + '%', 'Want as partner']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
       ${scoreLine(t, Math.max(280, Math.min(720, innerWidth - 40)))}
       ${byEvent}
       ${p && (p.autos || []).length ? `<h3 class="d">Autos</h3><div class="chips wrap" id="shAutos">${p.autos.map((a, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}">${esc(a.name)}</button>`).join('')}</div>
@@ -801,7 +814,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   };
   usView.onTime = (t, d) => { $('#uPlay').textContent = t == null ? '▶ Run our auto' : '■ Stop'; $('#uTime').textContent = t == null ? (d ? '' : `about ${usView.duration().toFixed(1)} s`) : `${t.toFixed(1)} / ${d.toFixed(1)} s · ${usView.doing(t)}`; };
   $('#uPlay').onclick = () => usView.playing() ? usView.stop() : (usView.play() || toast('No auto to run yet', true));
-  $('#uEdit').onclick = () => { go('pit'); if (!loadPitFor(usT)) { pd = { ...blankPit(), team: usT, quick: false }; savePDraft(); renderPit(); lookup(usT).then(v => { if (v && pd.team === usT) { pd.teamName = v.name; pd.loc = v.loc; savePDraft(); renderPit(); } }); } };
+  $('#uEdit').onclick = () => { go('pit'); if (!loadPitFor(usT)) { pd = { ...blankPit(), team: usT, quick: false }; savePDraft(); renderPit(); lookup(usT).then(v => { if (v && pd.team === usT) { fillName(pd, v); savePDraft(); renderPit(); } }); } };
   $('#uPresent').onclick = () => {
     const on = !document.body.classList.contains('present');
     document.body.classList.toggle('present', on);
@@ -986,7 +999,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     const st = Object.fromEntries(yStats().map(t => [t.team, t]));
     const T = Object.keys(byT).map(n => st[n]).filter(Boolean).sort((a, b) => k === 'team' ? +a.team - +b.team : ((b[k] ?? -1) - (a[k] ?? -1)) || (+a.team - +b.team));
     $('#yCount').textContent = `${T.length} team${T.length === 1 ? '' : 's'}`;
-    $('#yTiles').innerHTML = [[T.length, 'Teams'], [M.length, 'Matches'], [P.length, 'Pit interviews'], [new Set(L.map(r => nameNow(r.scout))).size, 'Scouts']].map(([v, t]) => `<div class="tile"><b>${v}</b><span>${t}</span></div>`).join('');
+    $('#yTiles').innerHTML = [[T.length, 'Team', 'Teams'], [M.length, 'Match', 'Matches'], [P.length, 'Pit interview', 'Pit interviews'], [new Set(L.map(r => nameNow(r.scout))).size, 'Scout', 'Scouts']].map(([v, one, many]) => `<div class="tile"><b>${v}</b><span>${v === 1 ? one : many}</span></div>`).join('');
     const some = all.some(r => r.kind === 'm' && yInR(r, yReg)); $('#yView [data-v=compare]').hidden = !some; const side = some && yView === 'compare'; $('#yCmp').hidden = !side; $('#yList').hidden = $('#yKind').hidden = $('#yFind').hidden = $('#ySort').parentElement.hidden = side;
     $('#yOpen').hidden = side || yView === 'table' || !L.length; $('#yXls').hidden = !yShown('all').length; $('#yMcsv').hidden = !M.length; $('#yPcsv').hidden = !P.length;
     $('#yOpen').textContent = L.length && yIds(L).every(i => yOpened.has(i)) ? 'Close all' : 'Open all';
@@ -1022,7 +1035,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     $('#sMe').innerHTML = `<b>${esc(me.name)}</b>${me.admin ? ' · Dev' : ''} · ${esc(me.team)} ${esc(sisName(me.team))} · ${esc(me.region)} · ${esc(DEV)}${OS ? ' · ' + esc(OS) : ''}`;
     $('#sRelays').textContent = up ? `${up} of 3 relays connected` : 'Not connected — entries are saved here and sent when you are back online';
     $('#sPeers').innerHTML = peers.length ? peers.map(p => `<li class="${p.me ? 'me' : ''}"><span class="dot"></span>${esc(p.n || 'Scout')}${p.team ? ` <small>${esc(p.team)}${p.reg ? ' · ' + esc(p.reg) : ''}</small>` : ''}${p.me ? ' <small>(this device)</small>' : ''}</li>`).join('') : '<li class="mut">Waiting for the relays…</li>';
-    $('#sCounts').textContent = `${live('m').length} match entries · ${live('p').length} pit interviews on this device`;
+    $('#sCounts').textContent = `${plural(live('m').length, 'match entry', 'match entries')} · ${plural(live('p').length, 'pit interview', 'pit interviews')} on this device`;
   }
   const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };

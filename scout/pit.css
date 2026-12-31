@@ -18,3 +18,4 @@
 @media(max-width:620px){.ckinfo,.ckbat{grid-template-columns:1fr 1fr}.ckinfo label:first-child{grid-column:1/-1}}
 /* phones: the lime "Install as app" row is at the top of the page and of the sign-in, so the small one next to it goes */
 .loginbox .inst{width:100%;margin:0}@media(max-width:620px){.inst .pri{min-height:48px}.lfoot [data-install]{display:none}}
+body.tab #sec-final{grid-column:1/-1} /* the last section of the match form fills its row */
