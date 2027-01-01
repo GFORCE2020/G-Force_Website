@@ -36,7 +36,7 @@ export class Viewer {
     this.got++;
     const { pieces, robots, match } = this;
     for (let i = pieces.list.length; i < s.y.length; i++) { const p = this.rules.netPiece(s.y[i]); p.mesh.visible = false; }
-    s.r.forEach((a, i) => { const r = robots[i]; if (!r || i === this.mine || !Array.isArray(a)) return; r.net = { x: fin(a[0], -720, 720) / 10, z: fin(a[1], -720, 720) / 10, h: fin(a[2], -3200, 3200) / 1000, yaw: fin(a[3], -7000, 7000) / 1000 }; r.intakeOn = !!a[4]; if (jump || this.got === 1) { r.setPose(r.net.x, r.net.z, r.net.h); r.turretYaw = r.net.yaw; } });
+    s.r.forEach((a, i) => { const r = robots[i]; if (!r || (i === this.mine && PERIODS[s.p] !== 'END') || !Array.isArray(a)) return; /* at the end our own robot goes where the host scored it */ r.net = { x: fin(a[0], -720, 720) / 10, z: fin(a[1], -720, 720) / 10, h: fin(a[2], -3200, 3200) / 1000, yaw: fin(a[3], -7000, 7000) / 1000 }; r.intakeOn = !!a[4]; if (jump || this.got === 1) { r.setPose(r.net.x, r.net.z, r.net.h); r.turretYaw = r.net.yaw; } });
     for (let k = 0; k + 4 < s.q.length; k += 5) {
       const p = pieces.list[s.q[k]], h = s.q[k + 4]; if (!p) continue;
       const now = robots.find(r => r.held.includes(p)), want = h >= 0 ? robots[h] : null;
