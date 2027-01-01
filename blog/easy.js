@@ -85,7 +85,7 @@ R506|No relays, no electromagnets and no solenoids.|magnet, electromagnet, relay
 R601|One legal 12 V robot battery. Not two.|which battery, two batteries, lithium, lipo, 12 volt, spare battery, fuse
 R602|A power bank or a camera with its own battery is fine, but it must not power anything that moves the robot.|power bank, extra battery, led battery, gopro battery
 R603|One main switch must turn everything off. Put it where you can reach it and others cannot hit it.|on off switch, power switch, where to put switch, main switch
-R604|Use the right fuse. Never bypass it or use a bigger one.|fuse size, blown fuse, bigger fuse, 20 amp
+R604|Use the right fuse. Never bypass it or use a bigger one.|fuse, fuse size, blown fuse, bigger fuse, 20 amp
 R605|Do not use the metal frame as a wire.|ground, chassis, short circuit, static, esd
 R606|Inspectors must be able to see your hubs, wires and fuses.|hidden wires, cover, show electronics, hub visible
 R607|Your own circuits may give 5 V at most, unless they only power lights.|arduino, own circuit, custom board, led strip, 5v
@@ -134,8 +134,24 @@ T802|With two divisions, awards are for the whole event.|division awards
 T803|With two divisions, all teams are counted together for the number of awards.|division award number
 C301|At the World Championship, a replay uses the same 2 robots, unless the field fault broke one.|worlds, houston, 3 robots, championship replay
 `.trim().split("\n").reduce(function (o, l) { var p = l.split("|"); o[p[0]] = { s: p[1], k: p[2] }; return o; }, {});
-/* Quick answers: question | answer | manual page | search words */
+/* Quick answers: question | answer | manual page | search words | rules to show first (- = no rules) */
 window.GF_FACTS = `
+How many motors and servos can a robot have?|At most 8 motors and 8 servos. Spare and swap mechanisms count too, even when they are not on the robot.|134|how many motors, how many servos, motor limit, servo limit, number of motors, number of servos, motor count, servo count, max motors, max servos|R503,I302,R501,R502
+Which motors are allowed?|Only motors from the list in the manual, such as goBILDA Yellow Jacket, REV HD Hex, REV Core Hex and AndyMark NeveRest. At most 8 on the robot.|132|which motors, legal motors, allowed motors, motor list, motor types|R501,R503,R504
+Which servos are allowed?|Normal servos with at most 8 watts of output power and 4 amps of stall current, both at 6 volts. Linear servos: at most 1 amp. At most 8 servos on the robot.|133|which servos, legal servos, allowed servos, servo power, servo types|R502,R503,R505
+How big can the robot be at the start?|It must fit in 18 x 18 x 18 in (45.7 cm) and hold that shape by itself. The balls you start with may stick out. After the start it may get bigger: see rule R105.|122|size, robot size, starting size, start size, starting configuration, 18 inch, 18 inches, 18x18, sizing box, sizing cube|R102,R103,R105
+How tall and wide can the robot get after the start?|At most 18 x 24 in and 29 in tall (45.7 x 61 x 73.6 cm) at any time. A real stop must hold it inside that size. Limits in the code are not enough.|123|height, tall, taller, robot too tall, too big, expansion limit, extension limit, height limit, max height, robot height, how tall, size limit, maximum size, max size, horizontal expansion, vertical expansion, horizontal limit, 29 inch, 24 inch|R105,G416,R102
+Is there a weight limit for the robot?|No. But a heavy robot can damage the tiles and uses more battery.|122|weight limit, robot weight, how heavy, heavy, max weight, weight|R104
+Which battery can we use?|One approved 12 V NiMH battery from the list in the manual, such as the REV Slim Battery or the goBILDA Nested Battery. Exactly one on the robot. Lithium (LiPo) batteries are not on that list.|135|battery, which battery, legal battery, battery rules, battery type, lipo battery, main battery|R601,R602,E511
+Which battery charger can we use?|One that charges at 3 amps or less for each battery, with the right plug for that battery. Never use alligator clips.|40|battery charger, charger, charging battery, charge battery, charger limit|E511,R601
+Do we have to change the Wi-Fi password?|Yes. The Control Hub may not keep its default Wi-Fi password.|143|wifi password, wi-fi password, change wifi password, default password, control hub password, password|R711,R705,R704
+How many hubs can we use?|One Control Hub, plus at most one extra Expansion Hub. Instead of the Control Hub you may use a phone with an Expansion Hub.|140|how many hubs, control hub, expansion hub, second hub, two control hubs|R701,R706,R505
+Which cameras can we use?|Normal USB webcams with one lens, such as the Logitech C270, and the Limelight 3A. Stereo cameras are not allowed.|143|camera, which camera, webcam, usb camera, how many cameras|R708,R702,R709
+Can we use 3D printed parts?|Yes. Parts you make yourself are allowed, also if you made them before the season started. They must still follow every other robot rule.|128|3d printed, 3d print, 3d printing, 3d printed parts, printed parts, homemade parts, custom parts|R304,R302,R305
+Is there a launch zone?|No. The manual names no zone that a robot must shoot from. Shoot only at the upward cell of your own hive, and in auto do not disturb the other alliance on their side.|112|launch zone, launch outside zone, launch line, launch area, shooting zone, where can we shoot from, shoot from anywhere|G417,G402,G405
+Can we restart the robot during a match?|In teleop you may stop and start the OpMode again on the Driver Station. In auto you may only press stop. Do not touch the robot.|106|restart robot, restart opmode, restart, reboot, reset robot, power cycle|G401,G423,G425
+How are ties in the ranking broken?|In this order: average ranking points, average match points without fouls, average number of hive tips, average auto points, then a random draw. This is Table 13-1. Advancement points have their own tie order on page 29.|156|tie breaker, tiebreaker, tie break, ranking tie, tied ranking, ranking order, same ranking points, how is ranking decided|-
+What happens if a match ends in a tie?|In qualification each alliance gets 1 ranking point for the tie. In playoffs an additional match is played.|159|tied match, match tie, tie, draw, same score, what happens if we tie, playoff tie, tie in playoffs|T705
 How many points is each thing worth?|Leave the wall in auto 3. Park in your loading zone 5, in auto and again at the end. Hive tip 20. At the end: each ball left in your upward cell 2, each ball in a flower you own 2, lowest nectar in a flower 5, each ball in your garden 1.|91|points, score, points table, how to score, scoring, worth, value, all points
 How many points is a hive tip?|20 points for each tip, in auto and in teleop. It counts when the hive swings fully over and settles.|91|tip points, hive points, tip worth, hive score, 20 points
 How many points is parking?|5 points for each robot that is at least partly in its own loading zone, in auto and again at the end of the match.|91|park, parking, end park, auto park, loading zone points
@@ -157,4 +173,4 @@ How many people are in the drive team?|Up to 4: one drive coach (may be an adult
 Can an adult be the drive coach?|Yes. One person in the drive team may be an adult, and only as the drive coach.|82|mentor coach, adult coach, teacher coach, parent coach
 Who puts the robot on the field first?|Usually it does not matter. If a team asks the Head Referee, the order is red, blue, red, blue.|85|robot placement, place robot, setup order, who goes first
 Do we get points if our robot is broken?|Yes, if the robot passed inspection and at least one drive team student is in the alliance area.|85|broken robot points, no robot, points without robot, dead robot
-`.trim().split("\n").map(function (l) { var p = l.split("|"); return { q: p[0], a: p[1], p: +p[2], k: p[3] }; });
+`.trim().split("\n").map(function (l) { var p = l.split("|"); return { q: p[0], a: p[1], p: +p[2], k: p[3], r: p[4] ? p[4].split(",").filter(function (x) { return x !== "-"; }) : null }; });
