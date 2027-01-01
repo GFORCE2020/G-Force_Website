@@ -1,6 +1,6 @@
 /* Shared search helpers for the Rule Finder and the Scorer's foul helper: same-meaning words and spelling fixes. */
 window.GF_WORDS = (function () {
-  var STOP = {}; "a an the of to in on at is are be can i we my our it its for and or with what when how do does from by if into out-of not no please about tell me rule rules".split(" ").forEach(function (w) { STOP[w] = 1; });
+  var STOP = {}; "a an the of to in on at is are be can i we my our it its for and or with what when how do does from by if into out-of not no please about tell me rule rules kitna kitne kitni kya hai hain kaise kab ka ki ke ko mein sakta sakte chahiye".split(" ").forEach(function (w) { STOP[w] = 1; });
   // Words that mean the same thing in FTC talk. Each group is searched together.
   var SYN = [
     ["pollen", "nectar", "ball", "element", "scoring", "artifact", "pixel", "sample", "specimen"],
@@ -66,7 +66,7 @@ window.GF_WORDS = (function () {
       if (v.indexOf(w) === 0) { if (bs > 0.5 || (bs === 0.5 && vocab[v] > vocab[best])) { bs = 0.5; best = v; } continue; } // still typing the word
       var d = dist(w, v, max); if (d > max) continue;
       if (w.length === 3 && (v[0] !== w[0] || v.length < 4)) continue; // short words: only a missing letter
-      if (v[0] !== w[0]) d += 0.6;
+      if (v[0] !== w[0]) { if (d > 1) continue; d += 0.6; } // "weather" is not "teacher"
       if (d < bs || (d === bs && vocab[v] > vocab[best])) { bs = d; best = v; }
     }
     return bs <= max + 0.6 ? best : w;

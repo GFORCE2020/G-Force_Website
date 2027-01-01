@@ -5,7 +5,7 @@ window.GFFoulHelp = (function () {
   var G = window.GF_FOULS, R = window.GF_RESULT, W = window.GF_WORDS; if (!G || !W) return null;
   var GROUPS = [['Balls', 'G405 G407 G408 G409 G411 G428'], ['Hive and flowers', 'G410 G417 G418'], ['Nectar put in by people', 'G426 G427'], ['Robot against robot', 'G421 G419 G420 G204'], ['Robots', 'G412 G413 G414 G415 G416 G406'], ['Auto and end of match', 'G401 G402 G403 G404'], ['Drive team', 'G422 G423 G424 G425 G101 G102'], ['Before the match and behaviour', 'G203 G301 G302 G303 G304 G305 G201 G202 G205']];
   var TRY = ['ball thrown out', '5 balls', 'pinned', 'nectar too early', 'hit the hive', 'tipped a robot', 'hand in field'];
-  var PTS = { m: 5, M: 20 }, el, api, q = '', openId = '', ask = null, msg = '', idx, voc;
+  var PTS = { m: 5, M: 20 }, el, api, q = '', openId = '', ask = null, msg = '', idx, voc, far = false;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function cap(s) { return s[0].toUpperCase() + s.slice(1); }
   function other(c) { return c === 'red' ? 'blue' : 'red'; }
@@ -17,12 +17,15 @@ window.GFFoulHelp = (function () {
       return { g: g, t: set(g.t), k: set(g.k), s: set(g.s + ' ' + g.o.map(function (o) { return o.when; }).join(' ')), p: g.k.split(',').map(function (x) { return W.words(x).join(' '); }) };
     });
   }
+  // words for the full Rule Finder (robot parts, judging, ranking): no match rule is about them
+  var OTHER = W.words('tie tiebreak tiebreaker breaker motor servo battery charger wifi password portfolio judge judging interview award replay rematch ranking rank advancement hub camera webcam fuse wire weight selection');
   var SMALL = { robot: 1, team: 1, someone: 1, went: 1, go: 1, got: 1, get: 1, they: 1, them: 1, their: 1, he: 1, she: 1, was: 1, did: 1, has: 1, have: 1, up: 1, that: 1, thi: 1, other: 1, another: 1, one: 1, foul: 1, minor: 1, major: 1, penalty: 1 };
   function find(text) {
-    build();
+    build(); far = false;
     var m = text.trim().match(/^g\s?(\d{1,3})$/i); if (m) return Object.keys(G).filter(function (id) { return id.indexOf('G' + m[1]) === 0; }).map(function (id) { return G[id]; });
     var all = W.words(text).map(function (w) { return W.fix(w, voc); }), qs = all.filter(function (w) { return !W.STOP[w]; }), key = qs.filter(function (w) { return !SMALL[w]; }), flat = ' ' + all.join(' ') + ' ';
     if (!qs.length) return [];
+    if (W.words(text).some(function (w) { return OTHER.indexOf(w) >= 0 && !idx.some(function (x) { return x.k[w] || x.t[w]; }); })) { far = true; return []; }
     var L = idx.map(function (x) {
       var s = 0, hit = 0;
       qs.forEach(function (w) {
@@ -32,8 +35,9 @@ window.GFFoulHelp = (function () {
         s += v;
       });
       x.p.forEach(function (p) { if (p && flat.indexOf(' ' + p + ' ') >= 0) s += p.indexOf(' ') > 0 ? 5 : 2; });
-      return [s * (key.length ? 0.4 + 0.6 * hit / key.length : 1), x.g];
+      return [s * (key.length ? 0.4 + 0.6 * hit / key.length : 1), x.g, x];
     }).filter(function (x) { return x[0] >= 1; }).sort(function (a, b) { return b[0] - a[0]; });
+    far = !!L.length && key.length > 0 && !key.some(function (w) { return L[0][2].k[w] || L[0][2].t[w] || L[0][2].s[w]; });
     return L.filter(function (x) { return x[0] >= L[0][0] * 0.4; }).slice(0, 6).map(function (x) { return x[1]; });
   }
   function name(r) { return r.split('').map(function (c, i) { return i ? R[c].toLowerCase() : R[c]; }).join(' + '); }
@@ -57,8 +61,9 @@ window.GFFoulHelp = (function () {
     var c = api.side();
     el.querySelectorAll('[data-fh="side"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === c)); });
     var L = q.trim() ? find(q) : null, h;
-    if (L && L.length) h = L.map(item).join('');
-    else h = (L ? '<p class="fhn">Nothing found for \u201c' + esc(q) + '\u201d. Try fewer words, or pick from the list.</p>' : '<div class="fhx">' + TRY.map(function (t) { return '<button type="button" data-fh="try">' + t + '</button>'; }).join('') + '</div>') +
+    var more = '<a class="fhl" href="/rules/#rules?q=' + encodeURIComponent(q.trim()) + '" target="_blank" rel="noopener">Search \u201c' + esc(q.trim()) + '\u201d in the full Rule Finder</a>';
+    if (L && L.length && !far) h = L.map(item).join('') + '<p class="fhn">Not here? This list has only the match rules.</p>' + more;
+    else h = (L ? '<p class="fhn">Nothing found for \u201c' + esc(q) + '\u201d here. This list has only the match rules. Robot, event and ranking questions are in the full Rule Finder.</p>' + more : '<div class="fhx">' + TRY.map(function (t) { return '<button type="button" data-fh="try">' + t + '</button>'; }).join('') + '</div>') +
       GROUPS.map(function (g) { return '<h4 class="fhg">' + g[0] + '</h4>' + g[1].split(' ').map(function (id) { return item(G[id]); }).join(''); }).join('');
     el.querySelector('.fhr').innerHTML = h;
     el.querySelector('.fhm').innerHTML = msg ? '<span>' + esc(msg) + '</span><button type="button" data-fh="undo">Undo</button>' : '';
@@ -67,7 +72,7 @@ window.GFFoulHelp = (function () {
     var st = document.createElement('style');
     st.textContent = '#fh .fhs{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:20px;width:100%;max-width:620px;height:min(860px,100%);display:flex;flex-direction:column;overflow:hidden}#fh .fhh{padding:18px 18px 12px;border-bottom:1px solid var(--line)}#fh .fhh>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}#fh h3{font:800 26px/1.1 var(--font-display)}#fh .fhq{font-size:14px;font-weight:700;margin:12px 0 6px}' +
       '#fh button{font:700 14px var(--font-body);min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);padding:0 14px}#fh .fh2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#fh [data-c=red][aria-pressed=true]{background:var(--red);color:var(--on-alliance);border-color:transparent}#fh [data-c=blue][aria-pressed=true]{background:var(--blue);color:var(--on-alliance);border-color:transparent}' +
-      '#fh input{width:100%;font:500 17px var(--font-body);min-height:50px;border-radius:12px;border:1px solid var(--accent);background:var(--bg);color:var(--fg);padding:0 14px}#fh input::placeholder{color:var(--muted);opacity:1}#fh .fhr{flex:1;overflow:auto;padding:12px 18px 18px;overscroll-behavior:contain}#fh .fhx{display:flex;flex-wrap:wrap;gap:6px}#fh .fhx button{font-weight:500;border-radius:99px;min-height:40px}#fh .fhg{font:700 16px var(--font-body);margin:20px 0 4px}#fh .fhn{color:var(--muted)}' +
+      '#fh input{width:100%;font:500 17px var(--font-body);min-height:50px;border-radius:12px;border:1px solid var(--accent);background:var(--bg);color:var(--fg);padding:0 14px}#fh input::placeholder{color:var(--muted);opacity:1}#fh .fhr{flex:1;overflow:auto;padding:12px 18px 18px;overscroll-behavior:contain}#fh .fhx{display:flex;flex-wrap:wrap;gap:6px}#fh .fhx button{font-weight:500;border-radius:99px;min-height:40px}#fh .fhg{font:700 16px var(--font-body);margin:20px 0 4px}#fh .fhn{color:var(--muted)}#fh .fhl{display:inline-block;padding:11px 0;font-weight:700;color:var(--accent)}#fh .fhc+.fhn{margin-top:16px}' +
       '#fh .fhc{border-bottom:1px solid var(--line)}#fh .fhc.on{border:1px solid var(--accent);border-radius:16px;margin:8px 0;padding:0 14px 6px}#fh .fht{width:100%;background:none;border:0;border-radius:8px;text-align:left;padding:11px 0}#fh .fht b{display:block;font-size:16px;line-height:1.3}#fh .fht small{display:block;font-weight:500;font-size:13.5px;color:var(--muted);margin-top:2px}#fh .fhd p{font-size:16px;line-height:1.45}#fh .fhd h4{font:700 14px var(--font-body);margin:14px 0 2px}#fh .fhd a{display:inline-block;color:var(--muted);font-size:13.5px;padding:12px 0}' +
       '#fh .fho{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}#fh .fho>div:first-child{flex:1 1 190px;min-width:0}#fh .fho span{display:block;font-size:14.5px;line-height:1.35;margin-bottom:5px}#fh .fho b{display:inline-block;font-size:13px;border-radius:99px;padding:3px 10px;background:var(--surface-2)}#fh .fho i{display:inline-block;font-style:normal;font-size:13px;color:var(--muted);margin-left:8px}#fh b.kM,#fh b.kR{background:var(--redcard);color:#fff}#fh b.km,#fh b.kY{background:var(--yellow);color:var(--yellow-ink)}#fh b.kN{background:var(--accent);color:var(--accent-ink)}#fh .fhb{flex:none;min-width:112px;background:var(--fg);color:var(--bg);border-color:transparent}' +
       '#fh .fha{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}#fh .fha p{flex-basis:100%;font-size:14.5px;font-weight:700}#fh .fhm:empty{display:none}#fh .fhm{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border-top:1px solid var(--line);font-size:14.5px;font-weight:700}#fh .fhf{padding:9px 18px calc(11px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:13px;line-height:1.4;color:var(--muted)}@media(max-width:560px){#fh{padding:0;align-items:stretch}#fh .fhs{border:0;border-radius:0;height:100%;padding-top:env(safe-area-inset-top,0px)}}';
