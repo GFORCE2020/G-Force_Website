@@ -3,7 +3,7 @@
 We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our website, and it also holds the free tools we built for every FTC team: a scorer, a scouter, a 3D simulator, a How To hub, a blog and a searchable rules page.
 
 **Website:** https://g-force-website.omotecgforce.workers.dev/  
-**Simulator:** https://g-force-website.omotecgforce.workers.dev/simulator/  
+**FTC Sim** (our simulator): https://g-force-website.omotecgforce.workers.dev/simulator/  
 **Scorer:** https://g-force-website.omotecgforce.workers.dev/scorer  
 **Scouter:** https://g-force-website.omotecgforce.workers.dev/scouter/  
 **How To:** https://g-force-website.omotecgforce.workers.dev/howto/  
@@ -11,7 +11,7 @@ We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our web
 **GitHub:** [GFORCE2020/G-Force_Website](https://github.com/GFORCE2020/G-Force_Website)  
 **Instagram:** [@gforce_19013](https://www.instagram.com/gforce_19013/) · **YouTube:** [@ftcgforce19013](https://www.youtube.com/@ftcgforce19013) · **FTC Scout:** [Team 19013](https://ftcscout.org/teams/19013)
 
-**Contents:** [Our free tools](#our-free-tools) · [Who we are](#who-we-are) · [How we made this](#how-we-made-this) · [The website](#the-website) · [Scorer](#the-scorer) · [Scouter](#the-scouter) · [How To](#how-to) · [Blog](#the-blog) · [Rules](#the-rules) · [Simulator](#the-simulator) · [Simulator controls](#controls) · [Troubleshooting](#troubleshooting) · [Files](#files) · [Updating things](#updating-things) · [Copyright](#copyright)
+**Contents:** [Our free tools](#our-free-tools) · [Who we are](#who-we-are) · [How we made this](#how-we-made-this) · [The website](#the-website) · [Scorer](#the-scorer) · [Scouter](#the-scouter) · [How To](#how-to) · [Blog](#the-blog) · [Rules](#the-rules) · [FTC Sim](#ftc-sim) · [FTC Sim controls](#controls) · [Troubleshooting](#troubleshooting) · [Files](#files) · [Updating things](#updating-things) · [Copyright](#copyright)
 
 ---
 
@@ -19,9 +19,9 @@ We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our web
 
 Everything here is under **Artifacts** in the website's menu. It's all free, works in the browser, and needs no account. The simulator needs a computer; everything else also works on a phone. Each tool can be [installed as an app and used without internet](#install-as-an-app-and-use-without-internet). Click a picture to open the tool.
 
-| [![The scorer on a big screen](assets/readme/scorer-tv.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer/) | [![The simulator menu](assets/readme/sim-menu.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/) |
+| [![The scorer on a big screen](assets/readme/scorer-tv.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer/) | [![The FTC Sim title screen](assets/readme/sim-title.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/) |
 |:---:|:---:|
-| **[Scorer](https://g-force-website.omotecgforce.workers.dev/scorer/)**<br>Score a BIOBUZZ match live, with the timer, a big screen view, a foul helper and graphs. [More](#the-scorer) | **[Simulator](https://g-force-website.omotecgforce.workers.dev/simulator/)**<br>Drive on a 3D field, play against AI robots or friends, and watch your own auto code run. [More](#the-simulator) |
+| **[Scorer](https://g-force-website.omotecgforce.workers.dev/scorer/)**<br>Score a BIOBUZZ match live, with the timer, a big screen view, a foul helper and graphs. [More](#the-scorer) | **[FTC Sim](https://g-force-website.omotecgforce.workers.dev/simulator/)**<br>Drive on a 3D field, play against AI robots or friends, and watch your own auto code run. [More](#ftc-sim) |
 | [![The scouter](assets/readme/scouter.jpg)](https://g-force-website.omotecgforce.workers.dev/scouter/) | [![The How To home page](assets/readme/howto.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/) |
 | **[Scouter](https://g-force-website.omotecgforce.workers.dev/scouter/)**<br>Match and pit scouting, shared with your team. [More](#the-scouter) | **[How To](https://g-force-website.omotecgforce.workers.dev/howto/)**<br>Courses and guides to build, wire and code a robot, with a rookie coding course. [More](#how-to) |
 | [![The blog](assets/readme/blog.jpg)](https://g-force-website.omotecgforce.workers.dev/#blog) | [![The rules page](assets/readme/rules.jpg)](https://g-force-website.omotecgforce.workers.dev/#rules) |
@@ -31,7 +31,7 @@ These tools are unofficial. The official game manual and the Head Referee always
 
 ### Install as an app, and use without internet
 
-The Scorer, Simulator, Scouter, Rule Finder, blog (FTC News) and How To can each be installed as their own app.
+The Scorer, FTC Sim, Scouter, Rule Finder, blog (FTC News) and How To can each be installed as their own app.
 
 1. Open the tool in Chrome or Edge.
 2. Press **Install app** (or **Install as app**). If your browser can't do it from the button, it shows the steps for your device.
@@ -184,7 +184,7 @@ What's in it:
 - **Know G-Force:** about us, the awards "trophy room", a season-by-season calendar where tapping an event shows what we won there (from FTC Scout, through [ftc-embeds](https://ftc-embeds.com)), the team and our mentors.
   - **Team:** everyone is in one grid with the same size of card, and captains and the seven department leads (CAD, Mechanical, Coding, Documentation, Electronics, Outreach, Media) are in green and come first. Click a card to open that person's page.
 - **Our robots** (in the Know G-Force menu): Orbitron and Cheetah, our two DECODE robots. Spin the CAD, read the engineering breakdown, see the specs.
-- **This year's game:** BIOBUZZ explained in a full-screen 3D film that moves as you scroll, from the POLLEN to the last minute of the match. It shows the simulator robot in pieces, how a HIVE tips and who gets the points in a FLOWER. The HIVE and FLOWERS are drawn by us from the real sizes: the HIVE from the official field CAD, the FLOWERS from the manual. Under it are the points, the match times and a FLOWER example, ball by ball. Phones get pictures instead of the film.
+- **This year's game:** BIOBUZZ explained in a full-screen 3D film that moves as you scroll, from the POLLEN to the last minute of the match. It shows the simulator robot in pieces, how a HIVE tips and who gets the points in a FLOWER. The HIVE and FLOWERS are drawn by us from the real sizes: the HIVE from the official field CAD, the FLOWERS from the manual. Under it are the points, the match times and a FLOWER example, ball by ball. It plays on computers, tablets and phones, with its own upright layout. Devices that are too weak for 3D, or have data saving on, get pictures instead.
 
   | [![The simulator robot in pieces](assets/readme/game-robot.jpg)](https://g-force-website.omotecgforce.workers.dev/#game) | [![Shoot the HIVE](assets/readme/game-hive.jpg)](https://g-force-website.omotecgforce.workers.dev/#game) | [![Who owns the FLOWER](assets/readme/game-flower.jpg)](https://g-force-website.omotecgforce.workers.dev/#game) |
   |:---:|:---:|:---:|
@@ -192,7 +192,7 @@ What's in it:
 
 - **Artifacts:**
   - **Scorer:** what the scorer can do, with a picture for each part, the steps to use it, how to link a laptop and two phones, and a button to open it. It's an estimate, not an official score.
-  - **Simulator:** a live 3D match, every way to play, a try-out of the career workshop, the keyboard and controller buttons, and a Play button.
+  - **FTC Sim:** a live 3D match, every way to play, a try-out of the career workshop, the keyboard and controller buttons, and a Play button.
   - **Scouter:** what the public scouter can do, with pictures, the steps, how to share entries with your team, and a button to open it.
   - **How To:** our learning hub, with courses, guides, tools and fixes.
   - **Tools guide:** a 34-page [PDF](https://g-force-website.omotecgforce.workers.dev/G-FORCE-Tools-Guide.pdf) on using all the tools, with pictures, a points page and an event-day checklist.
@@ -340,7 +340,7 @@ The website, the blog, the scorer, the simulator, the scouter and How To count t
 
 ---
 
-## The simulator
+## FTC Sim
 
 Practise FTC driving, autos and matches on a real-size 3D field, right in your browser. Nothing to install and no account. Your work stays in your browser, unless you choose to send a score to the global leaderboard or play online. It runs on computers only, not on phones.
 
@@ -660,7 +660,7 @@ Field layouts and scoring come from the official manuals. Each season page links
 
 **Browser support:** Chrome and Edge are the targets. It was developed and tested in a Chromium-based browser, and WebGL is required.
 
-### Simulator: for developers
+### FTC Sim: for developers
 
 Plain HTML, CSS and JavaScript (ES modules), with no build step and no backend. Cloudflare serves it as-is. The 3D is [Three.js](https://threejs.org/) 0.170, loaded from the jsDelivr CDN, and each season page loads only its own field and rules file.
 
@@ -709,7 +709,7 @@ scorer/             the BIOBUZZ scorer
 gf-link.js          linking the laptop and phones through the relay servers
 scouter/            the public scouter (index.html, app.js, sync.js, and its pictures in img/)
 G-FORCE-Tools-Guide.pdf   the 34-page guide to all the tools
-simulator/          the FTC simulator
+simulator/          FTC Sim, our simulator
   index.html                 main menu
   seasons/*.html             one page per season
   css/sim.css                all styles (the main site's dark theme with lime accents)
@@ -728,7 +728,7 @@ simulator/          the FTC simulator
   js/garage.js, cad.js       My robot screen and CAD import
   js/settings-screen.js, awards.js, names.js   settings, achievements, made-up team names
   film.html, js/film.js      the scroll film in This year's game
-  show.html, js/show.js      the live match on the homepage's Simulator page
+  show.html, js/show.js      the live match on the homepage's FTC Sim page
   js/path-planner.js, path-simulator.js   path editor and follower
   js/scoring.js, challenges.js           pieces, match clock, challenges
   js/bots.js, partner.js     other robots in practice, and the partner that runs its own code
