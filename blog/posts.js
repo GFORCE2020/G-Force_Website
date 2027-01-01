@@ -47,7 +47,14 @@ window.GF_BLOG = {
       version: "TU15 (cover reads “Version: TU15”)", revision: "Not identified",
       teamUpdate: "15",
       published: "Not printed in the document", fileDate: "2026-12-23", uploaded: "2026-12-25", type: "Competition Manual (175 pages)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU14 · 25 Dec 2026", status: "Latest"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU14 · 25 Dec 2026", status: "Previous"
+    },
+    {
+      id: "biobuzz-cm-tu16", name: "2026–2027 FIRST Tech Challenge Competition Manual (BIOBUZZ)", season: "2026–27 BIOBUZZ",
+      version: "TU16 (cover reads “Version: TU16”)", revision: "Not identified",
+      teamUpdate: "16",
+      published: "Not printed in the document", fileDate: "2026-12-31", uploaded: "2027-01-01", type: "Competition Manual (175 pages)",
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU15 · 1 Jan 2027", status: "Latest"
     }
   ],
   /* The website shows the blog built into index.html. This file feeds the rule update tracker in How To:

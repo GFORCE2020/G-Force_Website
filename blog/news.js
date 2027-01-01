@@ -144,10 +144,46 @@ window.GF_BLOG = {
       version: "TU15 (cover reads “Version: TU15”)", revision: "Not identified",
       teamUpdate: "15",
       published: "Not printed in the document", fileDate: "2026-12-23", uploaded: "2026-12-25", type: "Competition Manual (175 pages)",
-      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU14 · 25 Dec 2026", status: "Latest"
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU14 · 25 Dec 2026", status: "Previous"
+    },
+    {
+      id: "biobuzz-cm-tu16", name: "2026–2027 FIRST Tech Challenge Competition Manual (BIOBUZZ)", season: "2026–27 BIOBUZZ",
+      version: "TU16 (cover reads “Version: TU16”)", revision: "Not identified",
+      teamUpdate: "16",
+      published: "Not printed in the document", fileDate: "2026-12-31", uploaded: "2027-01-01", type: "Competition Manual (175 pages)",
+      source: "https://ftc-resources.firstinspires.org/ftc/game/manual", comparison: "Compared with TU15 · 1 Jan 2027", status: "Latest"
     }
   ],
   POSTS: [
+    {
+      id: "a022", slug: "biobuzz-manual-tu16-no-changes", featured: true,
+      title: "BIOBUZZ manual TU16: no rule changes",
+      published: "2027-01-01", modified: "",
+      category: "Game Manual Updates", tags: ["BIOBUZZ", "Competition Manual", "TU16", "Team Update 16"],
+      summary: "We compared TU16 with TU15. The wording is the same on all 175 pages, and Team Update 16 says “No updates this week!”. If you follow TU15, nothing changes for you.",
+      sourceDoc: "biobuzz-cm-tu16", compareWith: "biobuzz-cm-tu15", manualVersion: "TU16", teamUpdate: "16",
+      sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"], ["FTC Team Updates, all in one PDF", "https://ftc-resources.firstinspires.org/ftc/game/tu-combined"]],
+      related: ["a011", "a010", "a006"],
+      body: [
+        ["p", "The newest BIOBUZZ Competition Manual is labelled “Version: TU16”. Your robot, your strategy and your scoring stay the same."],
+        ["official", "Team Update 16, 31 December 2026: “No updates this week!” Under Competition Manual it says “N/A”."],
+        ["h", "What changed"],
+        ["ul", ["Only the version label, from TU15 to TU16."]],
+        ["h", "What stayed the same"],
+        ["ul", [
+          "All 171 rules, all point values and all fouls.",
+          "Ranking-point thresholds: 16 points, 4 TIPS and 7 TIPS. FIRST Championship: still TBA.",
+          "Page numbers. A note that points to a page in TU15 still works in TU16."
+        ]],
+        ["h", "What to do"],
+        ["ul", [
+          "Download TU16 so you have the latest copy at your event.",
+          "Still on TU14 or older? Read what changed in TU14 and TU15 first."
+        ]],
+        ["link", ["See every version compared with the one before it", "#post-biobuzz-team-updates-02-to-11"]],
+        ["note", "How we compared: we extracted the text of both PDFs and compared every word. The photos and pictures saved inside both files are identical. We also compared a small, blurred image of every page to look for changed drawings, and found only tiny shifts in position. The official manual and the Head Referee are final."]
+      ]
+    },
     {
       id: "a012",
       slug: "event-preferencing-2027-championship-premier-events",
@@ -419,7 +455,7 @@ window.GF_BLOG = {
       ]
     },
     {
-      id: "a011", slug: "biobuzz-manual-tu15-changes", featured: true,
+      id: "a011", slug: "biobuzz-manual-tu15-changes", featured: false,
       title: "BIOBUZZ manual TU15: one new note about field parts",
       published: "2026-12-25", modified: "2026-12-31",
       category: "Game Manual Updates", tags: ["BIOBUZZ", "Competition Manual", "TU15", "T404", "FIELD"],
@@ -595,15 +631,15 @@ window.GF_BLOG = {
     {
       id: "a006", slug: "biobuzz-team-updates-02-to-11", featured: false,
       title: "BIOBUZZ: every version compared with the one before it",
-      published: "2026-12-13", modified: "2026-12-31",
+      published: "2026-12-13", modified: "2027-01-01",
       category: "Team Updates", tags: ["BIOBUZZ", "Team Updates", "Rule changes", "G401", "G407", "G411", "G412", "G420", "G426", "R612"],
-      summary: "V1 to TU15, one step at a time, with the official dates. Find the version you last read and start from there.",
-      sourceDoc: "biobuzz-cm-tu15", compareWith: "", docs: ["biobuzz-tu00", "biobuzz-tu01", "biobuzz-tu02", "biobuzz-tu03", "biobuzz-tu04", "biobuzz-tu05", "biobuzz-tu06", "biobuzz-tu07", "biobuzz-tu08", "biobuzz-tu09", "biobuzz-tu10", "biobuzz-tu11", "biobuzz-tu12", "biobuzz-tu13", "biobuzz-cm-tu14"],
-      manualVersion: "TU15", teamUpdate: "00 to 15",
+      summary: "V1 to TU16, one step at a time, with the official dates. Find the version you last read and start from there.",
+      sourceDoc: "biobuzz-cm-tu16", compareWith: "", docs: ["biobuzz-tu00", "biobuzz-tu01", "biobuzz-tu02", "biobuzz-tu03", "biobuzz-tu04", "biobuzz-tu05", "biobuzz-tu06", "biobuzz-tu07", "biobuzz-tu08", "biobuzz-tu09", "biobuzz-tu10", "biobuzz-tu11", "biobuzz-tu12", "biobuzz-tu13", "biobuzz-cm-tu14", "biobuzz-cm-tu15"],
+      manualVersion: "TU16", teamUpdate: "00 to 16",
       sources: [["Game and Season Materials (official manual page)", "https://ftc-resources.firstinspires.org/ftc/game/manual"], ["FTC Team Updates, all in one PDF", "https://ftc-resources.firstinspires.org/ftc/game/tu-combined"], ["FIRST Tech Challenge Q&A", "https://ftc-qa.firstinspires.org/"]],
-      related: ["a011", "a010", "a005", "a008", "a009", "a007"],
+      related: ["a022", "a011", "a010", "a005", "a008", "a009", "a007"],
       body: [
-        ["p", "FIRST posts a Team Update almost every week, and each one changes the version before it. All rule changes below are already inside the TU15 manual. The dates are the ones printed on each update."],
+        ["p", "FIRST posts a Team Update almost every week, and each one changes the version before it. All rule changes below are already inside the TU16 manual. The dates are the ones printed on each update."],
         ["h", "V1 · Kickoff, 12 September 2026 (Team Update 00)"],
         ["ul", [
           "R503: the limit is 8 motors and 8 servos. The servo limit was reduced to 8.",
@@ -694,7 +730,10 @@ window.GF_BLOG = {
           "Team Update 15 also says some official FIELDS now come with substitute parts. FLOWER pipes may be yellow instead of green."
         ]],
         ["link", ["Read TU15 against TU14", "#post-biobuzz-manual-tu15-changes"]],
-        ["note", "Four steps are checked PDF against PDF: TU12 with V1, TU13 with TU12, TU14 with TU13, and TU15 with TU14. We do not have the manuals for the weeks between V1 and TU12, so for those steps we used the changes marked in each Team Update. The TU12 manual also fixes a wrong label in Figure 10-2 (a blue CELL was labelled red) that no Team Update mentions. The bullets are our short summaries. The official manual always wins."]
+        ["h", "TU16 against TU15 · 31 December 2026"],
+        ["ul", ["No updates."]],
+        ["link", ["Read TU16 against TU15", "#post-biobuzz-manual-tu16-no-changes"]],
+        ["note", "Five steps are checked PDF against PDF: TU12 with V1, TU13 with TU12, TU14 with TU13, TU15 with TU14, and TU16 with TU15. We do not have the manuals for the weeks between V1 and TU12, so for those steps we used the changes marked in each Team Update. The TU12 manual also fixes a wrong label in Figure 10-2 (a blue CELL was labelled red) that no Team Update mentions. The bullets are our short summaries. The official manual always wins."]
       ]
     },
     {
