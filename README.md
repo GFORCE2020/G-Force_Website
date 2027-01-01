@@ -255,9 +255,9 @@ A free BIOBUZZ scouting tool for every FTC team. No login and nothing to install
 |:---:|:---:|
 | Match scouting | Pit scouting: a quick 17-question interview |
 
-- **Match:** watch one robot and answer what you can about its Auto, TeleOp, endgame and fouls. Every question can be skipped.
+- **Match:** watch one robot and write down what it does. **Quick** has 10 questions to tap while the match runs and 7 for after it. **All questions** has the full list. Big + and − buttons count the HIVE TIPS in Auto and TeleOp. Every question can be skipped, and a skipped one is not counted as 0.
 - **Pit:** a quick 17-question interview or the full list, a robot photo, and the team's autos (drawn on the field, or read from Pedro Pathing or Road Runner code). Autos run by the simulator's rules, with shots, intakes and waits, and it warns about hitting the HIVE frame, a FLOWER or a wall.
-- **Teams:** everyone you scouted, ranked by average. Tap a team for score graphs, auto success, consistency, reliability and stats by driver. You can also compare up to six teams side by side.
+- **Teams:** everyone you scouted, ranked by average. Tap a team for HIVE TIPS per match, score graphs, auto success, consistency, reliability and stats by driver. You can also compare up to six teams side by side.
 - **FTC Scout + Events:** type a team number or an event. The live FTC Events page opens inside the scouter, with the FTCScout numbers under it. In Match, **Get official score** fills in the result.
 - **Us:** type your own team number, add your autos and run them next to another team's to see if they fit.
 - **Share:** entries stay on your device until you tap **Make a room**. Type the 8-character room code on your other devices and they all share the same entries. Anyone with the code can see and change them. **New code** copies everything to a new room.
@@ -287,7 +287,7 @@ A free knowledge hub for building, wiring, programming and competing in FTC: htt
 
 - **Rookie coding course:** 34 short lessons in nine parts, from your first variable to your first autonomous. Each lesson has one idea, one question and one task. You write Java with the real FTC SDK names in the page, and a simulated robot runs it and tells you what to fix. It runs a small part of Java for learning, and these lessons have not been run on a real robot. The idea of a step-by-step path like this comes from [Rookie Route](https://rookieroute.org); our lessons, code and simulator are our own.
 - **Courses:** eight to follow from top to bottom: FTC fundamentals, mechanical engineering, electronics and hardware, Java and the FTC SDK, autonomous, Pedro Pathing, Road Runner, and computer vision. Your place is kept in your browser.
-- **Guides:** short lessons on hardware, CAD, making parts, electronics, wiring, motors and servos, drivetrains, build projects, TeleOp, autonomous, driving, Limelight, VisionPortal, AprilTags, awards and judging, running a team, event day and more. There are 262. The search box finds them in your own words, like "how do I reverse a motor?".
+- **Guides:** short lessons on hardware, CAD, making parts, electronics, wiring, motors and servos, drivetrains, build projects, TeleOp, autonomous, driving, Limelight, VisionPortal, AprilTags, awards and judging, running a team, event day and more. There are 263. The search box finds them in your own words, like "how do I reverse a motor?".
 - **Tools:** small things you can play with, such as a Control Hub port explorer, a PID simulator, a mecanum visualizer, a gear ratio calculator, an encoder calculator and an HSV threshold explorer.
 - **Fix a problem:** pick what's going wrong (a motor doesn't move, the heading jumps) and follow the checks in order.
 - **Code, Glossary and Saved:** examples you can copy, FTC words explained, and the guides you saved.
@@ -305,6 +305,7 @@ FTC news and rule changes, explained: https://g-force-website.omotecgforce.worke
 - Each new BIOBUZZ manual is compared with the one just before it, word by word and picture by picture.
 - Official text is marked in lime. Everything else is our own analysis.
 - Search, category filters and a history of manual versions.
+- Every article also has its own page, so you can share it and Google can find it.
 
 ### The rules
 
@@ -315,9 +316,9 @@ The Rule Finder has all 171 BIOBUZZ rules from the TU16 manual on one page: http
 **Practise the rules** is a short quiz in the Rule Finder: 10 questions from real situations, such as "no foul, minor foul or major foul?". Every answer shows the rule, a quote from it and the manual page.
 
 - **Type what happened** in your own words, like "pollen out". You get what to do now, the penalty and the rule.
-- **Every rule** shows *FIRST*'s own statement, then the same thing in simple words, and its page number in the manual. Game rules also show what you get for breaking them.
+- **Every rule** shows *FIRST*'s own statement, then the same thing in simple words, and its page number in the manual. Tap the page number to open that page of *FIRST*'s own PDF. Game rules also show what you get for breaking them.
 - **The search helps you:** it fixes spelling mistakes and suggests what you may mean. A rule number like G417 works too. "Minor fouls" or "yellow cards" lists every rule that can give one.
-- **Ask about the game too:** points, match times, ranking points and how many balls there are.
+- **Ask about the game and your robot too:** points, match times, ranking points, robot size, weight, motors and servos, battery, Wi-Fi password, cameras and ranking ties. You get a short answer first, with the rule or the manual page.
 - Only the rule statement is *FIRST*'s wording. Read the full rule in the official manual before a match or an argument. The Head Referee decides.
 
 ### View counts
