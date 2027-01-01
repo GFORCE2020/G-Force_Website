@@ -477,7 +477,7 @@
   }
   function sub(label, n) { return '<div class="sub"><span>' + label + '</span><b>' + n + '</b></div>'; }
   function foot() {
-    return '<p class="foot">Scoring follows the BIOBUZZ&trade; presented by RTX Competition Manual TU15. FIRST&reg; and BIOBUZZ are trademarks of FIRST. <button data-act="tab" data-v="about"' + fk('howto') + '>How to use it</button> \u00b7 <button data-act="about"' + fk('about') + '>About and credits</button></p><p class="keys">Shortcuts: <kbd>1</kbd>–<kbd>6</kbd> tabs · <kbd>R</kbd> / <kbd>B</kbd> alliance · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</p>';
+    return '<p class="foot">Scoring follows the BIOBUZZ&trade; presented by RTX Competition Manual TU16. FIRST&reg; and BIOBUZZ are trademarks of FIRST. <button data-act="tab" data-v="about"' + fk('howto') + '>How to use it</button> \u00b7 <button data-act="about"' + fk('about') + '>About and credits</button></p><p class="keys">Shortcuts: <kbd>1</kbd>–<kbd>6</kbd> tabs · <kbd>R</kbd> / <kbd>B</kbd> alliance · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</p>';
   }
 
   /* ---------- fast screen: only what this part of the match needs, big, Red and Blue together ---------- */
@@ -657,7 +657,7 @@
     return '<div class="stack"><div><p class="eyebrow">Shared field</p><p class="status">Flowers and gardens</p></div>' +
       '<div><span class="chip ' + (c.open ? 'on' : '') + '">' + (c.open ? 'FLOWER scoring is open' : 'FLOWER scoring opens at 1:00 left') + '</span></div></div>' +
       (tmp.gtop ? gard + cards : cards + gard) + flowerHelp() +
-      '<p class="note">The match has 40 POLLEN, 8 red NECTAR and 8 blue NECTAR. Points follow manual TU15.</p>' + foot();
+      '<p class="note">The match has 40 POLLEN, 8 red NECTAR and 8 blue NECTAR. Points follow manual TU16.</p>' + foot();
   }
 
   function viewAbout() {
@@ -722,7 +722,7 @@
       '<p><b>Contact:</b> questions about this policy can be sent to Team G-FORCE 19013.</p></details>' +
       '<details style="margin-top:10px"><summary><b>Terms of Use</b></summary>' +
       '<p>This tool is provided free, as is, with no warranty. Scores are a convenience for practice and scouting; the official scorekeeper and the FIRST Game Manual always decide official results. Analytics and graphs only use the matches you saved, and the foul helper only helps you find a rule: the referees decide. Ask drivers before you add their names. The offline copy can be older than the live scorer, so open it once with internet before an event. Please use it with Gracious Professionalism&reg;.</p></details>' +
-      '<p style="margin:12px 0 0;opacity:.7;font-size:12px">&copy; 2026 Team G-FORCE 19013. All rights reserved.</p></div>' + foot();
+      '<p style="margin:12px 0 0;opacity:.7;font-size:12px">&copy; 2026–2027 Team G-FORCE 19013. All rights reserved.</p></div>' + foot();
   }
 
   function trow(label, rv, bv, cls, hint) {
@@ -870,7 +870,7 @@
       '<div class="marks"><img src="' + IMG.gforce + '" alt="G-FORCE team logo"><img src="' + IMG.lotus + '" alt="Lotus logo"><img class="robot" src="' + IMG.robot + '" alt="CAD render of the G-FORCE robot, number 19013"></div>' +
       '<p>This scorer is outreach for the <strong>FIRST&reg; Tech Challenge</strong> community, made by G-FORCE. Thank you to FIRST and to RTX, the 2026\u20132027 season presenting sponsor, for BIOBUZZ&trade; and the Competition Manual it follows.</p>' +
       '<p>Gracious Professionalism&reg; is the point: compete hard, score honestly, and celebrate the other alliance.</p>' +
-      '<p class="note">FIRST&reg;, FIRST&reg; Tech Challenge, FIRST&reg; CANOPY&trade;, BIOBUZZ&trade; and Gracious Professionalism&reg; are trademarks of FIRST. This tool is an unofficial scoring aid and is not affiliated with or endorsed by FIRST. Scoring follows Competition Manual TU15; the manual, Team Updates and the Head REFEREE are final.</p>' +
+      '<p class="note">FIRST&reg;, FIRST&reg; Tech Challenge, FIRST&reg; CANOPY&trade;, BIOBUZZ&trade; and Gracious Professionalism&reg; are trademarks of FIRST. This tool is an unofficial scoring aid and is not affiliated with or endorsed by FIRST. Scoring follows Competition Manual TU16; the manual, Team Updates and the Head REFEREE are final.</p>' +
       '<p><a href="https://www.firstinspires.org/first-canopy" target="_blank" rel="noopener">FIRST CANOPY season</a> \u00b7 <a href="https://www.firstinspires.org" target="_blank" rel="noopener">firstinspires.org</a></p></section>';
     return sw2 + '<div class="stack"><div><p class="eyebrow">Match ' + m.matchNo + ' \u00b7 ' + tName(m.type) + '</p><p class="status">Match score</p></div>' + banner + '</div>' +
       (warns.length ? '<div class="warnbox">' + warns.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div>' : '') +

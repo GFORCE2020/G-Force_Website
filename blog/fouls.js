@@ -1,5 +1,5 @@
 /* BIOBUZZ fouls in simple words. Written by G-FORCE 19013 in our own words from the official Competition Manual,
-   version TU15 (Section 11). Used by the Rule Finder and by "Which foul is it?" in the Scorer.
+   version TU16 (Section 11). Used by the Rule Finder and by "Which foul is it?" in the Scorer.
    The Head Referee decides; the manual is what counts. If a new manual comes out, check this file too.
    Line: rule | what happened | simple words | search words | outcomes
    Outcomes, split by ";": when > result > for each what

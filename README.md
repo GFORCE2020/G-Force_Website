@@ -308,7 +308,7 @@ FTC news and rule changes, explained: https://g-force-website.omotecgforce.worke
 
 ### The rules
 
-The Rule Finder has all 171 BIOBUZZ rules from the TU15 manual on one page: https://g-force-website.omotecgforce.workers.dev/#rules
+The Rule Finder has all 171 BIOBUZZ rules from the TU16 manual on one page: https://g-force-website.omotecgforce.workers.dev/#rules
 
 [![The Rule Finder: type what happened and see what to do](assets/readme/rules.jpg)](https://g-force-website.omotecgforce.workers.dev/#rules)
 
@@ -755,7 +755,7 @@ README.md           you're reading it (website and simulator)
 
 ## Copyright
 
-**© 2026 Team G-FORCE #19013. All rights reserved.**
+**© 2026–2027 Team G-FORCE #19013. All rights reserved.**
 
 This covers our own text, photos, designs, videos, code and tools. You can read the code here and link to any page, but please ask us before you copy, change, sell or republish any of it. Being public on GitHub does not make it free to reuse.
 

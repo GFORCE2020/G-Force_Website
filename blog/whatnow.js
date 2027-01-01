@@ -1,5 +1,5 @@
 /* BIOBUZZ "What now?" answers for the rule finder. Written by G-FORCE 19013 in our own words from the
-   official Competition Manual, version TU15. The referee decides; the manual is what counts.
+   official Competition Manual, version TU16. The referee decides; the manual is what counts.
    g group · q what happened · v verdict (ok = no foul, dep = it depends, foul = foul) · b other words for the verdict · a short answer
    now what to do · cost the penalty · r rule ids · p manual page, for facts that are not in a numbered rule · kw search words */
 window.GF_NOW = [

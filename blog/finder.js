@@ -1,4 +1,4 @@
-/* BIOBUZZ rule finder. Search the TU15 rules in plain words ("pollen out of the field")
+/* BIOBUZZ rule finder. Search the TU16 rules in plain words ("pollen out of the field")
    and get "What now?" answers and the matching rules, each explained.
    Data: blog/rules.js (GF_RULES), blog/easy.js (GF_EASY: simple words, GF_FACTS: quick answers), blog/fouls.js (GF_FOULS:
    game rules in simple words with their penalties), blog/whatnow.js (GF_NOW). Search helpers: blog/search.js (GF_WORDS).

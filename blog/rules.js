@@ -1,11 +1,11 @@
 /* BIOBUZZ rule finder data. Generated from the official FIRST Tech Challenge
-   Competition Manual, version TU15. Each rule's statement is FIRST's own short rule headline;
+   Competition Manual, version TU16. Each rule's statement is FIRST's own short rule headline;
    titles and explanations are G-Force's own plain-words summaries, not the official text. Always check the official manual: rule wording,
    exceptions and penalties there are what referees use.
    Row: [rule id, manual page, short title, explanation, search keywords, FIRST rule statement] */
 window.GF_RULES = {
 "manual": "BIOBUZZ Competition Manual",
-"version": "TU15",
+"version": "TU16",
 "season": "FIRST CANOPY 2026-2027 · BIOBUZZ",
 "source": "https://ftc-resources.firstinspires.org/ftc/game/manual",
 "qa": "https://ftc-qa.firstinspires.org/",

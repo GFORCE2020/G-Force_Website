@@ -1,5 +1,5 @@
 /* BIOBUZZ rules in simple words, more search words, and quick answers. Written by G-FORCE 19013 in our own words from the
-   official Competition Manual, version TU15. The game rules (G) are in blog/fouls.js. The manual is what counts.
+   official Competition Manual, version TU16. The game rules (G) are in blog/fouls.js. The manual is what counts.
    Line: rule | simple words | more search words */
 window.GF_EASY = `
 I101|Sign your team up with FIRST before you go to any event. In India, also do what your local partner asks. Not signed up or not paid means no official matches and no awards.|sign up, join, payment, new team, dashboard account

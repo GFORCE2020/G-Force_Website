@@ -1,5 +1,5 @@
 // BIOBUZZ (2026–27) — field, staging and scoring.
-// Source: 2026–2027 FIRST Tech Challenge BIOBUZZ Competition Manual (checked against version TU15),
+// Source: 2026–2027 FIRST Tech Challenge BIOBUZZ Competition Manual (checked against version TU16),
 // sections 9 (ARENA) and 10 (Game Details), including Figure 9-2 and Figure 10-2.
 import * as THREE from 'three';
 import { COLORS } from '../scene.js';

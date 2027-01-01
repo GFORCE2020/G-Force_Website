@@ -1,5 +1,5 @@
 /* Practise the rules: a short quiz on the BIOBUZZ rules. Written by G-FORCE 19013 in our own words from the official
-   Competition Manual, version TU15. The Head Referee decides; the manual is what counts.
+   Competition Manual, version TU16. The Head Referee decides; the manual is what counts.
    If a new manual comes out, check every line here against it.
    Line: rule | what happens | right answer | the other answers (split by ";") | why | short quote from that rule in the manual
    Answers made only of result letters (see GF_RESULT in blog/fouls.js) are penalties, others are plain words.
