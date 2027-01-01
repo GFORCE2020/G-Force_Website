@@ -329,7 +329,7 @@ window.addEventListener('sim-settings', () => setSound(settings.sound, settings.
 /* ---------- title: once per browser tab, and not when a link opens one screen ---------- */
 const TIPS = ['A HIVE TIP is 20 points in AUTO and in TELEOP.', 'Put NECTAR into a FLOWER only in the last 60 seconds. Each one before that is a MAJOR FOUL.', 'The top NECTAR owns the FLOWER.', 'Park in the LOADING ZONE at the end of AUTO and again at the end: 5 points each.', 'A robot can hold 4 balls at a time.', 'Every key can be changed in Settings.', 'The bottom NECTAR in a FLOWER is worth 5 extra points.'];
 function title() {
-  const box = document.getElementById('title'), word = document.getElementById('ttlWord'), fillBar = box.querySelector('.ttl-bar'), pct = document.getElementById('ttlPct'), tip = document.getElementById('ttlTip'), go = document.getElementById('ttlGo'), name = seasonById(current).name;
+  const box = document.getElementById('title'), word = document.getElementById('ttlWord'), fillBar = box.querySelector('.ttl-bar'), pct = document.getElementById('ttlPct'), tip = document.getElementById('ttlTip'), go = document.getElementById('ttlGo'), name = 'FTC SIM';
   word.setAttribute('aria-label', name); word.innerHTML = [...name].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join(''); word.style.setProperty('--n', name.length);
   box.hidden = false; document.body.classList.add('in-title');
   const wait = 900; // the bar always takes a moment, so the screen can be read

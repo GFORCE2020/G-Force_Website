@@ -74,14 +74,14 @@ export function createPacer(gl, set) {
       const goal = Math.min(17, best), slow = avg > goal * 1.13 + 0.4, bad = avg > 18.9; // bad: under about 53 pictures a second
       tired = bad && avg > 22 && k <= low ? tired + span : 0;
       if (slow) {
-        good = 0; if (fell && clock - fell < 10) { wait = Math.min(90, wait * 2); fell = -1e9; }
+        good = 0; if (fell && clock - fell < 10) { wait = Math.min(ms ? 24 : 90, wait * 2); fell = -1e9; }
         if (clock - changed < 1.2 || clock < rest || (ms && ms < goal * 0.85)) return; // the graphics chip is not what is slow
         // without a clock in the graphics chip: if a smaller picture did not help, the size is not the reason
         if (!ms && before && avg > before * 0.95) { before = 0; rest = clock + 40; return go(1); }
         if (k > (bad ? low : Math.min(0.85, top))) { before = avg; go(Math.max(low, k - (!ms && bad ? 0.3 : avg > goal * 1.6 ? 0.15 : 0.08))); }
         else if (!bad) { best = 17; rest = clock + 40; go(1); } // a fast screen it cannot fill: 60 pictures a second at full size is nicer
       } else {
-        good += span; before = 0; if (k >= top || good < (ms && wait === 6 ? 2 : wait)) return;
+        good += span; before = 0; if (good > 30 && k >= Math.min(1, top)) wait = 6; if (k >= top || good < (ms && wait === 6 ? 2 : wait)) return;
         const up = Math.min(top, k + 0.08); if (ms ? ms * (up / k) ** 2 > goal * (up > 1 ? 0.5 : 0.72) : up > 1) return; // larger than the screen only with a lot of time left
         go(up); fell = clock; // a slow spell soon after this makes the next try wait longer
       }

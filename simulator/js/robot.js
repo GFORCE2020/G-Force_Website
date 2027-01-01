@@ -82,6 +82,9 @@ export function plateTex(text) {
 let spotTex = null;
 const spot = () => spotTex || (spotTex = spotTexture());
 
+// gives the memory of these shapes on the graphics chip back (a shape that is still used somewhere is sent there again)
+const freeShapes = g => g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
+
 export class Robot {
   constructor(scene, { logoUrl, shooter = false, drivetrain, allianceColor = 0xd4ff1a, config, label, season = robotSeason() } = {}) {
     this.season = season;     // each season has its own robot body (season-bots.js)
@@ -163,7 +166,7 @@ export class Robot {
 
   buildBody() {
     const g = this.group;
-    while (g.children.length) g.remove(g.children[0]);
+    freeShapes(g); while (g.children.length) g.remove(g.children[0]);
     const c = this.config, W = this.width, L = this.length, R = this.wheelR;
     const accent = parseInt((c.color || '#d4ff1a').slice(1), 16);
     const body = new THREE.Group();
@@ -576,5 +579,5 @@ export class Robot {
     }
   }
 
-  dispose() { this.scene.remove(this.group); }
+  dispose() { this.group.removeFromParent(); freeShapes(this.group); }
 }

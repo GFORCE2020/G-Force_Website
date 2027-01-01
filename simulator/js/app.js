@@ -41,7 +41,7 @@ export function boot(season) {
   let settings = loadSettings();
   setSound(settings.sound, settings.volume);
   const params = new URLSearchParams(location.search);
-  document.title = `${season.name} · G-Force 19013 FTC Simulator`;
+  document.title = `${season.name} · G-Force 19013 FTC Sim`;
 
   /* ---------- field mode: OFFICIAL (read-only), CUSTOM (copy of official) or BLANK ---------- */
   let doc = null;
@@ -63,7 +63,7 @@ export function boot(season) {
   const app = $('#app');
   app.innerHTML = `
     <header class="topbar">
-      <a class="brand" href="../index.html" title="Back to the simulator menu"><img src="${LOGO}" alt="G-Force logo" width="34" height="34"><span><b>G-FORCE 19013</b><small>FTC Simulator</small></span></a>
+      <a class="brand" href="../index.html" title="Back to the simulator menu"><img src="${LOGO}" alt="G-Force logo" width="34" height="34"><span><b>G-FORCE 19013</b><small>FTC Sim</small></span></a>
       <div class="season-name"><b>${esc(season.name)}</b><small>${esc(season.year)}</small></div>
       <nav class="modes" aria-label="Mode">
         <button data-mode="drive">Drive</button><button data-mode="match">Match</button>
@@ -451,7 +451,7 @@ export function boot(season) {
       if (on && r.auto) saveVideo();
       vidRun = now; vidIdle = 0;
       if (autoVideo && !(on && !r.auto)) try {
-        const x = state.recorder = new Recorder({ source: renderer.domElement, seasonTitle: season.title, fileBase: `${fileBase}-${now}`, maxWidth: 1280, bits: 4_000_000 });
+        const x = state.recorder = new Recorder({ source: renderer.domElement, shrunk: gfx.shrunk, seasonTitle: season.title, fileBase: `${fileBase}-${now}`, maxWidth: 1280, bits: 4_000_000 });
         x.auto = true; x.start(); showRec();
       } catch (e) { setAutoVideo(false); toast('Could not record: ' + e.message, 'bad', 4500); }
     } else if (now) vidIdle = 0;
@@ -477,7 +477,7 @@ export function boot(season) {
     const sup = recordingSupport();
     if (!sup.ok) { modal('Video recording not available', el(`<p>${esc(sup.why)}</p>`)); return; }
     try {
-      state.recorder = new Recorder({ source: renderer.domElement, seasonTitle: season.title, fileBase });
+      state.recorder = new Recorder({ source: renderer.domElement, shrunk: gfx.shrunk, seasonTitle: season.title, fileBase });
       state.recorder.start(); showRec();
       toast('Recording… press Stop and save video when you are done.', 'ok');
     } catch (e) { toast('Could not start recording: ' + e.message, 'bad'); }
@@ -1739,7 +1739,7 @@ export function boot(season) {
 
   /* ---------- loop ---------- */
   let last = performance.now();
-  let told = false, blocksAt = 0, labelBlocks = null;
+  let told = false, hold = false, blocksAt = 0, labelBlocks = null;
   // the parts of the view the field labels must stay clear of: scoreboard, status, buttons
   function hudBlocks() {
     const v = view.getBoundingClientRect(), list = [];
@@ -1769,11 +1769,11 @@ export function boot(season) {
     kit.layoutLabels(rig.camera, labelBlocks, robot, dt);
     // too slow: the picture is drawn a little smaller, step by step, and larger again later (quality.js)
     if (!settings.performance) gfx.pace(real * 1000);
-    gfx.draw(rig.camera);
-    // the smallest size is still too slow: Automatic goes one level down, never during a match
-    if (gfx.pacer.tired && !match.running && !told) {
+    if (!hold) gfx.draw(rig.camera);
+    // the smallest size is still too slow: Automatic goes one level down, never during a match, a replay or a video
+    if (gfx.pacer.tired && !hold && !match.running && state.versus !== 'replay' && !state.recorder?.active && !told) {
       const was = level(settings), to = settings.graphics === 'auto' ? autoDown() : null;
-      if (to) { applySettings(settings); onResize(); toast(`Graphics went from ${LEVEL_NAMES[was]} to ${LEVEL_NAMES[to]}, to stay smooth on this computer. You can pick a level yourself in Settings.`, 'warn', 6000); }
+      if (to) { applySettings(settings); onResize(); hold = true; gfx.warm(rig.camera).then(() => { hold = false; }); /* the last picture stays until the new level is ready */ toast(`Graphics went from ${LEVEL_NAMES[was]} to ${LEVEL_NAMES[to]}, to stay smooth on this computer. You can pick a level yourself in Settings.`, 'warn', 6000); }
       else { told = true; if (was !== 'low') toast(`${LEVEL_NAMES[was]} graphics are slow on this computer. Automatic in Settings picks a level that fits.`, 'warn', 6000); }
     }
     watchVideo(real);

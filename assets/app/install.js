@@ -5,7 +5,7 @@
    Tap: the browser's own install box, or short steps where the browser has none. */
 (function () {
   var me = document.currentScript.dataset, ask = null, waiting = 0, b, d, home = me.app === 'home';
-  var app = home ? '' : me.app, NAME = { scorer: 'BIOBUZZ Scorer', simulator: 'G-FORCE FTC Simulator', scouter: 'BIOBUZZ Scouter', scout: 'G-FORCE Scout', howto: 'FTC How To', rules: 'BIOBUZZ Rule Finder', blog: 'FTC News' };
+  var app = home ? '' : me.app, NAME = { scorer: 'BIOBUZZ Scorer', simulator: 'G-FORCE FTC Sim', scouter: 'BIOBUZZ Scouter', scout: 'G-FORCE Scout', howto: 'FTC How To', rules: 'BIOBUZZ Rule Finder', blog: 'FTC News' };
   var PLACE = { scorer: '#undoBtn', simulator: '#full', scouter: '#lay', scout: '#lay', howto: '#openSearch', rules: '#rAll', blog: '#bWeb' }; // the button goes just before this
   if (window.top !== window) return; // shown inside another page: nothing to install here
   if (matchMedia('(display-mode:standalone)').matches || navigator.standalone === true) { document.documentElement.classList.add('in-app'); return; } // already the app

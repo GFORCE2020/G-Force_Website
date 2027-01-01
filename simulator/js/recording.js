@@ -13,15 +13,15 @@ export function recordingSupport() {
 }
 
 export class Recorder {
-  constructor({ source, seasonTitle, fileBase, maxWidth = 1920, bits = 8_000_000 }) {
-    this.source = source; this.maxWidth = maxWidth; this.bits = bits; this.seasonTitle = seasonTitle; this.fileBase = fileBase;
+  constructor({ source, shrunk = 1, seasonTitle, fileBase, maxWidth = 1920, bits = 8_000_000 }) {
+    this.source = source; this.shrunk = shrunk; this.maxWidth = maxWidth; this.bits = bits; this.seasonTitle = seasonTitle; this.fileBase = fileBase;
     this.active = false;
   }
 
   start() {
     const sup = recordingSupport();
     if (!sup.ok) throw new Error(sup.why);
-    const w = this.source.width, h = this.source.height;
+    const w = this.source.width / this.shrunk, h = this.source.height / this.shrunk; // a video is never small because the picture is drawn small just now (quality.js)
     // keep the recording a sensible size for smooth encoding
     const k = Math.min(1, this.maxWidth / w);
     this.canvas = document.createElement('canvas');

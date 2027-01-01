@@ -176,7 +176,7 @@ export function createRenderer(container, settings) {
     return [w, h];
   }
 
-  const view = { game: false, pace: gap => pacer.tick(gap), pacer, renderer, scene, applySettings, resize, sun, draw, show, warm, get fancy() { return !!(venue && venue.visible); }, get glow() { return glow; }, set glow(v) { glow = v; } };
+  const view = { game: false, get shrunk() { return glow ? 1 : pacer.size; }, pace: gap => pacer.tick(gap), pacer, renderer, scene, applySettings, resize, sun, draw, show, warm, get fancy() { return !!(venue && venue.visible); }, get glow() { return glow; }, set glow(v) { glow = v; } };
   applySettings(settings);
   return view;
 }

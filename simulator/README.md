@@ -1,4 +1,4 @@
-# G-Force #19013 FTC Simulator
+# G-Force #19013 FTC Sim
 
 Everything about the simulator (how to play, controls, features, sources, troubleshooting and adding a season) is now in the main [README](../README.md#the-simulator).
 

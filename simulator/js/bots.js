@@ -13,7 +13,7 @@ export class Bots {
     Object.assign(this, { scene, world, robot, pieces, startPoses, shooter });
     this.list = [];
   }
-  clear() { for (const b of this.list) b.r.group.removeFromParent(); this.list = []; }
+  clear() { for (const b of this.list) b.r.dispose(); this.list = []; }
 
   // count 3 = partner + 2 opponents, 1 = partner only. partner: a robot setup for a partner that runs its own code
   spawn(count, alliance, partner = null) {
@@ -27,7 +27,7 @@ export class Bots {
       const r = new Robot(this.scene, { logoUrl: null, shooter: this.shooter, config: coded ? partner : looks[i % looks.length] });
       r.setAlliance(COLORS[side]);
       const p = this.startPoses.filter(q => q.alliance === side).find(q => this.clearAt(r, q.x, q.z, q.h)) || this.spot(r, side);
-      if (!p) { r.group.removeFromParent(); continue; }
+      if (!p) { r.dispose(); continue; }
       r.setPose(p.x, p.z, p.h || 0);
       this.list.push({ r, side, coded, wait: 0.4 + i * 0.5, goal: null, toPiece: true, stuck: 0 });
     }

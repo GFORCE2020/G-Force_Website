@@ -1,7 +1,7 @@
 {
   "id": "/simulator/",
-  "name": "G-FORCE FTC Simulator",
-  "short_name": "Simulator",
+  "name": "G-FORCE FTC Sim",
+  "short_name": "FTC Sim",
   "description": "Drive a 3D FTC robot, run your auto code and play matches. Needs a laptop or PC. Made by Team G-FORCE #19013.",
   "lang": "en",
   "start_url": "/simulator/",
