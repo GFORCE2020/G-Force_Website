@@ -34,7 +34,7 @@ export function createPredict(box, { stat, name, me, esc, fmt, load, save }) {
   put();
   async function robot(team) {
     const s = stat(team), nm = name(team), base = { team, name: (s && s.name) || '' };
-    if (s && ok(s.total)) return { ...base, src: 'us', n: s.run.length, pts: s.total, swing: s.swing, auto: s.auto, tele: s.tele, end: s.end };
+    if (s && ok(s.total)) return { ...base, src: 'us', n: s.run.length, pts: s.total, swing: s.swing, auto: s.auto, tele: s.tele, end: s.end, tips: s.tips };
     let t = null, off = false; try { t = await official(team); } catch (e) { off = true; }
     const q = t && t.stats; base.name = base.name || (t && t.name) || ((await nm) || {}).name || '';
     if (q && q.tot && ok(q.tot.value)) return { ...base, src: 'ftc', pts: q.tot.value, swing: null, auto: q.auto && q.auto.value, dc: q.dc && q.dc.value };
@@ -58,7 +58,7 @@ export function createPredict(box, { stat, name, me, esc, fmt, load, save }) {
         <p class="gcall ${g.call}">${call}</p>${g.call !== 'none' && g.swing == null ? '<p class="fine gmid">No team here has 3 scouted matches yet, so we can’t tell how far off this can be.</p>' : ''}
         <table class="cmpt gparts"><thead><tr><th></th><th>Red</th><th>Blue</th></tr></thead><tbody>${rows.map(([t, f]) => `<tr><td>${t}</td><td>${f(red)}</td><td>${f(blue)}</td></tr>`).join('')}</tbody></table></div>
       <div class="gteams">${R.map((r, i) => `<div class="card gt ${i < 2 ? 'red' : 'blue'}"><b>${esc(r.team)}</b><span>${esc(r.name)}</span><em>${ok(r.pts) ? fmt(r.pts) : 'No data'}</em>
-        <small>${SRC[r.src](r)}</small><small>AUTO ${n(r.auto)} · ${r.src === 'ftc' ? `TeleOp and Endgame ${n(r.dc)}` : `TeleOp ${n(r.tele)} · Endgame ${n(r.end)}`}${ok(r.swing) ? ` · ± ${fmt(r.swing)}` : ''}</small>${r.src === 'us' && r.n < 3 ? '<small class="warn">Fewer than 3 matches scouted, so this can be far off</small>' : ''}</div>`).join('')}</div>
+        <small>${SRC[r.src](r)}</small><small>AUTO ${n(r.auto)} · ${r.src === 'ftc' ? `TeleOp and Endgame ${n(r.dc)}` : `TeleOp ${n(r.tele)} · Endgame ${n(r.end)}`}${ok(r.swing) ? ` · ± ${fmt(r.swing)}` : ''}${ok(r.tips) ? ` · HIVE TIPS ${fmt(r.tips)}` : ''}</small>${r.src === 'us' && r.n < 3 ? '<small class="warn">Fewer than 3 matches scouted, so this can be far off</small>' : ''}</div>`).join('')}</div>
       <p class="fine">How it works: the two robots’ averages added together. ${few.length ? `Only a few matches for ${few.map(r => esc(r.team)).join(', ')}. ` : ''}It doesn’t know about penalties, defence or a robot breaking. “Too close to call” means the gap is smaller than the usual swing.${ftc ? ' OPR is FTCScout’s own estimate from official scores.' : ''}</p>`;
   }
   async function matches() {

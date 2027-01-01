@@ -10,6 +10,15 @@ export const pc = v => v == null ? '–' : Math.round(v) + '%';
 const order = (a, b) => String(a.region || '').localeCompare(String(b.region || '')) || (a.mtype === b.mtype ? a.match - b.match : a.mtype === 'q' ? -1 : 1);
 const mName = r => (r.mtype === 'p' ? 'P' : 'Q') + r.match;
 
+// HIVE TIPS a scout counted in one match. Nothing counted is null, never 0, and an old "Yes, it tipped" stays a Yes
+const cnt = v => v === '' || v == null || !Number.isFinite(+v) ? null : +v;
+export const tipsOf = a => { const au = cnt(a.aTips), te = cnt(a.tTips); return { au, te, all: au == null || te == null ? null : au + te }; };
+export const tipText = a => { const t = tipsOf(a); return t.all != null ? `${t.all} tip${t.all === 1 ? '' : 's'}` : t.au != null ? `${t.au} AUTO tip${t.au === 1 ? '' : 's'}` : t.te != null ? `${t.te} TeleOp tip${t.te === 1 ? '' : 's'}` : ''; };
+export function tipAvg(m) {
+  const L = m.map(r => tipsOf(r.a || {})), avg = k => { const v = L.map(t => t[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  return { tipsA: avg('au'), tipsT: avg('te'), tips: avg('all') };
+}
+
 // extra numbers for one team; m = its match entries, total(r) = the points it scored in one
 export function steady(m, total) {
   const run = m.slice().sort(order).map(r => ({ r, v: total(r) })).filter(x => x.v != null), v = run.map(x => x.v), n = v.length;
@@ -18,12 +27,13 @@ export function steady(m, total) {
   const D = {}; for (const { r, v: p } of run) { const n = String(r.a.tWho || '').trim(); if (n) (D[n.toLowerCase()] = D[n.toLowerCase()] || { n, v: [] }).v.push(p); }
   const drivers = Object.values(D).map(d => ({ name: d.n, n: d.v.length, avg: d.v.reduce((a, b) => a + b, 0) / d.v.length, best: Math.max(...d.v) })).sort((a, b) => b.avg - a.avg);
   return {
-    drivers, run, swing, cons: swing == null || mean <= 0 ? null : Math.max(0, 100 * (1 - swing / mean)),
+    ...tipAvg(m), drivers, run, swing, cons: swing == null || mean <= 0 ? null : Math.max(0, 100 * (1 - swing / mean)),
     rel: seen.length ? 100 * seen.filter(r => !TROUBLE.some(k => r.a[k] === 'Yes')).length / seen.length : null,
   };
 }
 export const HOW = `<details class="mrow"><summary><b>?</b><span>How these numbers work</span></summary>
   <div class="ans"><span>Auto success</span><b>Matches where your scouts said the AUTO routine was completed</b></div>
+  <div class="ans"><span>HIVE TIPS</span><b>Average of the matches where your scouts counted them. A match without a count is left out</b></div>
   <div class="ans"><span>Consistency</span><b>100% means the same score every match. Needs ${MIN} scored matches</b></div>
   <div class="ans"><span>Usual swing</span><b>How far scores normally move from the average (standard deviation)</b></div>
   <div class="ans"><span>Reliability</span><b>Matches with no AUTO failure, jam, loss of control or failed Endgame</b></div></details>`;
@@ -37,6 +47,7 @@ export function scoreLine(t, w) {
 
 const MAX = 6;
 const ROWS = [['Matches scouted', 'n', fmt, 0], ['Drivers', 'drivers', v => v && v.length ? v.map(d => esc(d.name)).join(', ') : '–', 0], ['Avg contribution', 'total', fmt, 1], ['Best match', 'best', v => v == null || v < 0 ? '–' : fmt(v), 1], ['Avg AUTO', 'auto', fmt, 1], ['Avg TeleOp', 'tele', fmt, 1], ['Avg Endgame', 'end', fmt, 1],
+  ['HIVE TIPS / match', 'tips', fmt, 1], ['HIVE TIPS in AUTO', 'tipsA', fmt, 1], ['HIVE TIPS in TeleOp', 'tipsT', fmt, 1],
   ['Auto success', 'autoOk', pc, 1], ['Endgame success', 'endOk', pc, 1], ['Consistency', 'cons', pc, 1], ['Usual swing', 'swing', v => v == null ? '–' : '±' + fmt(v), -1], ['Reliability', 'rel', pc, 1], ['Fouls / match', 'fouls', fmt, -1], ['Want as partner', 'partner', pc, 1]];
 
 // box: where it draws. list(): the teams to choose from (stats). open(team): shows a team.

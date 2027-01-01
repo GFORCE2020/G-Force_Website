@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../scout/scout.css">
-<style>#help summary{cursor:pointer}#help ol{padding-left:20px;margin:12px 0;display:grid;gap:8px}#net{background:transparent;font-family:inherit;cursor:pointer}#rJoin{margin-top:12px}#uGo:has(#uPick[hidden]){display:none}#help[open] summary{color:var(--lime)}body.tab #sec-final{grid-column:1/-1}.tabs button{min-width:max-content}</style>
+<style>#help summary{cursor:pointer}#help ol{padding-left:20px;margin:12px 0;display:grid;gap:8px}#net{background:transparent;font-family:inherit;cursor:pointer}#rJoin{margin-top:12px}#uGo:has(#uPick[hidden]){display:none}#help[open] summary{color:var(--lime)}body.tab #sec-final{grid-column:1/-1}.tabs button{min-width:max-content}@media(min-width:621px){.tags .tp{display:none}}</style>
 </head>
 <body>
 <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0">BIOBUZZ Scouter by G-FORCE, FTC Team 19013</h1>
@@ -52,7 +52,7 @@
   <details class="card" id="help">
     <summary><b>New here? How to use it</b></summary>
     <ol>
-      <li><b>Match:</b> watch one robot, type its team and match number, answer what you can, then press Save match.</li>
+      <li><b>Match:</b> watch one robot, type its team and match number, answer what you can, then press Save match. Quick has 10 questions for while the match runs and 7 for after it.</li>
       <li><b>Pit:</b> talk to a team in the pits. Quick 17 takes about 3 minutes. Add a robot photo and their auto.</li>
       <li><b>Teams:</b> see every team you scouted, ranked by average. Tap one for the details.</li>
       <li><b>FTC Scout + Events:</b> type a team number or an event. You see the live FTC Events page with the FTCScout numbers under it.</li>
@@ -74,6 +74,8 @@
       <div class="f">Match type<div class="chips" id="mType"><button type="button" data-v="q">Qualification</button><button type="button" data-v="p">Playoff</button></div></div>
       <div class="f">Alliance<div class="chips" id="mAll"><button type="button" data-v="red" class="red">Red</button><button type="button" data-v="blue" class="blue">Blue</button></div></div>
     </div>
+    <div class="f" style="margin-top:12px">Questions<div class="chips" id="mMode"><button type="button" data-v="quick">Quick</button><button type="button" data-v="full">All questions</button></div></div>
+    <p class="mut" id="mMore"></p>
     <div id="mOff"><button type="button" class="ghost sm" id="mOffGo">Get official score</button> <span class="mut" id="mOffMsg" role="status"></span><div id="mOffOut"></div></div>
   </div>
   <div class="jump" id="mJump"><button data-s="auto">Auto</button><button data-s="tele">TeleOp</button><button data-s="end">Endgame</button><button data-s="pen">Fouls</button><button data-s="final">Final</button></div>

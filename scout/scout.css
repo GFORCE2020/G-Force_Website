@@ -213,6 +213,11 @@ body.present .top,body.present .hero,body.present .tabs,body.present .foot,body.
 body.present main{max-width:1400px}
 body.present .tile b{font-size:44px}
 
+/* big counters, and Quick match scouting: short rows that fit on one or two screens */
+.q[hidden]{display:none}.num.big{max-width:360px}.num.big button{flex:1;height:68px;font-size:34px}.num.big input{width:92px;font-size:38px}.num button{touch-action:manipulation}
+.fast .q{padding:9px 0}.fast .q>label{font-weight:700;margin-bottom:7px}.fast .t-yn{display:flex;align-items:center;justify-content:space-between;gap:12px}.fast .t-yn[hidden]{display:none}.fast .t-yn>label{margin:0}.fast .t-yn .chips{flex:none}
+.fast .hint{margin:-4px 0 6px}#mMore:empty{display:none}#mMore{margin:8px 0 0}
+
 /* tablet mode */
 body.tab main{max-width:1320px;padding:18px 22px 40px}
 body.tab #mForm,body.tab #pForm{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
@@ -220,7 +225,7 @@ body.tab #mForm .qs,body.tab #pForm .qs{margin:0}
 body.tab #pForm .qs:only-child{grid-column:1/-1}
 body.tab .qs{scroll-margin-top:120px}
 body.tab .chips button{padding:13px 18px;font-size:15px}
-body.tab .num button{width:58px;height:58px}
+body.tab .num button{width:58px;height:58px}body.tab .num.big button{height:72px}
 body.tab #tList{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 body.tab .tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 body.tab .us-grid{grid-template-columns:1fr 1fr;align-items:start}

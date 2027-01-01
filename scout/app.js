@@ -1,12 +1,12 @@
 // app.js — G-FORCE Scout for BIOBUZZ (2026–27). Match scouting and pit scouting by questions,
 // team summaries, an auto map, and live sync between all scouting devices.
-import { MATCH, PIT, QUICK, allQs } from './questions.js';
+import { MATCH, MQUICK, PIT, QUICK, allQs } from './questions.js';
 import { createSync, moveOld } from './sync.js';
 import { vault } from './vault.js';
 import { official, label, fouls } from './official.js';
 import { ftcTab } from './ftc.js';
 import { fieldView, compare, timelineOf } from './field.js';
-import { steady, scoreLine, createCompare, pc } from './analytics.js';
+import { steady, scoreLine, createCompare, pc, tipAvg, tipText } from './analytics.js';
 import { scoutFile } from './report.js';
 import { createChecklist, join as joinList, clean as cleanList } from './checklist.js';
 import { createPredict } from './predict.js';
@@ -358,18 +358,18 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     const v = a[q.id];
     const chips = opts => `<div class="chips">${opts.map(o => `<button type="button" data-v="${esc(o)}" class="${v === o ? 'on' : ''} ${q.type === 'yn' ? (o === 'Yes' ? (q.bad ? 'neg' : 'pos') : (q.bad ? 'pos' : 'neg')) : ''}">${esc(o)}</button>`).join('')}</div>`;
     let w = '';
-    if (q.type === 'num' || q.type === 'pct') w = `<div class="num"><button type="button" data-d="-1" aria-label="less">−</button><input type="number" inputmode="numeric" min="0" ${q.type === 'pct' ? 'max="100"' : ''} value="${esc(v ?? '')}" placeholder="–"><button type="button" data-d="1" aria-label="more">+</button><span>${q.type === 'pct' ? '%' : esc(q.unit || '')}</span></div>`;
+    if (q.type === 'num' || q.type === 'pct') w = `<div class="num${q.big ? ' big' : ''}"><button type="button" data-d="-1" aria-label="less">−</button><input type="number" inputmode="numeric" min="0" ${q.type === 'pct' ? 'max="100"' : ''} value="${esc(v ?? '')}" placeholder="–"><button type="button" data-d="1" aria-label="more">+</button><span>${q.type === 'pct' ? '%' : esc(q.unit || '')}</span></div>`;
     else if (q.type === 'yn') w = chips(['Yes', 'No']);
     else if (q.type === 'pick' || q.type === 'rate') w = chips(q.opts);
     else if (q.type === 'text') w = `<input class="in" value="${esc(v ?? '')}" maxlength="200" placeholder="Answer">`;
     else w = `<textarea class="in" rows="3" maxlength="1500" placeholder="Notes">${esc(v ?? '')}</textarea>`;
-    return `<div class="q" data-q="${q.id}"><label>${esc(label || q.t)}</label>${w}</div>`;
+    return `<div class="q t-${q.type}" data-q="${q.id}"><label>${esc(label || q.t)}</label>${w}</div>`;
   }
   // groups: question groups; a: answers object (changed in place); quick: show only the Quick list
   function qForm(box, groups, a, onChange, quick) {
     const qs = allQs(groups);
     if (quick) box.innerHTML = `<section class="card qs"><h3><i>Q</i>Quick pit interview <small>${QUICK.length} questions · about 3 minutes</small></h3>${QUICK.map((q, k) => qHtml(q, a, `${k + 1}. ${q.quickT || q.t}`)).join('')}</section>`;
-    else box.innerHTML = groups.map(g => `<section class="card qs" id="sec-${g.id}"><h3><i>${g.icon}</i>${esc(g.title)}<small class="cnt"></small></h3>${g.qs.map(q => qHtml(q, a)).join('')}</section>`).join('');
+    else box.innerHTML = groups.map(g => `<section class="card qs${g.cls || ''}" id="sec-${g.id}"><h3><i>${g.icon}</i>${esc(g.title)}<small class="cnt"></small></h3>${g.id === 'qnow' ? '<p class="fine hint">None? Press − so it counts as 0. A skipped question is left out, not counted as 0.</p>' : ''}${g.qs.map(q => qHtml(q, a)).join('')}</section>`).join('');
     const vis = () => {
       $$('.q', box).forEach(el => { const q = qs.find(x => x.id === el.dataset.q); el.hidden = !!(q.show && !q.show(a)); });
       $$('section', box).forEach(sec => {
@@ -408,20 +408,25 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   const mBox = $('#mForm');
   const saveMDraft = () => save('mdraft', md), keepM = () => { $('#mName').value = md.teamName; saveMDraft(); };
   learnName(md, keepM);
+  let mQuick = load('mmode', 'full') === 'quick'; // Quick or All questions, remembered on this device
+  $('#mMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; mQuick = b.dataset.v === 'quick'; save('mmode', b.dataset.v); renderMatch(); };
   function renderMatch() {
     $('#mTeam').value = md.team; $('#mName').value = md.teamName; $('#mNum').value = md.match;
     $('#mWho').innerHTML = md.teamName ? `<b>${esc(md.teamName)}</b>` : '';
     $$('#mType button').forEach(b => b.classList.toggle('on', b.dataset.v === md.mtype));
     $$('#mAll button').forEach(b => b.classList.toggle('on', b.dataset.v === md.alliance));
     $('#mEditing').hidden = !md.id;
-    qForm(mBox, MATCH, md.a, () => { saveMDraft(); progress(); });
+    $$('#mMode button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'quick') === mQuick)); $('#mJump').style.display = mQuick ? 'none' : '';
+    qForm(mBox, mQuick ? MQUICK : MATCH, md.a, () => { saveMDraft(); progress(); });
     progress();
   }
   function progress() {
-    const qs = allQs(MATCH).filter(q => !q.show || q.show(md.a));
+    const qs = allQs(mQuick ? MQUICK : MATCH).filter(q => !q.show || q.show(md.a));
     const done = qs.filter(q => md.a[q.id] !== undefined).length;
     $('#mProg').style.width = (100 * done / qs.length) + '%';
     $('#mProgT').textContent = `${done} of ${qs.length} answered`;
+    const more = mQuick ? Object.keys(md.a).filter(k => md.a[k] !== '' && !qs.some(q => q.id === k)).length : 0;
+    $('#mMore').textContent = more ? `${more} more answer${more === 1 ? '' : 's'} on this form. See ${more === 1 ? 'it' : 'them'} under All questions.` : '';
   }
   $('#mNum').oninput = e => { md.match = e.target.value.trim(); saveMDraft(); };
   $('#mName').oninput = e => { md.teamName = e.target.value.trim(); saveMDraft(); };
@@ -666,13 +671,13 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     const n = names[team] || {}, p = t.pit;
     const ms = t.m.slice().sort((a, b) => REGIONS.indexOf(a.region) - REGIONS.indexOf(b.region) || (a.mtype === b.mtype ? a.match - b.match : a.mtype === 'q' ? -1 : 1));
     const evs = REGIONS.map(r => [r, stats(r, true).find(x => x.team === team)]).filter(([, x]) => x && x.n);
-    const byEvent = evs.length ? `<h3 class="d">By event</h3><div class="tablewrap"><table class="cmpt"><thead><tr><th>Event</th><th>Matches</th><th>Avg</th><th>Auto</th><th>Tele</th><th>End</th></tr></thead><tbody>${[...evs, ...(evs.length > 1 ? [['Combined', t]] : [])].map(([r, x]) => `<tr><td><b>${esc(r)}</b></td><td>${x.n}</td><td>${fmt(x.total)}</td><td>${fmt(x.auto)}</td><td>${fmt(x.tele)}</td><td>${fmt(x.end)}</td></tr>`).join('')}</tbody></table></div>` : '';
+    const byEvent = evs.length ? `<h3 class="d">By event</h3><div class="tablewrap"><table class="cmpt"><thead><tr><th>Event</th><th>Matches</th><th>Avg</th><th>Auto</th><th>Tele</th><th>End</th><th>Tips</th></tr></thead><tbody>${[...evs, ...(evs.length > 1 ? [['Combined', t]] : [])].map(([r, x]) => `<tr><td><b>${esc(r)}</b></td><td>${x.n}</td><td>${fmt(x.total)}</td><td>${fmt(x.auto)}</td><td>${fmt(x.tele)}</td><td>${fmt(x.end)}</td><td>${fmt(x.tips)}</td></tr>`).join('')}</tbody></table></div>` : '';
     $('#sheetBody').innerHTML = `
       <div class="sh-head">${p && p.photo ? `<img src="${p.photo}" alt="Robot photo of ${esc(team)}">` : `<div class="nophoto">${logoHtml(team, t.name)}</div>`}
         <div><div class="d big">${esc(team)}</div><div class="nm">${esc(t.name || '—')}</div><div class="mut">${esc((p && p.loc) || n.loc || '')}</div>
         <button class="ghost sm" data-act="off">Official results</button> <a class="link" href="https://ftcscout.org/teams/${esc(team)}" target="_blank" rel="noopener">FTCScout page ↗</a></div>
         <button class="x" data-x="close" aria-label="Close">×</button></div>
-      <div class="tiles">${[[fmt(t.total), 'Avg contribution'], [fmt(t.auto), 'Avg AUTO'], [fmt(t.tele), 'Avg TeleOp'], [fmt(t.end), 'Avg Endgame'], [fmt(t.cycles), 'Avg cycles'], [fmt(t.fouls), 'Fouls / match'], [pc(t.autoOk), 'Auto success'], [pc(t.cons), 'Consistency'], [pc(t.rel), 'Reliability'], [t.best == null || t.best < 0 ? '–' : fmt(t.best), 'Best match'], [t.n, t.n === 1 ? 'Match' : 'Matches'], [t.partner == null ? '–' : Math.round(t.partner) + '%', 'Want as partner']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="tiles">${[[fmt(t.total), 'Avg contribution'], [fmt(t.auto), 'Avg AUTO'], [fmt(t.tele), 'Avg TeleOp'], [fmt(t.end), 'Avg Endgame'], [fmt(t.tips), 'HIVE TIPS / match'], [fmt(t.tipsA), 'AUTO tips'], [fmt(t.tipsT), 'TeleOp tips'], [fmt(t.cycles), 'Avg cycles'], [fmt(t.fouls), 'Fouls / match'], [pc(t.autoOk), 'Auto success'], [pc(t.cons), 'Consistency'], [pc(t.rel), 'Reliability'], [t.best == null || t.best < 0 ? '–' : fmt(t.best), 'Best match'], [t.n, t.n === 1 ? 'Match' : 'Matches'], [t.partner == null ? '–' : Math.round(t.partner) + '%', 'Want as partner']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
       ${scoreLine(t, Math.max(280, Math.min(720, innerWidth - 40)))}
       ${byEvent}
       ${p && (p.autos || []).length ? `<h3 class="d">Autos</h3><div class="chips wrap" id="shAutos">${p.autos.map((a, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}">${esc(a.name)}</button>`).join('')}</div>
@@ -680,7 +685,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
       <h3 class="d">Pit interview</h3>
       ${p ? `<p class="mut">By ${esc(p.scout || '?')}${reg(p)} · ${esc(when(p.upd))}</p>${answersHtml(PIT, p.a)}<div class="row">${canTeam(team) ? '<button class="ghost" data-act="pedit">Edit pit data</button>' : ''}${canEdit(p) ? '<button class="ghost bad" data-act="pdel">Delete pit data</button>' : ''}</div>` : '<p class="mut">Not pit scouted yet.</p>'}
       <h3 class="d">Matches</h3>
-      ${ms.length ? ms.map(r => `<details class="mrow"><summary><b>${r.mtype === 'p' ? 'P' : 'Q'}${r.match}</b><i class="al ${r.alliance}">${esc(r.alliance)}</i><span>${fmt(num(r.a.xContrib))} pts · ${esc(r.a.xResult || '')}</span><small>${esc(r.scout || '')}${reg(r)}</small></summary>${answersHtml(MATCH, r.a)}${canEdit(r) ? `<div class="row"><button class="ghost" data-act="medit" data-id="${r.id}">Edit</button><button class="ghost bad" data-act="mdel" data-id="${r.id}">Delete</button></div>` : ''}</details>`).join('') : '<p class="mut">No matches scouted yet.</p>'}`;
+      ${ms.length ? ms.map(r => `<details class="mrow"><summary><b>${r.mtype === 'p' ? 'P' : 'Q'}${r.match}</b><i class="al ${r.alliance}">${esc(r.alliance)}</i><span>${fmt(num(r.a.xContrib))} pts${tipText(r.a) ? ' · ' + tipText(r.a) : ''} · ${esc(r.a.xResult || '')}</span><small>${esc(r.scout || '')}${reg(r)}</small></summary>${answersHtml(MATCH, r.a)}${canEdit(r) ? `<div class="row"><button class="ghost" data-act="medit" data-id="${r.id}">Edit</button><button class="ghost bad" data-act="mdel" data-id="${r.id}">Delete</button></div>` : ''}</details>`).join('') : '<p class="mut">No matches scouted yet.</p>'}`;
     $('#sheet').hidden = false; document.body.classList.add('noscroll');
     $('#sheetBody').scrollTop = 0;
     if (p && (p.autos || []).length) {
@@ -734,6 +739,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     const a = p ? p.a : {};
     const tiles = UROWS.filter(([k]) => a[k] !== undefined).map(([k, l]) => [unitOf(PQ[k], a[k]), l]);
     if (st && st.n) tiles.push([fmt(st.total), `Scouted avg (${st.n} match${st.n > 1 ? 'es' : ''})`]);
+    if (st && st.tips != null) tiles.push([fmt(st.tips), 'Scouted HIVE TIPS / match']);
     if (ftcStats && ftcStats.tot) tiles.push([fmt(ftcStats.tot.value), `FTCScout OPR · rank ${ftcStats.tot.rank}`]);
     $('#uStats').innerHTML = tiles.map(([v, l]) => `<div class="tile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('') || '';
     $('#uFacts').innerHTML = UFACTS.filter(([k]) => a[k]).map(([k, l]) => `<div class="ans"><span>${esc(l)}</span><b>${esc(a[k])}</b></div>`).join('') || `<p class="mut">No pit interview saved for ${esc(usT)} yet. Its strategy shows here once it is answered.</p>`;
@@ -887,6 +893,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
     const us = pitOf(usT), them = pitOf(team), su = statOf(usT), sth = statOf(team);
     const rows = [...UROWS, ...UFACTS.slice(0, 5), ['ps4', 'Offense / defense']].map(([k, l]) => [l, unitOf(PQ[k], us && us.a[k]), unitOf(PQ[k], them && them.a[k])]);
     rows.push(['Scouted avg contribution', su ? fmt(su.total) : '–', sth ? fmt(sth.total) : '–']);
+    rows.push(['Scouted HIVE TIPS / match', su ? fmt(su.tips) : '–', sth ? fmt(sth.tips) : '–']);
     rows.push(['Scouted matches', su ? su.n : 0, sth ? sth.n : 0]);
     return `<table class="cmpt"><thead><tr><th></th><th>${usT} · us</th><th>${esc(team)}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>`;
   }
@@ -981,7 +988,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   const yInR = (r, reg) => !r.region || r.region === reg || (reg === 'Nationals' && natsOpen());
   const yMatch = r => (r.mtype === 'p' ? 'P' : 'Q') + r.match;
   const yAll = () => Object.values(recs).filter(r => !r.del && (r.kind === 'm' || r.kind === 'p'));
-  const SORTS = { total: 'Avg contribution', auto: 'Avg AUTO', tele: 'Avg TeleOp', end: 'Avg Endgame', cycles: 'Avg cycles', autoOk: 'Auto success', cons: 'Consistency', rel: 'Reliability', partner: 'Want as partner', n: 'Matches scouted', team: 'Team number' };
+  const SORTS = { total: 'Avg contribution', auto: 'Avg AUTO', tele: 'Avg TeleOp', end: 'Avg Endgame', tips: 'Avg HIVE TIPS', cycles: 'Avg cycles', autoOk: 'Auto success', cons: 'Consistency', rel: 'Reliability', partner: 'Want as partner', n: 'Matches scouted', team: 'Team number' };
   $('#ySort').innerHTML = Object.entries(SORTS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   $('#ySort').value = load('sort', 'total'); if (!$('#ySort').value) $('#ySort').value = 'total';
   $('#ySort').onchange = () => { save('sort', $('#ySort').value); renderMine(); };
@@ -994,7 +1001,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   const yIds = L => [...L.map(r => r.id), ...new Set(L.map(r => 't-' + r.team))];
   function yRow(r) {
     const m = r.kind === 'm', a = r.a || {}, ed = m ? canEdit(r) : canTeam(r.team), n = Object.values(a).filter(v => v !== '').length;
-    return `<details class="mrow yrow" data-id="${esc(r.id)}"${yOpened.has(r.id) ? ' open' : ''}><summary><b>${m ? esc(yMatch(r)) : 'Pit'}</b>${m ? `<i class="al ${r.alliance === 'blue' ? 'blue' : 'red'}">${esc(r.alliance)}</i>` : ''}<span>${m ? `${fmt(num(a.xContrib))} pts${a.xResult ? ' · ' + esc(a.xResult) : ''}` : `${n} answer${n === 1 ? '' : 's'}`}</span><small>${yWhoOf(r)}<br>${esc(when(r.upd))}</small></summary>
+    return `<details class="mrow yrow" data-id="${esc(r.id)}"${yOpened.has(r.id) ? ' open' : ''}><summary><b>${m ? esc(yMatch(r)) : 'Pit'}</b>${m ? `<i class="al ${r.alliance === 'blue' ? 'blue' : 'red'}">${esc(r.alliance)}</i>` : ''}<span>${m ? `${fmt(num(a.xContrib))} pts${tipText(a) ? ' · ' + tipText(a) : ''}${a.xResult ? ' · ' + esc(a.xResult) : ''}` : `${n} answer${n === 1 ? '' : 's'}`}</span><small>${yWhoOf(r)}<br>${esc(when(r.upd))}</small></summary>
       ${!m && r.photo ? `<img src="${r.photo}" alt="Robot of team ${esc(r.team)}" loading="lazy">` : ''}${answersHtml(m ? MATCH : PIT, a)}${!m && (r.autos || []).length ? `<h4>Autos</h4><p>${r.autos.map(x => esc(x.name)).join(' · ')}</p>` : ''}
       ${ed || canEdit(r) ? `<div class="row wrap">${ed ? '<button class="ghost" type="button" data-y="edit">Edit</button>' : ''}${canEdit(r) ? '<button class="ghost bad" type="button" data-y="del">Delete</button>' : ''}</div>` : ''}</details>`;
   }
@@ -1022,7 +1029,7 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
       box.innerHTML = tab('Matches', M, MATCH, true) + tab('Pit interviews', P, PIT, false); $$('.tablewrap', box).forEach((t, i) => { t.scrollLeft = at[i] || 0; }); return;
     }
     $('#yList').innerHTML = T.map((t, i) => { const R = byT[t.team], ms = R.filter(r => r.kind === 'm').sort((a, b) => a.mtype === b.mtype ? a.match - b.match : a.mtype === 'q' ? -1 : 1), ps = R.filter(r => r.kind === 'p');
-      return `<details class="mrow ytm" data-id="t-${esc(t.team)}"${yOpened.has('t-' + t.team) ? ' open' : ''}><summary>${k === 'team' ? '' : `<i class="yrk">${i + 1}</i>`}<b>${esc(t.team)}</b><span>${esc(t.name || '')}<small>${[ms.length && `${ms.length} match${ms.length > 1 ? 'es' : ''}`, ps.length && 'Pit done'].filter(Boolean).join(' · ')}</small></span><em>${k === 'team' || k === 'n' ? fmt(t.total) : ['partner', 'autoOk', 'cons', 'rel'].includes(k) ? pc(t[k]) : fmt(t[k])}<small>${{ auto: 'auto', tele: 'teleop', end: 'endgame', cycles: 'cycles', partner: 'pick', autoOk: 'auto ok', cons: 'steady', rel: 'reliable' }[k] || 'avg'}</small></em></summary>
+      return `<details class="mrow ytm" data-id="t-${esc(t.team)}"${yOpened.has('t-' + t.team) ? ' open' : ''}><summary>${k === 'team' ? '' : `<i class="yrk">${i + 1}</i>`}<b>${esc(t.team)}</b><span>${esc(t.name || '')}<small>${[ms.length && `${ms.length} match${ms.length > 1 ? 'es' : ''}`, k !== 'tips' && t.tips != null && `${fmt(t.tips)} tips`, ps.length && 'Pit done'].filter(Boolean).join(' · ')}</small></span><em>${k === 'team' || k === 'n' ? fmt(t.total) : ['partner', 'autoOk', 'cons', 'rel'].includes(k) ? pc(t[k]) : fmt(t[k])}<small>${{ auto: 'auto', tele: 'teleop', end: 'endgame', cycles: 'cycles', tips: 'tips', partner: 'pick', autoOk: 'auto ok', cons: 'steady', rel: 'reliable' }[k] || 'avg'}</small></em></summary>
         <div class="row wrap"><button class="ghost" type="button" data-y="team" data-t="${esc(t.team)}">Open team ${esc(t.team)}</button></div>${[...ps, ...ms].map(yRow).join('')}</details>`; }).join('');
   }
   const yPick = (sel, set) => { $(sel).onclick = e => { const b = e.target.closest('button'); if (b) { set(b.dataset.v); renderMine(); } }; };
@@ -1053,7 +1060,8 @@ function main(me, secret) { // secret: only in memory, it locks everything sent 
   function matchCsv(L) {
     const qs = allQs(MATCH); L.sort((a, b) => a.match - b.match);
     if (!L.length) { toast('No match entries yet', true); return; }
-    const rows = [['Team', 'Team name', 'Match', 'Type', 'Alliance', 'Scout', 'Scout team', 'Region', 'Saved', ...qs.map(q => q.t)], ...L.map(r => [r.team, r.teamName, r.match, r.mtype === 'p' ? 'Playoff' : 'Qual', r.alliance, r.scout, r.by || '', r.region || '', new Date(r.upd).toISOString(), ...qs.map(q => r.a[q.id] ?? '')])];
+    const T = {}; L.forEach(r => (T[r.team] = T[r.team] || []).push(r)); for (const k in T) T[k] = tipAvg(T[k]); const r2 = v => v == null ? '' : Math.round(v * 100) / 100;
+    const rows = [['Team', 'Team name', 'Match', 'Type', 'Alliance', 'Scout', 'Scout team', 'Region', 'Saved', ...qs.map(q => q.t), 'Team average HIVE TIPS per match', 'Team average in AUTO', 'Team average in TeleOp'], ...L.map(r => [r.team, r.teamName, r.match, r.mtype === 'p' ? 'Playoff' : 'Qual', r.alliance, r.scout, r.by || '', r.region || '', new Date(r.upd).toISOString(), ...qs.map(q => r.a[q.id] ?? ''), r2(T[r.team].tips), r2(T[r.team].tipsA), r2(T[r.team].tipsT)])];
     dl(`gforce-biobuzz-matches-${stamp()}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv'); toast('Match CSV downloaded');
   }
   function pitCsv(L) {
