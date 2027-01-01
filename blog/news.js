@@ -14,6 +14,7 @@
       label: "Official source"   only when every fact comes from FIRST or the partner that runs the thing
       sourceDate: the date(s) printed on the sources        checked: the day we read them
    Put the date in the name of each source. Only official pages: no forum guesses and no leaks.
+   After every change run tools/blog_pages.py (next to the website folder): it makes the page of each article for Google.
    Text is plain text (HTML is escaped when shown). */
 window.GF_BLOG = {
   trackingStart: "2026-12-10",
