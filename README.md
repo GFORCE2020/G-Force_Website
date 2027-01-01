@@ -8,7 +8,7 @@ We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our web
 **Scouter:** https://g-force-website.omotecgforce.workers.dev/scouter/  
 **How To:** https://g-force-website.omotecgforce.workers.dev/howto/  
 **How-to guide (PDF):** https://g-force-website.omotecgforce.workers.dev/G-FORCE-Tools-Guide.pdf  
-**GitHub:** [GFORCE2020/G-Force_Website](https://github.com/GFORCE2020)  
+**GitHub:** [GFORCE2020](https://github.com/GFORCE2020)  
 **Instagram:** [@gforce_19013](https://www.instagram.com/gforce_19013/) · **YouTube:** [@ftcgforce19013](https://www.youtube.com/@ftcgforce19013) · **FTC Scout:** [Team 19013](https://ftcscout.org/teams/19013)
 
 **Contents:** [Our free tools](#our-free-tools) · [Who we are](#who-we-are) · [How we made this](#how-we-made-this) · [The website](#the-website) · [Scorer](#the-scorer) · [Scouter](#the-scouter) · [How To](#how-to) · [Blog](#the-blog) · [Rules](#the-rules) · [FTC Sim](#ftc-sim) · [FTC Sim controls](#controls) · [Troubleshooting](#troubleshooting) · [Files](#files) · [Updating things](#updating-things) · [Copyright](#copyright)
