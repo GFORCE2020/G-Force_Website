@@ -1,5 +1,5 @@
 /* G-FORCE #19013 · the countdown on the home page. Every number is built from POLLEN: when a digit changes, the balls
-   fly to their new places, spare ones drop to the floor and new ones are thrown up. The date comes from assets/events.js. */
+   fly to their new places, spare ones drop to the floor and new ones are thrown up. The date comes from assets/home/events.js. */
 (function () {
   const sec = document.getElementById("next"), E = window.GFEvents; if (!sec || !E) return;
   const card = sec.querySelector(".cd"), cv = card.querySelector("canvas"), g = cv.getContext("2d"), cells = [...card.querySelectorAll(".cdc i")];

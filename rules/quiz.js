@@ -2,8 +2,8 @@
    Competition Manual, version TU16. The Head Referee decides; the manual is what counts.
    If a new manual comes out, check every line here against it.
    Line: rule | what happens | right answer | the other answers (split by ";") | why | short quote from that rule in the manual
-   Answers made only of result letters (see GF_RESULT in blog/fouls.js) are penalties, others are plain words.
-   Opened by blog/finder.js at #rules-quiz. The best score stays in this browser. */
+   Answers made only of result letters (see GF_RESULT in rules/fouls.js) are penalties, others are plain words.
+   Opened by rules/finder.js at #rules-quiz. The best score stays in this browser. */
 (function () {
   const Q = `
 G410|There are 70 seconds left. A robot puts 1 nectar into a flower.|M|N;W;m|Robots may put nectar in a flower only in the last 60 seconds.|MAJOR FOUL per NECTAR.

@@ -1,2 +1,17 @@
-# Forwarding for the host (Cloudflare). Old address, new address, code.
+# Forwarding for the host (Cloudflare). Old address, new address, code. Keep these lines: old links and saved apps use them.
 /guide /G-FORCE-Tools-Guide.pdf 302
+/scorer.html /scorer/ 301
+/scorer.js /scorer/scorer.js 301
+/assets/app/foulhelp.js /scorer/foulhelp.js 301
+/assets/scorer/* /scorer/img/:splat 301
+/assets/scouter/* /scouter/img/:splat 301
+/assets/countdown.js /assets/home/countdown.js 301
+/assets/events.js /assets/home/events.js 301
+/assets/story/* /assets/home/:splat 301
+/blog/rules.js /rules/rules.js 301
+/blog/easy.js /rules/easy.js 301
+/blog/fouls.js /rules/fouls.js 301
+/blog/search.js /rules/search.js 301
+/blog/whatnow.js /rules/whatnow.js 301
+/blog/finder.js /rules/finder.js 301
+/blog/quiz.js /rules/quiz.js 301

@@ -3,11 +3,11 @@
    network does not answer for 5 seconds, the copy is used. The rest of the website is not touched.
    The list of files for each tool is in assets/app/offline.json; assets/app/offline.js sends it here. */
 var CACHE = 'gf-offline-1', down = 0;
-var MINE = /^\/(scorer(\.html|\.js)?|gf-link\.js|favicon\.(ico|png)|apple-touch-icon\.png|(simulator|scout|scouter|rules|howto|blog|assets)(\/.*)?)$/;
+var MINE = /^\/(scorer(\.html|\.js)?|gf-link\.js|favicon\.(ico|png)|apple-touch-icon\.png|(scorer|simulator|scout|scouter|rules|howto|blog|assets)(\/.*)?)$/;
 var FIXED = /^https:\/\/(fonts\.googleapis\.com\/css2|fonts\.gstatic\.com\/|cdn\.jsdelivr\.net\/npm\/three@)/; // these never change
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (l) { return Promise.all(l.map(function (k) { return /^gf-offline/.test(k) && k !== CACHE ? caches.delete(k) : 0; })); }).then(function () { return self.clients.claim(); }));
+  e.waitUntil(caches.keys().then(function (l) { return Promise.all(l.map(function (k) { return /^gf-offline/.test(k) && k !== CACHE ? caches.delete(k) : 0; })); }).then(function () { return caches.open(CACHE); }).then(function (s) { return Promise.all(['/scorer', '/scorer.js'].map(function (p) { return s.delete(location.origin + p); })); /* the scorer moved to /scorer/ */ }).then(function () { return self.clients.claim(); }));
 });
 // one name for a page, however it is written: /scorer.html, /scorer and /scorer?x=1 are the same copy
 function key(u) { u = new URL(u); if (u.origin !== location.origin) return u.href; return u.origin + u.pathname.replace(/\/index(\.html)?$/, '/').replace(/\.html$/, ''); }

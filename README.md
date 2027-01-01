@@ -19,9 +19,9 @@ We're G-Force, a *FIRST*® Tech Challenge team from Mumbai. This repo is our web
 
 Everything here is under **Artifacts** in the website's menu. It's all free, works in the browser, and needs no account. The simulator needs a computer; everything else also works on a phone. Each tool can be [installed as an app and used without internet](#install-as-an-app-and-use-without-internet). Click a picture to open the tool.
 
-| [![The scorer on a big screen](assets/readme/scorer-tv.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer) | [![The simulator menu](assets/readme/sim-menu.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/) |
+| [![The scorer on a big screen](assets/readme/scorer-tv.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer/) | [![The simulator menu](assets/readme/sim-menu.jpg)](https://g-force-website.omotecgforce.workers.dev/simulator/) |
 |:---:|:---:|
-| **[Scorer](https://g-force-website.omotecgforce.workers.dev/scorer)**<br>Score a BIOBUZZ match live, with the timer, a big screen view, a foul helper and graphs. [More](#the-scorer) | **[Simulator](https://g-force-website.omotecgforce.workers.dev/simulator/)**<br>Drive on a 3D field, play against AI robots or friends, and watch your own auto code run. [More](#the-simulator) |
+| **[Scorer](https://g-force-website.omotecgforce.workers.dev/scorer/)**<br>Score a BIOBUZZ match live, with the timer, a big screen view, a foul helper and graphs. [More](#the-scorer) | **[Simulator](https://g-force-website.omotecgforce.workers.dev/simulator/)**<br>Drive on a 3D field, play against AI robots or friends, and watch your own auto code run. [More](#the-simulator) |
 | [![The scouter](assets/readme/scouter.jpg)](https://g-force-website.omotecgforce.workers.dev/scouter/) | [![The How To home page](assets/readme/howto.jpg)](https://g-force-website.omotecgforce.workers.dev/howto/) |
 | **[Scouter](https://g-force-website.omotecgforce.workers.dev/scouter/)**<br>Match and pit scouting, shared with your team. [More](#the-scouter) | **[How To](https://g-force-website.omotecgforce.workers.dev/howto/)**<br>Courses and guides to build, wire and code a robot, with a rookie coding course. [More](#how-to) |
 | [![The blog](assets/readme/blog.jpg)](https://g-force-website.omotecgforce.workers.dev/#blog) | [![The rules page](assets/readme/rules.jpg)](https://g-force-website.omotecgforce.workers.dev/#rules) |
@@ -126,7 +126,7 @@ GitHub Pages is a free web host built into GitHub. It doesn't run any program fo
 | `scouter/index.html` | `/scouter/` |
 | `simulator/index.html` | `/simulator/` |
 | `howto/index.html` | `/howto/` |
-| `scorer.html` | `/scorer` |
+| `scorer/index.html` | `/scorer/` |
 
 5. **Your browser runs the tools.** The scorer, scouter and simulator are JavaScript files. They download with the page and run on your own device, so no server is needed.
 
@@ -206,15 +206,15 @@ What's in it:
 
 ### The scorer
 
-**Open it:** https://g-force-website.omotecgforce.workers.dev/scorer
+**Open it:** https://g-force-website.omotecgforce.workers.dev/scorer/
 
-| [![The Total tab: every line, for Red and Blue](assets/readme/scorer.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer) | [![The full screen timer, for a TV or projector](assets/readme/scorer-tv.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer) |
+| [![The Total tab: every line, for Red and Blue](assets/readme/scorer.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer/) | [![The full screen timer, for a TV or projector](assets/readme/scorer-tv.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer/) |
 |:---:|:---:|
 | The Total tab: every line, for Red and Blue | The full screen timer, for a TV or projector |
 
-`scorer.html` is the scorer on its own page, so it can be opened full screen. It needs `scorer.js` and `gf-link.js` next to it, the pictures in `assets/scorer/` and `assets/img/`, and its helper files in `assets/app/` and `blog/`. The GF logo tab icon is built into `scorer.html`. If a file is missing, the scorer shows a box saying which one instead of a blank page.
+The scorer has its own folder, `scorer/`: the page (`index.html`), its code (`scorer.js`), "Which foul is it?" (`foulhelp.js`) and its pictures (`img/`). It also uses `gf-link.js`, `assets/app/` and the fouls and search from `rules/`. The GF logo tab icon is built into the page. If a file is missing, the scorer shows a box saying which one instead of a blank page.
 
-[![Which foul is it? Type what happened and see the call](assets/readme/scorer-foul.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer)
+[![Which foul is it? Type what happened and see the call](assets/readme/scorer-foul.jpg)](https://g-force-website.omotecgforce.workers.dev/scorer/)
 
 - **Scoring:** the Auto, TeleOp, Fouls, Field and Total tabs, ranking-point meters, undo (`Ctrl+Z`) and sharing.
 - **Fast screen:** while the timer runs, Red and Blue sit side by side with big buttons for tips, garden, CELL, park and fouls, and it moves to TeleOp by itself. It stays 1 more minute after the match for late points. With the timer off you see the usual layout and can still score. A switch under the timer turns the fast screen off.
@@ -230,7 +230,7 @@ What's in it:
 - **Timer:** buttons for **Full match**, **Auto** (0:30), **Drivers pick up** (0:08), **TeleOp** (2:00) and **Break** (1–15 minutes).
   - Turn on more than one part and they run back-to-back: Auto + Drivers pick up (0:38), Drivers pick up + TeleOp (2:08), or all three (Full match, 2:38). A line under the buttons says what will run.
   - Every timer starts with a spoken 3-2-1.
-  - **Sounds** are the real FTC match sounds: start, end of Auto, "drivers, pick up your controllers", the 3-2-1 before TeleOp, TeleOp start, 1:00 left, endgame and match end. They're built into `scorer.js`. If one can't play, a simple beep plays instead. With linked phones, click once on the laptop page so it can play the sounds. Until then the phone plays them.
+  - **Sounds** are the real FTC match sounds: start, end of Auto, "drivers, pick up your controllers", the 3-2-1 before TeleOp, TeleOp start, 1:00 left, endgame and match end. They're built into `scorer/scorer.js`. If one can't play, a simple beep plays instead. With linked phones, click once on the laptop page so it can play the sounds. Until then the phone plays them.
   - The pick-up voice plays as soon as the 8 seconds start; after Auto, it waits for the end-of-Auto buzzer to finish.
   - **Full screen timer:** shows the time, both alliances' scores and a breakdown like a match display. At the end it shows a detailed results screen.
 - **Saved matches:** **Save and next match** (on the Total tab) keeps the full scoring of the match.
@@ -680,30 +680,34 @@ All paths below are inside the `simulator/` folder.
 index.html          the website in one file (styles and scripts are inside it; the blog is in blog/)
 assets/img/team/    team member photos (see "Team photos" below)
 assets/img/         the website's pictures and the scorer's logo
+assets/home/        the home page's countdown, event dates and Outreach film
 assets/readme/      the pictures in this README
 assets/game/, assets/sponsors/   the game explainer pictures and the sponsor logos
 blog/news.js        the blog articles and the manual version history
 blog/blog.js, blog/blog.css     draw the blog, on the website and in the blog app
 blog/index.html     the blog on its own page, for the app
 blog/posts.js       the rule changes shown in How To (not the blog)
-blog/rules.js, blog/easy.js     all the rules, and the simple words and quick answers
-blog/whatnow.js, blog/fouls.js  the "What now?" answers, and the foul calls
-blog/finder.js, blog/search.js  the Rule Finder page, and its search
-blog/quiz.js        the "Practise the rules" quiz
-rules/              the Rule Finder on its own page, for the app
+rules/              the Rule Finder, on its own page and inside the website
+  rules.js, easy.js          all the rules, and the simple words and quick answers
+  whatnow.js, fouls.js       the "What now?" answers, and the foul calls
+  finder.js, search.js       the page, and its search
+  quiz.js                    the "Practise the rules" quiz
 sw.js, assets/app/  installing the tools as apps and using them without internet
-                    offline.json lists the files kept for each tool, foulhelp.js is "Which foul is it?"
+                    offline.json lists the files kept for each tool
 howto/              the How To hub (content/ has the guides, one .md file per category)
                     content/rookie.js has the rookie lessons, js/minijava.js runs their code
 privacy.html, terms.html   privacy policy, and terms and conditions
 CNAME               the site's address, used by GitHub Pages (don't change it)
 favicon.ico, favicon.png, apple-touch-icon.png   the team logo for browser tabs, phones and Google
 sitemap.xml, robots.txt    help search engines find the pages
-scorer.html         BIOBUZZ scorer: page layout, styles and the GF tab icon
-scorer.js           BIOBUZZ scorer: scoring, timer, full screen timer, analytics, match sounds
+_redirects          sends old addresses to the new ones (keep it: old links use it)
+scorer/             the BIOBUZZ scorer
+  index.html                 page layout, styles and the GF tab icon
+  scorer.js                  scoring, timer, full screen timer, analytics, match sounds
+  foulhelp.js                "Which foul is it?"
+  img/                       the scorer's pictures
 gf-link.js          linking the laptop and phones through the relay servers
-assets/scorer/      the scorer's pictures
-scouter/            the public scouter (index.html, app.js, sync.js)
+scouter/            the public scouter (index.html, app.js, sync.js, and its pictures in img/)
 G-FORCE-Tools-Guide.pdf   the 34-page guide to all the tools
 simulator/          the FTC simulator
   index.html                 main menu
@@ -744,14 +748,14 @@ README.md           you're reading it (website and simulator)
 ## Updating things
 
 - **Uploading:** on GitHub use **Add file → Upload files** and drag in the files themselves. Don't open a big file and paste its code into GitHub's editor: a long file can get cut off partway, and then the page stops working. After you commit, wait a minute and press `Ctrl + F5`.
-- **Website:** almost everything is inside `index.html`. The blog and the rules page live in `blog/`: when a new manual comes out, check `rules.js`, `easy.js`, `whatnow.js` and `fouls.js`. `blog/posts.js` does not change the blog; it feeds the rule update tracker in How To, so add each new manual's changes there too.
+- **Website:** almost everything is inside `index.html`. The blog is in `blog/` and the rules are in `rules/`: when a new manual comes out, check `rules.js`, `easy.js`, `whatnow.js` and `fouls.js`. `blog/posts.js` does not change the blog; it feeds the rule update tracker in How To, so add each new manual's changes there too.
 - **Team photos:** upload one photo per member to `assets/img/team/`, named after them in lowercase with a dash for a space. For example `neev.png`, `arnav-n.png`, `arhaan-s.png`. `.jpg` also works.
   - **Best look:** a PNG with the background removed (for example with remove.bg), so the person shows on their own without a box behind them.
   - **No re-upload needed:** you don't have to upload `index.html` again; each card picks up its photo by itself. Until a photo is there, the card shows a dotted outline.
 - **New blog article:** add it at the top of `POSTS` in `blog/news.js` (the steps are at the top of that file). The website and the blog app both show it. Always compare a new manual with the version just before it (TU14 against TU13), pictures included. Never change an old article's published date; mark it as updated when you correct one. When a new manual or Team Update comes out, add it to the version history and mark the old one "Previous".
 - **How To:** open the category's file in `howto/content/` and copy an existing block that starts with `=== `.
 - **README pictures:** replace the file in `assets/readme/` with the same name.
-- **Scorer:** upload `scorer.html`, `scorer.js` and `gf-link.js` together into the main folder, so they always match. `scorer.html` also needs the files in `blog/` and `assets/app/`.
+- **Scorer:** keep everything in `scorer/` together, so the files always match. It also needs `gf-link.js`, `rules/` and `assets/app/`.
 - **New files for a tool:** add them to `assets/app/offline.json`, or they won't load without internet.
 - **New season in the simulator:** see [Adding a future season to the simulator](#adding-a-future-season-to-the-simulator).
 - **Scores and rules:** always check the latest official game manual. The scorer and simulator are only as right as the manual version they were built from.

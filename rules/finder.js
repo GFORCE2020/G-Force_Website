@@ -1,11 +1,11 @@
 /* BIOBUZZ rule finder. Search the TU16 rules in plain words ("pollen out of the field")
    and get "What now?" answers and the matching rules, each explained.
-   Data: blog/rules.js (GF_RULES), blog/easy.js (GF_EASY: simple words, GF_FACTS: quick answers), blog/fouls.js (GF_FOULS:
-   game rules in simple words with their penalties), blog/whatnow.js (GF_NOW). Search helpers: blog/search.js (GF_WORDS).
-   Routes: #rules, #rules?q=words, #rule-G405, #rules-quiz (the quiz, blog/quiz.js, loaded when it is opened) */
+   Data: rules/rules.js (GF_RULES), rules/easy.js (GF_EASY: simple words, GF_FACTS: quick answers), rules/fouls.js (GF_FOULS:
+   game rules in simple words with their penalties), rules/whatnow.js (GF_NOW). Search helpers: rules/search.js (GF_WORDS).
+   Routes: #rules, #rules?q=words, #rule-G405, #rules-quiz (the quiz, rules/quiz.js, loaded when it is opened) */
 (function () {
   const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const W = window.GF_WORDS, STOP = { has: w => W.STOP[w] === 1 }, words = W.words, synOf = W.syn; // blog/search.js
+  const W = window.GF_WORDS, STOP = { has: w => W.STOP[w] === 1 }, words = W.words, synOf = W.syn; // rules/search.js
   const easyOf = id => (window.GF_FOULS || {})[id] || (window.GF_EASY || {})[id] || { s: "", k: "" }; // simple words and more search words
 
   let IDX = null;
@@ -184,7 +184,7 @@
   function quiz(V) {
     if (window.GF_QUIZ) { window.GF_QUIZ(V); return lit(); }
     V.innerHTML = '<p class="note">Loading the quiz…</p>';
-    const s = document.createElement("script"); s.src = (window.GF_RULES_PAGE || window.GF_BLOG_PAGE ? "../" : "") + "blog/quiz.js";
+    const s = document.createElement("script"); s.src = (window.GF_RULES_PAGE || window.GF_BLOG_PAGE ? "../" : "") + "rules/quiz.js";
     s.onload = () => { if (location.hash === "#rules-quiz") { window.GF_QUIZ(V); lit(); } };
     s.onerror = () => { s.remove(); if (location.hash === "#rules-quiz") V.innerHTML = '<a class="bback" href="#rules">← All the rules</a><div class="bempty"><b>The quiz could not load.</b> Check your connection and open it again.</div>'; };
     document.body.appendChild(s);
@@ -200,7 +200,7 @@
 
   function render(V, hash) {
     const D = window.GF_RULES;
-    if (!D) { V.innerHTML = '<div class="bempty"><b>The rules could not load.</b> The file blog/rules.js is missing.</div>'; return; }
+    if (!D) { V.innerHTML = '<div class="bempty"><b>The rules could not load.</b> The file rules/rules.js is missing.</div>'; return; }
     if (hash === "#rules-quiz") { document.title = "Practise the rules · G-FORCE #19013"; return quiz(V); }
     let q = "", focus = "";
     if (hash.startsWith("#rule-")) focus = hash.slice(6).toUpperCase();

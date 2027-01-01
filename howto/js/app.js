@@ -113,7 +113,7 @@
       <section><h2>Something is broken</h2><p class="lead">${fx.length} problems, each with the cause, the check and the fix.</p>
         <div class="ask">${fx.slice(0, 12).map(a => `<a href="#a/${a.id}">${esc(a.title)}</a>`).join("")}<a class="go" href="#fixes">See every fix</a></div></section>
       <section><h2>Try it here</h2><p class="lead">Working tools. Move things and see what happens.</p>${toolList()}</section>
-      <section><h2>Our other tools</h2><div class="ask"><a href="../rules/">Rule Finder</a><a href="../scorer.html">Scorer</a><a href="../scouter/">Scouting app</a><a href="../simulator/">Simulator</a><a href="../blog/">Blog</a></div></section>
+      <section><h2>Our other tools</h2><div class="ask"><a href="../rules/">Rule Finder</a><a href="../scorer/">Scorer</a><a href="../scouter/">Scouting app</a><a href="../simulator/">Simulator</a><a href="../blog/">Blog</a></div></section>
       <p class="end">${order().length} guides and fixes. Built and maintained by FTC Team G-Force #19013.</p>`);
     wireSearch(); wireTour();
   }

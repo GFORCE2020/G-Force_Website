@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var KEY = 'gforce-biobuzz-scorer-v1';
-  var IMG = { gforce: (window.GF_ROOT || '') + 'assets/scorer/gforce-logo.png', lotus: (window.GF_ROOT || '') + 'assets/scorer/lotus-logo.png', biobuzz: (window.GF_ROOT || '') + 'assets/scorer/biobuzz-banner.png', robot: (window.GF_ROOT || '') + 'assets/scorer/0a62a2bf74.jpg' };
+  var IMG = { gforce: (window.GF_ROOT || '') + 'scorer/img/gforce-logo.png', lotus: (window.GF_ROOT || '') + 'scorer/img/lotus-logo.png', biobuzz: (window.GF_ROOT || '') + 'scorer/img/biobuzz-banner.png', robot: (window.GF_ROOT || '') + 'scorer/img/0a62a2bf74.jpg' };
   /* detect the screen this is running on and adapt the layout to fill it */
   function isTV() {
     return /SMART-TV|SmartTV|Tizen|Web0S|WebOS|NetCast|BRAVIA|AFTT|AFTM|AFTB|Android TV|GoogleTV|CrKey|HbbTV|Roku|VIDAA|Viera/i.test(navigator.userAgent || '') || /[?&]mode=tv\b/.test(location.search);
@@ -573,7 +573,7 @@
     ['G427', 'Human enters NECTAR outside the loading zone or with a tool (per NECTAR)', 'minor'],
     ['G428', 'Human removes an element from the field (per element)', 'minor']
   ];
-  // the rule search of assets/app/foulhelp.js, for the alliance that broke the rule
+  // the rule search of foulhelp.js, for the alliance that broke the rule
   function foulHelp() {
     GFFoulHelp.open({
       side: function () { return app.ui.side; },
@@ -690,7 +690,7 @@
       '<li><b>Fouls, cards and undo:</b> quick buttons, and a wrong tap is easy to fix.</li>' +
       '<li><b>Saved matches:</b> full breakdown, driver and team stats, and an Excel file with graphs. Edit them later, or keep a backup file.</li>' +
       '<li><b>Free in your browser:</b> no install, no sign-up and no ads.</li></ul></div>' +
-      '<img src="' + (window.GF_ROOT || '') + 'assets/scorer/3603352724.jpg" alt="Team G-FORCE 19013 with their Inspire Award and Finalist Alliance banners at the C. V. Raman West India Regional QT" style="width:100%;border-radius:14px;display:block">' +
+      '<img src="' + (window.GF_ROOT || '') + 'scorer/img/3603352724.jpg" alt="Team G-FORCE 19013 with their Inspire Award and Finalist Alliance banners at the C. V. Raman West India Regional QT" style="width:100%;border-radius:14px;display:block">' +
       '<div class="group" style="padding:14px 16px"><h3 class="gt" style="margin-top:0">G-FORCE \u00b7 FTC Team 19013</h3>' +
       '<p>We are G-FORCE, FIRST&reg; Tech Challenge team 19013 from Mumbai, India. We are a team of young students who design, build, program and drive a robot from scratch, and we love every messy, loud, exciting minute of it.</p>' +
       '<p>In the 2025-26 season we won the <b>Inspire Award (1st Place)</b> and were part of the <b>Finalist Alliance</b> at the C. V. Raman West India Regional Qualifying Tournament.</p>' +
@@ -1437,7 +1437,7 @@
   function paintLink() {
     var u = upCount();
     if (sync.on) {
-      if (!window.GFLink) sync.msg = 'The link file (gf-link.js) did not load. Upload it next to scorer.html.';
+      if (!window.GFLink) sync.msg = 'The link file (gf-link.js) did not load. It belongs in the main folder.';
       else if (u) sync.msg = (sync.host ? 'Code ' + sync.code + ' is live. Type it on the other devices.' : 'Linked to code ' + sync.code) + ' \u00b7 ' + u + ' of ' + BROKERS.length + ' relays';
       else sync.msg = sync.slow ? 'Can\u2019t reach the relays. Check the internet, or try mobile data: some school/event WiFi blocks them.' : 'Connecting to the relays\u2026 (needs internet)';
     }

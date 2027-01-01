@@ -1,5 +1,5 @@
 /* "Which foul is it?" in the Scorer: search what happened, see warning, minor or major, and add it with one tap.
-   Data: /blog/fouls.js (rules and penalties from manual TU16), search: /blog/search.js.
+   Data: /rules/fouls.js (rules and penalties from manual TU16), search: /rules/search.js.
    Use: GFFoulHelp.open({ side, setSide, names, add, card, undo }) from scorer.js. */
 window.GFFoulHelp = (function () {
   var G = window.GF_FOULS, R = window.GF_RESULT, W = window.GF_WORDS; if (!G || !W) return null;

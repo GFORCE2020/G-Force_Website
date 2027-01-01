@@ -4,7 +4,7 @@
   "short_name": "Scorer",
   "description": "Score a BIOBUZZ match live, with the match timer and a big screen view. Made by Team G-FORCE #19013.",
   "lang": "en",
-  "start_url": "/scorer",
+  "start_url": "/scorer/",
   "scope": "/scorer",
   "display": "standalone",
   "background_color": "#0b0b0b",

@@ -7,7 +7,7 @@ tags: scorer, score, timer, practice match, g-force
 find: how to use the scorer; how to score a practice match; is there a match timer; how to link two phones for scoring; how to save match scores; what is the fast scoring screen
 related: gforce-scouting, gforce-simulator, match-structure, strategy-plan
 ---
-[Open the Scorer](../scorer.html). It is free, with no login. **Install app** puts it on your phone like an app, and it then opens without internet.
+[Open the Scorer](../scorer/). It is free, with no login. **Install app** puts it on your phone like an app, and it then opens without internet.
 
 ## Score a match
 
