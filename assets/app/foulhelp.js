@@ -18,14 +18,15 @@ window.GFFoulHelp = (function () {
     });
   }
   // words for the full Rule Finder (robot parts, judging, ranking): no match rule is about them
-  var OTHER = W.words('tie tiebreak tiebreaker breaker motor servo battery charger wifi password portfolio judge judging interview award replay rematch ranking rank advancement hub camera webcam fuse wire weight selection');
+  var OTHER = W.words('tie tiebreak tiebreaker breaker motor servo battery charger wifi password portfolio judge judging interview award replay rematch ranking rank advancement hub camera webcam fuse wire weight selection swerve');
+  var DANGER = W.words('fire smoke smoking burning sparks');
   var SMALL = { robot: 1, team: 1, someone: 1, went: 1, go: 1, got: 1, get: 1, they: 1, them: 1, their: 1, he: 1, she: 1, was: 1, did: 1, has: 1, have: 1, up: 1, that: 1, thi: 1, other: 1, another: 1, one: 1, foul: 1, minor: 1, major: 1, penalty: 1 };
   function find(text) {
     build(); far = false;
     var m = text.trim().match(/^g\s?(\d{1,3})$/i); if (m) return Object.keys(G).filter(function (id) { return id.indexOf('G' + m[1]) === 0; }).map(function (id) { return G[id]; });
     var all = W.words(text).map(function (w) { return W.fix(w, voc); }), qs = all.filter(function (w) { return !W.STOP[w]; }), key = qs.filter(function (w) { return !SMALL[w]; }), flat = ' ' + all.join(' ') + ' ';
     if (!qs.length) return [];
-    if (W.words(text).some(function (w) { return OTHER.indexOf(w) >= 0 && !idx.some(function (x) { return x.k[w] || x.t[w]; }); })) { far = true; return []; }
+    if (!W.words(text).some(function (w) { return DANGER.indexOf(w) >= 0; }) && W.words(text).some(function (w) { return OTHER.indexOf(w) >= 0 && !idx.some(function (x) { return x.k[w] || x.t[w]; }); })) { far = true; return []; }
     var L = idx.map(function (x) {
       var s = 0, hit = 0;
       qs.forEach(function (w) {
