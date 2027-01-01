@@ -15,6 +15,8 @@ const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ez = k => (k = cl(k
 const rise = (t, a, b) => cl((t - a) / (b - a)), out3 = k => 1 - Math.pow(1 - cl(k), 3);
 const rand = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(19013);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch = matchMedia('(pointer: coarse)').matches; // phones and tablets: a lighter picture, so it stays smooth
+let upright = innerWidth < innerHeight; // held upright: the words stand above and below the picture
 
 /* ---------- the stage ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -25,7 +27,7 @@ await pause();
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, 1, 1500);
 scene.userData.fine = true;
 const hemi = new THREE.HemisphereLight(0xf1f4ff, 0x4a4c50, 0.95); scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff6ea, 2.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.1; sun.shadow.radius = 2.2; scene.add(sun, sun.target);
+const sun = new THREE.DirectionalLight(0xfff6ea, 2.9); sun.castShadow = true; sun.shadow.mapSize.setScalar(touch ? 1024 : 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.1; sun.shadow.radius = 2.2; scene.add(sun, sun.target);
 const rim = new THREE.DirectionalLight(0xcfe0ff, 1.1); rim.position.set(-90, 50, -120); scene.add(rim);
 for (const [c, x] of [[0xff5a48, -160], [0x4a86ff, 160]]) { const l = new THREE.DirectionalLight(c, 0.4); l.position.set(x, 22, -40); scene.add(l); } // a little red and blue on the edges
 { // soft reflections for the metal parts
@@ -114,8 +116,9 @@ const S = [
   { n: 'clock', bg: 'ink', big: ['2:30'], k: 'l' },
 ];
 export const NAMES = S.map(s => s.n);
+function fitWords() { upright = innerWidth < innerHeight; S.forEach(s => { if (s.w && s.n !== 'clock') s.w.style.fontSize = upright ? `min(13vh, ${186 / Math.max(6, ...s.big.map(x => x.length))}vw)` : `min(${s.big.length > 1 ? 78 : s.big[0].length < 6 ? 60 : 100}vh, ${196 / s.big.join(' ').length}vw)`; }); }
 S.forEach(s => {
-  if (s.big) { s.w = document.createElement('div'); s.w.className = 'w ' + s.k; s.w.style.fontSize = `min(${s.big.length > 1 ? 78 : s.big[0].length < 6 ? 60 : 100}vh, ${(s.n === 'clock' ? 178 : 196) / s.big.join(' ').length}vw)`; s.w.innerHTML = s.big.map(x => `<i>${[...x].map(c => `<b>${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join(''); s.b = [...s.w.querySelectorAll('b')]; if (s.n === 'clock') Object.assign(s.w.style, { left: 'auto', right: '6vw', top: '19%', fontSize: 'min(20vh, 10vw)' }); $(s.n === 'clock' ? 'fx' : 'big').append(s.w); /* the clock stays in front of the field */ }
+  if (s.big) { s.w = document.createElement('div'); s.w.className = 'w ' + s.k; s.w.innerHTML = s.big.map(x => `<i>${[...x].map(c => `<b>${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</i>`).join(''); s.b = [...s.w.querySelectorAll('b')]; if (s.n === 'clock') s.w.classList.add('clk'); $(s.n === 'clock' ? 'fx' : 'big').append(s.w); /* the clock stays in front of the field */ }
   if (s.c) { s.e = document.createElement('div'); s.e.className = `c ${s.c} ${s.bg === 'ink' ? 'k' : ''}`; s.e.innerHTML = (s.h ? `<h2>${s.h}</h2>` : '') + (s.p ? `<p>${s.p}</p>` : '') + (s.s ? `<small>${s.s}</small>` : ''); $('copy').append(s.e); }
 });
 const pops = [], pop = (scn, t, at, text, cls = '', hold = 0.22) => { const e = document.createElement('div'); e.className = 'pop ' + cls; e.textContent = text; $('fx').append(e); pops.push({ i: NAMES.indexOf(scn), t, at, e, hold }); };
@@ -137,10 +140,14 @@ const CAM = {
   robot: t => { const a = -0.62 + t * 0.95; return [[HOME[0] + Math.sin(a) * 64, 24, HOME[1] + Math.cos(a) * 64], [HOME[0], 11, HOME[1]], 0.16]; },
   field: t => { const a = 0.15 + t * 0.4, d = mix(110, 225, ez(t * 1.4)); return [[Math.sin(a) * d - 18 * (1 - t), mix(30, 118, ez(t * 1.3)), Math.cos(a) * d + 20], [mix(-34, 0, ez(t * 1.5)), 8, mix(26, 4, t)], 0.04]; },
   hive: t => [[mix(-62, -44, t), mix(30, 34, t), mix(158, 142, t)], [-12, 36, 8], 0.12], tip: t => [[mix(-44, 62, ez(t)), 44, mix(140, 118, t)], [-5, 41, 0], 0.13],
-  flower: t => [[mix(-2, -12, t), mix(26, 17, t), mix(4, -18, t)], [FL[0], 13, FL[1]], 0.12], own: t => [[mix(-12, -30, t), 15, -20], [FL[0], 13, FL[1]], 0.1],
+  flower: t => [upright ? [mix(-10, -13, t), mix(16, 14, t), mix(-12, -19, t)] : [mix(-2, -12, t), mix(26, 17, t), mix(4, -18, t)], [FL[0], 13, FL[1]], 0.12], own: t => [[mix(-12, upright ? -15 : -30, t), 15, -20], [FL[0], 13, FL[1]], 0.1],
   garden: t => [[mix(-20, -36, t), 25, mix(30, 38, t)], [-61, 3, 70], 0.1], load: t => [[mix(-30, -38, t), 30, mix(22, 16, t)], [-60, 6, -37], 0.1],
   clock: t => { const a = -.5 + t * 1.1; return [[Math.sin(a) * 205, 118, Math.cos(a) * 205], [0, 2, 0], .1]; },
 };
+// held upright: how much further away the camera stands, so the important part still fits across (1 = the whole wide picture)
+const UP = { title: 1, collect: .6, robot: .45, field: .6, hive: .62, tip: .66, flower: .42, own: .42, garden: .4, load: .5, clock: .62 };
+// and how far the picture moves up (part of the height), to sit between the big words and the text
+const LIFT = { title: .06, collect: .06, robot: .03, field: .04, hive: -.03, tip: -.03, flower: -.03, own: -.03, garden: 0, load: -.05, clock: .08 };
 const V = new THREE.Vector3(), pos = [0, 0, 0], look = [0, 0, 0];
 
 /* ---------- one picture, worked out from p ---------- */
@@ -173,6 +180,7 @@ function draw(p, dt) {
   const go = ez(P('hive') * 6); me.x = mix(rx, -27, go); me.z = mix(HOME[1], 50, go); me.h = PI / 2; me.turretYaw = 0; me.intakeOn = on('collect') || on('robot', 'field');
   if (i >= at('hive')) { const k = ez(P('hive') * 5); me.turretYaw = Math.atan2(-(-HX - me.x), -(20 - me.z)) * k - me.h * k; }
   if (n === 'load') { me.x = mix(-28, -60, ez(rise(t, 0, .2))); me.z = -36; me.turretYaw = 0; }
+  me.group.visible = !(upright && n === 'garden'); // it would stand right in front of the camera
   const spin = me.x * -0.49; me.wheelAngles = [spin, spin, spin, spin];
   if (n === 'clock') matchRobots(t);
   others.forEach(r => { r.group.visible = n === 'clock'; r.syncMesh(dt); });
@@ -224,7 +232,7 @@ function draw(p, dt) {
   frameCam(i, t);
   for (const o of pops) { const l = p - o.i - o.t, vis = l > 0 && l < o.hold + .06; o.e.style.opacity = vis ? Math.min(1, l / .02) * (1 - rise(l, o.hold, o.hold + .06)) : 0; if (!vis) continue; V.set(...o.at).project(cam); const z = .35 + .65 * (1 + Math.sin(cl(l / .06) * PI) * .3) * out3(l / .06); o.e.style.transform = `translate(${cl((V.x + 1) / 2 * W, 90, W - 90)}px,${Math.max(64, (1 - V.y) / 2 * H - Math.min(26, l * 120))}px) translate(-50%,-50%) scale(${z})`; }
   const tg = on('robot') ? ez(rise(rt, .2, .3)) * (1 - ez(rise(rt, .84, .92))) : 0, ex = on('robot') ? ez(rise(rt, .05, .24)) * (1 - ez(rise(rt, .36, .54))) : 0;
-  TAGS.forEach(({ e, at: a, d }, k) => { e.style.opacity = tg; if (!tg) return; const y = a[1] + (k === 2 || k === 3 ? 13 : (a[1] - 4) * .8) * ex; V.set(...world([a[0] * (1 + .75 * (k > 1 && k < 4 ? 0 : ex)), y, a[2] * (1 + .7 * ex)])).project(cam); const x = (V.x + 1) / 2 * W, yy = (1 - V.y) / 2 * H; e.style.transform = `translate(${x}px,${yy}px) translate(${d === 'L' ? 'calc(-100% - 38px)' : '38px'},-50%)`; });
+  TAGS.forEach(({ e, at: a, d }, k) => { e.style.opacity = tg; if (!tg) return; const y = a[1] + (k === 2 || k === 3 ? 13 : (a[1] - 4) * .8) * ex; V.set(...world([a[0] * (1 + .75 * (k > 1 && k < 4 ? 0 : ex)), y, a[2] * (1 + .7 * ex)])).project(cam); const x = (V.x + 1) / 2 * W, yy = (1 - V.y) / 2 * H; const w = upright ? (e.offsetWidth || 90) + 46 : 0; e.style.transform = `translate(${d === 'L' ? Math.max(w, x) : Math.min(W - w || x, x)}px,${yy}px) translate(${d === 'L' ? 'calc(-100% - 38px)' : '38px'},-50%)`; });
 
   /* the match clock */
   const C = n === 'clock' ? t : 0, tb = $('tl'), ca = n === 'clock' ? rise(t, .015, .04) : 0; tb.style.opacity = ca; $('ph').style.opacity = ca;
@@ -278,19 +286,20 @@ function matchBalls(t, swing, angB) {
   }
 }
 function frameCam(i, t) {
-  const get = (k, u) => CAM[NAMES[k]](cl(u)), a = get(i, t), k = i ? ez(t / (i === S.length - 1 ? .05 : .2)) : 1, b = k < 1 ? get(i - 1, 1) : a, W = innerWidth, H = innerHeight, tall = Math.max(1, 1.5 / (W / H));
+  const get = (k, u) => CAM[NAMES[k]](cl(u)), a = get(i, t), k = i ? ez(t / (i === S.length - 1 ? .05 : .2)) : 1, b = k < 1 ? get(i - 1, 1) : a, W = innerWidth, H = innerHeight, wide = 1.5 / (W / H), far = k => upright ? 1 + (wide - 1) * (UP[NAMES[k]] ?? .55) : Math.max(1, wide), tall = i ? mix(far(i - 1), far(i), k) : far(0);
   for (let j = 0; j < 3; j++) { pos[j] = mix(b[0][j], a[0][j], k); look[j] = mix(b[1][j], a[1][j], k); }
   cam.position.set(...pos); V.set(...look); cam.position.sub(V).multiplyScalar(tall).add(V); cam.lookAt(V);
-  cam.setViewOffset(W, H, -W * mix(b[2], a[2], k), 0, W, H); cam.updateMatrixWorld();
+  if (upright) cam.setViewOffset(W, H, 0, H * (i ? mix(LIFT[NAMES[i - 1]], LIFT[NAMES[i]], k) : LIFT.title), W, H); else cam.setViewOffset(W, H, -W * mix(b[2], a[2], k), 0, W, H); cam.updateMatrixWorld();
   const near = i < 3; const r = near ? 70 : 120; sun.position.set(look[0] + 40, 150, look[2] + 80); sun.target.position.set(near ? look[0] : 0, 0, near ? 10 : 0); if (!near) sun.position.set(50, 190, 100);
   if (sun.shadow.camera.right !== r) { Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 20, far: 420 }); sun.shadow.camera.updateProjectionMatrix(); }
 }
 
 /* ---------- running it ---------- */
-let want = 0, cur = 0, run = true, last = 0, slow = 0, ratio = Math.min(2, devicePixelRatio), post = createPost(renderer, true); // post: contact shadows, light glow and a film-like grade, as on High in the simulator
+let want = 0, cur = 0, run = true, last = 0, slow = 0, ratio = Math.min(touch ? 1.5 : 2, devicePixelRatio), post = touch ? null : createPost(renderer, true); // post: contact shadows, light glow and a film-like grade, as on High in the simulator
 const show = () => post ? post(scene, cam) : renderer.render(scene, cam);
-function size() { renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+function size() { renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); fitWords(); }
 addEventListener('resize', size); size();
+renderer.domElement.addEventListener('webglcontextlost', () => { if (parent !== window) parent.postMessage({ gfFilmLost: 1 }, location.origin); }); // a phone took the memory back: the homepage shows the pictures
 addEventListener('message', e => { if (e.source !== parent || !e.data || typeof e.data !== 'object') return; if (Number.isFinite(e.data.gfFilm)) { const g = e.data.gfFilm, m = S.length - 1; want = cl(g < m ? g : m + (g - m) / 4, 0, S.length - .001); } /* the match clock is four steps long */ if ('run' in e.data) run = !!e.data.run; });
 function frame(now) {
   requestAnimationFrame(frame); const gap = now - last; last = now; if (!run || document.hidden) return;
