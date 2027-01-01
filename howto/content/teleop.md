@@ -146,8 +146,11 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 @TeleOp(name = "Main TeleOp", group = "Match")
 public class MainTeleOp extends LinearOpMode {
-    /** Small stick moves become even smaller. Full stick is still full. */
+    private static final double DEADZONE = 0.05;   // a stick at rest is rarely exactly 0
+
+    /** Ignores tiny values. Small stick moves become even smaller. Full stick is still full. */
     private static double curve(double x) {
+        if (Math.abs(x) < DEADZONE) return 0;
         return x * Math.abs(x);
     }
 
@@ -182,8 +185,8 @@ public class MainTeleOp extends LinearOpMode {
 
 ## Make it yours
 
-- Too jumpy? Change `curve` to `x * x * x`.
-- Drifts when you let go of the stick? Ignore tiny values: `if (Math.abs(x) < 0.05) x = 0;`
+- Too jumpy? Change the last line of `curve` to `return x * x * x;`.
+- Still drifts when you let go of the stick? Make `DEADZONE` a little bigger, for example 0.08.
 - Want "forward" to always mean away from you? Go to [field centric](#a/field-centric).
 
 === field-centric

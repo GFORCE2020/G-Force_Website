@@ -20,7 +20,7 @@ window.HOWTO_COURSES = [
       ["Build projects", ["project-week", "project-intake", "project-indexer", "project-shooter", "project-lift", "project-arm", "project-claw", "project-turret", "project-field"], "Choose one project. Fill in every test table in it with your own numbers."],
       ["Learn CAD", ["cad-start", "onshape-first-part", "onshape-assembly", "cad-kit-parts", "cad-fit"], "Draw the example bracket, put a real motor from a kit on it, and export it."],
       ["Design a robot in CAD", ["cad-plate", "cad-power", "cad-drivetrain", "cad-check", "cad-team"], "Draw one side of a drivetrain, mirror it, and prove that it fits in 18 inches and that nothing hits."],
-      ["Make the parts", ["workshop-safety", "drill-tap-cut", "screws-rivets", "cut-service", "sheet-bending"], "With a mentor, cut a piece of channel or scrap to length, drill it, and join it with two screws that do not come loose."],
+      ["Make the parts", ["safety-first", "workshop-safety", "drill-tap-cut", "screws-rivets", "cut-service", "sheet-bending"], "With a mentor, cut a piece of channel or scrap to length, drill it, and join it with two screws that do not come loose."],
       ["Design and make", ["materials", "print-settings", "strong-prints", "heat-set", "test-mechanism"], "Design one bracket, print it, load it until it bends, and write down what you learned."]],
     project: "Build one mechanism from idea to robot: sketch, sums, CAD, first version, 20 tests, better version." },
   { id: "electronics", name: "Electronics and Hardware", level: "Beginner", pic: "control-hub", sum: "Hubs, wiring, power and every common sensor",

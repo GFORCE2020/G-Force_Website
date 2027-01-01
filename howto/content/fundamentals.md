@@ -204,13 +204,13 @@ Give everyone the same short course and time it, three runs each. Add one run wh
 === inspection
 title: Pass robot inspection first time
 level: Beginner
-ver: BIOBUZZ 2026-27, TU15
+ver: BIOBUZZ 2026-27, TU16
 sum: Check the same things the inspectors check, at home, with no surprises
 tags: inspection, rules, size, safety, checklist
-find: how to pass robot inspection; what size can an ftc robot be; what do inspectors check; expansion limit; do I need a team number sign
-related: robot-parts, power-wiring, driver-hub, event-day, packing-list
+find: how to pass robot inspection; what size can an ftc robot be; what do inspectors check; how big must the robot signs be; is there a weight limit in ftc; expansion limit; do I need a team number sign
+related: safety-first, robot-parts, power-wiring, driver-hub, event-day, packing-list
 src: FTC self inspection guide | https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/self_inspect/self-inspect.html
-src: BIOBUZZ Competition Manual, sections 3 and 12 | https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html
+src: BIOBUZZ Competition Manual TU16, sections 3 and 12 | https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html
 ---
 You cannot play official matches until your robot passes. Inspectors want you to pass. Bring students who know the robot, the robot itself, the Driver Hub, the gamepads and every mechanism you may swap in.
 
@@ -222,12 +222,18 @@ You cannot play official matches until your robot passes. Inspectors want you to
 - [ ] When open, stays inside 18 x 24 inches, and 29 inches tall (R105)
 - [ ] Something **physical** stops it from opening further. Software limits alone are not allowed (R105)
 - [ ] No sharp edges
+- [ ] Weight: there is **no weight limit** (R104). But a heavy robot is slower, empties the battery faster and is hard to carry
 - [ ] Can be taken off the field without power (R203)
 
 ## Signs
 
-- [ ] At least two robot signs, on different sides (R401)
-- [ ] They show your alliance colour and team number (R402, R403)
+- [ ] At least two robot signs, on sides that are opposite or next to each other (R401)
+- [ ] Each sign is at least **6.5 inches wide and 2.5 inches tall** (16.5 x 6.4 cm), strong, and held by the frame (R401)
+- [ ] The background is solid red or solid blue. The colour of the other alliance must not show (R402)
+- [ ] Your team number is in solid **white** digits, about **2.25 inches** (5.7 cm) tall, with about **0.25 inch** (0.6 cm) of background around them (R403)
+- [ ] The digits stand next to each other, not one above the other. No LED numbers (R403)
+
+> Stand 12 feet (3.65 m) away. Can you read the number on both signs? That is what the rule is for.
 
 ## Power and control
 
@@ -246,6 +252,68 @@ You cannot play official matches until your robot passes. Inspectors want you to
 - [ ] FTC Dashboard and similar live viewers are off in matches (R704)
 
 > Use the official Inspection Checklist from the FTC site too. Ours is a short version to help you prepare.
+
+=== safety-first
+title: Safety: start here
+level: Beginner
+ver: BIOBUZZ 2026-27, TU16
+sum: The basics for everybody on one page, and the right safety guide for each job
+tags: safety, safety glasses, shoes, workshop, battery, electronics, event, drivers
+find: ftc safety rules; what safety gear do we need; do we need safety glasses in ftc; robotics team safety checklist; what shoes do I need for ftc; how to lift a robot safely
+related: workshop-safety, battery-test, soldering, event-rules, drive-clean, pit-setup
+src: BIOBUZZ Competition Manual TU16, E101 | https://ftc-resources.firstinspires.org/ftc/game/manual
+src: FIRST Safety Manual | https://info.firstinspires.org/hubfs/web/program/all/safety-manual.pdf
+src: FIRST Youth Protection Program | https://www.firstinspires.org/programs/youth-protection-program
+---
+Read this with the whole team at the first meeting. It takes five minutes. Then open the guide for the job you are going to do.
+
+## The basics: rule E101
+
+At an event, everybody on the team must:
+
+- [ ] Wear **safety glasses** in the marked areas. They need a safety mark, such as ANSI, UL, CE EN166, AS/NZS or CSA. Clear or lightly tinted is best
+- [ ] Wear **shoes** that are closed at the toes and the heel
+- [ ] Tie back **long hair**, and take off lanyards, rings and anything that hangs loose near a robot or a tool
+- [ ] Wear clothes that fit the work
+- [ ] **Walk**, never run
+- [ ] Follow the health and safety rules of the hall
+
+Bring your own glasses. Keep the same habits at home, because the tools there are just as sharp.
+
+## Which guide do I need?
+
+| You want to... | Read |
+|---|---|
+| Cut, drill or saw | [Workshop safety](#a/workshop-safety) |
+| Solder, or use a heat gun | [Solder and heat shrink, safely](#a/soldering) |
+| Charge or store a battery | [Test your batteries](#a/battery-test) |
+| Work on wires or the switch | [Battery, power and wiring](#a/power-wiring) |
+| Look for a short circuit | [Find a broken wire](#a/broken-wire) |
+| Work in the pit | [Set up a pit](#a/pit-setup) |
+| Know the rules in the hall | [Rules of the event](#a/event-rules) |
+| Drive in a match without fouls and damage | [Drive clean](#a/drive-clean) |
+| Test an autonomous program | [Make AUTO reliable](#a/auto-reliable) |
+
+## Around a robot that is switched on
+
+1. Say it out loud: "Robot on!" Wait until everybody is clear.
+2. One person is at the Driver Hub with a finger near **STOP**.
+3. Hands stay out. Need to touch it? Press STOP, then turn the main switch off.
+4. Test wheels with the robot on blocks. Let nobody stand in front of a launcher.
+
+This list is our advice for practice.
+
+## Lift and carry
+
+- Switch it off first.
+- Decide who lifts and where you hold it. Hold the frame, never a mechanism or a wire.
+- Two people for a heavy robot. Bend your knees and lift together.
+
+## If somebody gets hurt
+
+Stop the work. Tell an adult **at once**, also for a small cut. Everybody should know where the first aid box is and who can help. For an emergency, call the emergency number of your country.
+
+For questions about the safety of young people, use FIRST's own [Youth Protection pages](https://www.firstinspires.org/programs/youth-protection-program).
 
 === judging-portfolio
 title: Judging, awards and the portfolio

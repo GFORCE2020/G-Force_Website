@@ -4,7 +4,7 @@ level: Beginner
 sum: Glasses on, part clamped, mentor there: the rules for every tool
 tags: safety, workshop, tools, safety glasses, mentor, drill, saw, first aid
 find: how to be safe in the workshop; do we need safety glasses; can I wear gloves with a drill; what tools are allowed in the pit; can we solder at an event; what to do with a burn
-related: drill-tap-cut, cut-service, soldering, inspection, pit-setup
+related: safety-first, drill-tap-cut, cut-service, soldering, inspection, pit-setup
 src: FIRST Safety Manual | https://www.firstinspires.org/hubfs/web/program/all/safety-manual.pdf
 src: BIOBUZZ Competition Manual TU15, E101 and E504 to E509 | https://ftc-resources.firstinspires.org/ftc/game/manual
 src: OSHA, hand and power tools | https://www.osha.gov/sites/default/files/publications/OSHA3080.pdf

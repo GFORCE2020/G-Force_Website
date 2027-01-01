@@ -1072,6 +1072,10 @@ window.HOWTO_LINKCHECK = {
 200,
 ""
 ],
+"https://www.revrobotics.com/rev-31-1302/": [
+200,
+""
+],
 "https://www.studica.com/ftc-starter-bot-resource-guide-2026-2027": [
 200,
 ""

@@ -414,6 +414,8 @@ tags: battery, wiring, power, fuse, switch, xt30, safety
 find: how to connect the battery; why does my robot disconnect; how to wire an ftc robot; what wire size; how to charge the battery; strain relief
 related: hub-ports, fix-disconnect, fix-battery, inspection
 src: REV 12V battery best practices | https://docs.revrobotics.com/duo-control/troubleshooting-the-control-system/12v-battery-best-practices-and-troubleshooting
+src: REV 12V Slim Battery, charge rate | https://www.revrobotics.com/rev-31-1302/
+src: BIOBUZZ Competition Manual TU16, section 12.6 and E511 | https://ftc-resources.firstinspires.org/ftc/game/manual
 src: FTC robot wiring guide and rules, via the game manual page | https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html
 ---
 Loose power wires cause many of the "our robot died" moments. Good wiring is boring, and it wins matches.
@@ -424,12 +426,35 @@ Battery: 12 V NiMH, fused -> Main switch: one only -> Control Hub: XT30 -> Expan
 
 {{img:battery-plug|Battery, then switch, then hub. Nothing goes around the switch.}}
 
-## Rules this season (TU15)
+## Rules this season (TU16)
 
 - One legal 12 V NiMH battery (R601), with its 20 A fuse in place.
 - One main switch that cuts power to everything (R603).
 - The frame must **not** carry current. Nothing electrical touches it on purpose (R605).
-- Use wire of the right size (R609) and the right colours for the 12 V and 5 V wires (R610). The tables are in the manual.
+- Use wire of the right size (R609) and the right colours (R610), see below.
+
+### Wire size (R609, table 12-8)
+
+A **smaller** AWG number is a **thicker** wire. Thicker than the minimum is fine.
+
+| Wire for | At least |
+|---|---|
+| Main battery power, motors, anything on an 11 to 20 A fuse | **18 AWG** (1 mm²) |
+| REV Core Hex and TETRIX MAX motors, servos, LEDs, anything on a fuse of 10 A or less | **22 AWG** (0.5 mm²) |
+| Signals of 1 A or less: encoders, I2C, digital, analog, RS485 | **28 AWG** (0.08 mm²) |
+
+Wires that came with a legal part are fine as they are. Two thin wires side by side do **not** count as one thick wire.
+
+### Wire colours (R610)
+
+These are for the 12 V main power and the 5 V auxiliary power, over the full length of the wire:
+
+| Wire | Allowed colours |
+|---|---|
+| Plus | Red, yellow, white, brown, or black **with a stripe** |
+| Minus | Black or blue |
+
+Motor wires, sensor wires, servo cables and the original wires of a legal part may have other colours.
 
 ## Do this
 
@@ -443,7 +468,9 @@ Battery: 12 V NiMH, fused -> Main switch: one only -> Control Hub: XT30 -> Expan
 
 ## Battery care
 
-- Use a charger made for NiMH packs, set to the right current. Never leave it charging alone.
+- Use a charger made for NiMH packs. Never leave it charging alone.
+- **REV 12 V Slim Battery:** REV recommends 1.8 A or 2.0 A, and never more than **3.0 A**. On the REV charger, set the switch to **1.8 A**. It may come set to 0.9 A.
+- Another battery: use the number on its label or from its maker. At an event, no charger may give more than 3 A for each channel (E511).
 - Never plug a charger into the hub. The hub is for batteries only.
 - Number your batteries. Write down the date and any problem.
 - A charged pack shows more than 12 V at rest. Under load it drops, and that is normal. A pack that drops much more than your others is tired. [Test your batteries](#a/battery-test) shows how to measure it and keep a log.
