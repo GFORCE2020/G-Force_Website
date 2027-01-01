@@ -3,3 +3,4 @@ Allow: /
 
 Sitemap: https://g-force-website.omotecgforce.workers.dev/sitemap.xml
 Sitemap: https://g-force-website.omotecgforce.workers.dev/blog/sitemap.xml
+Sitemap: https://g-force-website.omotecgforce.workers.dev/howto/sitemap.xml

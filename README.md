@@ -288,6 +288,7 @@ A free knowledge hub for building, wiring, programming and competing in FTC: htt
 - **Rookie coding course:** 34 short lessons in nine parts, from your first variable to your first autonomous. Each lesson has one idea, one question and one task. You write Java with the real FTC SDK names in the page, and a simulated robot runs it and tells you what to fix. It runs a small part of Java for learning, and these lessons have not been run on a real robot. The idea of a step-by-step path like this comes from [Rookie Route](https://rookieroute.org); our lessons, code and simulator are our own.
 - **Courses:** eight to follow from top to bottom: FTC fundamentals, mechanical engineering, electronics and hardware, Java and the FTC SDK, autonomous, Pedro Pathing, Road Runner, and computer vision. Your place is kept in your browser.
 - **Guides:** short lessons on hardware, CAD, making parts, electronics, wiring, motors and servos, drivetrains, build projects, TeleOp, autonomous, driving, Limelight, VisionPortal, AprilTags, awards and judging, running a team, event day and more. There are 263. The search box finds them in your own words, like "how do I reverse a motor?".
+- **Every guide has its own page** too, so you can share it and Google can find it: https://g-force-website.omotecgforce.workers.dev/howto/guide/
 - **Tools:** small things you can play with, such as a Control Hub port explorer, a PID simulator, a mecanum visualizer, a gear ratio calculator, an encoder calculator and an HSV threshold explorer.
 - **Fix a problem:** pick what's going wrong (a motor doesn't move, the heading jumps) and follow the checks in order.
 - **Code, Glossary and Saved:** examples you can copy, FTC words explained, and the guides you saved.
@@ -319,6 +320,7 @@ The Rule Finder has all 171 BIOBUZZ rules from the TU16 manual on one page: http
 - **Every rule** shows *FIRST*'s own statement, then the same thing in simple words, and its page number in the manual. Tap the page number to open that page of *FIRST*'s own PDF. Game rules also show what you get for breaking them.
 - **The search helps you:** it fixes spelling mistakes and suggests what you may mean. A rule number like G417 works too. "Minor fouls" or "yellow cards" lists every rule that can give one.
 - **Ask about the game and your robot too:** points, match times, ranking points, robot size, weight, motors and servos, battery, Wi-Fi password, cameras and ranking ties. You get a short answer first, with the rule or the manual page.
+- **Share an answer:** copy its link or send it from your phone. Your last searches are kept on your own device, and you can clear them.
 - Only the rule statement is *FIRST*'s wording. Read the full rule in the official manual before a match or an argument. The Head Referee decides.
 
 ### View counts
