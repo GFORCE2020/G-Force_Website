@@ -93,7 +93,7 @@ related: scouting-basics, alliance-selection, gforce-scorer
 
 | Tab | What it does |
 |---|---|
-| Match | Watch one robot in one match. 39 questions, and you can skip any of them |
+| Match | Watch one robot in one match. Choose **Quick** or **All questions**, see below |
 | Pit | Talk to a team. **Quick 17** takes about 3 minutes, or choose all questions. Add a photo of the robot and their AUTO |
 | Teams | All teams, best average first. Tap one for details, or compare teams |
 | FTC Scout + Events | Type a team number or an event. You see the official FTC Events page together with the FTCScout numbers |
@@ -101,6 +101,14 @@ related: scouting-basics, alliance-selection, gforce-scorer
 | Share | Put many phones together, download Excel, CSV or a backup |
 
 Type a team number, and the team name fills in by itself if FTCScout knows it.
+
+## Quick or all questions?
+
+- **Quick:** 10 questions while the match runs, and 7 after it. Good for a new scout or a fast match.
+- **All questions:** 41 questions. A few more open when your answer needs them.
+- Big counters count the **HIVE TIPS**, one for AUTO and one for TeleOp. Press **+** for each tip.
+- No tips at all? Press **−** once, so that it counts as 0.
+- You can skip any question. A skipped question is left out. It does not count as 0.
 
 {{img:app-scouter-teams}}
 
