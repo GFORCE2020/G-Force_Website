@@ -83,7 +83,7 @@ They are hollow plastic balls. The manual says they are not perfect spheres and 
 
 **HIVE TIP:** launch balls into the CELL that points up until the HIVE swings over to the other side. This is the biggest score in the game.
 
-**FLOWER:** put balls in at the top. The alliance with the **highest** NECTAR of its colour owns the FLOWER and gets points for every ball in it.
+**FLOWER:** put balls in at the top. The alliance with the **highest** NECTAR of its colour owns the FLOWER and gets 2 points for every ball between the middle ring and the top ring. Balls lower down do not count.
 
 **PARK:** at the end of AUTO and again at the end of TELEOP, be at least partly inside your **own** alliance's LOADING ZONE. The other alliance's zone gives you nothing (section 10.5.4).
 

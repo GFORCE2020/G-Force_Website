@@ -700,7 +700,7 @@
       '<p><b>Nationals</b><br>Inspire Award at the India Championship: 1st Place 2025\u201326, 2nd Place 2024\u201325 and 3rd Place 2022\u201323. Winning Alliance, 3rd Place Connect Award and Compass Award, 2023\u201324. 2nd Place Motivate Award, 2022\u201323.</p>' +
       '<p><b>Regionals</b><br>1st Place Inspire Award and Finalist Alliance at the C. V. Raman West India Regional, 2025\u201326.</p>' +
       '<p><b>International</b><br>Think Award in Kazakhstan, 2024\u201325. Finalist Alliance, Judges\u2019 Choice Award and Promote Award at APOC, 2023\u201324. Judges\u2019 Choice Award at APOC, 2022\u201323.</p>' +
-      '<p><b>Community</b><br>Started and mentored Team Dharavi Dynamites #23009, with 5 years of coding and AI training, and built 6 STEM labs.</p>' +
+      '<p><b>Community</b><br>Started and mentored Team Dharavi Dynamites #23009, with 5 years of coding and AI training, and helped set up 7 STEM labs.</p>' +
       '<p>Behind every robot is a crowd of mentors, parents, volunteers and organisers, and we are grateful to all of them. This scorer is our small way of giving something back to the FTC community: quick, honest scoring for every match.</p>' +
       '<p>Gracious Professionalism&reg; is how we compete. See you on the field!</p>' +
       '<p><b>Made by Claude and G-FORCE 19013.</b></p></div>' +
