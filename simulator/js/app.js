@@ -19,6 +19,7 @@ import { $, el, esc, toast, modal, openSettings, openPadTest, toggleFullscreen }
 import { CHALLENGES, challengeById } from './challenges.js';
 import { dailyTask, dayKey, dailyBest, keepBest, countsToday, showResult } from './daily.js';
 import { nice } from './text.js';
+import { level, autoDown, gpu, report as tellQuality, LEVEL_NAMES, SOFT_HELP } from './quality.js';
 import { Bots } from './bots.js';
 import { createRanked } from './ranked.js';
 import { createVersus } from './versus.js';
@@ -104,7 +105,7 @@ export function boot(season) {
   const stage = $('.stage', app), view = $('.view', app), panel = $('.panel', app), hudLeft = $('.hud-left', app);
 
   /* ---------- 3D ---------- */
-  const gfx = createRenderer(view, settings), { renderer, scene, applySettings, resize } = gfx;
+  const gfx = createRenderer(view, settings), { renderer, scene, applySettings, resize } = gfx; gfx.game = true; tellQuality({}, true);
   const kit = new FieldKit(scene);
   const blank = !!(doc && doc.base === 'blank');
   const L = season.layout || {};
@@ -1210,7 +1211,7 @@ export function boot(season) {
     else if (partnerOn()) bots.spawn(1, state.alliance, partnerConfig());
     placePartner();
   }
-  const practice = { from: 'full', bots: settings.graphics === 'low' ? 1 : 3, ...(store.get('practice', {}) || {}) };
+  const practice = { from: 'full', bots: level(settings) === 'low' ? 1 : 3, ...(store.get('practice', {}) || {}) };
   function renderMatchPanel() {
     const P = !!state.practice, opt = (k, v, t) => `<option value="${v}" ${String(practice[k]) === String(v) ? 'selected' : ''}>${t}</option>`;
     panel.innerHTML = `<h2>${P ? 'Practice match' : 'Match'}</h2>
@@ -1738,7 +1739,7 @@ export function boot(season) {
 
   /* ---------- loop ---------- */
   let last = performance.now();
-  let slowT = 0, blocksAt = 0, labelBlocks = null;
+  let told = false, blocksAt = 0, labelBlocks = null;
   // the parts of the view the field labels must stay clear of: scoreboard, status, buttons
   function hudBlocks() {
     const v = view.getBoundingClientRect(), list = [];
@@ -1761,16 +1762,19 @@ export function boot(season) {
     if (!state.paused) for (let left = Math.min(1.5, real) * (state.mode === 'path' ? state.timeScale : 1); left > 1e-4 && !state.paused; left -= 0.05) step(Math.min(0.05, left));
     else { pollPad(); robot.mech = { lift: 0, arm: 0 }; } // keep detecting the pause/start button
     if (!state.paused) rig.kick(gfx.show(dt, { match, pieces, robot, alliance: state.alliance, board: hallBoard() }));
-    rig.lively = settings.effects && !settings.performance && settings.graphics !== 'low' && !calmQuery.matches;
+    rig.lively = settings.effects && !settings.performance && gfx.fancy && !calmQuery.matches;
     rig.update(dt, robot);
     kit.fadeWalls(rig.camera, rig.mode === 'third' || rig.mode === 'follow');
     if (now > blocksAt) { blocksAt = now + 300; labelBlocks = hudBlocks(); }
     kit.layoutLabels(rig.camera, labelBlocks, robot, dt);
+    // too slow: the picture is drawn a little smaller, step by step, and larger again later (quality.js)
+    if (!settings.performance) gfx.pace(real * 1000);
     gfx.draw(rig.camera);
-    // High graphics this device cannot keep up with: drop the glow pass and say so
-    if (gfx.glow && !state.paused && !document.hidden) {
-      slowT = real > 0.04 && real < 0.5 ? slowT + real : Math.max(0, slowT - real * 2);
-      if (slowT > 5) { gfx.glow = false; slowT = 0; toast('Glow effects are off to keep the simulator smooth. Medium graphics in Settings is faster still.', 'warn', 4500); }
+    // the smallest size is still too slow: Automatic goes one level down, never during a match
+    if (gfx.pacer.tired && !match.running && !told) {
+      const was = level(settings), to = settings.graphics === 'auto' ? autoDown() : null;
+      if (to) { applySettings(settings); onResize(); toast(`Graphics went from ${LEVEL_NAMES[was]} to ${LEVEL_NAMES[to]}, to stay smooth on this computer. You can pick a level yourself in Settings.`, 'warn', 6000); }
+      else { told = true; if (was !== 'low') toast(`${LEVEL_NAMES[was]} graphics are slow on this computer. Automatic in Settings picks a level that fits.`, 'warn', 6000); }
     }
     watchVideo(real);
     if (state.recorder?.active) state.recorder.drawFrame(state.codeRun ? `Auto code ${state.codeRun.clock.toFixed(1)} s · ${match.total} pts` : match.kind === 'match' ? `${match.period} ${fmtTime(match.remaining)} · ${state.versus ? `${match.total} : ${match.oppTotal}` : match.total + ' pts'}` : '');
@@ -1944,6 +1948,7 @@ export function boot(season) {
   if (startMode === 'code' && params.get('run') === '1') { if (runnable().length) runCode(state.codeSpeed || 0.7); else toast('Could not read a path in this code.', 'warn'); }
   if (startMode === 'challenge' && (params.get('challenge') === 'daily' || challengeById(params.get('challenge') || ''))) startChallenge(params.get('challenge'));
   gfx.warm(rig.camera).then(() => requestAnimationFrame(frame));
+  if (gpu().soft && !sessionStorage.getItem('gforce-sim:soft')) { sessionStorage.setItem('gforce-sim:soft', '1'); toast(SOFT_HELP, 'warn', 15000); }
   // expose for debugging in the console
   // step(dt) advances the simulation without rendering (used for automated testing).
   window.sim = { versus, bots, gfx, season, robot, match, pieces, world, kit, rig, state, rules, settings: () => settings, step, layer, builder, gamepads, keyboard, action, doc: () => doc, saveField, startScenario, setMode };

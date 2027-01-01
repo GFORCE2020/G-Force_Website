@@ -1,5 +1,6 @@
 // robot-select.js — the "Choose your robot" screen: a 3D preview you can turn, and a card per robot
 // with its stats. The built-in robots are made up for this simulator (see PRESETS in robot-config.js).
+import { level } from './quality.js';
 import * as THREE from 'three';
 import { Robot } from './robot.js';
 import { loadRobots, activeRobotId, setActiveRobot, presetInfo, openRobotEditor, isBuiltIn } from './robot-config.js';
@@ -23,9 +24,9 @@ export function openRobotSelect({ shooter = false, practise = null } = {}) {
   const canvas = body.querySelector('canvas'), info = body.querySelector('.rs-info'), listBox = body.querySelector('.rs-list');
 
   /* ---------- 3D preview (one small renderer, closed with the window) ---------- */
-  const low = loadSettings().graphics === 'low';
+  const low = level(loadSettings()) === 'low';
   let renderer = null;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: true }); } catch { }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: true, powerPreference: 'high-performance' }); } catch { }
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 1, 400);
   let robot = null, yaw = 0.7, pitch = 0.42, dist = 58, raf = 0, last = performance.now(), dragging = false, idle = 0;
   if (renderer) {

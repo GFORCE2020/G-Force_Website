@@ -1,6 +1,7 @@
 // ui.js — shared UI pieces: modal dialogs, toasts, the settings screen (with key and
 // gamepad remapping) and the live gamepad test screen. Used by the menu and season pages.
 import { loadSettings, saveSettings, DEFAULT_KEYS, DEFAULT_PAD, KEY_LABELS, PAD_BUTTON_LABELS } from './storage.js';
+import { runningText, gpu, SOFT_HELP } from './quality.js';
 import { keyboardPicture, bindKeyboardPicture } from './settings-screen.js';
 import { keyName } from './keyboard.js';
 import { nice } from './text.js';
@@ -62,8 +63,9 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
         ${ctl ? `<button data-tab="keys" class="on">Keyboard</button><button data-tab="pad">Controller</button><button data-tab="turn">Turning</button><button data-tab="auto">Intake &amp; turret</button>${help ? '<button data-tab="help">Help</button>' : ''}` : '<button data-tab="general" class="on">General</button>'}
       </div>
       <section data-pane="general"${ctl ? ' hidden' : ''}>
-        <label>Graphics quality <select name="graphics"><option value="low">Low (phones: no shadows or effects)</option><option value="medium">Medium</option><option value="high">High (glow, contact shadows)</option></select></label>
-        <label class="chk"><input type="checkbox" name="effects"> End-of-match confetti, crowd cheers and camera movement <small>(Medium and High)</small></label>
+        <label>Graphics quality <select name="graphics"><option value="auto">Automatic (the best for this computer)</option><option value="low">Low (no shadows or effects)</option><option value="medium">Medium</option><option value="high">High (glow, contact shadows)</option><option value="ultra">Ultra (softest shadows, sharpest picture)</option></select></label>
+        <p class="st-now" data-now role="status"></p>${gpu().soft ? `<p class="st-now warn">${esc(SOFT_HELP)}</p>` : ''}
+        <label class="chk"><input type="checkbox" name="effects"> End-of-match confetti, crowd cheers and camera movement <small>(not on Low)</small></label>
         <label class="chk"><input type="checkbox" name="shadows"> Shadows</label>
         <label class="chk"><input type="checkbox" name="performance"> Performance mode <small>(lower resolution, no shadows, 30 fps cap)</small></label>
         <label>Drive sensitivity <input type="range" name="sensitivity" min="0.4" max="1.6" step="0.05"><output></output></label>
@@ -142,6 +144,7 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
       ${help ? '<section data-pane="help" hidden></section>' : ''}`;
     if (help) body.querySelector('[data-pane="help"]').appendChild(help());
     // values
+    const now = body.querySelector('[data-now]'); if (now) { const t = () => { if (body.isConnected === false && now.dataset.seen) return window.removeEventListener('sim-quality', t); if (body.isConnected) now.dataset.seen = 1; now.textContent = runningText(s); }; t(); window.addEventListener('sim-quality', t); }
     body.querySelectorAll('[name]').forEach(inp => {
       const path = inp.name.split('.');
       const v = path.length === 2 ? s[path[0]][path[1]] : s[path[0]];

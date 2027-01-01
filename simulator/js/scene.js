@@ -6,6 +6,7 @@ import { World, boxPoly, FIELD_HALF } from './physics.js';
 import { buildVenue, floorTexture } from './venue.js';
 import { createPost } from './post.js';
 import { nice } from './text.js';
+import { level, learn, report, createPacer } from './quality.js';
 import { createFx, createWatcher, SIDE } from './fx.js';
 
 export const COLORS = {
@@ -15,8 +16,22 @@ export const COLORS = {
 
 const TILE_TINT = 0xc3c7cf; // Medium and High have more light on the floor than Low
 
+// Ultra: a lamp is not a point, so a shadow is sharp where things touch and softer further away. First look how far
+// above this spot the thing is that blocks the light, then mix that wide. It takes the place of three's plain shadow type.
+const PLAIN = 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );', softReady = THREE.ShaderChunk.shadowmap_pars_fragment.includes(PLAIN);
+if (softReady) THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace(PLAIN, 'shadow = lampShadow( shadowMap, shadowMapSize, shadowCoord.xyz );').replace('float getShadow( sampler2D', `float lampShadow( sampler2D m, vec2 size, vec3 c ) {
+    float turn = 6.2832 * fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( .06711056, .00583715 ) ) ) ), far = 0., hits = 0.;
+    for ( int i = 0; i < 10; i ++ ) { float a = turn + float( i ) * 2.39996, r = sqrt( ( float( i ) + .5 ) / 10. ) * .003, z = unpackRGBAToDepth( texture2D( m, c.xy + vec2( cos( a ), sin( a ) ) * r ) ); if ( z < c.z - r * .3 ) { far += z; hits += 1.; } }
+    if ( hits < .5 ) return texture2DCompare( m, c.xy, c.z );
+    float wide = clamp( ( c.z - far / hits ) * .026, 1.3 / size.x, .0035 ), s = 0.;
+    for ( int i = 0; i < 20; i ++ ) { float a = turn + float( i ) * 2.39996, r = sqrt( ( float( i ) + .5 ) / 20. ) * wide; s += texture2DCompare( m, c.xy + vec2( cos( a ), sin( a ) ) * r, c.z - r * .3 ); }
+    return s / 20.;
+  }
+  float getShadow( sampler2D`);
+
 export function createRenderer(container, settings) {
-  const renderer = new THREE.WebGLRenderer({ antialias: settings.graphics !== 'low', preserveDrawingBuffer: false, alpha: false });
+  const renderer = new THREE.WebGLRenderer({ antialias: level(settings) !== 'low', preserveDrawingBuffer: false, alpha: false, powerPreference: 'high-performance' });
+  learn(renderer.getContext());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -43,27 +58,28 @@ export function createRenderer(container, settings) {
   const rims = [[0xff4a38, -160], [0x3f7dff, 160]].map(([c, x]) => { const l = new THREE.DirectionalLight(c, 0.4); l.position.set(x, 18, -50); scene.add(l); return l; });
 
   // soft venue reflections for metal parts (medium and high): a tiny made-up room, blurred by PMREM
-  let envTex = null;
-  function venueEnv() {
-    if (envTex) return envTex;
+  // Ultra has its own, with sharper and brighter lamps, so edges and metal shine more clearly
+  const envs = {};
+  function venueEnv(fine) {
+    if (envs[fine]) return envs[fine];
     const room = new THREE.Scene();
     const geo = new THREE.SphereGeometry(100, 24, 12), col = [];
-    for (let i = 0; i < geo.attributes.position.count; i++) { const y = geo.attributes.position.getY(i) / 100; const v = y < -0.15 ? 0.1 : 0.34 + Math.max(0, y) * 0.2; col.push(v, v, v * 1.05); }
+    for (let i = 0; i < geo.attributes.position.count; i++) { const y = geo.attributes.position.getY(i) / 100; const v = y < -0.15 ? 0.1 : fine ? 0.24 + Math.max(0, y) * 0.12 : 0.34 + Math.max(0, y) * 0.2; col.push(v, v, v * 1.05); }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     room.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
     // a few ceiling light panels
     for (const [x, z] of [[-40, -30], [40, -30], [-40, 30], [40, 30], [0, 0]]) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(26, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5, 5.2) }));
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(fine ? 34 : 26, fine ? 12 : 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5, 5.2).multiplyScalar(fine ? 1.9 : 1) }));
       p.position.set(x, 80, z); p.rotation.x = Math.PI / 2; room.add(p);
     }
     // the hall's coloured lights, so metal picks up red, blue and lime edges
     for (const [x, z, c] of [[-85, 0, 0xff3a2a], [85, 0, 0x2f6bff], [0, -85, 0xd4ff1a]]) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(120, 9), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.2), side: THREE.DoubleSide }));
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(120, 9), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(fine ? 3.4 : 2.2), side: THREE.DoubleSide }));
       p.position.set(x, 14, z); p.lookAt(0, 14, 0); room.add(p);
     }
     const pm = new THREE.PMREMGenerator(renderer);
-    envTex = pm.fromScene(room, 0.04).texture; pm.dispose();
-    return envTex;
+    envs[fine] = pm.fromScene(room, fine ? 0.012 : 0.04).texture; pm.dispose();
+    return envs[fine];
   }
 
   // venue floor
@@ -72,9 +88,27 @@ export function createRenderer(container, settings) {
   scene.add(floor);
 
   // the hall (Medium and High) and the finishing pass (High), made when first needed
-  let venue = null, post = null, glow = false, fx = null, watch = null, lively = true;
+  let venue = null, post = null, fine = false, base = 1, glow = false, fx = null, watch = null, lively = true;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  function draw(camera) { if (glow) { post = post || createPost(renderer); post(scene, camera); } else renderer.render(scene, camera); }
+  // with the finishing pass the scene is drawn smaller inside it and the canvas keeps its size; without it the canvas itself changes
+  const pacer = createPacer(renderer.getContext(), k => { if (!glow) { renderer.setPixelRatio(base * k); } report({ size: k }, view.game); });
+  function draw(camera) {
+    if (fine && ++seen % 60 === 0) polish();
+    pacer.begin();
+    if (glow) { if (!post || post.fine !== fine) { if (post) post.dispose(); post = createPost(renderer, false, fine); } post(scene, camera, pacer.size); } else renderer.render(scene, camera);
+    pacer.end();
+  }
+  // textures stay sharp at low angles: how much the graphics chip allows on Ultra
+  // and painted parts get a cleaner, slightly glossier finish there (robots that come later too: draw calls this now and then)
+  let seen = 0;
+  function polish() {
+    scene.traverse(o => { for (const m of [].concat(o.material || [])) { if (!m.isMeshStandardMaterial || m.bumpMap || m.roughness > 0.84 && !m.userData.rough) continue; if (m.userData.rough === undefined) m.userData.rough = m.roughness; m.roughness = m.userData.rough * (fine && m.metalness < 0.4 ? 0.8 : 1); } });
+  }
+  function sharpen() {
+    polish();
+    const a = Math.min(fine ? 16 : 8, renderer.capabilities.getMaxAnisotropy());
+    scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const t of [m.map, m.bumpMap]) if (t && t.anisotropy > 1 && t.anisotropy !== a && !(t.anisotropy > a)) { t.anisotropy = a; if (t.version) t.needsUpdate = true; } });
+  }
 
   // the show round the game: crowd, stage lights, big screen, end confetti. Returns a camera kick (0 to 1).
   function show(dt, game) {
@@ -90,13 +124,14 @@ export function createRenderer(container, settings) {
   }
 
   function applySettings(s) {
-    const perf = s.performance;
+    const perf = s.performance, lv = level(s), rich = lv === 'high' || lv === 'ultra';
     const pr = perf ? Math.min(1, window.devicePixelRatio) * 0.75
-      : s.graphics === 'low' ? Math.min(1, window.devicePixelRatio)
-      : s.graphics === 'medium' ? Math.min(1.5, window.devicePixelRatio) : Math.min(2, window.devicePixelRatio);
-    renderer.setPixelRatio(pr);
+      : lv === 'low' ? Math.min(1, window.devicePixelRatio)
+      : lv === 'medium' ? Math.min(1.5, window.devicePixelRatio) : Math.min(2, window.devicePixelRatio);
+    base = pr; fine = lv === 'ultra' && !perf; renderer.setPixelRatio(pr);
+    pacer.reset(fine && pr < 1.5 ? 1.4 : 1); // Ultra draws extra sharp when the graphics chip has time left
     // Low: no shadows, no reflections, no tone mapping, so mid-range phones stay smooth.
-    const low = perf || s.graphics === 'low';
+    const low = perf || lv === 'low';
     const shadows = s.shadows && !low;
     renderer.toneMapping = low ? THREE.NoToneMapping : THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1.06;
@@ -104,25 +139,28 @@ export function createRenderer(container, settings) {
     if (venue) venue.visible = !low;
     floor.material.color.setHex(low ? 0x1a1a19 : 0x3a3d43); floor.material.roughness = low ? 1 : 0.6;
     scene.background.setHex(low ? 0x0d0d0c : 0x12151c); scene.fog.color.copy(scene.background);
-    glow = !low && s.graphics === 'high'; lively = s.effects !== false;
+    glow = !low && rich; lively = s.effects !== false;
     rims.forEach(l => { l.visible = !low; }); if (low && fx) fx.visible = false;
     scene.userData.fine = !low; // small robot parts
     scene.traverse(o => { if (o.userData.fine) o.visible = !low; const t = o.userData.relief; if (t) { t.bumpMap = low ? null : t.userData.bump; t.color.setHex(low ? 0xffffff : TILE_TINT); } });
-    scene.environment = low ? null : venueEnv();
-    if ('environmentIntensity' in scene) scene.environmentIntensity = 1.15;
-    fill.intensity = low ? 0.35 : 0.7; fill.position.set(low ? -120 : -40, 90, low ? -80 : 160);
-    hemi.intensity = low ? 1.1 : 1.0; hemi.color.setHex(low ? 0xffffff : 0xf1f4ff); hemi.groundColor.setHex(low ? 0x2a2a2a : 0x4a4c50);
-    sun.intensity = low ? 1.6 : 2.7; sun.color.setHex(low ? 0xffffff : 0xfff6ea);
-    renderer.shadowMap.type = s.graphics === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+    scene.environment = low ? null : venueEnv(fine);
+    if ('environmentIntensity' in scene) scene.environmentIntensity = fine ? 0.95 : 1.15;
+    fill.intensity = low ? 0.35 : fine ? 0.5 : 0.7; fill.position.set(low ? -120 : -40, 90, low ? -80 : 160);
+    hemi.intensity = low ? 1.1 : fine ? 0.72 : 1.0; hemi.color.setHex(low ? 0xffffff : 0xf1f4ff); hemi.groundColor.setHex(low ? 0x2a2a2a : 0x4a4c50);
+    sun.intensity = low ? 1.6 : fine ? 3.5 : 2.7; sun.color.setHex(low ? 0xffffff : 0xfff6ea);
+    renderer.shadowMap.type = fine && softReady ? THREE.BasicShadowMap : rich ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     sun.castShadow = shadows;
     renderer.shadowMap.enabled = shadows;
-    const size = s.graphics === 'high' && !perf ? Math.min(4096, renderer.capabilities.maxTextureSize) : 1024;
+    const size = rich && !perf ? Math.min(4096, renderer.capabilities.maxTextureSize) : 1024;
     if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
-    scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+    sharpen();
+    scene.traverse(o => { for (const m of [].concat(o.material || [])) m.needsUpdate = true; });
+    report({ level: lv, size: 1, perf: !!perf }, view.game);
   }
 
   // build every shader in the background, so the first picture does not freeze the page (gives up waiting after 8 s)
   function warm(camera) {
+    pacer.probe(); sharpen();
     // High graphics draws into a picture first (post.js), and that needs its own set of shaders
     const t = glow ? new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }) : null;
     if (t) renderer.setRenderTarget(t);
@@ -138,8 +176,9 @@ export function createRenderer(container, settings) {
     return [w, h];
   }
 
+  const view = { game: false, pace: gap => pacer.tick(gap), pacer, renderer, scene, applySettings, resize, sun, draw, show, warm, get fancy() { return !!(venue && venue.visible); }, get glow() { return glow; }, set glow(v) { glow = v; } };
   applySettings(settings);
-  return { renderer, scene, applySettings, resize, sun, draw, show, warm, get fancy() { return !!(venue && venue.visible); }, get glow() { return glow; }, set glow(v) { glow = v; } };
+  return view;
 }
 
 /* ---------------- Text + texture helpers ---------------- */

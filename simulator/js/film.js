@@ -17,7 +17,7 @@ const rand = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(19013);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- the stage ---------- */
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.04;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; box.append(renderer.domElement);
 const pause = () => new Promise(r => setTimeout(r, 30)); // short breaks: the homepage shares its thread with this frame

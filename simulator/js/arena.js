@@ -2,6 +2,7 @@
 // It stages a real season field with the simulator's own robots driving on it. Loaded by menu.js
 // after the menu is ready, so the menu still works if 3D does not.
 import * as THREE from 'three';
+import { level } from './quality.js';
 import { createRenderer, FieldKit, COLORS } from './scene.js';
 import { fractionInside } from './physics.js';
 import { PieceSet, Match } from './scoring.js';
@@ -57,7 +58,7 @@ export async function createArena(box, seasonId) {
     kit.labels.visible = false;
     const pieces = new PieceSet(scene, kit.world), match = new Match(season.timing);
     const own = activeRobot(), other = PRESETS.find(p => p.id !== own.id) || PRESETS[0];
-    const robots = [own, other].slice(0, settings.graphics === 'low' ? 1 : 2).map((config, i) => {
+    const robots = [own, other].slice(0, level(settings) === 'low' ? 1 : 2).map((config, i) => {
       const r = new Robot(scene, { logoUrl: LOGO, shooter: !!season.shooter, config });
       r.setAlliance(i ? COLORS.blue : COLORS.red); return r;
     });
@@ -152,13 +153,14 @@ export async function createArena(box, seasonId) {
     if (!stage || warming || document.hidden || document.querySelector('.modal-back')) return;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Low graphics and reduced motion: the menu shows a still picture
-    if ((calm || (shot === 'menu' && (resting || settings.graphics === 'low' || settings.performance))) && still > 3) return;
+    if ((calm || (shot === 'menu' && (resting || level(settings) === 'low' || settings.performance))) && still > 3) return;
     still++;
     // a device that cannot keep up gets a still picture behind the menu instead
     if (shot === 'menu' && gap < 2000) { slow = Math.max(0, slow + (gap > 70 ? 1 : -1)); if (slow > 25) resting = true; }
     const dt = Math.min(0.05, gap / 1000);
     if (!calm) { time += dt; step(dt); live(dt); }
     frameShot();
+    if (!wait) view.pace(gap);
     paint();
   }
   function size() { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; still = 0; }

@@ -3,6 +3,7 @@
 import { loadSettings, saveSettings, DEFAULT_KEYS, DEFAULT_SETTINGS, KEY_LABELS } from './storage.js';
 import { keyName } from './keyboard.js';
 import { openSettings, bindPadPicture, toast, esc } from './ui.js';
+import { runningText, gpu, SOFT_HELP } from './quality.js';
 import { sfx } from './sound.js';
 
 const ROWS = [
@@ -32,7 +33,7 @@ export function settingsPane(pane, BACK, { keyboard, gamepads, start }) {
       <div class="st-keys">${[...MAIN, ...Object.keys(DEFAULT_KEYS).filter(k => !MAIN.includes(k))].map(a => `<div><span>${esc(KEY_LABELS[a])}</span><span>${[0, 1].map(i => `<button type="button" class="keycap" data-key="${a}" data-i="${i}" aria-label="${esc(KEY_LABELS[a])}, key ${i + 1}">${keyName(s.keys[a][i])}</button>`).join('')}</span></div>`).join('')}</div>
       <div class="row wrap"><button type="button" data-more>Turning, intake and turret…</button><button type="button" data-rk>Reset the keyboard</button></div>`],
     pad: ['Controller', () => `<div class="pad-pic"></div><div class="row wrap"><button type="button" data-more>Dead zones, turning and more…</button><button type="button" data-rp>Reset the controller</button></div>`],
-    graphics: ['Graphics', () => row('Quality', 'High has glow and soft shadows. Pick Medium or Low if the picture stutters.', pills('graphics', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']])) + row('Shadows', '', yes('shadows')) + row('Crowd and camera effects', 'Cheers, end confetti and small camera moves, on Medium and High.', yes('effects')) + row('Performance mode', 'Lower resolution, no shadows, 30 pictures a second.', yes('performance'))],
+    graphics: ['Graphics', () => row('Quality', 'Automatic picks the best level for this computer. Ultra has the softest shadows and the sharpest picture. If it gets slow, the picture is drawn a little smaller for a while.', pills('graphics', [['auto', 'Automatic'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra']])) + `<p class="st-now" data-now role="status">${esc(runningText(s))}</p>${gpu().soft ? `<p class="st-now warn">${esc(SOFT_HELP)}</p>` : ''}` + row('Shadows', '', yes('shadows')) + row('Crowd and camera effects', 'Cheers, end confetti and small camera moves, on every level but Low.', yes('effects')) + row('Performance mode', 'Lower resolution, no shadows, 30 pictures a second.', yes('performance'))],
     gameplay: ['Gameplay', () => row('Camera at the start', '', pills('camera', [['third', 'Third person'], ['follow', 'Follow'], ['top', 'Top'], ['free', 'Free'], ['cinematic', 'Cinematic']])) + row('Launcher turns to the goal by itself', 'BIOBUZZ and DECODE.', yes('autoAim')) + row('Auto intake', 'Picks up in front of the robot without a key.', yes('autoIntake')) + row('Intake key', '', pills('intakeMode', [['toggle', 'On, then off'], ['tap', 'One grab']])) + row('Drive sensitivity', '', slide('sensitivity', 0.4, 1.6)) + row('Turn speed', '', slide('turnSpeed', 0.3, 1)) + row('Small stick turns', 'Smooth is easier for aiming.', pills('turnCurve', [['linear', 'Straight'], ['smooth', 'Smooth']]))],
     audio: ['Audio', () => row('Sound', '', yes('sound')) + row('Volume', '', slide('volume', 0, 1))],
   };
@@ -44,6 +45,7 @@ export function settingsPane(pane, BACK, { keyboard, gamepads, start }) {
   all('[data-key]', b => b.onclick = () => { all('.keycap.wait', x => x.classList.remove('wait')); b.textContent = 'Press…'; b.classList.add('wait'); pane.dataset.capturing = '1';
     keyboard.captureNext(code => { setTimeout(() => delete pane.dataset.capturing, 0); if (code) { for (const a in s.keys) s.keys[a] = s.keys[a].filter(c => c !== code); const l = s.keys[b.dataset.key]; l[+b.dataset.i] = code; s.keys[b.dataset.key] = l.filter(Boolean); keep(); } draw(); pane.querySelector(`[data-key="${b.dataset.key}"]`)?.focus(); }); });
   const on = (q, f) => { const b = pane.querySelector(q); if (b) b.onclick = f; };
+  const now = pane.querySelector('[data-now]'); if (now) { const t = () => { if (!now.isConnected) return window.removeEventListener('sim-quality', t); now.textContent = runningText(s); }; window.addEventListener('sim-quality', t); }
   if (tab === 'controls') bindKeyboardPicture(pane, () => s.keys);
   if (tab === 'pad') bindPadPicture(pane, () => s, keep, gamepads);
   on('[data-more]', () => openSettings({ keyboard, gamepads, section: 'controls', onChange: () => { s = loadSettings(); draw(); } }));

@@ -438,7 +438,7 @@ There are five: **top-down**, **third-person**, **follow**, **free** and **cinem
 - **FLOWERS:** drawn to the sizes in the manual, with four pipes and the rings.
 - **POLLEN and NECTAR:** balls with holes that fly, spin, bounce, roll and hit each other. Their weight and bounce are our estimates.
 
-If it runs slowly, pick **Low** graphics. It leaves out the smallest parts and the extra light effects.
+Graphics start on **Automatic**, which picks Low, Medium, High or **Ultra** for your computer. If the picture gets slow, the simulator draws it a little smaller for a while and keeps the effects. If it still runs slowly, pick **Low** graphics. It leaves out the smallest parts and the extra light effects.
 
 #### 🏁 Play a match
 A countdown, then **30 s AUTO**, an **8 s transition** and **2:00 TELEOP**, with each season's own scoring and end-game cues. The results screen shows how many of each thing you scored, the points for each and a practice ranking-point check. Points follow section 10.5 of the manual: leave and auto park are checked at the end of auto, and balls still in the air at 0:00 count when they land.
@@ -651,7 +651,7 @@ Field layouts and scoring come from the official manuals. Each season page links
 | Problem | Try this |
 |---|---|
 | Black screen or the field won't load | The simulator needs **WebGL** and loads Three.js from the internet, so check your connection. Use Chrome or Edge, and make sure hardware acceleration is on in the browser settings. |
-| It runs slowly | In **Settings**, lower the graphics quality, turn shadows off or turn on performance mode. |
+| It runs slowly | In **Settings**, set the graphics to Automatic or lower, turn shadows off or turn on performance mode. |
 | Controller isn't detected | Browsers only see a controller after you press one of its buttons, so press any button with the page open. Then check the controller test screen. |
 | Buttons or sticks do the wrong thing | Open the controller test screen to see what the pad reports, and remap it in Settings. |
 | The robot won't move | Check that emergency stop isn't on: press `B`, or View/Share on a controller. |

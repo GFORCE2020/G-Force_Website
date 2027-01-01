@@ -1,5 +1,6 @@
 // garage.js — the My robot screen of the menu: robots on the left, a 3D view you can turn (and drop a CAD file on)
 // in the middle, the setup on the right. Everything is saved in this browser as you change it.
+import { level } from './quality.js';
 import * as THREE from 'three';
 import { Robot } from './robot.js';
 import { loadRobots, saveRobots, activeRobotId, setActiveRobot, presetInfo, isBuiltIn, normalizeRobot, openRobotEditor, downloadJSON } from './robot-config.js';
@@ -24,8 +25,8 @@ export function garagePane(pane, BACK, { shooter = true } = {}) {
 
   /* ---------- 3D ---------- */
   let renderer = null, robot = null, yaw = 0.7, pitch = 0.36, dist = 62, raf = 0, last = performance.now(), drag = false, idle = 9;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 1, 500), low = loadSettings().graphics === 'low';
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: true }); } catch { }
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 1, 500), low = level(loadSettings()) === 'low';
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: true, powerPreference: 'high-performance' }); } catch { }
   const stop = () => { cancelAnimationFrame(raf); if (renderer) { renderer.dispose(); renderer.forceContextLoss(); renderer = null; } stopLast = null; };
   stopLast = stop;
   if (renderer) {

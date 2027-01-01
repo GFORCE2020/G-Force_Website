@@ -95,12 +95,12 @@ export const PAD_BUTTON_LABELS = {
 };
 
 export const DEFAULT_SETTINGS = {
-  graphics: 'high',        // low | medium | high
+  graphics: 'auto',        // auto | low | medium | high | ultra (quality.js picks the level for auto)
   shadows: true,
   performance: false,      // lower resolution, no shadows, 30 fps cap
   sensitivity: 1,          // keyboard/touch turn + drive sensitivity
   autoIntake: false,       // pick up game pieces without pressing Intake
-  effects: true,           // end-of-match confetti, crowd cheers and camera movement (Medium and High)
+  effects: true,           // end-of-match confetti, crowd cheers and camera movement (not on Low)
   autoAim: true,           // the launcher turns to the goal by itself (seasons with shooting)
   intakeMode: 'toggle',    // toggle (press = on, press again = off) | tap (one grab per press)
   turnSpeed: 1,            // share of the robot's top turn rate used by every control (0.3-1)
@@ -129,8 +129,10 @@ export function loadSettings() {
   // gamepad mapping v1 used different button meanings: start from the new defaults
   if (raw.pad && raw.pad.version !== PAD_VERSION) delete raw.pad;
   const s = deepMerge(DEFAULT_SETTINGS, raw);
-  // first visit on a phone or tablet: start on Low graphics (it can be changed in Settings)
-  if (raw.graphics === undefined && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900) s.graphics = 'low';
+  // "High" used to be the start value and was saved with any other setting, so it was not always a choice
+  const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; // these were put on Low without asking
+  if (raw.gfxV !== 2 && (raw.graphics === 'high' || raw.graphics === 'low' && touch)) s.graphics = 'auto';
+  s.gfxV = 2;
   // actions added later get their default key/button only if nothing else already uses it
   for (const [a, def] of Object.entries(DEFAULT_PAD.buttons)) {
     if (raw.pad && raw.pad.buttons && !(a in raw.pad.buttons) && def >= 0 && Object.entries(s.pad.buttons).some(([b, i]) => b !== a && i === def)) s.pad.buttons[a] = -1;
