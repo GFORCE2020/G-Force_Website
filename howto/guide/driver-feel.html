@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rumble, lights, slow mode and safe buttons · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Small code changes that make drivers faster and calmer. Drivers look at the field, not at the Driver Hub. So tell them with their hands.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/driver-feel">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Rumble, lights, slow mode and safe buttons"><meta property="og:description" content="Small code changes that make drivers faster and calmer. Drivers look at the field, not at the Driver Hub. So tell them with their hands."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/driver-feel"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/robot-6022.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Rumble, lights, slow mode and safe buttons", "description": "Small code changes that make drivers faster and calmer. Drivers look at the field, not at the Driver Hub. So tell them with their hands.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/driver-feel", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/driver-feel", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/robot-6022.jpg", "articleSection": "TeleOp Programming", "keywords": ["rumble", "led", "slow mode", "acceleration", "driver", "presets"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/tree/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Rumble, lights, slow mode and safe buttons", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/driver-feel"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/teleop">TeleOp Programming</a><span aria-current="page">Rumble, lights, slow mode and safe buttons</span></nav>
+<div class="art"><article><header class="ph"><h1>Rumble, lights, slow mode and safe buttons</h1><p>Small code changes that make drivers faster and calmer</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>1 min read</span><a class="btn" href="../#a/driver-feel">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-rumble">Rumble</a></li><li class="n2"><a href="#h-light-colour">Light colour</a></li><li class="n2"><a href="#h-do-not-tip-over">Do not tip over</a></li><li class="n2"><a href="#h-limit-how-fast-power-changes">Limit how fast power changes</a></li><li class="n2"><a href="#h-make-buttons-safe">Make buttons safe</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A robot that collects balls, from 2016-17"><img src="../img/robot-6022.jpg" data-full="../img/robot-6022.jpg" alt="A robot that collects balls, from 2016-17" width="641" height="486" style="--w:641px;--h:606.7px"></button><figcaption>A robot that collects balls, from 2016-17 <small>Team 6022 To Be Determined, Velocity Vortex, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>Drivers look at the field, not at the Driver Hub. So tell them with their hands.</p>
+<h2 id="h-rumble">Rumble</h2>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>gamepad1.rumble(<i class="n">300</i>);                 <i class="c">// 300 ms</i>
+gamepad1.rumble(<i class="n">1.0</i>, <i class="n">0.0</i>, <i class="n">300</i>);       <i class="c">// left side only</i>
+gamepad1.rumbleBlips(<i class="n">3</i>);              <i class="c">// three short ones</i></code></pre></figure>
+<p>Good uses: you hold 4 balls, the last minute starts, the lift is at the top.</p>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="t">ElapsedTime</i> match = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+<i class="k">boolean</i> told = <i class="k">false</i>;
+<i class="k">while</i> (opModeIsActive()) {
+    <i class="k">if</i> (!told &amp;&amp; match.seconds() &gt; <i class="n">55</i>) {   <i class="c">// 5 seconds before the last minute</i>
+        gamepad1.rumbleBlips(<i class="n">3</i>);
+        gamepad2.rumbleBlips(<i class="n">3</i>);
+        told = <i class="k">true</i>;
+    }
+}</code></pre></figure>
+<p>Rumble and lights only work on some gamepads, such as the PS4 and PS5 ones. The Logitech F310 cannot do it.</p>
+<h2 id="h-light-colour">Light colour</h2>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>gamepad1.setLedColor(<i class="n">1.0</i>, <i class="n">0.0</i>, <i class="n">0.0</i>, <i class="n">120000</i>);   <i class="c">// red for two minutes</i></code></pre></figure>
+<h2 id="h-do-not-tip-over">Do not tip over</h2>
+<p>A fast stop with a high lift can tip the robot. Slow the drive when the lift is up:</p>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">double</i> height = lift.getCurrentPosition() / <i class="n">800.0</i>;      <i class="c">// 0 is down, 1 is up</i>
+<i class="k">double</i> limit = <i class="n">1.0</i> - <i class="n">0.6</i> * <i class="t">Range</i>.clip(height, <i class="n">0</i>, <i class="n">1</i>);    <i class="c">// 100% down to 40%</i></code></pre></figure>
+<h2 id="h-limit-how-fast-power-changes">Limit how fast power changes</h2>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">double</i> power = <i class="n">0</i>;
+<i class="t">ElapsedTime</i> loop = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+<i class="k">while</i> (opModeIsActive()) {
+    <i class="k">double</i> want = -gamepad1.left_stick_y;
+    <i class="k">double</i> step = <i class="n">4.0</i> * loop.seconds();       <i class="c">// full power in a quarter of a second</i>
+    loop.reset();
+    power += <i class="t">Range</i>.clip(want - power, -step, step);
+    lift.setPower(power);
+}</code></pre></figure>
+<h2 id="h-make-buttons-safe">Make buttons safe</h2>
+<ul><li>One button <b>cancels</b> everything automatic. Test it often.</li><li>Something dangerous needs two buttons at once.</li><li>If the driver moves a stick, automatic driving stops straight away.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/tree/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples" target="_blank" rel="noopener">SDK samples ConceptGamepadRumble and ConceptGamepadTouchpad</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="gamepad-buttons"><img src="../img/t/driver-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Gamepad buttons, sticks and triggers</b><span class="s">Read every input, press once for one action, and build a toggle</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="mecanum-teleop"><img src="../img/t/mecanum-own.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Mecanum TeleOp, complete</b><span class="s">A full drive program with smooth sticks, a slow button and clean code</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-state"><img src="../img/t/transfer-roller.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>State machines: many things at once</b><span class="s">Drive, lift and intake at the same time, without sleep()</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="controls-map"><img src="../img/t/robot-9889.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Plan the buttons for two drivers</b><span class="s">Who does what, which finger does it, and one class that holds the whole map</span><span class="m"><span class="lv beginner">Beginner</span><span>4 min</span></span></span></a></li><li><a class="card" href="heading-hold"><img src="../img/t/mecanum-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Keep the nose straight while you drive</b><span class="s">Let go of the turn stick and the robot holds its heading. One button turns it to 0, 90 or 180</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in TeleOp Programming"><a href="field-centric"><span>Previous</span><b>Field centric driving</b></a><a class="nx" href="controls-map"><span>Next</span><b>Plan the buttons for two drivers</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-rumble">Rumble</a></li><li class="n2"><a href="#h-light-colour">Light colour</a></li><li class="n2"><a href="#h-do-not-tip-over">Do not tip over</a></li><li class="n2"><a href="#h-limit-how-fast-power-changes">Limit how fast power changes</a></li><li class="n2"><a href="#h-make-buttons-safe">Make buttons safe</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

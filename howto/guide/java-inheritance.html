@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Classes, extends and interfaces in FTC code · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="What &quot;extends LinearOpMode&quot; really means, and how to make your own reusable classes.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/java-inheritance">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Classes, extends and interfaces in FTC code"><meta property="og:description" content="What &quot;extends LinearOpMode&quot; really means, and how to make your own reusable classes."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/java-inheritance"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Classes, extends and interfaces in FTC code", "description": "What \"extends LinearOpMode\" really means, and how to make your own reusable classes.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-inheritance", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-inheritance", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Java Programming", "keywords": ["java", "class", "inheritance", "extends", "interface", "implements", "object", "subsystem"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html", "https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Classes, extends and interfaces in FTC code", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-inheritance"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/java">Java Programming</a><span aria-current="page">Classes, extends and interfaces in FTC code</span></nav>
+<div class="art"><article><header class="ph"><h1>Classes, extends and interfaces in FTC code</h1><p>What &quot;extends LinearOpMode&quot; really means, and how to make your own reusable classes</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>1 min read</span><a class="btn" href="../#a/java-inheritance">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-a-class-is-a-plan-an-object-is-the-thing">A class is a plan, an object is the thing</a></li><li class="n2"><a href="#h-extends-is-a-kind-of">extends: &quot;is a kind of&quot;</a></li><li class="n2"><a href="#h-implements-promises-to-have">implements: &quot;promises to have&quot;</a></li><li class="n2"><a href="#h-when-to-use-what">When to use what</a></li></ol></details>
+<div class="body"><h2 id="h-a-class-is-a-plan-an-object-is-the-thing">A class is a plan, an object is the thing</h2>
+<p>A <b>class</b> describes something: what it knows (fields) and what it can do (methods). An <b>object</b> is one real copy made with <code>new</code>.</p>
+<figure class="code"><figcaption><span><b>Java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">public</i> <i class="k">class</i> <i class="t">Lift</i> {
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DcMotor</i> motor;          <i class="c">// what it knows</i>
+
+    <i class="k">public</i> <i class="t">Lift</i>(<i class="t">HardwareMap</i> hw) {         <i class="c">// runs once when you make it</i>
+        motor = hw.get(<i class="t">DcMotor</i>.<i class="k">class</i>, <i class="s">&quot;lift&quot;</i>);
+    }
+
+    <i class="k">public</i> <i class="k">void</i> up()   { motor.setPower(<i class="n">0.8</i>); }   <i class="c">// what it can do</i>
+    <i class="k">public</i> <i class="k">void</i> stop() { motor.setPower(<i class="n">0</i>); }
+}</code></pre></figure>
+<p>In your OpMode: <code>Lift lift = new Lift(hardwareMap);</code> then <code>lift.up();</code>. (Illustrative snippet; it needs the <code>DcMotor</code> and <code>HardwareMap</code> imports from <code>com.qualcomm.robotcore.hardware</code>.)</p>
+<h2 id="h-extends-is-a-kind-of">extends: &quot;is a kind of&quot;</h2>
+<p><code>public class MyAuto extends LinearOpMode</code> means: *my class is a LinearOpMode, with everything it already has, plus my code.* That is why you can use <code>hardwareMap</code>, <code>telemetry</code>, <code>waitForStart()</code> and <code>opModeIsActive()</code> without writing them: you <b>inherit</b> them.</p>
+<ul><li>A class can extend only <b>one</b> class.</li><li><code>@Override</code> marks a method that replaces the parent's version, like <code>runOpMode()</code>.</li><li><code>super.something()</code> calls the parent's version.</li></ul>
+<h2 id="h-implements-promises-to-have">implements: &quot;promises to have&quot;</h2>
+<p>An <b>interface</b> is a list of methods without code. A class that <code>implements</code> it promises to have all of them. Road Runner's <code>Action</code> is an interface: your class must have <code>run(...)</code>. Many classes can implement the same interface, and a class can implement several.</p>
+<h2 id="h-when-to-use-what">When to use what</h2>
+<ul><li>Make <b>one class per mechanism</b> (Lift, Intake, Launcher). Your OpModes stay short.</li><li>Use <b>extends</b> mostly for OpModes.</li><li>Avoid deep chains of extends in your own code. Small classes that hold other objects are easier to change.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html" target="_blank" rel="noopener">Oracle Java Tutorials: Inheritance</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html" target="_blank" rel="noopener">Oracle Java Tutorials: Interfaces</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="java-methods"><img src="../img/t/card-java-methods.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Java basics: methods, classes and objects</b><span class="s">Write code once, use it everywhere, and keep it tidy</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="opmode-types"><img src="../img/t/card-opmode-types.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>LinearOpMode or OpMode: the two kinds of OpMode</b><span class="s">How each kind runs, when to use which, and how to switch between them</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="opmode-first"><img src="../img/t/card-opmode-first.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Write your first OpMode</b><span class="s">A complete program, line by line, that moves one motor with a stick</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Java Programming"><a href="project-structure"><span>Previous</span><b>How an FTC Android Studio project is organised</b></a><a class="nx" href="opmode-types"><span>Next</span><b>LinearOpMode or OpMode: the two kinds of OpMode</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-a-class-is-a-plan-an-object-is-the-thing">A class is a plan, an object is the thing</a></li><li class="n2"><a href="#h-extends-is-a-kind-of">extends: &quot;is a kind of&quot;</a></li><li class="n2"><a href="#h-implements-promises-to-have">implements: &quot;promises to have&quot;</a></li><li class="n2"><a href="#h-when-to-use-what">When to use what</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

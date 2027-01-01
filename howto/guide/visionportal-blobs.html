@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find coloured balls with the SDK · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="The ready-made blob finder, with size and roundness filters. A blob is a group of pixels with the right colour. The SDK has a processor that finds them.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/visionportal-blobs">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Find coloured balls with the SDK"><meta property="og:description" content="The ready-made blob finder, with size and roundness filters. A blob is a group of pixels with the right colour. The SDK has a processor that finds them."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/visionportal-blobs"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/ball-detected.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Find coloured balls with the SDK", "description": "The ready-made blob finder, with size and roundness filters. A blob is a group of pixels with the right colour. The SDK has a processor that finds them.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/visionportal-blobs", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/visionportal-blobs", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/ball-detected.jpg", "articleSection": "FTC VisionPortal", "keywords": ["colorbloblocator", "blob", "colour", "circle", "visionportal", "filter"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-docs.firstinspires.org/en/latest/color_processing/color-locator-discover/color-locator-discover.html", "https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptVisionColorLocator_Circle.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Find coloured balls with the SDK", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/visionportal-blobs"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/visionportal">FTC VisionPortal</a><span aria-current="page">Find coloured balls with the SDK</span></nav>
+<div class="art"><article><header class="ph"><h1>Find coloured balls with the SDK</h1><p>The ready-made blob finder, with size and roundness filters</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/visionportal-blobs">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-the-filters">The filters</a></li><li class="n2"><a href="#h-make-it-better">Make it better</a></li><li class="n2"><a href="#h-what-it-does-not-know">What it does not know</a></li></ol></details>
+<div class="body"><p>A <b>blob</b> is a group of pixels with the right colour. The SDK has a processor that finds them. You do not need to write any OpenCV.</p>
+<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: The SDK finding a real ball, seen on the Driver Station. It is a DECODE ball, and POLLEN works the same way with another colour."><img src="../img/ball-detected.jpg" data-full="../img/ball-detected.jpg" alt="The SDK finding a real ball, seen on the Driver Station. It is a DECODE ball, and POLLEN works the same way with another colour." width="900" height="405" style="--w:900px;--h:1022.2px" loading="lazy"></button><figcaption>The SDK finding a real ball, seen on the Driver Station. It is a DECODE ball, and POLLEN works the same way with another colour. <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure>
+<figure class="code"><figcaption><span><b>YellowBalls.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> android.graphics.<i class="t">Color</i>;
+<i class="k">import</i> android.util.<i class="t">Size</i>;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">SortOrder</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.hardware.camera.<i class="t">WebcamName</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.<i class="t">VisionPortal</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.opencv.<i class="t">Circle</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.opencv.<i class="t">ColorBlobLocatorProcessor</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.opencv.<i class="t">ColorRange</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.opencv.<i class="t">ImageRegion</i>;
+
+<i class="k">import</i> java.util.<i class="t">List</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Yellow balls&quot;</i>, group = <i class="s">&quot;Vision&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">YellowBalls</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">ColorBlobLocatorProcessor</i> finder = <i class="k">new</i> <i class="t">ColorBlobLocatorProcessor</i>.<i class="t">Builder</i>()
+                .setTargetColorRange(<i class="t">ColorRange</i>.<i class="t">YELLOW</i>)     <i class="c">// start here, then measure your own</i>
+                .setContourMode(<i class="t">ColorBlobLocatorProcessor</i>.<i class="t">ContourMode</i>.<i class="t">EXTERNAL_ONLY</i>)
+                .setRoi(<i class="t">ImageRegion</i>.entireFrame())
+                .setBlurSize(<i class="n">5</i>)
+                .setDrawContours(<i class="k">true</i>)
+                .setBoxFitColor(<i class="n">0</i>)                          <i class="c">// 0 hides the boxes</i>
+                .setCircleFitColor(<i class="t">Color</i>.rgb(<i class="n">212</i>, <i class="n">255</i>, <i class="n">26</i>))
+                .build();
+
+        <i class="t">VisionPortal</i> portal = <i class="k">new</i> <i class="t">VisionPortal</i>.<i class="t">Builder</i>()
+                .setCamera(hardwareMap.get(<i class="t">WebcamName</i>.<i class="k">class</i>, <i class="s">&quot;Webcam 1&quot;</i>))
+                .setCameraResolution(<i class="k">new</i> <i class="t">Size</i>(<i class="n">320</i>, <i class="n">240</i>))
+                .addProcessor(finder)
+                .build();
+
+        <i class="k">while</i> (opModeInInit() || opModeIsActive()) {
+            <i class="t">List</i>&lt;<i class="t">ColorBlobLocatorProcessor</i>.<i class="t">Blob</i>&gt; blobs = finder.getBlobs();
+
+            <i class="c">// Throw away small dots and shapes that are not round.</i>
+            <i class="t">ColorBlobLocatorProcessor</i>.<i class="t">Util</i>.filterByCriteria(
+                    <i class="t">ColorBlobLocatorProcessor</i>.<i class="t">BlobCriteria</i>.<i class="t">BY_CONTOUR_AREA</i>, <i class="n">80</i>, <i class="n">20000</i>, blobs);
+            <i class="t">ColorBlobLocatorProcessor</i>.<i class="t">Util</i>.filterByCriteria(
+                    <i class="t">ColorBlobLocatorProcessor</i>.<i class="t">BlobCriteria</i>.<i class="t">BY_CIRCULARITY</i>, <i class="n">0.6</i>, <i class="n">1.0</i>, blobs);
+            <i class="c">// Biggest first. The biggest is usually the nearest.</i>
+            <i class="t">ColorBlobLocatorProcessor</i>.<i class="t">Util</i>.sortByCriteria(
+                    <i class="t">ColorBlobLocatorProcessor</i>.<i class="t">BlobCriteria</i>.<i class="t">BY_CONTOUR_AREA</i>,
+                    <i class="t">SortOrder</i>.<i class="t">DESCENDING</i>, blobs);
+
+            telemetry.addData(<i class="s">&quot;Balls&quot;</i>, blobs.size());
+            <i class="k">for</i> (<i class="t">ColorBlobLocatorProcessor</i>.<i class="t">Blob</i> b : blobs) {
+                <i class="t">Circle</i> c = b.getCircle();
+                telemetry.addLine(<i class="t">String</i>.format(<i class="s">&quot;x %.0f  y %.0f  radius %.0f  round %.2f&quot;</i>,
+                        c.getX(), c.getY(), c.getRadius(), b.getCircularity()));
+            }
+            telemetry.update();
+            sleep(<i class="n">50</i>);
+        }
+        portal.close();
+    }
+}</code></pre></figure>
+<h2 id="h-the-filters">The filters</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Filter</th><th scope="col">Meaning</th><th scope="col">A ball</th></tr></thead><tbody><tr><td><code>BY_CONTOUR_AREA</code></td><td>Number of pixels</td><td>Depends on distance</td></tr><tr><td><code>BY_CIRCULARITY</code></td><td>1 is a perfect circle</td><td>High, unless half hidden</td></tr><tr><td><code>BY_ASPECT_RATIO</code></td><td>Long side divided by short side</td><td>Near 1</td></tr><tr><td><code>BY_DENSITY</code></td><td>How full the shape is</td><td>High</td></tr></tbody></table></div>
+<h2 id="h-make-it-better">Make it better</h2>
+<ol><li>Put your own range in, with the <a href="hsv-tool">colour tool</a>:</li></ol>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="t">ColorRange</i> mine = <i class="k">new</i> <i class="t">ColorRange</i>(
+        <i class="t">ColorSpace</i>.<i class="t">HSV</i>,
+        <i class="k">new</i> <i class="t">Scalar</i>(<i class="n">18</i>, <i class="n">90</i>, <i class="n">70</i>),       <i class="c">// example numbers</i>
+        <i class="k">new</i> <i class="t">Scalar</i>(<i class="n">34</i>, <i class="n">255</i>, <i class="n">255</i>));</code></pre></figure>
+<ol start="2"><li>Cut off the top of the picture, where no balls can be, with <code>ImageRegion.asUnityCenterCoordinates(-1, 0.3, 1, -1)</code>. The corners are left, top, right, bottom, from -1 to 1. Fewer pixels, fewer false finds, more speed.</li><li>Two balls that touch look like one blob that is not round. Check <code>BY_ASPECT_RATIO</code>: near 2 may mean two balls.</li></ol>
+<h2 id="h-what-it-does-not-know">What it does not know</h2>
+<p>This finds <b>yellow, round things</b>. It does not know what POLLEN is. A yellow shirt or sign can fool it. The full <a href="pollen-overview">POLLEN project</a> shows how to deal with that.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-docs.firstinspires.org/en/latest/color_processing/color-locator-discover/color-locator-discover.html" target="_blank" rel="noopener">FTC colour locator guide</a></li><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptVisionColorLocator_Circle.java" target="_blank" rel="noopener">SDK sample ConceptVisionColorLocator_Circle.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pollen-opencv"><img src="../img/t/ball-detected.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Way A: find POLLEN with OpenCV</b><span class="s">Test on your laptop first, then run the same steps on the robot</span><span class="m"><span class="lv intermediate">Intermediate</span><span>5 min</span></span></span></a></li><li><a class="card" href="vision-color"><img src="../img/t/real-ball.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Colour spaces: RGB, BGR, HSV and YCrCb</b><span class="s">Four ways to write the same colour, and which one finds a ball</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="hsv-tool"><img src="../img/t/exposure.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Measure the colour of a real ball</b><span class="s">Photos from your own camera, then a colour range you can trust</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="pollen-robot"><img src="../img/t/our-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive to the ball and pick it up</b><span class="s">One button, a safe state machine, and a sensor that says we really have it</span><span class="m"><span class="lv advanced">Advanced</span><span>8 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in FTC VisionPortal"><a href="visionportal-start"><span>Previous</span><b>VisionPortal: your first camera program</b></a><a class="nx" href="visionportal-controls"><span>Next</span><b>Exposure, gain and white balance</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-the-filters">The filters</a></li><li class="n2"><a href="#h-make-it-better">Make it better</a></li><li class="n2"><a href="#h-what-it-does-not-know">What it does not know</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

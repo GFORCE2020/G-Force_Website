@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Masks, contours, templates and neural networks · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="The main ways to find something in a picture, in plain words. OpenCV is a free library full of vision tools. It is already inside the FTC SDK.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/vision-methods">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Masks, contours, templates and neural networks"><meta property="og:description" content="The main ways to find something in a picture, in plain words. OpenCV is a free library full of vision tools. It is already inside the FTC SDK."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/vision-methods"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/ball-steps.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Masks, contours, templates and neural networks", "description": "The main ways to find something in a picture, in plain words. OpenCV is a free library full of vision tools. It is already inside the FTC SDK.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/vision-methods", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/vision-methods", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/ball-steps.jpg", "articleSection": "Computer Vision", "keywords": ["threshold", "mask", "contour", "erosion", "dilation", "template matching", "machine learning", "opencv"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Masks, contours, templates and neural networks", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/vision-methods"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/vision">Computer Vision</a><span aria-current="page">Masks, contours, templates and neural networks</span></nav>
+<div class="art"><article><header class="ph"><h1>Masks, contours, templates and neural networks</h1><p>The main ways to find something in a picture, in plain words</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><a class="btn" href="../#a/vision-methods">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-thresholding-make-a-mask">Thresholding: make a mask</a></li><li class="n2"><a href="#h-erosion-and-dilation-clean-it">Erosion and dilation: clean it</a></li><li class="n2"><a href="#h-contours-find-the-shapes">Contours: find the shapes</a></li><li class="n2"><a href="#h-template-matching-look-for-a-copy">Template matching: look for a copy</a></li><li class="n2"><a href="#h-machine-learning-show-it-examples">Machine learning: show it examples</a></li><li class="n2"><a href="#h-the-same-ball-two-ways-to-fail">The same ball, two ways to fail</a></li></ol></details>
+<div class="body"><p><b>OpenCV</b> is a free library full of vision tools. It is already inside the FTC SDK.</p>
+<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Real OpenCV output on our own photo. The mask has small gaps, cleaning fills them, then the biggest round shape gets a circle. The ball is from the DECODE season."><img src="../img/ball-steps.jpg" data-full="../img/ball-steps.jpg" alt="Real OpenCV output on our own photo. The mask has small gaps, cleaning fills them, then the biggest round shape gets a circle. The ball is from the DECODE season." width="960" height="800" style="--w:960px;--h:552.0px" loading="lazy"></button><figcaption>Real OpenCV output on our own photo. The mask has small gaps, cleaning fills them, then the biggest round shape gets a circle. The ball is from the DECODE season. <small>Photo: G-Force #19013</small></figcaption></figure>
+<h2 id="h-thresholding-make-a-mask">Thresholding: make a mask</h2>
+<p>Ask each pixel: are you in my colour range? Yes is white, no is black. This black and white picture is a <b>mask</b>.</p>
+<h2 id="h-erosion-and-dilation-clean-it">Erosion and dilation: clean it</h2>
+<ul><li><b>Erosion</b> peels one layer off every white area. Small dots vanish.</li><li><b>Dilation</b> adds one layer. Small holes close.</li></ul>
+<p>Erode then dilate removes noise. This is called <b>opening</b>. Dilate then erode fills holes, and is called <b>closing</b>.</p>
+<h2 id="h-contours-find-the-shapes">Contours: find the shapes</h2>
+<p>A <b>contour</b> is the outline of one white area. From it you get:</p>
+<ul><li>area, centre and bounding box</li><li><b>circularity</b>: 1 is a perfect circle</li><li><b>aspect ratio</b>: long side divided by short side. A ball is close to 1</li></ul>
+<h2 id="h-template-matching-look-for-a-copy">Template matching: look for a copy</h2>
+<p>Slide a small sample picture over the big one and find where it fits best. It is simple, but it fails when the object is nearer, farther or turned. A ball changes size all the time, so this is a poor choice for POLLEN.</p>
+<h2 id="h-machine-learning-show-it-examples">Machine learning: show it examples</h2>
+<p>You collect hundreds of pictures and draw a box around every ball. A program learns what a ball looks like. Later it returns boxes, each with a <b>class</b> and a <b>confidence</b> from 0 to 1.</p>
+<p>It copes with shadows and odd backgrounds much better. But it needs data, training and stronger hardware.</p>
+<ol class="flow"><li><b>Mask</b><span>fast and simple</span></li><li><b>Contour filters</b><span>adds shape</span></li><li><b>Neural network</b><span>learns from pictures</span></li></ol>
+<h2 id="h-the-same-ball-two-ways-to-fail">The same ball, two ways to fail</h2>
+<ul><li><b>Colour</b> fails when the light changes or a yellow sign is behind.</li><li><b>A network</b> fails on things it never saw: a new gym, a new angle, a ball half hidden.</li></ul>
+<p>Test both on the pictures that went wrong, not on the ones that look nice.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html" target="_blank" rel="noopener">OpenCV tutorials for Python</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="vision-choose"><img src="../img/t/webcam-limelight.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Which vision method should we use?</b><span class="s">Webcam or Limelight, colour or network, and what FTC allows</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="vision-color"><img src="../img/t/real-ball.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Colour spaces: RGB, BGR, HSV and YCrCb</b><span class="s">Four ways to write the same colour, and which one finds a ball</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="pollen-opencv"><img src="../img/t/ball-detected.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Way A: find POLLEN with OpenCV</b><span class="s">Test on your laptop first, then run the same steps on the robot</span><span class="m"><span class="lv intermediate">Intermediate</span><span>5 min</span></span></span></a></li><li><a class="card" href="pollen-train"><img src="../img/t/exposure.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Way B, step 3: train a model</b><span class="s">Train a small YOLO on a laptop, and read the results honestly</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Computer Vision"><a href="vision-color"><span>Previous</span><b>Colour spaces: RGB, BGR, HSV and YCrCb</b></a><a class="nx" href="vision-choose"><span>Next</span><b>Which vision method should we use?</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-thresholding-make-a-mask">Thresholding: make a mask</a></li><li class="n2"><a href="#h-erosion-and-dilation-clean-it">Erosion and dilation: clean it</a></li><li class="n2"><a href="#h-contours-find-the-shapes">Contours: find the shapes</a></li><li class="n2"><a href="#h-template-matching-look-for-a-copy">Template matching: look for a copy</a></li><li class="n2"><a href="#h-machine-learning-show-it-examples">Machine learning: show it examples</a></li><li class="n2"><a href="#h-the-same-ball-two-ways-to-fail">The same ball, two ways to fail</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

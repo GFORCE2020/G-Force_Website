@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Colour and distance sensors · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Tell red from blue, and measure how far away something is. These sensors plug into an I2C port and send numbers, not just yes or no. In BIOBUZZ this matters.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-color-distance">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Colour and distance sensors"><meta property="og:description" content="Tell red from blue, and measure how far away something is. These sensors plug into an I2C port and send numbers, not just yes or no. In BIOBUZZ this matters."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-color-distance"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/color-sensor.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Colour and distance sensors", "description": "Tell red from blue, and measure how far away something is. These sensors plug into an I2C port and send numbers, not just yes or no. In BIOBUZZ this matters.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-color-distance", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-color-distance", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/color-sensor.jpg", "articleSection": "Robot Hardware", "keywords": ["color sensor", "distance sensor", "i2c", "sensor"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorColor.java", "https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorREV2mDistance.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Colour and distance sensors", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-color-distance"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/hardware">Robot Hardware</a><span aria-current="page">Colour and distance sensors</span></nav>
+<div class="art"><article><header class="ph"><h1>Colour and distance sensors</h1><p>Tell red from blue, and measure how far away something is</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><a class="btn" href="../#a/sensors-color-distance">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-connect-it">Connect it</a></li><li class="n2"><a href="#h-the-code">The code</a></li><li class="n2"><a href="#h-find-your-own-numbers">Find your own numbers</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A colour sensor on a hub"><img src="../img/color-sensor.jpg" data-full="../img/color-sensor.jpg" alt="A colour sensor on a hub" width="676" height="381" style="--w:676px;--h:816.2px"></button><figcaption>A colour sensor on a hub <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><p>These sensors plug into an <b>I2C</b> port and send numbers, not just yes or no.</p>
+<ul><li>A <b>colour sensor</b> shines light and measures what comes back. It works only when the object is very close, a few centimetres at most.</li><li>A <b>distance sensor</b> times how long light takes to come back. It works over a much longer range.</li></ul>
+<p>In BIOBUZZ this matters. Rule G408 says you may not control the other alliance's NECTAR, so a sensor in the intake can tell you what you just picked up.</p>
+<h2 id="h-connect-it">Connect it</h2>
+<ol><li>Use a 4 pin cable to any <b>I2C</b> port.</li><li>Two sensors with the same address cannot share one bus. Two REV colour sensors need two different I2C ports. The REV Color Sensor V3 and the REV 2m Distance Sensor also have the same address.</li><li>Bus 0 already holds the built-in IMU. It can still take another sensor, but try bus 1 to 3 first.</li><li>Add it in the configuration under that I2C bus.</li></ol>
+<h2 id="h-the-code">The code</h2>
+<figure class="code"><figcaption><span><b>ColorAndDistance.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> android.graphics.<i class="t">Color</i>;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DistanceSensor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">NormalizedColorSensor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">NormalizedRGBA</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">DistanceUnit</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Color and distance&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">ColorAndDistance</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">NormalizedColorSensor</i> color = hardwareMap.get(<i class="t">NormalizedColorSensor</i>.<i class="k">class</i>, <i class="s">&quot;intake color&quot;</i>);
+        <i class="t">DistanceSensor</i> front = hardwareMap.get(<i class="t">DistanceSensor</i>.<i class="k">class</i>, <i class="s">&quot;front distance&quot;</i>);
+        color.setGain(<i class="n">8</i>);   <i class="c">// raise it if the numbers stay close to 0</i>
+        <i class="k">float</i>[] hsv = <i class="k">new</i> <i class="k">float</i>[<i class="n">3</i>];
+
+        waitForStart();
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="t">NormalizedRGBA</i> c = color.getNormalizedColors();
+            <i class="t">Color</i>.colorToHSV(c.toColor(), hsv);
+
+            telemetry.addData(<i class="s">&quot;Hue (0 to 360)&quot;</i>, <i class="s">&quot;%.0f&quot;</i>, hsv[<i class="n">0</i>]);
+            telemetry.addData(<i class="s">&quot;Saturation&quot;</i>, <i class="s">&quot;%.2f&quot;</i>, hsv[<i class="n">1</i>]);
+            telemetry.addData(<i class="s">&quot;Alpha (how much light)&quot;</i>, <i class="s">&quot;%.3f&quot;</i>, c.alpha);
+            telemetry.addData(<i class="s">&quot;Front distance (in)&quot;</i>, <i class="s">&quot;%.1f&quot;</i>, front.getDistance(<i class="t">DistanceUnit</i>.<i class="t">INCH</i>));
+            telemetry.update();
+        }
+    }
+}</code></pre></figure>
+<p><code>Color.colorToHSV</code> is an Android function. Its hue goes from <b>0 to 360</b>. OpenCV hue goes from 0 to 179. Do not mix the two.</p>
+<p>Ready for the next step? <a href="sensor-sort">Sort balls by colour</a> and <a href="sensor-wall">line up with a wall</a>.</p>
+<h2 id="h-find-your-own-numbers">Find your own numbers</h2>
+<ol><li>Run the OpMode in the place where the sensor will sit on the robot.</li><li>Write down the hue for a POLLEN, a red NECTAR, a blue NECTAR and nothing.</li><li>Repeat with the room lights off and with a lamp near.</li><li>Pick limits halfway between the groups you measured.</li></ol>
+<aside class="tip"><p>Check for &quot;nothing there&quot; first. With no object, the hue still shows a number, but it means nothing.</p></aside>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>Copying hue limits from another team. Distance, gain and light all change them.</li><li>Reading an I2C sensor many times in one loop. Each read takes time and slows your whole robot. Read once and save the value.</li><li>A cover or tape over the sensor window.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorColor.java" target="_blank" rel="noopener">SDK sample SensorColor.java</a></li><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorREV2mDistance.java" target="_blank" rel="noopener">SDK sample SensorREV2mDistance.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="hub-ports"><img src="../img/t/control-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Control Hub ports, explained</b><span class="s">Which plug goes where, the limits of each port, and the traps</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="sensors-digital"><img src="../img/t/touch-plug.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Touch sensors and beam breaks</b><span class="s">The simplest sensors: is something there, yes or no</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li><li><a class="card" href="vision-color"><img src="../img/t/real-ball.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Colour spaces: RGB, BGR, HSV and YCrCb</b><span class="s">Four ways to write the same colour, and which one finds a ball</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card fx" href="fix-sensor"><span class="b"><b>A sensor gives nothing or nonsense</b><span class="s">Port type, address, cable and light</span><span class="m"><span class="lv fix">Sensors</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Robot Hardware"><a href="sensors-digital"><span>Previous</span><b>Touch sensors and beam breaks</b></a><a class="nx" href="sensors-analog"><span>Next</span><b>Analog sensors and potentiometers</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-connect-it">Connect it</a></li><li class="n2"><a href="#h-the-code">The code</a></li><li class="n2"><a href="#h-find-your-own-numbers">Find your own numbers</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

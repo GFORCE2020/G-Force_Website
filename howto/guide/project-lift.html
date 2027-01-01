@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project: build a lift · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="A slide lift that reaches the FLOWER, finds its zero and stays in the size limit. How slides and strings work is in Lifts: linear slides that stay straight.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/project-lift">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Project: build a lift"><meta property="og:description" content="A slide lift that reaches the FLOWER, finds its zero and stays in the size limit. How slides and strings work is in Lifts: linear slides that stay straight."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/project-lift"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/slides-flat.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Project: build a lift", "description": "A slide lift that reaches the FLOWER, finds its zero and stays in the size limit. How slides and strings work is in Lifts: linear slides that stay straight.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-lift", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-lift", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/slides-flat.jpg", "articleSection": "Build Projects", "keywords": ["project", "lift", "slides", "flower", "homing", "spool"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-resources.firstinspires.org/ftc/game/manual", "https://ftc-resources.firstinspires.org/ftc/field/field-check", "https://gm0.org/en/latest/docs/common-mechanisms/linear-motion-guide/index.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Project: build a lift", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-lift"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/projects">Build Projects</a><span aria-current="page">Project: build a lift</span></nav>
+<div class="art"><article><header class="ph"><h1>Project: build a lift</h1><p>A slide lift that reaches the FLOWER, finds its zero and stays in the size limit</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>5 min read</span><span>TU15, SDK 12.0</span><a class="btn" href="../#a/project-lift">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-1-is-a-lift-right-for-biobuzz">1. Is a lift right for BIOBUZZ?</a></li><li class="n2"><a href="#h-2-sums-first">2. Sums first</a></li><li class="n2"><a href="#h-3-parts">3. Parts</a></li><li class="n2"><a href="#h-4-cad">4. CAD</a></li><li class="n2"><a href="#h-5-wires">5. Wires</a></li><li class="n2"><a href="#h-6-code">6. Code</a></li><li class="n2"><a href="#h-7-test-it">7. Test it</a></li><li class="n2"><a href="#h-8-make-it-better">8. Make it better</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Slides reach out in front"><img src="../img/slides-flat.jpg" data-full="../img/slides-flat.jpg" alt="Slides reach out in front" width="860" height="645" style="--w:860px;--h:613.3px"></button><figcaption>Slides reach out in front <small>Team 12791 Iterative Intentions, Power Play, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>How slides and strings work is in <a href="lift-basics">Lifts: linear slides that stay straight</a>. Here you build one. It is an example design, not our robot.</p>
+<h2 id="h-1-is-a-lift-right-for-biobuzz">1. Is a lift right for BIOBUZZ?</h2>
+<figure class="fig" style="margin:22px 0"><div role="img" aria-label="Heights to scale: 18 inch start size, 29 inch limit, FLOWER top at 21.5 inches, CELL opening at 53.5 inches"><div class="figwide"><svg viewBox="0 0 340 300" aria-hidden="true">
+<path d="M14 262H326" fill="none" stroke="#f4f4ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="170" y="288" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">top of the tiles</text>
+<rect x="20" y="146" width="96" height="116" rx="6" fill="none" stroke="#ff6b61" stroke-width="2" stroke-dasharray="7 6"/><rect x="26" y="190" width="72" height="72" rx="6" fill="#23231f" stroke="#d4ff1a" stroke-width="2"/><text x="62" y="232" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">robot</text><text x="20" y="138" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="start">29 in limit</text>
+<path d="M150 262V176.0 M170 262V176.0" fill="none" stroke="#6ba6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 176.0H174" fill="none" stroke="#6ba6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="136" y="168" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">21.5 in</text>
+<text x="178" y="236" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">FLOWER</text>
+<path d="M236 48.0H316" fill="none" stroke="#d4ff1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 48.0V262" fill="none" stroke="#d4ff1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/><text x="276" y="38" fill="#d4ff1a" font-size="15" font-weight="700" text-anchor="middle">53.5 in</text><text x="236" y="100" fill="#d4ff1a" font-size="14" font-weight="500" text-anchor="start">CELL</text></svg></div><div class="figparts"><svg viewBox="0 6 340 288" aria-hidden="true">
+<path d="M14 262H326" fill="none" stroke="#f4f4ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="170" y="288" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">top of the tiles</text>
+<rect x="20" y="146" width="96" height="116" rx="6" fill="none" stroke="#ff6b61" stroke-width="2" stroke-dasharray="7 6"/><rect x="26" y="190" width="72" height="72" rx="6" fill="#23231f" stroke="#d4ff1a" stroke-width="2"/><text x="62" y="232" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">robot</text><text x="20" y="138" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="start">29 in limit</text>
+<path d="M150 262V176.0 M170 262V176.0" fill="none" stroke="#6ba6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 176.0H174" fill="none" stroke="#6ba6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="136" y="168" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">21.5 in</text>
+<text x="178" y="236" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">FLOWER</text>
+<path d="M236 48.0H316" fill="none" stroke="#d4ff1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 48.0V262" fill="none" stroke="#d4ff1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/><text x="276" y="38" fill="#d4ff1a" font-size="15" font-weight="700" text-anchor="middle">53.5 in</text><text x="236" y="100" fill="#d4ff1a" font-size="14" font-weight="500" text-anchor="start">CELL</text></svg></div></div><figcaption>To scale. The CELL line is the bottom edge of the opening when the CELL is up. Launch only: it is far above the size limit.</figcaption></figure>
+<ul><li>The CELL is far above your size limit, and robots may only <b>launch</b> into it (G417). A lift does not help there.</li><li>The top of a FLOWER is 21.5 in high. Something must carry a ball there and let go. A lift can do that, and so can an <a href="project-arm">arm</a>.</li><li>NECTAR may only go into a FLOWER in the last 60 seconds (G410).</li></ul>
+<p>Can your launcher drop balls into a FLOWER as well? Then you may not need a lift at all.</p>
+<h2 id="h-2-sums-first">2. Sums first</h2>
+<p><b>Height.</b> The bottom of the ball must get over 21.5 in, and over the backstop if you come from that side (1.25 in more). Plan for 24 in at the bottom of the ball. The top of the robot must stay below <b>29 in</b>, together with the claw. A NECTAR alone is about 3.6 in tall, so there is very little room for the claw. Measure early.</p>
+<p><b>Motor.</b> <code>torque = weight x spool radius</code>. The worked example is in <a href="motor-choose">which motor for which job</a>.</p>
+<p><b>Ticks for each inch.</b></p>
+<p><code>ticks per inch = ticks per turn / (spool diameter x 3.14)</code></p>
+<p>Example: 537.7 ticks for each turn and a 1.5 in spool: 537.7 / 4.71 = about <b>114 ticks per inch</b>. With cascade strings the top moves further than the string: with 3 moving stages, 1 in of string lifts the top 3 in.</p>
+<h2 id="h-3-parts">3. Parts</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">Compare when you choose</th></tr></thead><tbody><tr><td>2 sets of slides</td><td>Length closed, length open, weight that they carry</td></tr><tr><td>Spool</td><td>With high sides, so the string stays on</td></tr><tr><td>String</td><td>Does not stretch. Knots that do not slip</td></tr><tr><td>Motor with encoder</td><td>From your sum</td></tr><tr><td>Limit switch</td><td>See <a href="sensor-homing">homing step by step</a></td></tr><tr><td>2 hard stops</td><td>Metal, one at the top and one at the bottom</td></tr><tr><td>Bar between both sides</td><td>Stiff, near the top of the moving part</td></tr></tbody></table></div>
+<h2 id="h-4-cad">4. CAD</h2>
+<ol><li>Draw the lift <b>closed</b> in the 18 inch cube.</li><li>Draw it <b>open</b>. Is it below 29 in everywhere?</li><li>Set the top hard stop there. R105 says that the robot must stay in its limits <b>without software</b>. A number in the code is not enough.</li><li>Draw the string as a line. It must leave every pulley straight.</li><li>Leave a hole to reach the knot with a tool.</li></ol>
+<h2 id="h-5-wires">5. Wires</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">Port</th><th scope="col">What</th></tr></thead><tbody><tr><td><code>lift</code></td><td>Motor, with encoder cable</td><td>Lift motor</td></tr><tr><td><code>lift bottom</code></td><td>Digital, odd channel for a REV Touch Sensor</td><td>Limit switch</td></tr></tbody></table></div>
+<p>Wires that go up need a loose loop or a cable carrier. Move the lift by hand from bottom to top and look at every cable.</p>
+<h2 id="h-6-code">6. Code</h2>
+<p>It uses <a href="../#code/HomingLift.java"><code>HomingLift.java</code></a>.</p>
+<figure class="code"><figcaption><span><b>LiftTeleOp.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+
+<i class="c">/** Tests the lift on its own. Needs HomingLift from the How To. */</i>
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Lift project&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">LiftTeleOp</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="c">// Example numbers. Work out your own.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TICKS_PER_TURN</i> = <i class="n">537.7</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">SPOOL_INCHES</i> = <i class="n">1.5</i>;          <i class="c">// diameter</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">STAGES</i> = <i class="n">1</i>;                  <i class="c">// cascade: number of moving stages</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TICKS_PER_INCH</i> = <i class="t">TICKS_PER_TURN</i> / (<i class="t">SPOOL_INCHES</i> * <i class="t">Math</i>.<i class="t">PI</i> * <i class="t">STAGES</i>);
+
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">CARRY</i> = <i class="n">2</i>, <i class="t">FLOWER</i> = <i class="n">14</i>;      <i class="c">// inches above the bottom</i>
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">HomingLift</i> lift = <i class="k">new</i> <i class="t">HomingLift</i>(hardwareMap);
+        waitForStart();
+        lift.startHoming();                          <i class="c">// after START, never before</i>
+
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="k">if</i> (gamepad1.aWasPressed()) lift.goTo(<i class="n">0</i>);
+            <i class="k">if</i> (gamepad1.xWasPressed()) lift.goTo(ticks(<i class="t">CARRY</i>));
+            <i class="k">if</i> (gamepad1.yWasPressed()) lift.goTo(ticks(<i class="t">FLOWER</i>));
+            <i class="k">if</i> (gamepad1.backWasPressed()) lift.startHoming();
+            lift.update();
+
+            <i class="k">if</i> (lift.hasFailed()) telemetry.addLine(<i class="s">&quot;NO ZERO. Check the switch, then press BACK&quot;</i>);
+            <i class="k">else</i> telemetry.addData(<i class="s">&quot;Lift&quot;</i>, lift.isReady() ? <i class="s">&quot;ready&quot;</i> : <i class="s">&quot;looking for zero&quot;</i>);
+            telemetry.addLine(<i class="s">&quot;A down, X carry, Y flower&quot;</i>);
+            telemetry.update();
+        }
+    }
+
+    <i class="k">static</i> <i class="k">int</i> ticks(<i class="k">double</i> inches) {
+        <i class="k">return</i> (<i class="k">int</i>) <i class="t">Math</i>.round(inches * <i class="t">TICKS_PER_INCH</i>);
+    }
+}</code></pre></figure>
+<h2 id="h-7-test-it">7. Test it</h2>
+<aside class="warn"><p>A lift can crush fingers. Wheels in the air, hands away, one person on STOP. Before you work on the string: power <b>off</b> and the lift <b>down</b>.</p></aside>
+<p>Start with <code>setPower(0.3)</code> in place of 0.8 in <code>goTo</code>.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="project-lift:0"><span>By hand, power off: no tight spots</span></label></li><li><label><input type="checkbox" data-check="project-lift:1"><span>Goes up when it should. If not, change the <a href="motor-direction">direction</a></span></label></li><li><label><input type="checkbox" data-check="project-lift:2"><span>Height on the tape measure is the height in the code</span></label></li><li><label><input type="checkbox" data-check="project-lift:3"><span>Pull out the switch cable: it stops by itself</span></label></li><li><label><input type="checkbox" data-check="project-lift:4"><span>Drive it into the top stop at low power: nothing bends, still below 29 in</span></label></li><li><label><input type="checkbox" data-check="project-lift:5"><span>50 times up and down with a load, then feel the motor and look at the string</span></label></li></ul>
+<h2 id="h-8-make-it-better">8. Make it better</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">You see</th><th scope="col">Try</th></tr></thead><tbody><tr><td>It drops slowly</td><td><a href="pid-feedforward">Feedforward</a>, or a stronger gearbox</td></tr><tr><td>One side is higher</td><td>A stiffer bar, equal strings, or <a href="motor-sync">two motors in step</a></td></tr><tr><td>String jumps off</td><td>Straight path to the spool, higher sides</td></tr><tr><td>Robot tips when it drives</td><td>Lift down while driving</td></tr></tbody></table></div>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>Top limit only in the code.</li><li>No string that pulls <b>down</b>.</li><li>The claw on top was not in the height sum.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener">BIOBUZZ Competition Manual TU15, R102, R105, G410 and section 9.7</a></li><li><a href="https://ftc-resources.firstinspires.org/ftc/field/field-check" target="_blank" rel="noopener">Field Acceptance Checklist, 1.7 and 1.13</a></li><li><a href="https://gm0.org/en/latest/docs/common-mechanisms/linear-motion-guide/index.html" target="_blank" rel="noopener">Game Manual 0, linear motion</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="lift-basics"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Lifts: linear slides that stay straight</b><span class="s">Choose the slides, string them, hold the height and find zero</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="sensor-homing"><img src="../img/t/belt-rig.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Limit switches and homing, step by step</b><span class="s">Mount the switch, check it by hand, and touch it twice for an exact zero</span><span class="m"><span class="lv intermediate">Intermediate</span><span>4 min</span></span></span></a></li><li><a class="card" href="motor-choose"><img src="../img/t/chain-drive.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Which motor for which job</b><span class="s">The motors are nearly the same. You are really choosing the gearbox</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li><li><a class="card" href="pid-feedforward"><img src="../img/t/pivot-arm.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Feedforward: give it what it needs before it is wrong</b><span class="s">Hold a lift, hold an arm and spin a wheel, with P only fixing the rest</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li><li><a class="card" href="project-claw"><img src="../img/t/printed-claw.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Project: build a claw</b><span class="s">Hold a NECTAR safely, close by itself, and let go above the FLOWER</span><span class="m"><span class="lv beginner">Beginner</span><span>4 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Build Projects"><a href="project-intake"><span>Previous</span><b>Project: build an intake</b></a><a class="nx" href="project-claw"><span>Next</span><b>Project: build a claw</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-1-is-a-lift-right-for-biobuzz">1. Is a lift right for BIOBUZZ?</a></li><li class="n2"><a href="#h-2-sums-first">2. Sums first</a></li><li class="n2"><a href="#h-3-parts">3. Parts</a></li><li class="n2"><a href="#h-4-cad">4. CAD</a></li><li class="n2"><a href="#h-5-wires">5. Wires</a></li><li class="n2"><a href="#h-6-code">6. Code</a></li><li class="n2"><a href="#h-7-test-it">7. Test it</a></li><li class="n2"><a href="#h-8-make-it-better">8. Make it better</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

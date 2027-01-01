@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gamepad buttons, sticks and triggers · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Read every input, press once for one action, and build a toggle. gamepad1 is driver 1, gamepad2 is driver 2. a ? b : c means: if a is true use b, else use c.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/gamepad-buttons">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Gamepad buttons, sticks and triggers"><meta property="og:description" content="Read every input, press once for one action, and build a toggle. gamepad1 is driver 1, gamepad2 is driver 2. a ? b : c means: if a is true use b, else use c."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/gamepad-buttons"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/driver-hub.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Gamepad buttons, sticks and triggers", "description": "Read every input, press once for one action, and build a toggle. gamepad1 is driver 1, gamepad2 is driver 2. a ? b : c means: if a is true use b, else use c.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/gamepad-buttons", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/gamepad-buttons", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/driver-hub.jpg", "articleSection": "TeleOp Programming", "keywords": ["gamepad", "buttons", "triggers", "sticks", "toggle", "edge detection", "controller"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptGamepadEdgeDetection.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Gamepad buttons, sticks and triggers", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/gamepad-buttons"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/teleop">TeleOp Programming</a><span aria-current="page">Gamepad buttons, sticks and triggers</span></nav>
+<div class="art"><article><header class="ph"><h1>Gamepad buttons, sticks and triggers</h1><p>Read every input, press once for one action, and build a toggle</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>2 min read</span><a class="btn" href="../#a/gamepad-buttons">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-hold-a-button">Hold a button</a></li><li class="n2"><a href="#h-press-once-do-once">Press once, do once</a></li><li class="n2"><a href="#h-a-toggle">A toggle</a></li><li class="n2"><a href="#h-triggers-as-buttons">Triggers as buttons</a></li><li class="n2"><a href="#h-plan-your-buttons">Plan your buttons</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: The REV Driver Hub"><img src="../img/driver-hub.jpg" data-full="../img/driver-hub.jpg" alt="The REV Driver Hub" width="860" height="860" style="--w:860px;--h:460.0px"></button><figcaption>The REV Driver Hub <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><ul class="grid small tl"><li><a class="card" href="../#t/gamepad"><img src="../img/t/driver-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Gamepad visualizer</b><span class="s">Plug in a controller and see the exact names and values your code gets</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Input</th><th scope="col">Type</th><th scope="col">Values</th></tr></thead><tbody><tr><td>Sticks</td><td>number</td><td>-1 to 1. <b>Up is negative</b></td></tr><tr><td>Triggers</td><td>number</td><td>0 to 1</td></tr><tr><td>Buttons, bumpers, D-pad</td><td>true or false</td><td>-</td></tr></tbody></table></div>
+<p><code>gamepad1</code> is driver 1, <code>gamepad2</code> is driver 2.</p>
+<h2 id="h-hold-a-button">Hold a button</h2>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>intake.setPower(gamepad1.right_bumper ? <i class="n">1.0</i> : <i class="n">0</i>);   <i class="c">// runs while you hold it</i>
+<i class="k">double</i> slow = gamepad1.left_trigger;                <i class="c">// 0 to 1</i></code></pre></figure>
+<p><code>a ? b : c</code> means: if a is true use b, else use c.</p>
+<h2 id="h-press-once-do-once">Press once, do once</h2>
+<p>Your loop runs many times a second. A quick tap lasts for many loops. So <code>if (gamepad1.a) count++;</code> adds a lot, not 1.</p>
+<p>You need the <b>moment</b> the button goes down. This is called <b>edge detection</b>. The SDK does it for you:</p>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">if</i> (gamepad1.aWasPressed()) count++;       <i class="c">// once for each press</i>
+<i class="k">if</i> (gamepad1.aWasReleased()) count--;      <i class="c">// once when you let go</i></code></pre></figure>
+<p>Every button has both: <code>bWasPressed()</code>, <code>dpadUpWasPressed()</code>, <code>leftBumperWasPressed()</code> and so on.</p>
+<aside class="warn"><p>Ask only <b>once</b> in each loop. The first call says true and then forgets. If you ask again in the same loop, you get false. Need it twice? Save it: <code>boolean a = gamepad1.aWasPressed();</code></p></aside>
+<h2 id="h-a-toggle">A toggle</h2>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">boolean</i> clawOpen = <i class="k">false</i>;
+<i class="k">while</i> (opModeIsActive()) {
+    <i class="k">if</i> (gamepad1.xWasPressed()) clawOpen = !clawOpen;
+    claw.setPosition(clawOpen ? <i class="n">0.3</i> : <i class="n">0.6</i>);
+}</code></pre></figure>
+<p>Press X: open. Press X: closed. The variable must be made <b>outside</b> the loop, or it resets every time.</p>
+<h2 id="h-triggers-as-buttons">Triggers as buttons</h2>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">boolean</i> fire = gamepad1.right_trigger &gt; <i class="n">0.5</i>;</code></pre></figure>
+<h2 id="h-plan-your-buttons">Plan your buttons</h2>
+<ol><li>Write the actions in order of how often you use them.</li><li>Put the most used ones under the fingers that never leave the sticks: bumpers and triggers.</li><li>Driver 1 drives. Driver 2 does the mechanisms.</li><li>Print the map and tape it in the pit.</li></ol></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptGamepadEdgeDetection.java" target="_blank" rel="noopener">SDK sample ConceptGamepadEdgeDetection.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="mecanum-teleop"><img src="../img/t/mecanum-own.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Mecanum TeleOp, complete</b><span class="s">A full drive program with smooth sticks, a slow button and clean code</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="opmode-first"><img src="../img/t/card-opmode-first.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Write your first OpMode</b><span class="s">A complete program, line by line, that moves one motor with a stick</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="driver-feel"><img src="../img/t/robot-6022.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Rumble, lights, slow mode and safe buttons</b><span class="s">Small code changes that make drivers faster and calmer</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card fx" href="fix-gamepad"><span class="b"><b>The gamepad does nothing</b><span class="s">Choose the driver, plug it in, check the mode</span><span class="m"><span class="lv fix">Power and connection</span><span>1 min</span></span></span></a></li><li><a class="card" href="controls-map"><img src="../img/t/robot-9889.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Plan the buttons for two drivers</b><span class="s">Who does what, which finger does it, and one class that holds the whole map</span><span class="m"><span class="lv beginner">Beginner</span><span>4 min</span></span></span></a></li><li><a class="card" href="java-timers"><img src="../img/t/timer.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Wait without stopping the robot</b><span class="s">Use a stopwatch in place of sleep(), so that the sticks never go dead</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in TeleOp Programming"><span></span><a class="nx" href="mecanum-teleop"><span>Next</span><b>Mecanum TeleOp, complete</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-hold-a-button">Hold a button</a></li><li class="n2"><a href="#h-press-once-do-once">Press once, do once</a></li><li class="n2"><a href="#h-a-toggle">A toggle</a></li><li class="n2"><a href="#h-triggers-as-buttons">Triggers as buttons</a></li><li class="n2"><a href="#h-plan-your-buttons">Plan your buttons</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

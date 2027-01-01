@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Save your code with Git · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Never lose working code again, and work on it together. &quot;It worked yesterday.&quot; With Git you can go back to yesterday. Git saves steps of your code.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/git-team">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Save your code with Git"><meta property="og:description" content="Never lose working code again, and work on it together. &quot;It worked yesterday.&quot; With Git you can go back to yesterday. Git saves steps of your code."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/git-team"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/as-build.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Save your code with Git", "description": "Never lose working code again, and work on it together. \"It worked yesterday.\" With Git you can go back to yesterday. Git saves steps of your code.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/git-team", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/git-team", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/as-build.jpg", "articleSection": "Java Programming", "keywords": ["git", "github", "version control", "backup", "team", "commit"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.github.com/en/get-started/start-your-journey/hello-world", "https://developer.android.com/studio/intro#version_control_basics"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Save your code with Git", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/git-team"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/java">Java Programming</a><span aria-current="page">Save your code with Git</span></nav>
+<div class="art"><article><header class="ph"><h1>Save your code with Git</h1><p>Never lose working code again, and work on it together</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>2 min read</span><a class="btn" href="../#a/git-team">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-five-words">Five words</a></li><li class="n2"><a href="#h-set-it-up-once">Set it up once</a></li><li class="n2"><a href="#h-every-day">Every day</a></li><li class="n2"><a href="#h-on-event-day">On event day</a></li><li class="n2"><a href="#h-when-two-people-changed-the-same-line">When two people changed the same line</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: The Build menu"><img src="../img/as-build.jpg" data-full="../img/as-build.jpg" alt="The Build menu" width="860" height="554" style="--w:860px;--h:714.1px"></button><figcaption>The Build menu <small>Photo: <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>&quot;It worked yesterday.&quot; With <b>Git</b> you can go back to yesterday. Git saves steps of your code. <b>GitHub</b> is a website that keeps a copy of them.</p>
+<h2 id="h-five-words">Five words</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>Repository</td><td>The project with its whole history</td></tr><tr><td>Commit</td><td>One saved step, with a short message</td></tr><tr><td>Push</td><td>Send your steps to GitHub</td></tr><tr><td>Pull</td><td>Get the steps of others</td></tr><tr><td>Branch</td><td>A side copy to try something</td></tr></tbody></table></div>
+<h2 id="h-set-it-up-once">Set it up once</h2>
+<ol><li>Make a free GitHub account. Let one adult or lead own the team's organisation.</li><li>On the FTC SDK page, press <b>Fork</b>. Now your team has its own copy.</li><li>In Android Studio: File, New, <b>Project from Version Control</b>. Paste the address of <b>your</b> copy.</li><li>Invite your team members on GitHub.</li></ol>
+<aside class="warn"><p>Never put passwords or keys in the code. Your copy of a public project is public too.</p></aside>
+<h2 id="h-every-day">Every day</h2>
+<ol><li><b>Pull</b> before you start.</li><li>Change one thing. Test it on the robot.</li><li>It works? <b>Commit</b> with a message such as &quot;Lift: hold power 0.08 to 0.10&quot;.</li><li><b>Push</b> before you go home.</li></ol>
+<p>The same in a terminal:</p>
+<figure class="code"><figcaption><span><b>Terminal</b></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>git pull
+git add TeamCode
+git commit -m <i class="s">&quot;Lift: hold power 0.08 to 0.10&quot;</i>
+git push</code></pre></figure>
+<h2 id="h-on-event-day">On event day</h2>
+<ul><li>Commit before each change, even a small one. It takes ten seconds.</li><li>Note the commit of your best match. That is your safe place.</li><li>No internet? Commits still work. Push later.</li></ul>
+<h2 id="h-when-two-people-changed-the-same-line">When two people changed the same line</h2>
+<p>Git asks which one to keep. This is a <b>merge conflict</b>. Sit together, choose, build, and test. To have fewer: one person for each file, and push often.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.github.com/en/get-started/start-your-journey/hello-world" target="_blank" rel="noopener">GitHub, hello world</a></li><li><a href="https://developer.android.com/studio/intro#version_control_basics" target="_blank" rel="noopener">Android Studio, version control</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="java-setup"><img src="../img/t/as-layout.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Install Android Studio and the FTC SDK</b><span class="s">From an empty laptop to a project that builds</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="team-roles"><img src="../img/t/robot-9889.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Team roles and who does what</b><span class="s">Share the work so that nothing important belongs to only one person</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="event-day"><img src="../img/t/robot-hang.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Event day, from packing to the last match</b><span class="s">What to bring, when to do it, and how to stay calm between matches</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="read-logs"><img src="../img/t/as-logcat.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Read the robot's log</b><span class="s">Logcat and the saved log tell you which line broke</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="java-clean"><img src="../img/t/card-java-clean.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Clean code for a whole team</b><span class="s">Names, short methods, comments that help, and a second pair of eyes</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Java Programming"><a href="telemetry"><span>Previous</span><b>Telemetry: make the robot talk</b></a><a class="nx" href="read-logs"><span>Next</span><b>Read the robot's log</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-five-words">Five words</a></li><li class="n2"><a href="#h-set-it-up-once">Set it up once</a></li><li class="n2"><a href="#h-every-day">Every day</a></li><li class="n2"><a href="#h-on-event-day">On event day</a></li><li class="n2"><a href="#h-when-two-people-changed-the-same-line">When two people changed the same line</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

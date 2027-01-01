@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Servos: move to an angle and stay there · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Positions, limits, setup by hand, and slow, smooth movement. A servo turns to an angle and holds it.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/servo-basics">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Servos: move to an angle and stay there"><meta property="og:description" content="Positions, limits, setup by hand, and slow, smooth movement. A servo turns to an angle and holds it."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/servo-basics"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/servo-plug.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Servos: move to an angle and stay there", "description": "Positions, limits, setup by hand, and slow, smooth movement. A servo turns to an angle and holds it.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/servo-basics", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/servo-basics", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/servo-plug.jpg", "articleSection": "Motors and Servos", "keywords": ["servo", "position", "claw", "calibration", "range"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptScanServo.java", "https://docs.revrobotics.com/duo-control/hello-robot-java/part-1/programming-servos/programming-servo-basics"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Servos: move to an angle and stay there", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/servo-basics"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/motors">Motors and Servos</a><span aria-current="page">Servos: move to an angle and stay there</span></nav>
+<div class="art"><article><header class="ph"><h1>Servos: move to an angle and stay there</h1><p>Positions, limits, setup by hand, and slow, smooth movement</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>2 min read</span><a class="btn" href="../#a/servo-basics">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-connect-it">Connect it</a></li><li class="n2"><a href="#h-find-positions-before-you-screw-the-horn-on">Find positions before you screw the horn on</a></li><li class="n2"><a href="#h-move-slowly">Move slowly</a></li><li class="n2"><a href="#h-the-trap">The trap</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="body"><p>A servo turns to an angle and holds it. You send a number from <b>0 to 1</b>. 0 is one end, 1 is the other end.</p>
+<p>How far is that in degrees? It depends on the servo. Many turn 270° or 300° over the full range. Look it up, or measure it. If yours turns less than its page says, read <a href="servo-range">servo range</a>.</p>
+<ul class="grid small tl"><li><a class="card" href="../#t/servo-sim"><img src="../img/t/servo-plug.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Servo simulator</b><span class="s">See what setPosition really means for your servo's range</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h2 id="h-connect-it">Connect it</h2>
+<p>Use a servo port (0 to 5) on the hub. The black or brown wire is ground. Add it in the configuration as <b>Servo</b>.</p>
+<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A servo in port 0. Match the wires to the symbols printed next to the word SERVO. S is the signal wire."><img src="../img/servo-plug.jpg" data-full="../img/servo-plug.jpg" alt="A servo in port 0. Match the wires to the symbols printed next to the word SERVO. S is the signal wire." width="900" height="567" style="--w:900px;--h:730.2px" loading="lazy"></button><figcaption>A servo in port 0. Match the wires to the symbols printed next to the word SERVO. S is the signal wire. <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure>
+<h2 id="h-find-positions-before-you-screw-the-horn-on">Find positions before you screw the horn on</h2>
+<figure class="code"><figcaption><span><b>ServoFinder.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">Servo</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">Range</i>;
+
+<i class="c">/** D-pad moves the servo in small steps. Write down the numbers you like. */</i>
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Servo finder&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">ServoFinder</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">Servo</i> s = hardwareMap.get(<i class="t">Servo</i>.<i class="k">class</i>, <i class="s">&quot;claw&quot;</i>);
+        <i class="k">double</i> pos = <i class="n">0.5</i>;
+
+        telemetry.addLine(<i class="s">&quot;The servo moves to 0.5 on START. Keep fingers away.&quot;</i>);
+        telemetry.update();
+        waitForStart();
+
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="k">if</i> (gamepad1.dpadUpWasPressed()) pos += <i class="n">0.05</i>;
+            <i class="k">if</i> (gamepad1.dpadDownWasPressed()) pos -= <i class="n">0.05</i>;
+            <i class="k">if</i> (gamepad1.dpadRightWasPressed()) pos += <i class="n">0.01</i>;
+            <i class="k">if</i> (gamepad1.dpadLeftWasPressed()) pos -= <i class="n">0.01</i>;
+            pos = <i class="t">Range</i>.clip(pos, <i class="n">0</i>, <i class="n">1</i>);
+            s.setPosition(pos);
+
+            telemetry.addData(<i class="s">&quot;Position&quot;</i>, <i class="s">&quot;%.2f&quot;</i>, pos);
+            telemetry.update();
+        }
+    }
+}</code></pre></figure>
+<ol><li>Take the horn off. Run this and stay at 0.5.</li><li>Put the horn on in the middle of its travel.</li><li>Step slowly to each end. Stop <b>before</b> it touches something.</li><li>Write those two numbers in your code.</li></ol>
+<h2 id="h-move-slowly">Move slowly</h2>
+<p>A servo always goes as fast as it can. To go slower, send many small steps.</p>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">double</i> step = <i class="n">0.5</i> * secondsSinceLastLoop;     <i class="c">// half of the range each second</i>
+now += <i class="t">Range</i>.clip(target - now, -step, step);
+servo.setPosition(now);</code></pre></figure>
+<h2 id="h-the-trap">The trap</h2>
+<p><code>servo.getPosition()</code> gives back the last number you <b>sent</b>. It is not where the servo is. If you need the real position, use a <a href="servo-feedback">servo with a feedback wire</a> or add a <a href="sensors-analog">potentiometer</a>. Otherwise wait a short time.</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>A claw that closes past the ball. The servo pushes forever, gets hot and burns out. Close to where it just grips.</li><li><code>setPosition(90)</code>. It wants 0 to 1, not degrees. Anything above 1 becomes 1.</li><li>Too many strong servos on one hub. They share 5 A. See <a href="servo-power">servo power</a>.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptScanServo.java" target="_blank" rel="noopener">SDK sample ConceptScanServo.java</a></li><li><a href="https://docs.revrobotics.com/duo-control/hello-robot-java/part-1/programming-servos/programming-servo-basics" target="_blank" rel="noopener">REV, programming servos</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="crservo"><img src="../img/t/servo-block.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Continuous rotation servos</b><span class="s">A servo that spins like a small motor</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="claw"><img src="../img/t/printed-claw.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Claws and grippers</b><span class="s">Hold one thing well without burning a servo</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="hub-ports"><img src="../img/t/control-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Control Hub ports, explained</b><span class="s">Which plug goes where, the limits of each port, and the traps</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card fx" href="fix-servo"><span class="b"><b>A servo does not move, shakes or gets hot</b><span class="s">Plug direction, position limits and power</span><span class="m"><span class="lv fix">Motors and servos</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Motors and Servos"><a href="gear-ratio"><span>Previous</span><b>Gear ratios, RPM and torque</b></a><a class="nx" href="crservo"><span>Next</span><b>Continuous rotation servos</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-connect-it">Connect it</a></li><li class="n2"><a href="#h-find-positions-before-you-screw-the-horn-on">Find positions before you screw the horn on</a></li><li class="n2"><a href="#h-move-slowly">Move slowly</a></li><li class="n2"><a href="#h-the-trap">The trap</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

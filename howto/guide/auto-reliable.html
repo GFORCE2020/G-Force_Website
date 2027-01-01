@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make autonomous work every time · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Ten runs in a row, not one lucky one. Where the errors come from and how to kill them.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-reliable">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Make autonomous work every time"><meta property="og:description" content="Ten runs in a row, not one lucky one. Where the errors come from and how to kill them."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-reliable"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/robot-7161.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Make autonomous work every time", "description": "Ten runs in a row, not one lucky one. Where the errors come from and how to kill them.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-reliable", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-reliable", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/robot-7161.jpg", "articleSection": "Autonomous Programming", "keywords": ["autonomous", "reliability", "repeatability", "checklist", "testing"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": []}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Make autonomous work every time", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-reliable"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/autonomous">Autonomous Programming</a><span aria-current="page">Make autonomous work every time</span></nav>
+<div class="art"><article><header class="ph"><h1>Make autonomous work every time</h1><p>Ten runs in a row, not one lucky one. Where the errors come from and how to kill them</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><a class="btn" href="../#a/auto-reliable">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-where-errors-come-from">Where errors come from</a></li><li class="n2"><a href="#h-one-program-for-both-alliances">One program for both alliances</a></li><li class="n2"><a href="#h-the-ten-run-test">The ten run test</a></li><li class="n2"><a href="#h-before-each-match">Before each match</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A tall robot with stacked slides"><img src="../img/robot-7161.jpg" data-full="../img/robot-7161.jpg" alt="A tall robot with stacked slides" width="860" height="485" style="--w:860px;--h:815.7px"></button><figcaption>A tall robot with stacked slides <small>Team 7161 ViperBots Hydra, Relic Recovery, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>An auto that works 10 times out of 10 for 20 points beats one that works 4 times out of 10 for 40.</p>
+<h2 id="h-where-errors-come-from">Where errors come from</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Cause</th><th scope="col">Fix</th></tr></thead><tbody><tr><td>Robot placed a bit differently</td><td>Make a wooden jig or tape marks. Use a corner of the field tile</td></tr><tr><td>Battery level</td><td>Use encoders or velocity, not time</td></tr><tr><td>Wheels slip at the start</td><td>Speed up gently</td></tr><tr><td>A jam</td><td>Timeout on every step</td></tr><tr><td>Small drift adds up</td><td>Use odometry. Reset your position at a wall</td></tr><tr><td>A partner in your way</td><td>Talk before the match. Add a start delay</td></tr></tbody></table></div>
+<h2 id="h-one-program-for-both-alliances">One program for both alliances</h2>
+<p>Choose during INIT. You can read the gamepad before START.</p>
+<figure class="code"><figcaption><span><b>AutoPicker.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">Autonomous</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+
+<i class="a">@Autonomous</i>(name = <i class="s">&quot;Auto with menu&quot;</i>, group = <i class="s">&quot;Match&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">AutoPicker</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">Alliance</i> alliance = <i class="t">Alliance</i>.<i class="t">RED</i>;
+        <i class="k">int</i> delay = <i class="n">0</i>;
+
+        <i class="k">while</i> (opModeInInit()) {
+            <i class="k">if</i> (gamepad1.xWasPressed()) alliance = <i class="t">Alliance</i>.<i class="t">BLUE</i>;
+            <i class="k">if</i> (gamepad1.bWasPressed()) alliance = <i class="t">Alliance</i>.<i class="t">RED</i>;
+            <i class="k">if</i> (gamepad1.dpadUpWasPressed()) delay = <i class="t">Math</i>.min(<i class="n">10</i>, delay + <i class="n">1</i>);
+            <i class="k">if</i> (gamepad1.dpadDownWasPressed()) delay = <i class="t">Math</i>.max(<i class="n">0</i>, delay - <i class="n">1</i>);
+
+            telemetry.addLine(<i class="s">&quot;X blue, B red, D-pad changes the delay&quot;</i>);
+            telemetry.addData(<i class="s">&quot;Alliance&quot;</i>, alliance);
+            telemetry.addData(<i class="s">&quot;Wait before start&quot;</i>, <i class="s">&quot;%d s&quot;</i>, delay);
+            telemetry.update();
+        }
+
+        waitForStart();
+        sleep(delay * <i class="n">1000L</i>);
+        <i class="k">if</i> (!opModeIsActive()) <i class="k">return</i>;
+
+        <i class="k">double</i> side = alliance == <i class="t">Alliance</i>.<i class="t">RED</i> ? <i class="n">1</i> : -<i class="n">1</i>;   <i class="c">// for field numbers with zero in the middle</i>
+        telemetry.addData(<i class="s">&quot;Running&quot;</i>, <i class="s">&quot;%s, side %.0f&quot;</i>, alliance, side);
+        telemetry.update();
+        sleep(<i class="n">2000</i>);
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Alliance.java">Alliance.java</a></p></figure>
+<aside class="tip"><p>The BIOBUZZ field is turned by 180 degrees, not mirrored. So left stays left. What you must change, and what not, is in <a href="auto-red-blue">one autonomous for red and blue</a>.</p></aside>
+<h2 id="h-the-ten-run-test">The ten run test</h2>
+<ol><li>Same start, ten times. Change the battery after five.</li><li>Write down where the robot stops each time.</li><li>Fix the <b>first</b> step that moves around. Errors later often come from there.</li><li>Do it again after any hardware change.</li></ol>
+<h2 id="h-before-each-match">Before each match</h2>
+<ul class="check"><li><label><input type="checkbox" data-check="auto-reliable:0"><span>Right program for our alliance</span></label></li><li><label><input type="checkbox" data-check="auto-reliable:1"><span>Robot in the jig, switch on, lift down</span></label></li><li><label><input type="checkbox" data-check="auto-reliable:2"><span>Preload is in</span></label></li><li><label><input type="checkbox" data-check="auto-reliable:3"><span>INIT pressed and telemetry looks right</span></label></li><li><label><input type="checkbox" data-check="auto-reliable:4"><span>Partner knows our path</span></label></li></ul></div>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="odometry"><img src="../img/t/odo-pods.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Odometry: knowing where the robot is</b><span class="s">Dead wheels, Pinpoint and OTOS, and how small counts become a position</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-state"><img src="../img/t/transfer-roller.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>State machines: many things at once</b><span class="s">Drive, lift and intake at the same time, without sleep()</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="rr-tuning"><img src="../img/t/odo-offsets.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Tune Road Runner 1.0, step by step</b><span class="s">The right order, what each step measures, and what a good graph looks like</span><span class="m"><span class="lv advanced">Advanced</span><span>3 min</span></span></span></a></li><li><a class="card" href="pedro-auto"><img src="../img/t/path-pedro.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Build a Pedro autonomous</b><span class="s">Poses, lines, curves and headings, then a full program</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card fx" href="fix-auto"><span class="b"><b>Autonomous ends in a different place each time</b><span class="s">Start position, battery, slip and waiting</span><span class="m"><span class="lv fix">Code and configuration</span><span>1 min</span></span></span></a></li><li><a class="card" href="auto-red-blue"><img src="../img/t/app-sim-code.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>One autonomous for red and blue</b><span class="s">The BIOBUZZ field is turned by 180 degrees, not mirrored. That makes your job easier</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="auto-log"><img src="../img/t/as-layout.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Record a run and look at it later</b><span class="s">Save time, place and step in a small file, and see where the auto went wrong</span><span class="m"><span class="lv advanced">Advanced</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Autonomous Programming"><a href="auto-state"><span>Previous</span><b>State machines: many things at once</b></a><a class="nx" href="auto-choose"><span>Next</span><b>Which way of driving should our auto use?</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-where-errors-come-from">Where errors come from</a></li><li class="n2"><a href="#h-one-program-for-both-alliances">One program for both alliances</a></li><li class="n2"><a href="#h-the-ten-run-test">The ten run test</a></li><li class="n2"><a href="#h-before-each-match">Before each match</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

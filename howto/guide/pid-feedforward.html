@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feedforward: give it what it needs before it is wrong · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Hold a lift, hold an arm and spin a wheel, with P only fixing the rest. PID only reacts after something is wrong.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pid-feedforward">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Feedforward: give it what it needs before it is wrong"><meta property="og:description" content="Hold a lift, hold an arm and spin a wheel, with P only fixing the rest. PID only reacts after something is wrong."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pid-feedforward"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/pivot-arm.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Feedforward: give it what it needs before it is wrong", "description": "Hold a lift, hold an arm and spin a wheel, with P only fixing the rest. PID only reacts after something is wrong.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pid-feedforward", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pid-feedforward", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/pivot-arm.jpg", "articleSection": "PID and Tuning", "keywords": ["feedforward", "kg", "kv", "ks", "pidf", "gravity", "flywheel"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.google.com/document/d/1tyWrXDfMidwYyP_5H4mZyVgaEswhOC35gvdmP-V-5hA/edit", "https://gm0.org/en/latest/docs/software/concepts/control-loops.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Feedforward: give it what it needs before it is wrong", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pid-feedforward"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pid">PID and Tuning</a><span aria-current="page">Feedforward: give it what it needs before it is wrong</span></nav>
+<div class="art"><article><header class="ph"><h1>Feedforward: give it what it needs before it is wrong</h1><p>Hold a lift, hold an arm and spin a wheel, with P only fixing the rest</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>2 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/pid-feedforward">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-which-one">Which one?</a></li><li class="n2"><a href="#h-find-kg-for-a-lift">Find kG for a lift</a></li><li class="n2"><a href="#h-find-kv-for-a-flywheel">Find kV for a flywheel</a></li><li class="n2"><a href="#h-battery">Battery</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: An arm that turns and gets longer"><img src="../img/pivot-arm.jpg" data-full="../img/pivot-arm.jpg" alt="An arm that turns and gets longer" width="860" height="484" style="--w:860px;--h:817.4px"></button><figcaption>An arm that turns and gets longer <small>Team 8417 'Lectric Legends, Rover Ruckus, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>PID only reacts <b>after</b> something is wrong. <b>Feedforward</b> uses what you already know. &quot;This lift needs 0.1 to stay up&quot; is feedforward.</p>
+<p><code>power = feedforward + PID</code></p>
+<h2 id="h-which-one">Which one?</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Mechanism</th><th scope="col">Feedforward</th><th scope="col">Why</th></tr></thead><tbody><tr><td>Vertical lift</td><td>A constant, <code>kG</code></td><td>Weight is the same at each height</td></tr><tr><td>Arm</td><td><code>kG x cos(angle)</code></td><td>Heaviest when straight out</td></tr><tr><td>Flywheel</td><td><code>kV x target speed</code></td><td>More speed needs more power</td></tr><tr><td>Anything with friction</td><td><code>kS</code>, with the sign of the direction</td><td>A small push just to start moving</td></tr></tbody></table></div>
+<h2 id="h-find-kg-for-a-lift">Find kG for a lift</h2>
+<ol><li>Put the load in. Lift it to the middle.</li><li>Give 0.02 power. Go up in steps of 0.01.</li><li>The power where it <b>stays</b> is kG.</li></ol>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">final</i> <i class="k">double</i> <i class="t">KG</i> = <i class="n">0.10</i>, <i class="t">KP</i> = <i class="n">0.005</i>;        <i class="c">// example numbers</i>
+<i class="k">int</i> target = <i class="n">800</i>;
+<i class="k">double</i> error = target - lift.getCurrentPosition();
+lift.setPower(<i class="t">Range</i>.clip(<i class="t">KP</i> * error + <i class="t">KG</i>, -<i class="n">0.4</i>, <i class="n">0.9</i>));</code></pre></figure>
+<h2 id="h-find-kv-for-a-flywheel">Find kV for a flywheel</h2>
+<ol><li>Run full power with a full battery. Read the top speed with <code>getVelocity()</code>.</li><li><code>kV = 1 / top speed</code>. At 2400 ticks a second that is 0.00042.</li></ol>
+<p>Using the <b>built-in</b> velocity control? Its F has other units: <code>F = 32767 / top speed</code>. For 2400 that is 13.7. See <a href="../#code/Launcher.java"><code>Launcher.java</code></a>.</p>
+<h2 id="h-battery">Battery</h2>
+<p>Power 0.5 means half of the battery voltage. With an empty battery that is less. You can correct your feedforward:</p>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">double</i> volts = hardwareMap.voltageSensor.iterator().next().getVoltage();
+<i class="k">double</i> scale = <i class="n">12.0</i> / <i class="t">Math</i>.max(volts, <i class="n">9</i>);       <i class="c">// 1.0 at 12 V</i>
+telemetry.addData(<i class="s">&quot;Battery&quot;</i>, <i class="s">&quot;%.1f V, scale %.2f&quot;</i>, volts, scale);</code></pre></figure>
+<p>Read it once each second, not in every loop. It costs time.</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>kG is so high that the lift creeps up. Go down a little.</li><li>Arm cosine with the wrong zero. The angle must be <b>0 when straight out</b>.</li><li>Mixing F from the SDK with your own kV. They are different numbers.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.google.com/document/d/1tyWrXDfMidwYyP_5H4mZyVgaEswhOC35gvdmP-V-5hA/edit" target="_blank" rel="noopener">FTC PIDF tuning guide</a></li><li><a href="https://gm0.org/en/latest/docs/software/concepts/control-loops.html" target="_blank" rel="noopener">Game Manual 0, control loops</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pid-basics"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>PID in plain words</b><span class="s">What P, I and D do, with a simulator and a class you can use</span><span class="m"><span class="lv intermediate">Intermediate</span><span>4 min</span></span></span></a></li><li><a class="card" href="pid-tuning"><img src="../img/t/dash.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Tune a PID, step by step</b><span class="s">A safe order, live numbers, and a table from &quot;what I see&quot; to &quot;what I change&quot;</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="launcher"><img src="../img/t/our-launcher.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Launchers: the same shot each time</b><span class="s">Flywheels, velocity control, waiting for speed and a distance table</span><span class="m"><span class="lv advanced">Advanced</span><span>4 min</span></span></span></a></li><li><a class="card" href="arm-basics"><img src="../img/t/arm-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Arms: the weight is never the same</b><span class="s">Why an arm drops, how to hold it, and how to move it smoothly</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in PID and Tuning"><a href="pid-tuning"><span>Previous</span><b>Tune a PID, step by step</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-which-one">Which one?</a></li><li class="n2"><a href="#h-find-kg-for-a-lift">Find kG for a lift</a></li><li class="n2"><a href="#h-find-kv-for-a-flywheel">Find kV for a flywheel</a></li><li class="n2"><a href="#h-battery">Battery</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

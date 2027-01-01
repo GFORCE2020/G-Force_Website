@@ -1,0 +1,146 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make your loop fast · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Measure how long one loop takes, then read all encoders in one go. Your loop looks at the sensors and changes the motors, again and again.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/loop-time">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Make your loop fast"><meta property="og:description" content="Measure how long one loop takes, then read all encoders in one go. Your loop looks at the sensors and changes the motors, again and again."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/loop-time"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/hub-inside.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Make your loop fast", "description": "Measure how long one loop takes, then read all encoders in one go. Your loop looks at the sensors and changes the motors, again and again.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/loop-time", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/loop-time", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/hub-inside.jpg", "articleSection": "Java Programming", "keywords": ["loop time", "bulk read", "lynxmodule", "caching", "performance", "i2c"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptMotorBulkRead.java", "https://gm0.org/en/latest/docs/software/tutorials/bulk-reads.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Make your loop fast", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/loop-time"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/java">Java Programming</a><span aria-current="page">Make your loop fast</span></nav>
+<div class="art"><article><header class="ph"><h1>Make your loop fast</h1><p>Measure how long one loop takes, then read all encoders in one go</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>3 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/loop-time">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-measure-first">Measure first</a></li><li class="n2"><a href="#h-what-costs-time">What costs time</a></li><li class="n2"><a href="#h-bulk-reads-three-modes">Bulk reads: three modes</a></li><li class="n2"><a href="#h-a-good-order-inside-the-loop">A good order inside the loop</a></li><li class="n2"><a href="#h-test-it">Test it</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Inside a Control Hub"><img src="../img/hub-inside.jpg" data-full="../img/hub-inside.jpg" alt="Inside a Control Hub" width="860" height="645" style="--w:860px;--h:613.3px"></button><figcaption>Inside a Control Hub <small>Photo: <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>Your loop looks at the sensors and changes the motors, again and again. <b>Loop time</b> is how long one round takes. With 20 ms the robot corrects itself 50 times a second. With 100 ms it corrects only 10 times, and by then a fast lift has gone past its target.</p>
+<h2 id="h-measure-first">Measure first</h2>
+<figure class="code"><figcaption><span><b>LoopClock.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+
+<i class="c">/** Shows the average and the worst loop time of the last 50 loops. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">LoopClock</i> {
+    <i class="k">private</i> <i class="k">static</i> <i class="k">final</i> <i class="k">int</i> <i class="t">LOOPS</i> = <i class="n">50</i>;
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> timer = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="k">boolean</i> first = <i class="k">true</i>;
+    <i class="k">private</i> <i class="k">double</i> sum, worst, average, slowest;
+    <i class="k">private</i> <i class="k">int</i> count;
+
+    <i class="c">/** Call this once in every loop. */</i>
+    <i class="k">public</i> <i class="k">void</i> tick() {
+        <i class="k">double</i> ms = timer.milliseconds();
+        timer.reset();
+        <i class="k">if</i> (first) {                    <i class="c">// the first time has no loop before it</i>
+            first = <i class="k">false</i>;
+            <i class="k">return</i>;
+        }
+        sum += ms;
+        worst = <i class="t">Math</i>.max(worst, ms);
+        <i class="k">if</i> (++count == <i class="t">LOOPS</i>) {
+            average = sum / <i class="t">LOOPS</i>;
+            slowest = worst;
+            sum = <i class="n">0</i>;
+            worst = <i class="n">0</i>;
+            count = <i class="n">0</i>;
+        }
+    }
+
+    <i class="k">public</i> <i class="t">String</i> text() {
+        <i class="k">return</i> <i class="t">String</i>.format(java.util.<i class="t">Locale</i>.<i class="t">US</i>, <i class="s">&quot;%.0f ms, worst %.0f ms&quot;</i>, average, slowest);
+    }
+}</code></pre></figure>
+<p>Look at the <b>worst</b> number too. One slow loop at the wrong moment is what you feel.</p>
+<h2 id="h-what-costs-time">What costs time</h2>
+<p>Each question to a hub is a small trip there and back. Four encoders are four trips.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Costs time</th><th scope="col">Better</th></tr></thead><tbody><tr><td>Reading encoders one by one</td><td>One <b>bulk read</b> for the whole hub</td></tr><tr><td>Reading the same encoder three times</td><td>Read once, keep it in a variable</td></tr><tr><td>I2C sensors: colour, distance</td><td>Read them only when you need them. Bulk reads do not help here</td></tr><tr><td>Battery voltage in every loop</td><td>Once a second</td></tr><tr><td><code>sleep()</code></td><td><a href="java-timers">A stopwatch</a></td></tr></tbody></table></div>
+<h2 id="h-bulk-reads-three-modes">Bulk reads: three modes</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Mode</th><th scope="col">What it does</th><th scope="col">Use it</th></tr></thead><tbody><tr><td><code>OFF</code></td><td>One trip for each value. This is the default</td><td>Tiny test programs</td></tr><tr><td><code>AUTO</code></td><td>One trip gets all values. When you ask for the <b>same</b> value again, it makes a new trip</td><td>Best place to begin</td></tr><tr><td><code>MANUAL</code></td><td>You say when to read again, with <code>clearBulkCache()</code></td><td>When you want the shortest loop</td></tr></tbody></table></div>
+<figure class="code"><figcaption><span><b>LoopTest.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.hardware.lynx.<i class="t">LynxModule</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+
+<i class="k">import</i> java.util.<i class="t">List</i>;
+
+<i class="c">/** Reads all encoders. No motor moves. Change the mode and compare the loop time. */</i>
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Loop time test&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">LoopTest</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">List</i>&lt;<i class="t">LynxModule</i>&gt; hubs = hardwareMap.getAll(<i class="t">LynxModule</i>.<i class="k">class</i>);
+        <i class="t">List</i>&lt;<i class="t">DcMotorEx</i>&gt; motors = hardwareMap.getAll(<i class="t">DcMotorEx</i>.<i class="k">class</i>);
+        <i class="t">LynxModule</i>.<i class="t">BulkCachingMode</i> mode = <i class="t">LynxModule</i>.<i class="t">BulkCachingMode</i>.<i class="t">OFF</i>;
+        <i class="t">LoopClock</i> clock = <i class="k">new</i> <i class="t">LoopClock</i>();
+
+        waitForStart();
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="t">LynxModule</i>.<i class="t">BulkCachingMode</i> want = mode;
+            <i class="k">if</i> (gamepad1.xWasPressed()) want = <i class="t">LynxModule</i>.<i class="t">BulkCachingMode</i>.<i class="t">OFF</i>;
+            <i class="k">if</i> (gamepad1.aWasPressed()) want = <i class="t">LynxModule</i>.<i class="t">BulkCachingMode</i>.<i class="t">AUTO</i>;
+            <i class="k">if</i> (gamepad1.bWasPressed()) want = <i class="t">LynxModule</i>.<i class="t">BulkCachingMode</i>.<i class="t">MANUAL</i>;
+            <i class="k">if</i> (want != mode) {
+                mode = want;
+                <i class="k">for</i> (<i class="t">LynxModule</i> hub : hubs) hub.setBulkCachingMode(mode);
+            }
+
+            <i class="c">// MANUAL only: throw the old values away, ONCE per loop, at the top.</i>
+            <i class="k">if</i> (mode == <i class="t">LynxModule</i>.<i class="t">BulkCachingMode</i>.<i class="t">MANUAL</i>) {
+                <i class="k">for</i> (<i class="t">LynxModule</i> hub : hubs) hub.clearBulkCache();
+            }
+
+            <i class="k">long</i> sum = <i class="n">0</i>;
+            <i class="k">for</i> (<i class="t">DcMotorEx</i> m : motors) sum += m.getCurrentPosition();
+
+            clock.tick();
+            telemetry.addLine(<i class="s">&quot;X off, A auto, B manual&quot;</i>);
+            telemetry.addData(<i class="s">&quot;Mode&quot;</i>, mode);
+            telemetry.addData(<i class="s">&quot;Loop&quot;</i>, clock.text());
+            telemetry.addData(<i class="s">&quot;Sum of encoders&quot;</i>, sum);
+            telemetry.update();
+        }
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/LoopClock.java">LoopClock.java</a></p></figure>
+<aside class="warn"><p>In <code>MANUAL</code> mode, if you forget <code>clearBulkCache()</code>, every encoder keeps its first value forever. A lift then runs into its end, because the code thinks it never moved. Begin with <code>AUTO</code>.</p></aside>
+<h2 id="h-a-good-order-inside-the-loop">A good order inside the loop</h2>
+<ol class="flow"><li><b>Read everything once</b></li><li><b>Decide</b></li><li><b>Set motors and servos</b></li><li><b>Telemetry</b></li></ol>
+<h2 id="h-test-it">Test it</h2>
+<ol><li>Run the test with each mode for ten seconds. Write the numbers down.</li><li>Add <code>LoopClock</code> to your real TeleOp.</li><li>Take one thing out, such as a colour sensor. Did the time change? Now you know what it costs.</li></ol>
+<p>Do this again with the camera on. If vision is the slow part, see <a href="fix-fps">slow vision</a>.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/ConceptMotorBulkRead.java" target="_blank" rel="noopener">SDK sample ConceptMotorBulkRead.java</a></li><li><a href="https://gm0.org/en/latest/docs/software/tutorials/bulk-reads.html" target="_blank" rel="noopener">Game Manual 0, bulk reads</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pid-tuning"><img src="../img/t/dash.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Tune a PID, step by step</b><span class="s">A safe order, live numbers, and a table from &quot;what I see&quot; to &quot;what I change&quot;</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="java-robot-class"><img src="../img/t/our-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>One Robot class, short programs</b><span class="s">Put all parts in one class, so TeleOp and every auto start with one line</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card fx" href="fix-fps"><span class="b"><b>Vision is slow or FPS is low</b><span class="s">Make less work, then make the work faster</span><span class="m"><span class="lv fix">Vision detection</span><span>1 min</span></span></span></a></li><li><a class="card" href="encoders"><img src="../img/t/odo-pod.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Encoders: counting how far it moved</b><span class="s">What ticks are, where the cable goes, and how to check it</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="expansion-hub"><img src="../img/t/two-hubs.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Add an Expansion Hub</b><span class="s">Four more motors and more sensors: two cables and one setting</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Java Programming"><a href="java-safe"><span>Previous</span><b>Code that survives a missing part</b></a><a class="nx" href="test-opmode"><span>Next</span><b>One program that checks every motor</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-measure-first">Measure first</a></li><li class="n2"><a href="#h-what-costs-time">What costs time</a></li><li class="n2"><a href="#h-bulk-reads-three-modes">Bulk reads: three modes</a></li><li class="n2"><a href="#h-a-good-order-inside-the-loop">A good order inside the loop</a></li><li class="n2"><a href="#h-test-it">Test it</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

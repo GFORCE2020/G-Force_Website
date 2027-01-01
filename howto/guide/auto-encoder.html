@@ -1,0 +1,105 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drive an exact distance with encoders · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Turn inches into ticks and drive straight with a speed that slows at the end.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-encoder">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Drive an exact distance with encoders"><meta property="og:description" content="Turn inches into ticks and drive straight with a speed that slows at the end."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-encoder"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/four-wheel.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Drive an exact distance with encoders", "description": "Turn inches into ticks and drive straight with a speed that slows at the end.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-encoder", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-encoder", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/four-wheel.jpg", "articleSection": "Autonomous Programming", "keywords": ["autonomous", "encoder", "distance", "drive", "inches"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveByEncoder_Linear.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Drive an exact distance with encoders", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-encoder"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/autonomous">Autonomous Programming</a><span aria-current="page">Drive an exact distance with encoders</span></nav>
+<div class="art"><article><header class="ph"><h1>Drive an exact distance with encoders</h1><p>Turn inches into ticks and drive straight with a speed that slows at the end</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>2 min read</span><a class="btn" href="../#a/auto-encoder">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-1-how-many-ticks-in-one-inch">1. How many ticks in one inch?</a></li><li class="n2"><a href="#h-2-drive-until-the-count-is-reached">2. Drive until the count is reached</a></li><li class="n2"><a href="#h-3-measure-and-correct">3. Measure and correct</a></li><li class="n2"><a href="#h-limits">Limits</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A four wheel drive with cut aluminium sides"><img src="../img/four-wheel.jpg" data-full="../img/four-wheel.jpg" alt="A four wheel drive with cut aluminium sides" width="748" height="572" style="--w:748px;--h:601.5px"></button><figcaption>A four wheel drive with cut aluminium sides <small>Team 7209 Tech Hogs, Relic Recovery, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><h2 id="h-1-how-many-ticks-in-one-inch">1. How many ticks in one inch?</h2>
+<p><code>ticks per inch = ticks per wheel turn / (3.1416 x wheel diameter)</code></p>
+<ul class="grid small tl"><li><a class="card" href="../#t/encoder-calc"><img src="../img/t/odo-pod.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Encoder calculator</b><span class="s">Turn a distance into encoder ticks, and back</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h2 id="h-2-drive-until-the-count-is-reached">2. Drive until the count is reached</h2>
+<figure class="code"><figcaption><span><b>EncoderAuto.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">Autonomous</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">Range</i>;
+
+<i class="a">@Autonomous</i>(name = <i class="s">&quot;Drive by encoder&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">EncoderAuto</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="c">// Example: 537.7 ticks for each wheel turn, 104 mm (4.094 in) wheel. Use your own numbers.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TICKS_PER_INCH</i> = <i class="n">537.7</i> / (<i class="t">Math</i>.<i class="t">PI</i> * <i class="n">4.094</i>);
+
+    <i class="k">private</i> <i class="t">MecanumBase</i> base;
+    <i class="k">private</i> <i class="t">DcMotorEx</i> wheel;
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        base = <i class="k">new</i> <i class="t">MecanumBase</i>(hardwareMap);
+        wheel = hardwareMap.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="s">&quot;front left&quot;</i>);
+        waitForStart();
+
+        forward(<i class="n">24</i>, <i class="n">3.0</i>);
+        sleep(<i class="n">300</i>);
+        forward(-<i class="n">24</i>, <i class="n">3.0</i>);
+    }
+
+    <i class="c">/** Positive inches go forward. Gives up after timeout seconds. */</i>
+    <i class="k">private</i> <i class="k">void</i> forward(<i class="k">double</i> inches, <i class="k">double</i> timeout) {
+        <i class="k">int</i> start = wheel.getCurrentPosition();
+        <i class="t">ElapsedTime</i> timer = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+
+        <i class="k">while</i> (opModeIsActive() &amp;&amp; timer.seconds() &lt; timeout) {
+            <i class="k">double</i> moved = (wheel.getCurrentPosition() - start) / <i class="t">TICKS_PER_INCH</i>;
+            <i class="k">double</i> error = inches - moved;
+            <i class="k">if</i> (<i class="t">Math</i>.abs(error) &lt; <i class="n">0.5</i>) <i class="k">break</i>;
+
+            <i class="c">// Far away: 0.5 power. Close: slower, but never too weak to move.</i>
+            <i class="k">double</i> power = <i class="t">Range</i>.clip(error * <i class="n">0.06</i>, -<i class="n">0.5</i>, <i class="n">0.5</i>);
+            <i class="k">if</i> (<i class="t">Math</i>.abs(power) &lt; <i class="n">0.12</i>) power = <i class="t">Math</i>.signum(power) * <i class="n">0.12</i>;
+            base.drive(power, <i class="n">0</i>, <i class="n">0</i>);
+
+            telemetry.addData(<i class="s">&quot;Moved&quot;</i>, <i class="s">&quot;%.1f of %.1f in&quot;</i>, moved, inches);
+            telemetry.update();
+        }
+        base.stop();
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/MecanumBase.java">MecanumBase.java</a></p></figure>
+<h2 id="h-3-measure-and-correct">3. Measure and correct</h2>
+<ol><li>Put tape on the floor and drive 48 inches.</li><li>Measure what it really did. Say 46.</li><li>New ticks per inch = old x 48 / 46.</li><li>Run five times. All five should land inside one inch.</li></ol>
+<h2 id="h-limits">Limits</h2>
+<ul><li>It does not know the robot turned a little. Add the <a href="imu-turn">IMU</a>.</li><li>Mecanum wheels slip when you go sideways. Do not trust drive encoders for strafing. Use <a href="odometry">odometry</a>.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveByEncoder_Linear.java" target="_blank" rel="noopener">SDK sample RobotAutoDriveByEncoder_Linear.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="encoders"><img src="../img/t/odo-pod.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Encoders: counting how far it moved</b><span class="s">What ticks are, where the cable goes, and how to check it</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="imu-turn"><img src="../img/t/hub-inside.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Turn to an exact angle</b><span class="s">Turn with the IMU, take the short way, and stop without overshooting</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-first"><img src="../img/t/double-fourbar.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Your first autonomous, by time</b><span class="s">Drive forward and stop. The simplest auto there is, and why it is not enough</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="odometry"><img src="../img/t/odo-pods.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Odometry: knowing where the robot is</b><span class="s">Dead wheels, Pinpoint and OTOS, and how small counts become a position</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-heading"><img src="../img/t/control-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive a straight line with encoders and the IMU</b><span class="s">Encoders say how far, the IMU keeps the nose straight, together they make an L shape work</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Autonomous Programming"><a href="auto-first"><span>Previous</span><b>Your first autonomous, by time</b></a><a class="nx" href="imu-turn"><span>Next</span><b>Turn to an exact angle</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-1-how-many-ticks-in-one-inch">1. How many ticks in one inch?</a></li><li class="n2"><a href="#h-2-drive-until-the-count-is-reached">2. Drive until the count is reached</a></li><li class="n2"><a href="#h-3-measure-and-correct">3. Measure and correct</a></li><li class="n2"><a href="#h-limits">Limits</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

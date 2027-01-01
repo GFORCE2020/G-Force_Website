@@ -1,0 +1,202 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drive to a point, without a library · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Say &quot;go to x, y and look that way&quot;. One class with Pinpoint odometry does it. With odometry the robot knows its place.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-point">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Drive to a point, without a library"><meta property="og:description" content="Say &quot;go to x, y and look that way&quot;. One class with Pinpoint odometry does it. With odometry the robot knows its place."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-point"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/odo-robot.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Drive to a point, without a library", "description": "Say \"go to x, y and look that way\". One class with Pinpoint odometry does it. With odometry the robot knows its place.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-point", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-point", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/odo-robot.jpg", "articleSection": "Autonomous Programming", "keywords": ["odometry", "pinpoint", "point", "pose", "p controller", "autonomous", "mecanum"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorGoBildaPinpoint.java", "https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotTeleopMecanumFieldRelativeDrive.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Drive to a point, without a library", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-point"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/autonomous">Autonomous Programming</a><span aria-current="page">Drive to a point, without a library</span></nav>
+<div class="art"><article><header class="ph"><h1>Drive to a point, without a library</h1><p>Say &quot;go to x, y and look that way&quot;. One class with Pinpoint odometry does it</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>5 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/auto-point">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-the-idea">The idea</a></li><li class="n2"><a href="#h-set-up-the-pinpoint-once">Set up the Pinpoint once</a></li><li class="n2"><a href="#h-the-driver">The driver</a></li><li class="n2"><a href="#h-an-autonomous-with-it">An autonomous with it</a></li><li class="n2"><a href="#h-check-the-maths-with-one-example">Check the maths with one example</a></li><li class="n2"><a href="#h-tune-it">Tune it</a></li><li class="n2"><a href="#h-when-to-change-to-a-library">When to change to a library</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A small robot with odometry pods between its mecanum wheels"><img src="../img/odo-robot.jpg" data-full="../img/odo-robot.jpg" alt="A small robot with odometry pods between its mecanum wheels" width="860" height="645" style="--w:860px;--h:613.3px"></button><figcaption>A small robot with odometry pods between its mecanum wheels <small>Team 14320, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>With <a href="odometry">odometry</a> the robot knows its place. Then driving is a simple question in each loop: where am I, where do I want to be, so which way now?</p>
+<p>This is less than Pedro or Road Runner can do. It drives a straight line to each point and slows down there. But you understand every line of it, and for three or four places it is enough.</p>
+<h2 id="h-the-idea">The idea</h2>
+<figure class="fig" style="margin:22px 0"><div role="img" aria-label="The arrow from the robot to the point is split into a part forward and a part left of the robot"><div class="figwide"><svg viewBox="0 0 340 330" aria-hidden="true"><defs><marker id="gv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<path d="M40 292V232" fill="none" stroke="#a3a39a" stroke-width="2.5" marker-end="url(#gv)"/><path d="M40 292H100" fill="none" stroke="#a3a39a" stroke-width="2.5" marker-end="url(#gv)"/><text x="40" y="222" fill="#a3a39a" font-size="15" font-weight="500" text-anchor="middle">x</text><text x="106" y="297" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="start">to the right is minus y</text>
+<g transform="rotate(-35 120 215)"><rect x="92" y="187" width="56" height="56" rx="6" fill="#23231f" stroke="#f4f4ee" stroke-width="2"/><path d="M112 197L120 187L128 197" fill="none" stroke="#d4ff1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M120 215L59 128" fill="none" stroke="#6ba6ff" stroke-width="2.5" marker-end="url(#gv)"/><path d="M120 215L224 142" fill="none" stroke="#6ba6ff" stroke-width="2.5" marker-end="url(#gv)"/><path d="M57 125L163 50L227 140" fill="none" stroke="#6d6d65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/><path d="M120 215L161 58" fill="none" stroke="#d4ff1a" stroke-width="2.5" marker-end="url(#gv)"/><circle cx="163" cy="50" r="8" fill="#d4ff1a" stroke="#d4ff1a" stroke-width="2"/><text x="178" y="48" fill="#d4ff1a" font-size="15" font-weight="700" text-anchor="start">the point</text>
+<text x="10" y="116" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">forward</text><text x="236" y="146" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">right</text></svg></div><div class="figparts"><svg viewBox="0 8 340 300" aria-hidden="true"><defs><marker id="gv-0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<path d="M40 292V232" fill="none" stroke="#a3a39a" stroke-width="2.5" marker-end="url(#gv-0)"/><path d="M40 292H100" fill="none" stroke="#a3a39a" stroke-width="2.5" marker-end="url(#gv-0)"/><text x="40" y="222" fill="#a3a39a" font-size="15" font-weight="500" text-anchor="middle">x</text><text x="106" y="297" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="start">to the right is minus y</text>
+<g transform="rotate(-35 120 215)"><rect x="92" y="187" width="56" height="56" rx="6" fill="#23231f" stroke="#f4f4ee" stroke-width="2"/><path d="M112 197L120 187L128 197" fill="none" stroke="#d4ff1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M120 215L59 128" fill="none" stroke="#6ba6ff" stroke-width="2.5" marker-end="url(#gv-0)"/><path d="M120 215L224 142" fill="none" stroke="#6ba6ff" stroke-width="2.5" marker-end="url(#gv-0)"/><path d="M57 125L163 50L227 140" fill="none" stroke="#6d6d65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/><path d="M120 215L161 58" fill="none" stroke="#d4ff1a" stroke-width="2.5" marker-end="url(#gv-0)"/><circle cx="163" cy="50" r="8" fill="#d4ff1a" stroke="#d4ff1a" stroke-width="2"/><text x="178" y="48" fill="#d4ff1a" font-size="15" font-weight="700" text-anchor="start">the point</text>
+<text x="10" y="116" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">forward</text><text x="236" y="146" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">right</text></svg></div></div><figcaption>Green: where to go, as the field sees it. Blue: the same way, as the robot sees it. The code finds the two blue arrows.</figcaption></figure>
+<ol><li><b>How far off?</b> Take the point minus my place. That is an arrow on the <b>field</b>.</li><li><b>Turn the arrow.</b> The wheels only know &quot;forward&quot; and &quot;right&quot; of the <b>robot</b>. So we turn the arrow by the heading.</li><li><b>Arrow times a small number = power.</b> Far away: fast. Near: slow.</li></ol>
+<p>x is forward from where the robot started, y is to the left, and left turns are plus. It is the same as in the <a href="odometry">Pinpoint test</a>. Do that test first. If those numbers are wrong, nothing here can work.</p>
+<h2 id="h-set-up-the-pinpoint-once">Set up the Pinpoint once</h2>
+<figure class="code"><figcaption><span><b>OdoSetup.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.hardware.gobilda.<i class="t">GoBildaPinpointDriver</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">DistanceUnit</i>;
+
+<i class="c">/** The Pinpoint settings of our robot, in one place. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">OdoSetup</i> {
+    <i class="k">public</i> <i class="k">static</i> <i class="t">GoBildaPinpointDriver</i> get(<i class="t">HardwareMap</i> hw) {
+        <i class="t">GoBildaPinpointDriver</i> odo = hw.get(<i class="t">GoBildaPinpointDriver</i>.<i class="k">class</i>, <i class="s">&quot;pinpoint&quot;</i>);
+        <i class="c">// Example offsets. First: how far LEFT the forward pod is. Second: how far FORWARD the strafe pod is.</i>
+        odo.setOffsets(-<i class="n">3.3</i>, -<i class="n">6.6</i>, <i class="t">DistanceUnit</i>.<i class="t">INCH</i>);
+        odo.setEncoderResolution(<i class="t">GoBildaPinpointDriver</i>.<i class="t">GoBildaOdometryPods</i>.goBILDA_4_BAR_POD);
+        odo.setEncoderDirections(<i class="t">GoBildaPinpointDriver</i>.<i class="t">EncoderDirection</i>.<i class="t">FORWARD</i>,
+                <i class="t">GoBildaPinpointDriver</i>.<i class="t">EncoderDirection</i>.<i class="t">FORWARD</i>);
+        <i class="k">return</i> odo;
+    }
+}</code></pre></figure>
+<h2 id="h-the-driver">The driver</h2>
+<figure class="code"><figcaption><span><b>PointDriver.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.hardware.gobilda.<i class="t">GoBildaPinpointDriver</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">Range</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">AngleUnit</i>;
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">DistanceUnit</i>;
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">Pose2D</i>;
+
+<i class="c">/** Drives in a straight line to a point and holds a heading. Call update() in every loop. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">PointDriver</i> {
+    <i class="c">// Starting numbers. Tune them on your robot.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">KP_DRIVE</i> = <i class="n">0.05</i>;      <i class="c">// power for each inch</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">KP_TURN</i> = <i class="n">0.015</i>;      <i class="c">// power for each degree</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">MAX_DRIVE</i> = <i class="n">0.5</i>, <i class="t">MAX_TURN</i> = <i class="n">0.4</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">CLOSE_INCHES</i> = <i class="n">1.0</i>, <i class="t">CLOSE_DEGREES</i> = <i class="n">2.0</i>;
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">MecanumBase</i> base;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">GoBildaPinpointDriver</i> odo;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> steady = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="k">double</i> x, y, nose;                <i class="c">// where we want to be</i>
+
+    <i class="k">public</i> <i class="t">PointDriver</i>(<i class="t">MecanumBase</i> base, <i class="t">GoBildaPinpointDriver</i> odo) {
+        <i class="k">this</i>.base = base;
+        <i class="k">this</i>.odo = odo;
+    }
+
+    <i class="k">public</i> <i class="k">void</i> goTo(<i class="k">double</i> xInches, <i class="k">double</i> yInches, <i class="k">double</i> noseDegrees) {
+        x = xInches;
+        y = yInches;
+        nose = noseDegrees;
+        steady.reset();
+    }
+
+    <i class="c">/** One small step. Gives true when the robot is there and stands still. */</i>
+    <i class="k">public</i> <i class="k">boolean</i> update() {
+        odo.update();
+        <i class="k">if</i> (odo.getDeviceStatus() != <i class="t">GoBildaPinpointDriver</i>.<i class="t">DeviceStatus</i>.<i class="t">READY</i>) {
+            base.stop();                      <i class="c">// no good position: never drive blind</i>
+            steady.reset();
+            <i class="k">return</i> <i class="k">false</i>;
+        }
+        <i class="t">Pose2D</i> me = odo.getPosition();
+        <i class="k">double</i> errorX = x - me.getX(<i class="t">DistanceUnit</i>.<i class="t">INCH</i>);
+        <i class="k">double</i> errorY = y - me.getY(<i class="t">DistanceUnit</i>.<i class="t">INCH</i>);
+        <i class="k">double</i> errorNose = <i class="t">AngleUnit</i>.normalizeDegrees(nose - me.getHeading(<i class="t">AngleUnit</i>.<i class="t">DEGREES</i>));
+
+        <i class="c">// Turn the arrow from the field to the robot.</i>
+        <i class="k">double</i> h = me.getHeading(<i class="t">AngleUnit</i>.<i class="t">RADIANS</i>);
+        <i class="k">double</i> forward = errorX * <i class="t">Math</i>.cos(h) + errorY * <i class="t">Math</i>.sin(h);
+        <i class="k">double</i> left = -errorX * <i class="t">Math</i>.sin(h) + errorY * <i class="t">Math</i>.cos(h);
+
+        <i class="c">// Make both parts smaller together, so the direction stays the same.</i>
+        <i class="k">double</i> distance = <i class="t">Math</i>.hypot(forward, left);
+        <i class="k">double</i> power = <i class="t">Math</i>.min(distance * <i class="t">KP_DRIVE</i>, <i class="t">MAX_DRIVE</i>);
+        <i class="k">double</i> scale = distance &gt; <i class="n">0.001</i> ? power / distance : <i class="n">0</i>;
+        <i class="k">double</i> turn = <i class="t">Range</i>.clip(errorNose * <i class="t">KP_TURN</i>, -<i class="t">MAX_TURN</i>, <i class="t">MAX_TURN</i>);
+
+        <i class="c">// drive(): right and clockwise are plus. We have left and counterclockwise.</i>
+        base.drive(forward * scale, -left * scale, -turn);
+
+        <i class="k">boolean</i> close = distance &lt; <i class="t">CLOSE_INCHES</i> &amp;&amp; <i class="t">Math</i>.abs(errorNose) &lt; <i class="t">CLOSE_DEGREES</i>;
+        <i class="k">if</i> (!close) steady.reset();
+        <i class="k">return</i> steady.seconds() &gt; <i class="n">0.2</i>;
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/MecanumBase.java">MecanumBase.java</a></p></figure>
+<h2 id="h-an-autonomous-with-it">An autonomous with it</h2>
+<figure class="code"><figcaption><span><b>PointAuto.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.hardware.gobilda.<i class="t">GoBildaPinpointDriver</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">Autonomous</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+
+<i class="a">@Autonomous</i>(name = <i class="s">&quot;Drive to points&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">PointAuto</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="k">private</i> <i class="t">MecanumBase</i> base;
+    <i class="k">private</i> <i class="t">PointDriver</i> driver;
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        base = <i class="k">new</i> <i class="t">MecanumBase</i>(hardwareMap);
+        <i class="t">GoBildaPinpointDriver</i> odo = <i class="t">OdoSetup</i>.get(hardwareMap);
+        odo.resetPosAndIMU();                 <i class="c">// the robot must stand still now</i>
+        driver = <i class="k">new</i> <i class="t">PointDriver</i>(base, odo);
+
+        telemetry.addLine(<i class="s">&quot;Do not touch the robot. Ready.&quot;</i>);
+        telemetry.update();
+        waitForStart();
+
+        go(<i class="n">24</i>, <i class="n">0</i>, <i class="n">0</i>, <i class="n">3</i>);                      <i class="c">// two feet forward</i>
+        go(<i class="n">24</i>, <i class="n">24</i>, <i class="n">90</i>, <i class="n">3</i>);                    <i class="c">// two feet to the left, and look left</i>
+        go(<i class="n">0</i>, <i class="n">0</i>, <i class="n">0</i>, <i class="n">5</i>);                       <i class="c">// back to the start</i>
+    }
+
+    <i class="c">/** Gives false when the time was over before we arrived. */</i>
+    <i class="k">private</i> <i class="k">boolean</i> go(<i class="k">double</i> x, <i class="k">double</i> y, <i class="k">double</i> nose, <i class="k">double</i> timeout) {
+        driver.goTo(x, y, nose);
+        <i class="t">ElapsedTime</i> timer = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+        <i class="k">while</i> (opModeIsActive() &amp;&amp; timer.seconds() &lt; timeout) {
+            <i class="k">if</i> (driver.update()) {
+                base.stop();
+                <i class="k">return</i> <i class="k">true</i>;
+            }
+        }
+        base.stop();
+        <i class="k">return</i> <i class="k">false</i>;
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/MecanumBase.java">MecanumBase.java</a>, <a href="../#code/PointDriver.java">PointDriver.java</a>, <a href="../#code/OdoSetup.java">OdoSetup.java</a></p></figure>
+<h2 id="h-check-the-maths-with-one-example">Check the maths with one example</h2>
+<p>The robot looks left: heading 90 degrees. The point is 10 inches further in x. Then <code>forward = 0</code> and <code>left = -10</code>. So it drives 10 inches to its <b>right</b>. Draw it: a robot that looks along y has x on its right side. Correct.</p>
+<h2 id="h-tune-it">Tune it</h2>
+<aside class="warn"><p>Begin with <code>MAX_DRIVE</code> at 0.25, free floor on all sides, and one person with a finger on STOP. If a sign is wrong, the robot runs <b>away</b> from the point, faster and faster.</p></aside>
+<ol><li>Only a nose target first: <code>go(0, 0, 0, 30)</code>. Turn the robot by hand. It must turn back.</li><li>Then push it away by hand. It must come back.</li><li>Raise <code>KP_DRIVE</code> until it gets there fast and only just does not swing.</li></ol>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">You see</th><th scope="col">Change</th></tr></thead><tbody><tr><td>Stops 2 inches before the point</td><td><code>KP_DRIVE</code> up, or add a small smallest power as in <a href="auto-heading">this guide</a></td></tr><tr><td>Swings around the point</td><td><code>KP_DRIVE</code> down, or add the D part from <a href="pid-basics">PID</a></td></tr><tr><td>Good point, but it arrives crooked</td><td><code>KP_TURN</code> up</td></tr><tr><td>It never says &quot;arrived&quot;</td><td><code>CLOSE_INCHES</code> is too small for your robot</td></tr></tbody></table></div>
+<h2 id="h-when-to-change-to-a-library">When to change to a library</h2>
+<p>When you want round paths at full speed, or the robot should <b>not</b> slow down at each point. Then learn <a href="pedro-start">Pedro</a> or <a href="rr-start">Road Runner</a>. You will know what they do inside.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorGoBildaPinpoint.java" target="_blank" rel="noopener">SDK sample SensorGoBildaPinpoint.java</a></li><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotTeleopMecanumFieldRelativeDrive.java" target="_blank" rel="noopener">SDK sample RobotTeleopMecanumFieldRelativeDrive.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="odometry"><img src="../img/t/odo-pods.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Odometry: knowing where the robot is</b><span class="s">Dead wheels, Pinpoint and OTOS, and how small counts become a position</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-heading"><img src="../img/t/control-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive a straight line with encoders and the IMU</b><span class="s">Encoders say how far, the IMU keeps the nose straight, together they make an L shape work</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="pid-basics"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>PID in plain words</b><span class="s">What P, I and D do, with a simulator and a class you can use</span><span class="m"><span class="lv intermediate">Intermediate</span><span>4 min</span></span></span></a></li><li><a class="card" href="auto-time"><img src="../img/t/timer.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>An autonomous that saves itself</b><span class="s">Watch the clock, skip a step that fails, and still park</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="auto-red-blue"><img src="../img/t/app-sim-code.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>One autonomous for red and blue</b><span class="s">The BIOBUZZ field is turned by 180 degrees, not mirrored. That makes your job easier</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="pedro-start"><img src="../img/t/odo-pod.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Pedro Pathing 3: install and first setup</b><span class="s">What it needs, how to add it, and the Constants file</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Autonomous Programming"><a href="auto-heading"><span>Previous</span><b>Drive a straight line with encoders and the IMU</b></a><a class="nx" href="auto-red-blue"><span>Next</span><b>One autonomous for red and blue</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-the-idea">The idea</a></li><li class="n2"><a href="#h-set-up-the-pinpoint-once">Set up the Pinpoint once</a></li><li class="n2"><a href="#h-the-driver">The driver</a></li><li class="n2"><a href="#h-an-autonomous-with-it">An autonomous with it</a></li><li class="n2"><a href="#h-check-the-maths-with-one-example">Check the maths with one example</a></li><li class="n2"><a href="#h-tune-it">Tune it</a></li><li class="n2"><a href="#h-when-to-change-to-a-library">When to change to a library</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

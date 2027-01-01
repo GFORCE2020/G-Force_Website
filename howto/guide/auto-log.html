@@ -1,0 +1,107 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Record a run and look at it later · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Save time, place and step in a small file, and see where the auto went wrong. &quot;It turned a bit too much, I think, near the middle.&quot; That is a memory.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-log">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Record a run and look at it later"><meta property="og:description" content="Save time, place and step in a small file, and see where the auto went wrong. &quot;It turned a bit too much, I think, near the middle.&quot; That is a memory."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-log"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/as-layout.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Record a run and look at it later", "description": "Save time, place and step in a small file, and see where the auto went wrong. \"It turned a bit too much, I think, near the middle.\" That is a memory.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-log", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-log", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/as-layout.jpg", "articleSection": "Autonomous Programming", "keywords": ["log", "csv", "data", "spreadsheet", "testing", "autonomous", "graph"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorBNO055IMUCalibration.java", "https://developer.android.com/studio/debug/device-file-explorer", "https://ftc-resources.firstinspires.org/ftc/game/manual"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Record a run and look at it later", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-log"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/autonomous">Autonomous Programming</a><span aria-current="page">Record a run and look at it later</span></nav>
+<div class="art"><article><header class="ph"><h1>Record a run and look at it later</h1><p>Save time, place and step in a small file, and see where the auto went wrong</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>3 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/auto-log">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-the-recorder">The recorder</a></li><li class="n2"><a href="#h-use-it">Use it</a></li><li class="n2"><a href="#h-get-the-file">Get the file</a></li><li class="n2"><a href="#h-what-to-look-for">What to look for</a></li><li class="n2"><a href="#h-in-a-match">In a match</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Android Studio with an FTC project"><img src="../img/as-layout.jpg" data-full="../img/as-layout.jpg" alt="Android Studio with an FTC project" width="860" height="632" style="--w:860px;--h:625.9px"></button><figcaption>Android Studio with an FTC project <small>Photo: <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>&quot;It turned a bit too much, I think, near the middle.&quot; That is a memory. A file with 600 lines is proof. You open it as a table, draw x and y, and see the path.</p>
+<h2 id="h-the-recorder">The recorder</h2>
+<figure class="code"><figcaption><span><b>RunLog.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ReadWriteFile</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.internal.system.<i class="t">AppUtil</i>;
+
+<i class="k">import</i> java.io.<i class="t">File</i>;
+<i class="k">import</i> java.util.<i class="t">Locale</i>;
+
+<i class="c">/** Keeps lines in memory and writes one file at the end. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">RunLog</i> {
+    <i class="k">private</i> <i class="k">static</i> <i class="k">final</i> <i class="k">int</i> <i class="t">MAX_LINES</i> = <i class="n">5000</i>;       <i class="c">// so it can never fill the memory</i>
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">StringBuilder</i> text = <i class="k">new</i> <i class="t">StringBuilder</i>(<i class="s">&quot;seconds,x,y,heading,step\n&quot;</i>);
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> clock = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="k">int</i> lines;
+
+    <i class="k">public</i> <i class="k">void</i> add(<i class="k">double</i> x, <i class="k">double</i> y, <i class="k">double</i> heading, <i class="t">String</i> step) {
+        <i class="k">if</i> (lines++ &gt;= <i class="t">MAX_LINES</i>) <i class="k">return</i>;
+        text.append(<i class="t">String</i>.format(<i class="t">Locale</i>.<i class="t">US</i>, <i class="s">&quot;%.3f,%.2f,%.2f,%.1f,%s\n&quot;</i>,
+                clock.seconds(), x, y, heading, step));
+    }
+
+    <i class="c">/** Writes the file on the Control Hub and gives back where it is. */</i>
+    <i class="k">public</i> <i class="t">String</i> save(<i class="t">String</i> name) {
+        <i class="t">File</i> file = <i class="t">AppUtil</i>.getInstance().getSettingsFile(name);
+        <i class="t">ReadWriteFile</i>.writeFile(file, text.toString());
+        <i class="k">return</i> file.getAbsolutePath();
+    }
+}</code></pre></figure>
+<p><code>Locale.US</code> makes sure that numbers have a point and not a comma. A comma would break the table.</p>
+<h2 id="h-use-it">Use it</h2>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="t">RunLog</i> log = <i class="k">new</i> <i class="t">RunLog</i>();                      <i class="c">// directly after waitForStart()</i>
+
+<i class="k">while</i> (opModeIsActive() &amp;&amp; !driver.update()) {
+    <i class="t">Pose2D</i> p = odo.getPosition();
+    log.add(p.getX(<i class="t">DistanceUnit</i>.<i class="t">INCH</i>), p.getY(<i class="t">DistanceUnit</i>.<i class="t">INCH</i>),
+            p.getHeading(<i class="t">AngleUnit</i>.<i class="t">DEGREES</i>), <i class="s">&quot;to balls&quot;</i>);
+}
+
+base.stop();
+telemetry.addData(<i class="s">&quot;Saved&quot;</i>, log.save(<i class="s">&quot;auto-run.csv&quot;</i>));    <i class="c">// once, when the robot stands still</i>
+telemetry.update();</code></pre></figure>
+<aside class="warn"><p>Never write the file inside the loop. Writing takes time, and your loop would get slow. Collect first, save once at the end.</p></aside>
+<h2 id="h-get-the-file">Get the file</h2>
+<ol><li>Connect the laptop to the Control Hub, by USB or its Wi-Fi.</li><li>In Android Studio: <b>View, Tool Windows, Device Explorer</b>.</li><li>Open <code>sdcard</code>, then <code>FIRST</code>, then <code>settings</code>. Your file is there.</li><li>Right click, <b>Save As</b>. Open it in any spreadsheet program.</li></ol>
+<p>The same name writes over the last file. Use a new name for each run, or download it each time.</p>
+<h2 id="h-what-to-look-for">What to look for</h2>
+<p>Make a scatter chart from the columns x and y. You see the path from above.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">You see</th><th scope="col">Think of</th></tr></thead><tbody><tr><td>Path is right in the file, wrong on the floor</td><td><a href="odometry">Odometry</a>: offsets, pods, wheels</td></tr><tr><td>Path is wrong in the file too</td><td>Your points or your tuning</td></tr><tr><td>A long part where x and y stay the same</td><td>The robot was stuck, or it waited for a timeout</td></tr><tr><td>Waves around the target</td><td>Too much P. See <a href="pid-tuning">tune a PID</a></td></tr><tr><td>Gaps between the times</td><td>A slow loop. See <a href="loop-time">loop time</a></td></tr></tbody></table></div>
+<p>Lay five runs on top of each other. Where the lines go apart, that is where your problem <b>begins</b>. Fix that place first.</p>
+<h2 id="h-in-a-match">In a match</h2>
+<p>A file on the hub is saved on the robot and sends nothing. Live graphs are different: R704 forbids extra services such as FTC Dashboard or Panels in a match, and no laptop may be on the robot's Wi-Fi. Use those only at practice.</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>STOP was pressed before <code>save()</code>. No file. Save when the last step is done.</li><li>Everything has the step name &quot;auto&quot;. Give each step its own name.</li><li>Files from ten days ago with no notes. Write date, battery and what you changed into your <a href="engineering-notebook">notebook</a>.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorBNO055IMUCalibration.java" target="_blank" rel="noopener">SDK sample SensorBNO055IMUCalibration.java, writes a file</a></li><li><a href="https://developer.android.com/studio/debug/device-file-explorer" target="_blank" rel="noopener">Android Studio, Device Explorer</a></li><li><a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener">BIOBUZZ Competition Manual TU15, R704</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="read-logs"><img src="../img/t/as-logcat.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Read the robot's log</b><span class="s">Logcat and the saved log tell you which line broke</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="auto-reliable"><img src="../img/t/robot-7161.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Make autonomous work every time</b><span class="s">Ten runs in a row, not one lucky one. Where the errors come from and how to kill them</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-point"><img src="../img/t/odo-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive to a point, without a library</b><span class="s">Say &quot;go to x, y and look that way&quot;. One class with Pinpoint odometry does it</span><span class="m"><span class="lv advanced">Advanced</span><span>5 min</span></span></span></a></li><li><a class="card" href="telemetry"><img src="../img/t/cell-telemetry.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Telemetry: make the robot talk</b><span class="s">Show numbers on the Driver Hub, so you stop guessing</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="pid-tuning"><img src="../img/t/dash.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Tune a PID, step by step</b><span class="s">A safe order, live numbers, and a table from &quot;what I see&quot; to &quot;what I change&quot;</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Autonomous Programming"><a href="auto-to-teleop"><span>Previous</span><b>Take the position from autonomous into TeleOp</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-the-recorder">The recorder</a></li><li class="n2"><a href="#h-use-it">Use it</a></li><li class="n2"><a href="#h-get-the-file">Get the file</a></li><li class="n2"><a href="#h-what-to-look-for">What to look for</a></li><li class="n2"><a href="#h-in-a-match">In a match</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

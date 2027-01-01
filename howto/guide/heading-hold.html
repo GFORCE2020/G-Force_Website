@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keep the nose straight while you drive · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Let go of the turn stick and the robot holds its heading. One button turns it to 0, 90 or 180.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/heading-hold">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Keep the nose straight while you drive"><meta property="og:description" content="Let go of the turn stick and the robot holds its heading. One button turns it to 0, 90 or 180."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/heading-hold"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/mecanum-wheel.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Keep the nose straight while you drive", "description": "Let go of the turn stick and the robot holds its heading. One button turns it to 0, 90 or 180.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/heading-hold", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/heading-hold", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/mecanum-wheel.jpg", "articleSection": "TeleOp Programming", "keywords": ["heading lock", "heading hold", "imu", "snap", "teleop", "mecanum", "strafe"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveByGyro_Linear.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Keep the nose straight while you drive", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/heading-hold"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/teleop">TeleOp Programming</a><span aria-current="page">Keep the nose straight while you drive</span></nav>
+<div class="art"><article><header class="ph"><h1>Keep the nose straight while you drive</h1><p>Let go of the turn stick and the robot holds its heading. One button turns it to 0, 90 or 180</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>3 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/heading-hold">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-the-class">The class</a></li><li class="n2"><a href="#h-the-teleop">The TeleOp</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-good-uses">Good uses</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A mecanum wheel right on the motor, held on both sides"><img src="../img/mecanum-wheel.jpg" data-full="../img/mecanum-wheel.jpg" alt="A mecanum wheel right on the motor, held on both sides" width="860" height="581" style="--w:860px;--h:680.9px"></button><figcaption>A mecanum wheel right on the motor, held on both sides <small>Team 11316 Weapons of Mass Construction, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>Mecanum robots turn a little when they go sideways, because the weight is never quite in the middle. The driver corrects it all the time and does not even notice. The IMU can do that job.</p>
+<ol class="flow"><li><b>Turn stick moves</b><span>the driver turns</span></li><li><b>Stick let go</b><span>wait a moment</span></li><li><b>Remember the heading and hold it</b></li></ol>
+<h2 id="h-the-class">The class</h2>
+<figure class="code"><figcaption><span><b>HeadingHold.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">Range</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">AngleUnit</i>;
+
+<i class="c">/** Holds the heading when the driver does not turn. Degrees, left is plus. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">HeadingHold</i> {
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">KP</i> = <i class="n">0.015</i>;            <i class="c">// starting number, tune it</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">MAX_TURN</i> = <i class="n">0.4</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">SETTLE_SECONDS</i> = <i class="n">0.25</i>;
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> sinceStick = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="k">boolean</i> holding;
+    <i class="k">private</i> <i class="k">double</i> target;
+
+    <i class="c">/** Turn to this heading and stay there. */</i>
+    <i class="k">public</i> <i class="k">void</i> face(<i class="k">double</i> degrees) {
+        target = degrees;
+        holding = <i class="k">true</i>;
+    }
+
+    <i class="c">/** Gives the turn power for drive(): plus is clockwise. */</i>
+    <i class="k">public</i> <i class="k">double</i> turn(<i class="k">double</i> stick, <i class="k">double</i> heading) {
+        <i class="k">if</i> (<i class="t">Math</i>.abs(stick) &gt; <i class="n">0.05</i>) {          <i class="c">// the driver always wins</i>
+            holding = <i class="k">false</i>;
+            sinceStick.reset();
+            <i class="k">return</i> stick;
+        }
+        <i class="k">if</i> (!holding) {
+            <i class="c">// The robot still swings a little. Wait before we remember the heading.</i>
+            <i class="k">if</i> (sinceStick.seconds() &lt; <i class="t">SETTLE_SECONDS</i>) <i class="k">return</i> <i class="n">0</i>;
+            target = heading;
+            holding = <i class="k">true</i>;
+        }
+        <i class="k">double</i> error = <i class="t">AngleUnit</i>.normalizeDegrees(target - heading);
+        <i class="k">if</i> (<i class="t">Math</i>.abs(error) &lt; <i class="n">1</i>) <i class="k">return</i> <i class="n">0</i>;     <i class="c">// good enough, do not shake</i>
+        <i class="k">return</i> <i class="t">Range</i>.clip(-error * <i class="t">KP</i>, -<i class="t">MAX_TURN</i>, <i class="t">MAX_TURN</i>);
+    }
+}</code></pre></figure>
+<h2 id="h-the-teleop">The TeleOp</h2>
+<figure class="code"><figcaption><span><b>HoldTeleOp.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.hardware.rev.<i class="t">RevHubOrientationOnRobot</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">IMU</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">AngleUnit</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Heading hold&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">HoldTeleOp</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">MecanumBase</i> base = <i class="k">new</i> <i class="t">MecanumBase</i>(hardwareMap);
+        <i class="t">HeadingHold</i> hold = <i class="k">new</i> <i class="t">HeadingHold</i>();
+        <i class="t">IMU</i> imu = hardwareMap.get(<i class="t">IMU</i>.<i class="k">class</i>, <i class="s">&quot;imu&quot;</i>);
+        imu.initialize(<i class="k">new</i> <i class="t">IMU</i>.<i class="t">Parameters</i>(<i class="k">new</i> <i class="t">RevHubOrientationOnRobot</i>(
+                <i class="t">RevHubOrientationOnRobot</i>.<i class="t">LogoFacingDirection</i>.<i class="t">UP</i>,        <i class="c">// match your robot</i>
+                <i class="t">RevHubOrientationOnRobot</i>.<i class="t">UsbFacingDirection</i>.<i class="t">FORWARD</i>)));
+
+        waitForStart();
+        imu.resetYaw();
+        <i class="k">boolean</i> on = <i class="k">true</i>;
+
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="k">if</i> (gamepad1.backWasPressed()) on = !on;       <i class="c">// plan B if the IMU is wrong</i>
+            <i class="k">if</i> (gamepad1.startWasPressed()) {              <i class="c">// new zero</i>
+                imu.resetYaw();
+                hold.face(<i class="n">0</i>);
+            }
+            <i class="k">if</i> (gamepad1.yWasPressed()) hold.face(<i class="n">0</i>);      <i class="c">// away from where we started</i>
+            <i class="k">if</i> (gamepad1.xWasPressed()) hold.face(<i class="n">90</i>);     <i class="c">// left</i>
+            <i class="k">if</i> (gamepad1.bWasPressed()) hold.face(-<i class="n">90</i>);    <i class="c">// right</i>
+            <i class="k">if</i> (gamepad1.aWasPressed()) hold.face(<i class="n">180</i>);    <i class="c">// back</i>
+
+            <i class="k">double</i> heading = imu.getRobotYawPitchRollAngles().getYaw(<i class="t">AngleUnit</i>.<i class="t">DEGREES</i>);
+            <i class="k">double</i> stick = gamepad1.right_stick_x;
+            <i class="k">double</i> turn = on ? hold.turn(stick, heading) : stick;
+
+            base.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, turn);
+            telemetry.addData(<i class="s">&quot;Heading hold&quot;</i>, on);
+            telemetry.addData(<i class="s">&quot;Heading&quot;</i>, <i class="s">&quot;%.0f&quot;</i>, heading);
+            telemetry.update();
+        }
+        base.stop();
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/MecanumBase.java">MecanumBase.java</a>, <a href="../#code/HeadingHold.java">HeadingHold.java</a></p></figure>
+<h2 id="h-test-it">Test it</h2>
+<ol><li>Robot on blocks. Do not touch the sticks. Turn the robot by hand to the left. The wheels must work to turn it back.</li><li>On the floor, go sideways for 6 feet along a line. Once with the hold, once without. Compare the angle.</li><li>Press Y, X, B and A. It must turn the short way each time.</li></ol>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">You see</th><th scope="col">Do this</th></tr></thead><tbody><tr><td>Swings around the heading</td><td><code>KP</code> lower</td></tr><tr><td>Comes back slowly or never</td><td><code>KP</code> higher</td></tr><tr><td>Turns back a bit when you let go of the stick</td><td><code>SETTLE_SECONDS</code> higher</td></tr><tr><td>Spins without end</td><td>The sign is wrong. Check the <a href="imu-basics">hub direction</a></td></tr></tbody></table></div>
+<h2 id="h-good-uses">Good uses</h2>
+<ul><li>Drive along a wall</li><li>Face the same way for every launch, then only drive</li><li>Come out of a push and still look the right way</li></ul>
+<aside class="warn"><p>Give the driver a button that turns it off. If the IMU stops working in a match, the robot must not fight the driver.</p></aside></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveByGyro_Linear.java" target="_blank" rel="noopener">SDK sample RobotAutoDriveByGyro_Linear.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="field-centric"><img src="../img/t/xdrive.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Field centric driving</b><span class="s">Push the stick away from you and the robot goes away from you, however it is turned</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="imu-turn"><img src="../img/t/hub-inside.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Turn to an exact angle</b><span class="s">Turn with the IMU, take the short way, and stop without overshooting</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-heading"><img src="../img/t/control-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive a straight line with encoders and the IMU</b><span class="s">Encoders say how far, the IMU keeps the nose straight, together they make an L shape work</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card fx" href="fix-drive"><span class="b"><b>The robot drives crooked or the wrong way</b><span class="s">Wheel order, directions and a dragging wheel</span><span class="m"><span class="lv fix">Motors and servos</span><span>1 min</span></span></span></a></li><li><a class="card" href="apriltag-drive"><img src="../img/t/cell-telemetry.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Turn and drive to a tag</b><span class="s">Hold a button and the robot faces the target at the right distance</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in TeleOp Programming"><a href="controls-map"><span>Previous</span><b>Plan the buttons for two drivers</b></a><a class="nx" href="teleop-macro"><span>Next</span><b>One button, many steps</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-the-class">The class</a></li><li class="n2"><a href="#h-the-teleop">The TeleOp</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-good-uses">Good uses</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

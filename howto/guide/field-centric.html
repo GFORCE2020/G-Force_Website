@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Field centric driving · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Push the stick away from you and the robot goes away from you, however it is turned. Robot centric: stick up means the front of the robot goes forward.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/field-centric">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Field centric driving"><meta property="og:description" content="Push the stick away from you and the robot goes away from you, however it is turned. Robot centric: stick up means the front of the robot goes forward."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/field-centric"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/xdrive.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Field centric driving", "description": "Push the stick away from you and the robot goes away from you, however it is turned. Robot centric: stick up means the front of the robot goes forward.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/field-centric", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/field-centric", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/xdrive.jpg", "articleSection": "TeleOp Programming", "keywords": ["field centric", "mecanum", "imu", "heading", "teleop"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotTeleopMecanumFieldRelativeDrive.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Field centric driving", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/field-centric"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/teleop">TeleOp Programming</a><span aria-current="page">Field centric driving</span></nav>
+<div class="art"><article><header class="ph"><h1>Field centric driving</h1><p>Push the stick away from you and the robot goes away from you, however it is turned</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><a class="btn" href="../#a/field-centric">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n3"><a href="#h-check-the-maths-with-one-example">Check the maths with one example</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-have-a-plan-b">Have a plan B</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: An X-drive: four omni wheels, one on each corner"><img src="../img/xdrive.jpg" data-full="../img/xdrive.jpg" alt="An X-drive: four omni wheels, one on each corner" width="486" height="373" style="--w:486px;--h:599.4px"></button><figcaption>An X-drive: four omni wheels, one on each corner <small>Team 5040 Nuts and Bolts, Relic Recovery, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p><b>Robot centric:</b> stick up means the front of the robot goes forward. <b>Field centric:</b> stick up always means away from the driver.</p>
+<p>Field centric is easier for many new drivers, because left is always left. The code reads the heading and turns the stick by the same angle back.</p>
+<figure class="code"><figcaption><span><b>FieldCentricTeleOp.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.hardware.rev.<i class="t">RevHubOrientationOnRobot</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">IMU</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">AngleUnit</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Field centric&quot;</i>, group = <i class="s">&quot;Match&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">FieldCentricTeleOp</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">MecanumBase</i> base = <i class="k">new</i> <i class="t">MecanumBase</i>(hardwareMap);
+        <i class="t">IMU</i> imu = hardwareMap.get(<i class="t">IMU</i>.<i class="k">class</i>, <i class="s">&quot;imu&quot;</i>);
+        imu.initialize(<i class="k">new</i> <i class="t">IMU</i>.<i class="t">Parameters</i>(<i class="k">new</i> <i class="t">RevHubOrientationOnRobot</i>(
+                <i class="t">RevHubOrientationOnRobot</i>.<i class="t">LogoFacingDirection</i>.<i class="t">UP</i>,        <i class="c">// match your robot</i>
+                <i class="t">RevHubOrientationOnRobot</i>.<i class="t">UsbFacingDirection</i>.<i class="t">FORWARD</i>)));
+
+        waitForStart();
+        imu.resetYaw();
+
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="c">// Point the robot away from you, then press Options (Start) to set &quot;forward&quot; again.</i>
+            <i class="k">if</i> (gamepad1.startWasPressed()) imu.resetYaw();
+
+            <i class="k">double</i> up = -gamepad1.left_stick_y;
+            <i class="k">double</i> side = gamepad1.left_stick_x;
+            <i class="k">double</i> yaw = imu.getRobotYawPitchRollAngles().getYaw(<i class="t">AngleUnit</i>.<i class="t">RADIANS</i>);
+
+            <i class="c">// Turn the stick by minus the heading. Yaw is positive to the left.</i>
+            <i class="k">double</i> forward = up * <i class="t">Math</i>.cos(yaw) - side * <i class="t">Math</i>.sin(yaw);
+            <i class="k">double</i> right = up * <i class="t">Math</i>.sin(yaw) + side * <i class="t">Math</i>.cos(yaw);
+
+            base.drive(forward, right, gamepad1.right_stick_x);
+            telemetry.addData(<i class="s">&quot;Heading&quot;</i>, <i class="s">&quot;%.0f&quot;</i>, <i class="t">Math</i>.toDegrees(yaw));
+            telemetry.update();
+        }
+        base.stop();
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/MecanumBase.java">MecanumBase.java</a></p></figure>
+<h3 id="h-check-the-maths-with-one-example">Check the maths with one example</h3>
+<p>The robot has turned left 90°, so yaw = 90°. You push the stick up, away from you. <code>forward = 0</code> and <code>right = 1</code>. The robot moves to its own right, which is away from you. Correct.</p>
+<h2 id="h-test-it">Test it</h2>
+<ol><li>Robot points away from you. Press the reset button.</li><li>Push up. It drives away.</li><li>Turn it left 90°. Push up. It must still drive away.</li><li>If it goes towards you, the hub direction in the code is wrong. See <a href="imu-basics">IMU</a>.</li></ol>
+<h2 id="h-have-a-plan-b">Have a plan B</h2>
+<p>If the IMU stops in a match, the driver is lost. Add a button that switches to robot centric.</p>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">boolean</i> fieldCentric = <i class="k">true</i>;
+<i class="k">while</i> (opModeIsActive()) {
+    <i class="k">if</i> (gamepad1.backWasPressed()) fieldCentric = !fieldCentric;
+    telemetry.addData(<i class="s">&quot;Field centric&quot;</i>, fieldCentric);
+    telemetry.update();
+}</code></pre></figure></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotTeleopMecanumFieldRelativeDrive.java" target="_blank" rel="noopener">SDK sample RobotTeleopMecanumFieldRelativeDrive.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="mecanum-teleop"><img src="../img/t/mecanum-own.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Mecanum TeleOp, complete</b><span class="s">A full drive program with smooth sticks, a slow button and clean code</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="imu-basics"><img src="../img/t/hub-inside.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>The IMU: which way am I facing?</b><span class="s">Set up the gyro inside the Control Hub and read the heading</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="driver-feel"><img src="../img/t/robot-6022.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Rumble, lights, slow mode and safe buttons</b><span class="s">Small code changes that make drivers faster and calmer</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card fx" href="fix-imu"><span class="b"><b>The heading is wrong or jumps</b><span class="s">Mounting direction, reset and jumps at 180</span><span class="m"><span class="lv fix">Sensors</span><span>1 min</span></span></span></a></li><li><a class="card" href="heading-hold"><img src="../img/t/mecanum-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Keep the nose straight while you drive</b><span class="s">Let go of the turn stick and the robot holds its heading. One button turns it to 0, 90 or 180</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="auto-to-teleop"><img src="../img/t/robot-9971.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Take the position from autonomous into TeleOp</b><span class="s">The blackboard remembers alliance, place and heading between two OpModes</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in TeleOp Programming"><a href="mecanum-teleop"><span>Previous</span><b>Mecanum TeleOp, complete</b></a><a class="nx" href="driver-feel"><span>Next</span><b>Rumble, lights, slow mode and safe buttons</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n3"><a href="#h-check-the-maths-with-one-example">Check the maths with one example</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-have-a-plan-b">Have a plan B</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AutoTune: tune Pedro in the right order · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Drivetrain, localizer, Foresight, tests. The robot writes the numbers. AutoTune is a page on the robot.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-autotune">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="AutoTune: tune Pedro in the right order"><meta property="og:description" content="Drivetrain, localizer, Foresight, tests. The robot writes the numbers. AutoTune is a page on the robot."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-autotune"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/odo-robot.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AutoTune: tune Pedro in the right order", "description": "Drivetrain, localizer, Foresight, tests. The robot writes the numbers. AutoTune is a page on the robot.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-autotune", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-autotune", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/odo-robot.jpg", "articleSection": "Pedro Visualizer and AutoTune", "keywords": ["autotune", "tuning", "pedro pathing", "foresight", "pinpoint", "localizer"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://pedropathing.com/docs/pathing/tuning"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "AutoTune: tune Pedro in the right order", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-autotune"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pedro-tools">Pedro Visualizer and AutoTune</a><span aria-current="page">AutoTune: tune Pedro in the right order</span></nav>
+<div class="art"><article><header class="ph"><h1>AutoTune: tune Pedro in the right order</h1><p>Drivetrain, localizer, Foresight, tests. The robot writes the numbers</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>3 min read</span><span>Pedro Pathing 3, AutoTune 1.0</span><a class="btn" href="../#a/pedro-autotune">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-open-it">Open it</a></li><li class="n2"><a href="#h-add-the-tuners">Add the tuners</a></li><li class="n2"><a href="#h-the-order">The order</a></li><li class="n3"><a href="#h-1-drivetrain">1. Drivetrain</a></li><li class="n3"><a href="#h-2-localizer">2. Localizer</a></li><li class="n3"><a href="#h-3-foresight">3. Foresight</a></li><li class="n3"><a href="#h-4-tests">4. Tests</a></li><li class="n2"><a href="#h-trouble">Trouble</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A small robot with odometry pods between its mecanum wheels"><img src="../img/odo-robot.jpg" data-full="../img/odo-robot.jpg" alt="A small robot with odometry pods between its mecanum wheels" width="860" height="645" style="--w:860px;--h:613.3px"></button><figcaption>A small robot with odometry pods between its mecanum wheels <small>Team 14320, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>AutoTune is a page on the robot. You press a button, the robot moves, and the page gives you Java to paste.</p>
+<h2 id="h-open-it">Open it</h2>
+<ol><li>Join the robot's Wi-Fi with a laptop.</li><li>Open <code>http://192.168.43.1:10158</code></li></ol>
+<aside class="warn"><p>The robot drives by itself. Clear a lane of at least 4 tiles, put one hand near STOP and wear safety glasses.</p></aside>
+<h2 id="h-add-the-tuners">Add the tuners</h2>
+<p>The quickstart has an empty <code>Tuning.java</code> and the tuners themselves in the <code>pedro/procedures</code> folder. Fill the class like this. Change the localizer and drivetrain if yours are different.</p>
+<figure class="code"><figcaption><span><b>Tuning.java</b><small>Compiles with Pedro Pathing 3.0.2. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode.pedro;
+
+<i class="k">import</i> com.pedropathing.algorithm.<i class="t">Foresight</i>;
+<i class="k">import</i> com.pedropathing.revhub.drivetrains.<i class="t">Mecanum</i>;
+<i class="k">import</i> com.pedropathing.revhub.localizers.<i class="t">PinpointLocalizer</i>;
+<i class="k">import</i> com.pedropathing.tuning.autotune.<i class="t">Procedure</i>;
+<i class="k">import</i> com.pedropathing.tuning.autotune.<i class="t">Tuner</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.teamcode.pedro.procedures.<i class="t">ForesightTuner</i>;
+<i class="k">import</i> org.firstinspires.ftc.teamcode.pedro.procedures.<i class="t">MecanumTuner</i>;
+<i class="k">import</i> org.firstinspires.ftc.teamcode.pedro.procedures.<i class="t">PinpointTuner</i>;
+<i class="k">import</i> org.firstinspires.ftc.teamcode.pedro.procedures.<i class="t">Tests</i>;
+
+<i class="k">public</i> <i class="k">class</i> <i class="t">Tuning</i> {
+    <i class="a">@Tuner</i>
+    <i class="k">public</i> <i class="k">static</i> <i class="t">Procedure</i> mecanumTuner() {
+        <i class="k">return</i> <i class="k">new</i> <i class="t">MecanumTuner</i>();
+    }
+
+    <i class="a">@Tuner</i>
+    <i class="k">public</i> <i class="k">static</i> <i class="t">Procedure</i> pinpointTuner() {
+        <i class="k">return</i> <i class="k">new</i> <i class="t">PinpointTuner</i>();
+    }
+
+    <i class="a">@Tuner</i>
+    <i class="k">public</i> <i class="k">static</i> <i class="t">Procedure</i> foresightTuner() {
+        <i class="k">return</i> <i class="k">new</i> <i class="t">ForesightTuner</i>(
+                hw -&gt; <i class="k">new</i> <i class="t">PinpointLocalizer</i>(hw, <i class="t">Constants</i>.localizerConfig),
+                hw -&gt; <i class="k">new</i> <i class="t">Mecanum</i>(hw, <i class="t">Constants</i>.drivetrainConfig));
+    }
+
+    <i class="a">@Tuner</i>
+    <i class="k">public</i> <i class="k">static</i> <i class="t">Procedure</i> tests() {
+        <i class="k">return</i> <i class="k">new</i> <i class="t">Tests</i>(
+                hw -&gt; <i class="k">new</i> <i class="t">Mecanum</i>(hw, <i class="t">Constants</i>.drivetrainConfig),
+                hw -&gt; <i class="k">new</i> <i class="t">PinpointLocalizer</i>(hw, <i class="t">Constants</i>.localizerConfig),
+                () -&gt; <i class="k">new</i> <i class="t">Foresight</i>(<i class="t">Constants</i>.foresightConfig));
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Constants.java">Constants.java</a></p></figure>
+<h2 id="h-the-order">The order</h2>
+<ol class="flow"><li><b>Drivetrain</b></li><li><b>Localizer</b></li><li><b>Foresight</b></li><li><b>Tests</b></li></ol>
+<p>After <b>each</b> one: open the Java tab, copy, paste into <code>Constants.java</code>, and build again. If you skip that, the next step uses old numbers.</p>
+<h3 id="h-1-drivetrain">1. Drivetrain</h3>
+<p>Finds motor names and directions. Wheels should be off the floor for the first try.</p>
+<h3 id="h-2-localizer">2. Localizer</h3>
+<p>For a Pinpoint: type its name and choose your pods. Then follow the page:</p>
+<ol><li>Push straight <b>forward</b>.</li><li>Push to the <b>left</b>.</li><li>Turn <b>180° to the left</b> on the spot. This finds the offsets.</li></ol>
+<p>Before you start: Pinpoint is <b>not</b> on I2C port 0, the sticker side is up, the forward pod is in the X port and the sideways pod is in the Y port.</p>
+<h3 id="h-3-foresight">3. Foresight</h3>
+<p>The robot measures top speed, slowing down and braking, forward and sideways, and then tunes the corrections. It can drift past the distance you typed. That is normal.</p>
+<h3 id="h-4-tests">4. Tests</h3>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Test</th><th scope="col">Good result</th></tr></thead><tbody><tr><td>Odometry</td><td>Drives forward, left and turns. Says pass</td></tr><tr><td>Localization</td><td>Numbers match where you push it</td></tr><tr><td>Hold</td><td>Push the robot. It comes back and does not shake</td></tr><tr><td>Line</td><td>48 inches, there and back, same spot every time</td></tr><tr><td>Curved</td><td>Smooth, no jump at the ends</td></tr></tbody></table></div>
+<h2 id="h-trouble">Trouble</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">You see</th><th scope="col">Do this</th></tr></thead><tbody><tr><td>Page does not open</td><td>Is the laptop on the robot's Wi-Fi? Is the tuning library in Gradle?</td></tr><tr><td><code>ForceStopException</code></td><td>You pressed stop before the robot moved. Start that step again</td></tr><tr><td>FTC Dashboard stopped working</td><td>AutoTune includes Sloth. Use Pedro's Slothboard guide</td></tr><tr><td>Good yesterday, bad today</td><td>Weight, wheels or battery changed. Run the tests, then tune again</td></tr></tbody></table></div></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://pedropathing.com/docs/pathing/tuning" target="_blank" rel="noopener">Pedro tuning docs</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pedro-start"><img src="../img/t/odo-pod.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Pedro Pathing 3: install and first setup</b><span class="s">What it needs, how to add it, and the Constants file</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="pedro-auto"><img src="../img/t/path-pedro.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Build a Pedro autonomous</b><span class="s">Poses, lines, curves and headings, then a full program</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="odometry"><img src="../img/t/odo-pods.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Odometry: knowing where the robot is</b><span class="s">Dead wheels, Pinpoint and OTOS, and how small counts become a position</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="pid-basics"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>PID in plain words</b><span class="s">What P, I and D do, with a simulator and a class you can use</span><span class="m"><span class="lv intermediate">Intermediate</span><span>4 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Pedro Visualizer and AutoTune"><a href="pedro-visualizer"><span>Previous</span><b>Pedro Visualizer: draw paths in the browser</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-open-it">Open it</a></li><li class="n2"><a href="#h-add-the-tuners">Add the tuners</a></li><li class="n2"><a href="#h-the-order">The order</a></li><li class="n3"><a href="#h-1-drivetrain">1. Drivetrain</a></li><li class="n3"><a href="#h-2-localizer">2. Localizer</a></li><li class="n3"><a href="#h-3-foresight">3. Foresight</a></li><li class="n3"><a href="#h-4-tests">4. Tests</a></li><li class="n2"><a href="#h-trouble">Trouble</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

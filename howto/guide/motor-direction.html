@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Run a motor and reverse its direction · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Power, direction, brake or coast, and the safe way to test a new motor.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-direction">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Run a motor and reverse its direction"><meta property="og:description" content="Power, direction, brake or coast, and the safe way to test a new motor."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-direction"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/mecanum-wheel.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Run a motor and reverse its direction", "description": "Power, direction, brake or coast, and the safe way to test a new motor.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-direction", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-direction", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/mecanum-wheel.jpg", "articleSection": "Motors and Servos", "keywords": ["motor", "direction", "reverse", "power", "brake", "float", "dcmotor"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/BasicOpMode_Linear.java", "https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/DcMotorSimple.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Run a motor and reverse its direction", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-direction"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/motors">Motors and Servos</a><span aria-current="page">Run a motor and reverse its direction</span></nav>
+<div class="art"><article><header class="ph"><h1>Run a motor and reverse its direction</h1><p>Power, direction, brake or coast, and the safe way to test a new motor</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>2 min read</span><a class="btn" href="../#a/motor-direction">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-reverse-a-motor">Reverse a motor</a></li><li class="n2"><a href="#h-brake-or-coast">Brake or coast</a></li><li class="n2"><a href="#h-test-a-new-motor-safely">Test a new motor safely</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A mecanum wheel right on the motor, held on both sides"><img src="../img/mecanum-wheel.jpg" data-full="../img/mecanum-wheel.jpg" alt="A mecanum wheel right on the motor, held on both sides" width="860" height="581" style="--w:860px;--h:680.9px"></button><figcaption>A mecanum wheel right on the motor, held on both sides <small>Team 11316 Weapons of Mass Construction, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>Motor power is a number from <b>-1 to 1</b>. 1 is full speed one way, -1 is full speed the other way, 0 is stop.</p>
+<h2 id="h-reverse-a-motor">Reverse a motor</h2>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>lift.setDirection(<i class="t">DcMotor</i>.<i class="t">Direction</i>.<i class="t">REVERSE</i>);</code></pre></figure>
+<p>Put this line once, after <code>hardwareMap.get</code>. From now on, positive power turns it the other way, and the encoder count flips too. It needs only the import that you already have for the motor: <code>com.qualcomm.robotcore.hardware.DcMotor</code>. In other code you may see <code>DcMotorSimple.Direction.REVERSE</code>. That is the same thing, but it needs its own import.</p>
+<p>Why do we need it? Left and right motors face each other. If both turn the same way, the robot spins instead of driving. So one side is nearly always reversed.</p>
+<aside class="warn"><p>Reverse it in code, not by swapping the wires. If you swap the power wires, the motor and its encoder disagree, and RUN_TO_POSITION runs away at full speed.</p></aside>
+<ul class="grid small tl"><li><a class="card" href="../#t/motor-sim"><img src="../img/t/motor-mounted.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Motor simulator</b><span class="s">Change power, direction and run mode, and watch the encoder</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h2 id="h-brake-or-coast">Brake or coast</h2>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>lift.setZeroPowerBehavior(<i class="t">DcMotor</i>.<i class="t">ZeroPowerBehavior</i>.<i class="t">BRAKE</i>);   <i class="c">// stops fast, pushes back when you turn it</i>
+intake.setZeroPowerBehavior(<i class="t">DcMotor</i>.<i class="t">ZeroPowerBehavior</i>.<i class="t">FLOAT</i>); <i class="c">// rolls to a stop</i></code></pre></figure>
+<p>BRAKE does not hold a heavy lift in place. It only slows the fall. To hold, you need <a href="motor-encoder">position control</a>.</p>
+<h2 id="h-test-a-new-motor-safely">Test a new motor safely</h2>
+<figure class="code"><figcaption><span><b>MotorTest.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">CurrentUnit</i>;
+
+<i class="c">/** Runs one motor slowly while you hold a button. Change NAME to test another one. */</i>
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Motor test&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">MotorTest</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="k">static</i> <i class="k">final</i> <i class="t">String</i> <i class="t">NAME</i> = <i class="s">&quot;lift&quot;</i>;
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">DcMotorEx</i> m = hardwareMap.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="t">NAME</i>);
+
+        waitForStart();
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="k">double</i> power = <i class="n">0</i>;
+            <i class="k">if</i> (gamepad1.dpad_up) power = <i class="n">0.25</i>;
+            <i class="k">if</i> (gamepad1.dpad_down) power = -<i class="n">0.25</i>;
+            m.setPower(power);
+
+            telemetry.addData(<i class="s">&quot;Motor&quot;</i>, <i class="t">NAME</i>);
+            telemetry.addData(<i class="s">&quot;Power&quot;</i>, power);
+            telemetry.addData(<i class="s">&quot;Encoder&quot;</i>, m.getCurrentPosition());
+            telemetry.addData(<i class="s">&quot;Current (A)&quot;</i>, <i class="s">&quot;%.1f&quot;</i>, m.getCurrent(<i class="t">CurrentUnit</i>.<i class="t">AMPS</i>));
+            telemetry.update();
+        }
+    }
+}</code></pre></figure>
+<p><b>What you should see:</b> D-pad up turns the motor the way you call forward, and the encoder goes <b>up</b>. Let go and it stops.</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>Reversing a motor in two places, so it ends up where it started.</li><li>Pushing against a hard stop. Power goes in, nothing moves, and the motor gets hot. Watch the <a href="motor-current">current</a>.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/BasicOpMode_Linear.java" target="_blank" rel="noopener">SDK sample BasicOpMode_Linear.java</a></li><li><a href="https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/DcMotorSimple.html" target="_blank" rel="noopener">DcMotorSimple.Direction in the SDK docs</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="motor-encoder"><img src="../img/t/slides-flat.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Move a motor to an exact position</b><span class="s">Use the encoder and RUN_TO_POSITION, in the right order, with a safe way out</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="opmode-first"><img src="../img/t/card-opmode-first.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Write your first OpMode</b><span class="s">A complete program, line by line, that moves one motor with a stick</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="motor-modes"><img src="../img/t/motor-mounted.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Run modes and motor velocity</b><span class="s">Which of the four modes to use, and how to hold an exact speed</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card fx" href="fix-motor"><span class="b"><b>A motor does not move</b><span class="s">Sort it out in two minutes: code, cable or motor</span><span class="m"><span class="lv fix">Motors and servos</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Motors and Servos"><span></span><a class="nx" href="motor-encoder"><span>Next</span><b>Move a motor to an exact position</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-reverse-a-motor">Reverse a motor</a></li><li class="n2"><a href="#h-brake-or-coast">Brake or coast</a></li><li class="n2"><a href="#h-test-a-new-motor-safely">Test a new motor safely</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keep following the same ball · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Stop the target from jumping between balls, and live through a lost frame. A detector starts fresh in each frame.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-tracking">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Keep following the same ball"><meta property="og:description" content="Stop the target from jumping between balls, and live through a lost frame. A detector starts fresh in each frame."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-tracking"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/transfer-belt.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Keep following the same ball", "description": "Stop the target from jumping between balls, and live through a lost frame. A detector starts fresh in each frame.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-tracking", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-tracking", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/transfer-belt.jpg", "articleSection": "POLLEN and NECTAR Detection", "keywords": ["tracking", "iou", "centroid", "kalman", "smoothing", "flicker", "pollen"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.opencv.org/4.x/d7/d00/tutorial_meanshift.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Keep following the same ball", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-tracking"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pollen">POLLEN and NECTAR Detection</a><span aria-current="page">Keep following the same ball</span></nav>
+<div class="art"><article><header class="ph"><h1>Keep following the same ball</h1><p>Stop the target from jumping between balls, and live through a lost frame</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>3 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/pollen-tracking">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-ways-to-match-balls-between-frames">Ways to match balls between frames</a></li><li class="n2"><a href="#h-our-simple-tracker">Our simple tracker</a></li><li class="n2"><a href="#h-tune-it">Tune it</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Rubber bands carry a ball up through the robot"><img src="../img/transfer-belt.jpg" data-full="../img/transfer-belt.jpg" alt="Rubber bands carry a ball up through the robot" width="860" height="477" style="--w:860px;--h:829.4px"></button><figcaption>Rubber bands carry a ball up through the robot <small>Team 11115 Gluten Free, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>A detector starts fresh in each frame. It does not know that this ball is the one it saw before. If you always chase &quot;the nearest&quot;, the robot wobbles between two balls that are equally far. A <b>tracker</b> gives a ball a memory.</p>
+<h2 id="h-ways-to-match-balls-between-frames">Ways to match balls between frames</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Way</th><th scope="col">Idea</th><th scope="col">Good when</th></tr></thead><tbody><tr><td>Centroid</td><td>The nearest one is the same one</td><td>Balls are far apart, high FPS</td></tr><tr><td>IoU</td><td>Boxes that overlap are the same</td><td>You have boxes and high FPS</td></tr><tr><td>Kalman filter</td><td>Guess where it goes next, then match</td><td>Things move fast, some frames are missing</td></tr></tbody></table></div>
+<p><b>IoU</b> means intersection over union: shared area divided by total area. 1 is the same box, 0 is no overlap.</p>
+<p>A <b>Kalman filter</b> mixes a guess with a measurement, and trusts the better one more. For a ball lying still it is more than you need. Start with the simple one.</p>
+<h2 id="h-our-simple-tracker">Our simple tracker</h2>
+<ol><li>Match each ball to the nearest known one, within 8 inches.</li><li>Seen <b>3 times</b>: believe it. This kills one-frame ghosts.</li><li>Missing <b>6 times</b>: forget it.</li><li>Mix the old and the new place. This is <b>smoothing</b>.</li></ol>
+<figure class="code"><figcaption><span><b>BallTracker.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> java.util.<i class="t">ArrayList</i>;
+<i class="k">import</i> java.util.<i class="t">Iterator</i>;
+<i class="k">import</i> java.util.<i class="t">List</i>;
+
+<i class="c">/** Remembers balls from frame to frame. Call update() once for each NEW camera frame. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">BallTracker</i> {
+    <i class="k">public</i> <i class="k">static</i> <i class="k">class</i> <i class="t">Track</i> {
+        <i class="k">public</i> <i class="t">Ball</i>.<i class="t">Kind</i> kind;
+        <i class="k">public</i> <i class="k">double</i> x, y;
+        <i class="k">int</i> seen, missed;
+
+        <i class="k">public</i> <i class="k">double</i> distance() {
+            <i class="k">return</i> <i class="t">Math</i>.hypot(x, y);
+        }
+
+        <i class="k">public</i> <i class="k">double</i> bearing() {
+            <i class="k">return</i> <i class="t">Math</i>.toDegrees(<i class="t">Math</i>.atan2(y, x));
+        }
+    }
+
+    <i class="k">private</i> <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">MATCH_IN</i> = <i class="n">8</i>;      <i class="c">// farther than this is another ball</i>
+    <i class="k">private</i> <i class="k">static</i> <i class="k">final</i> <i class="k">int</i> <i class="t">BELIEVE</i> = <i class="n">3</i>;
+    <i class="k">private</i> <i class="k">static</i> <i class="k">final</i> <i class="k">int</i> <i class="t">FORGET</i> = <i class="n">6</i>;
+    <i class="k">private</i> <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">NEW_PART</i> = <i class="n">0.4</i>;    <i class="c">// 1 is no smoothing, 0.1 is slow</i>
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">List</i>&lt;<i class="t">Track</i>&gt; tracks = <i class="k">new</i> <i class="t">ArrayList</i>&lt;&gt;();
+    <i class="k">private</i> <i class="t">Track</i> locked;
+
+    <i class="k">public</i> <i class="k">void</i> update(<i class="t">List</i>&lt;<i class="t">Ball</i>&gt; balls) {
+        <i class="t">List</i>&lt;<i class="t">Ball</i>&gt; left = <i class="k">new</i> <i class="t">ArrayList</i>&lt;&gt;(balls);
+        <i class="k">for</i> (<i class="t">Iterator</i>&lt;<i class="t">Track</i>&gt; it = tracks.iterator(); it.hasNext(); ) {
+            <i class="t">Track</i> t = it.next();
+            <i class="t">Ball</i> best = <i class="k">null</i>;
+            <i class="k">double</i> bestDistance = <i class="t">MATCH_IN</i>;
+            <i class="k">for</i> (<i class="t">Ball</i> b : left) {
+                <i class="k">double</i> d = <i class="t">Math</i>.hypot(b.x - t.x, b.y - t.y);
+                <i class="k">if</i> (b.kind == t.kind &amp;&amp; d &lt; bestDistance) {
+                    best = b;
+                    bestDistance = d;
+                }
+            }
+            <i class="k">if</i> (best != <i class="k">null</i>) {
+                t.x += <i class="t">NEW_PART</i> * (best.x - t.x);
+                t.y += <i class="t">NEW_PART</i> * (best.y - t.y);
+                t.seen++;
+                t.missed = <i class="n">0</i>;
+                left.remove(best);
+            } <i class="k">else</i> <i class="k">if</i> (++t.missed &gt; <i class="t">FORGET</i>) {
+                it.remove();
+                <i class="k">if</i> (t == locked) locked = <i class="k">null</i>;
+            }
+        }
+        <i class="k">for</i> (<i class="t">Ball</i> b : left) {                       <i class="c">// balls that are new</i>
+            <i class="t">Track</i> t = <i class="k">new</i> <i class="t">Track</i>();
+            t.kind = b.kind;
+            t.x = b.x;
+            t.y = b.y;
+            t.seen = <i class="n">1</i>;
+            tracks.add(t);
+        }
+    }
+
+    <i class="c">/** The ball to go for. Stays on the same one until it is gone. */</i>
+    <i class="k">public</i> <i class="t">Track</i> target(<i class="t">Ball</i>.<i class="t">Kind</i> kind) {
+        <i class="k">if</i> (locked != <i class="k">null</i> &amp;&amp; locked.kind == kind) <i class="k">return</i> locked;
+        locked = <i class="k">null</i>;
+        <i class="k">for</i> (<i class="t">Track</i> t : tracks) {
+            <i class="k">if</i> (t.kind == kind &amp;&amp; t.seen &gt;= <i class="t">BELIEVE</i>
+                    &amp;&amp; (locked == <i class="k">null</i> || t.distance() &lt; locked.distance())) locked = t;
+        }
+        <i class="k">return</i> locked;
+    }
+
+    <i class="k">public</i> <i class="k">void</i> clear() {
+        tracks.clear();
+        locked = <i class="k">null</i>;
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Ball.java">Ball.java</a></p></figure>
+<h2 id="h-tune-it">Tune it</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">You see</th><th scope="col">Change</th></tr></thead><tbody><tr><td>Target jumps to another ball</td><td>Smaller <code>MATCH_IN</code>, or more FPS</td></tr><tr><td>Slow to react</td><td>Larger <code>NEW_PART</code>, smaller <code>BELIEVE</code></td></tr><tr><td>Robot chases ghosts</td><td>Larger <code>BELIEVE</code></td></tr><tr><td>Gives up when a ball blinks</td><td>Larger <code>FORGET</code></td></tr></tbody></table></div>
+<aside class="warn"><p>Positions are measured from the robot. When the robot turns fast, <b>all</b> balls move. If tracks break during turns, turn slower, or use odometry to save balls as field positions.</p></aside></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.opencv.org/4.x/d7/d00/tutorial_meanshift.html" target="_blank" rel="noopener">OpenCV, object tracking</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pollen-coordinates"><img src="../img/t/path-points.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>From a pixel to inches in front of the robot</b><span class="s">The maths, step by step, with Java and a way to check it with a tape measure</span><span class="m"><span class="lv advanced">Advanced</span><span>4 min</span></span></span></a></li><li><a class="card" href="pollen-robot"><img src="../img/t/our-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive to the ball and pick it up</b><span class="s">One button, a safe state machine, and a sensor that says we really have it</span><span class="m"><span class="lv advanced">Advanced</span><span>8 min</span></span></span></a></li><li><a class="card fx" href="fix-jump"><span class="b"><b>The box flickers or jumps</b><span class="s">Smooth it and stay on one ball</span><span class="m"><span class="lv fix">Vision detection</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in POLLEN and NECTAR Detection"><a href="pollen-coordinates"><span>Previous</span><b>From a pixel to inches in front of the robot</b></a><a class="nx" href="pollen-robot"><span>Next</span><b>Drive to the ball and pick it up</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-ways-to-match-balls-between-frames">Ways to match balls between frames</a></li><li class="n2"><a href="#h-our-simple-tracker">Our simple tracker</a></li><li class="n2"><a href="#h-tune-it">Tune it</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

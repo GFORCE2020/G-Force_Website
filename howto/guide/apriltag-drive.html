@@ -1,0 +1,118 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turn and drive to a tag · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Hold a button and the robot faces the target at the right distance. The driver holds the left bumper. The code turns the robot to the CELL.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/apriltag-drive">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Turn and drive to a tag"><meta property="og:description" content="Hold a button and the robot faces the target at the right distance. The driver holds the left bumper. The code turns the robot to the CELL."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/apriltag-drive"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/cell-telemetry.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn and drive to a tag", "description": "Hold a button and the robot faces the target at the right distance. The driver holds the left bumper. The code turns the robot to the CELL.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/apriltag-drive", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/apriltag-drive", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/cell-telemetry.jpg", "articleSection": "AprilTags", "keywords": ["apriltag", "align", "auto aim", "teleop", "drive to tag"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveToAprilTagOmni.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Turn and drive to a tag", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/apriltag-drive"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/apriltags">AprilTags</a><span aria-current="page">Turn and drive to a tag</span></nav>
+<div class="art"><article><header class="ph"><h1>Turn and drive to a tag</h1><p>Hold a button and the robot faces the target at the right distance</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/apriltag-drive">Open in How To</a></div></header>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Two tag clusters in telemetry"><img src="../img/cell-telemetry.jpg" data-full="../img/cell-telemetry.jpg" alt="Two tag clusters in telemetry" width="800" height="512" style="--w:800px;--h:718.8px"></button><figcaption>Two tag clusters in telemetry <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><p>The driver holds the left bumper. The code turns the robot to the CELL. The driver still controls everything else.</p>
+<figure class="code"><figcaption><span><b>AimTeleOp.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> android.util.<i class="t">Size</i>;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">Range</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.hardware.camera.<i class="t">WebcamName</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.<i class="t">VisionPortal</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.apriltag.<i class="t">AprilTagClusterDetection</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.apriltag.<i class="t">AprilTagProcessor</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Aim at the HIVE&quot;</i>, group = <i class="s">&quot;Match&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">AimTeleOp</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="c">// Starting numbers. Tune them on your robot.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TURN_GAIN</i> = <i class="n">0.015</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">RANGE_GAIN</i> = <i class="n">0.02</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">WANTED_RANGE</i> = <i class="n">48</i>;      <i class="c">// inches, from your own launcher tests</i>
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">MecanumBase</i> base = <i class="k">new</i> <i class="t">MecanumBase</i>(hardwareMap);
+        <i class="t">AprilTagProcessor</i> tags = <i class="k">new</i> <i class="t">AprilTagProcessor</i>.<i class="t">Builder</i>().build();
+        <i class="t">VisionPortal</i> portal = <i class="k">new</i> <i class="t">VisionPortal</i>.<i class="t">Builder</i>()
+                .setCamera(hardwareMap.get(<i class="t">WebcamName</i>.<i class="k">class</i>, <i class="s">&quot;Webcam 1&quot;</i>))
+                .setCameraResolution(<i class="k">new</i> <i class="t">Size</i>(<i class="n">640</i>, <i class="n">480</i>))
+                .addProcessor(tags)
+                .build();
+        <i class="t">CameraSettings</i>.apply(<i class="k">this</i>, portal, <i class="n">6</i>, <i class="n">250</i>, <i class="n">4600</i>);   <i class="c">// short exposure, less blur</i>
+
+        <i class="t">Alliance</i> us = <i class="t">Alliance</i>.<i class="t">RED</i>;
+        <i class="k">while</i> (opModeInInit()) {
+            <i class="k">if</i> (gamepad1.xWasPressed()) us = <i class="t">Alliance</i>.<i class="t">BLUE</i>;
+            <i class="k">if</i> (gamepad1.bWasPressed()) us = <i class="t">Alliance</i>.<i class="t">RED</i>;
+            telemetry.addData(<i class="s">&quot;Alliance (X blue, B red)&quot;</i>, us);
+            telemetry.update();
+        }
+
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="k">double</i> forward = -gamepad1.left_stick_y;
+            <i class="k">double</i> right = gamepad1.left_stick_x;
+            <i class="k">double</i> turn = gamepad1.right_stick_x;
+            <i class="t">AprilTagClusterDetection</i> cell = <i class="t">HiveFinder</i>.find(tags, us);
+
+            <i class="k">if</i> (gamepad1.left_bumper &amp;&amp; cell != <i class="k">null</i>) {
+                <i class="c">// bearing is positive to the left, turn is positive to the right</i>
+                turn = <i class="t">Range</i>.clip(-cell.ftcPose.bearing * <i class="t">TURN_GAIN</i>, -<i class="n">0.3</i>, <i class="n">0.3</i>);
+                <i class="c">// Distance help only when the driver leaves the stick alone</i>
+                <i class="k">if</i> (<i class="t">Math</i>.abs(forward) &lt; <i class="n">0.1</i>) {
+                    forward = <i class="t">Range</i>.clip(
+                            (cell.ftcPose.range - <i class="t">WANTED_RANGE</i>) * <i class="t">RANGE_GAIN</i>, -<i class="n">0.4</i>, <i class="n">0.4</i>);
+                }
+            }
+            base.drive(forward, right, turn);
+
+            telemetry.addData(<i class="s">&quot;Our CELL&quot;</i>, cell == <i class="k">null</i> ? <i class="s">&quot;not seen&quot;</i>
+                    : <i class="t">String</i>.format(<i class="s">&quot;%.0f in, %.1f deg&quot;</i>, cell.ftcPose.range, cell.ftcPose.bearing));
+            telemetry.update();
+        }
+        base.stop();
+        portal.close();
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/MecanumBase.java">MecanumBase.java</a>, <a href="../#code/HiveFinder.java">HiveFinder.java</a>, <a href="../#code/Alliance.java">Alliance.java</a>, <a href="../#code/CameraSettings.java">CameraSettings.java</a></p></figure>
+<p>If your camera looks backwards, or your launcher is at the back, change the sign of <code>forward</code>.</p>
+<h2 id="h-tune-it">Tune it</h2>
+<ol><li>Set <code>RANGE_GAIN</code> to 0. Tune the turn first.</li><li>Raise <code>TURN_GAIN</code> until it swings past, then go down by a third.</li><li>Add the range.</li></ol>
+<h2 id="h-if-it-shakes">If it shakes</h2>
+<ul><li>Gain is too high.</li><li>The picture comes late. Fewer pixels or a shorter exposure help.</li><li>Aim once and then use the IMU to hold the angle. The IMU is much faster than a camera.</li></ul>
+<aside class="tip"><p>Aiming at the CELL is not scoring. The ball still needs the right speed and angle. See <a href="launcher">launchers</a>.</p></aside></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveToAprilTagOmni.java" target="_blank" rel="noopener">SDK sample RobotAutoDriveToAprilTagOmni.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="apriltag-biobuzz"><img src="../img/t/cell-detected.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>BIOBUZZ tags: aim at the HIVE</b><span class="s">Four clusters that move, and how to know which CELL is up</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="mecanum-teleop"><img src="../img/t/mecanum-own.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Mecanum TeleOp, complete</b><span class="s">A full drive program with smooth sticks, a slow button and clean code</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="pid-basics"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>PID in plain words</b><span class="s">What P, I and D do, with a simulator and a class you can use</span><span class="m"><span class="lv intermediate">Intermediate</span><span>4 min</span></span></span></a></li><li><a class="card" href="launcher"><img src="../img/t/our-launcher.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Launchers: the same shot each time</b><span class="s">Flywheels, velocity control, waiting for speed and a distance table</span><span class="m"><span class="lv advanced">Advanced</span><span>4 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in AprilTags"><a href="apriltag-biobuzz"><span>Previous</span><b>BIOBUZZ tags: aim at the HIVE</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

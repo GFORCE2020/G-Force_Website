@@ -1,0 +1,148 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project: build a turret · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="A ring, a gear, safe wires, and code that keeps pointing while the robot turns.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/project-turret">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Project: build a turret"><meta property="og:description" content="A ring, a gear, safe wires, and code that keeps pointing while the robot turns."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/project-turret"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/turret-bearing.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Project: build a turret", "description": "A ring, a gear, safe wires, and code that keeps pointing while the robot turns.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-turret", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-turret", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/turret-bearing.jpg", "articleSection": "Build Projects", "keywords": ["project", "turret", "aim", "ring gear", "heading", "wires"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-resources.firstinspires.org/ftc/game/manual", "https://gm0.org/en/latest/docs/common-mechanisms/turrets/index.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Project: build a turret", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-turret"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/projects">Build Projects</a><span aria-current="page">Project: build a turret</span></nav>
+<div class="art"><article><header class="ph"><h1>Project: build a turret</h1><p>A ring, a gear, safe wires, and code that keeps pointing while the robot turns</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>5 min read</span><span>TU15, SDK 12.0</span><a class="btn" href="../#a/project-turret">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-1-the-space">1. The space</a></li><li class="n2"><a href="#h-2-sums-first">2. Sums first</a></li><li class="n2"><a href="#h-3-parts">3. Parts</a></li><li class="n2"><a href="#h-4-cad">4. CAD</a></li><li class="n2"><a href="#h-5-wires">5. Wires</a></li><li class="n2"><a href="#h-6-code">6. Code</a></li><li class="n2"><a href="#h-7-test-it">7. Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A turret ring that runs on small bearings"><img src="../img/turret-bearing.jpg" data-full="../img/turret-bearing.jpg" alt="A turret ring that runs on small bearings" width="860" height="645" style="--w:860px;--h:613.3px"></button><figcaption>A turret ring that runs on small bearings <small>Team 18219 Primitive Data, Ultimate Goal, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>Which kinds there are, and if you need one, is in <a href="turret">Turrets: aim without turning the robot</a>. Build this one <b>last</b>, when driving, intake and shooter already work. It is an example design, not our robot.</p>
+<h2 id="h-1-the-space">1. The space</h2>
+<ul><li>Turn the whole top in CAD, all the way. Its corners make a circle. That circle must stay inside 18 x 24 in (R105), at <b>every</b> angle that it can reach.</li><li>At the start, everything is inside the 18 inch cube.</li><li>Balls come from below, through the middle. So the hole must be bigger than a ball: more than 3 in for POLLEN.</li></ul>
+<h2 id="h-2-sums-first">2. Sums first</h2>
+<p><b>Gear.</b> Ring gear teeth / small gear teeth. Example: 120 / 30 = 4:1.</p>
+<p><b>Ticks for each degree.</b></p>
+<p><code>ticks per degree = ticks per turn x ratio / 360</code></p>
+<p>Example: 537.7 x 4 / 360 = about <b>6.0</b>.</p>
+<p><b>Speed.</b> 312 RPM / 4 = 78 RPM, or 468° each second without load. That is plenty. A heavy turret needs a slower gearbox.</p>
+<p><b>How exact?</b> At 60 in, one degree is about 1 in to the side. The CELL opening is 20 in wide. So 3° of error is fine, and loose play in the gears matters less than you think.</p>
+<h2 id="h-3-parts">3. Parts</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">Compare when you choose</th></tr></thead><tbody><tr><td>Ring or bearing</td><td>Size of the hole, play when you push the edge</td></tr><tr><td>Small gear and motor</td><td>Teeth must match the ring</td></tr><tr><td>2 hard stops</td><td>On the frame</td></tr><tr><td>Zero switch</td><td>Touch or magnetic, see <a href="sensor-homing">homing</a></td></tr><tr><td>Cable loop or guide</td><td>Long enough for both ends</td></tr></tbody></table></div>
+<h2 id="h-4-cad">4. CAD</h2>
+<ol><li>The ring first, everything else around it.</li><li>The heaviest part, often the shooter, over the middle.</li><li>Slots for the motor, so that you can push the gears together.</li><li>Draw the wires as a thick line at both ends of the turn. Do they pull?</li><li>Limit the turn with metal. 150° to each side is enough for most shots.</li></ol>
+<h2 id="h-5-wires">5. Wires</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">Port</th><th scope="col">What</th></tr></thead><tbody><tr><td><code>turret</code></td><td>Motor, with encoder cable</td><td>Turret motor</td></tr><tr><td><code>turret zero</code></td><td>Digital, odd channel for a REV Touch Sensor</td><td>Pressed in the middle position</td></tr></tbody></table></div>
+<h2 id="h-6-code">6. Code</h2>
+<p>The turret must turn <b>against</b> the robot to stay on the target. In this code, plus is to the left (counterclockwise), like the heading of the <a href="imu-basics">IMU</a>.</p>
+<figure class="code"><figcaption><span><b>Turret.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">TouchSensor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">Range</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">AngleUnit</i>;
+
+<i class="c">/** Points a turret. Degrees, 0 is straight ahead, plus is to the left. Call update() in every loop. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">Turret</i> {
+    <i class="c">// Example numbers. Measure yours.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TICKS_PER_DEGREE</i> = <i class="n">6.0</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">LIMIT</i> = <i class="n">140</i>;              <i class="c">// a bit before the hard stops</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">KP</i> = <i class="n">0.02</i>;                <i class="c">// power for each degree</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">START_POWER</i> = <i class="n">0.05</i>;       <i class="c">// just enough to beat friction</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">MAX_POWER</i> = <i class="n">0.6</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">CLOSE_ENOUGH</i> = <i class="n">1.5</i>;       <i class="c">// degrees</i>
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DcMotorEx</i> motor;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">TouchSensor</i> zero;
+    <i class="k">private</i> <i class="k">double</i> target;
+    <i class="k">private</i> <i class="k">boolean</i> reachable = <i class="k">true</i>, hasZero;
+
+    <i class="k">public</i> <i class="t">Turret</i>(<i class="t">HardwareMap</i> hw) {
+        motor = hw.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="s">&quot;turret&quot;</i>);
+        zero = hw.get(<i class="t">TouchSensor</i>.<i class="k">class</i>, <i class="s">&quot;turret zero&quot;</i>);
+        motor.setZeroPowerBehavior(<i class="t">DcMotor</i>.<i class="t">ZeroPowerBehavior</i>.<i class="t">BRAKE</i>);
+        motor.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">STOP_AND_RESET_ENCODER</i>);
+        motor.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">RUN_WITHOUT_ENCODER</i>);
+        hasZero = zero.isPressed();               <i class="c">// put it in the middle before INIT</i>
+    }
+
+    <i class="c">/** False: it was not in the middle at INIT. Then it will not move. */</i>
+    <i class="k">public</i> <i class="k">boolean</i> hasZero() {
+        <i class="k">return</i> hasZero;
+    }
+
+    <i class="c">/** Angle from the front of the robot. */</i>
+    <i class="k">public</i> <i class="k">void</i> aim(<i class="k">double</i> degrees) {
+        <i class="k">double</i> wanted = <i class="t">AngleUnit</i>.normalizeDegrees(degrees);
+        reachable = <i class="t">Math</i>.abs(wanted) &lt;= <i class="t">LIMIT</i>;
+        target = <i class="t">Range</i>.clip(wanted, -<i class="t">LIMIT</i>, <i class="t">LIMIT</i>);
+    }
+
+    <i class="c">/** Keeps pointing at a direction on the field while the robot turns. */</i>
+    <i class="k">public</i> <i class="k">void</i> aimOnField(<i class="k">double</i> fieldDegrees, <i class="k">double</i> robotHeading) {
+        aim(fieldDegrees - robotHeading);
+    }
+
+    <i class="k">public</i> <i class="k">double</i> degrees() {
+        <i class="k">return</i> motor.getCurrentPosition() / <i class="t">TICKS_PER_DEGREE</i>;
+    }
+
+    <i class="k">public</i> <i class="k">void</i> update() {
+        <i class="k">double</i> error = target - degrees();
+        <i class="k">if</i> (!hasZero || <i class="t">Math</i>.abs(error) &lt; <i class="t">CLOSE_ENOUGH</i>) {
+            motor.setPower(<i class="n">0</i>);
+            <i class="k">return</i>;
+        }
+        <i class="k">double</i> power = <i class="t">KP</i> * error + <i class="t">Math</i>.signum(error) * <i class="t">START_POWER</i>;
+        motor.setPower(<i class="t">Range</i>.clip(power, -<i class="t">MAX_POWER</i>, <i class="t">MAX_POWER</i>));
+    }
+
+    <i class="c">/** Only shoot when this is true. */</i>
+    <i class="k">public</i> <i class="k">boolean</i> isOnTarget() {
+        <i class="k">return</i> hasZero &amp;&amp; reachable &amp;&amp; <i class="t">Math</i>.abs(target - degrees()) &lt; <i class="n">2</i> * <i class="t">CLOSE_ENOUGH</i>;
+    }
+}</code></pre></figure>
+<p>Where do you get the direction? Begin with the IMU and a button that says &quot;the goal is there&quot;. Later take it from <a href="apriltag-biobuzz">AprilTags</a> or <a href="odometry">odometry</a>.</p>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">double</i> heading = imu.getRobotYawPitchRollAngles().getYaw(<i class="t">AngleUnit</i>.<i class="t">DEGREES</i>);
+<i class="k">if</i> (gamepad2.xWasPressed()) goal = heading + turret.degrees();   <i class="c">// the turret points at it now</i>
+turret.aimOnField(goal, heading);
+turret.update();</code></pre></figure>
+<aside class="tip"><p>When the target goes behind the robot, the turret must swing the long way round. <code>isOnTarget()</code> is false until it has arrived, so no ball flies to the wrong side.</p></aside>
+<h2 id="h-7-test-it">7. Test it</h2>
+<aside class="warn"><p>Keep fingers out of the ring gear. Shooter <b>off</b> and wheels in the air for all tests. Start with <code>MAX_POWER</code> at 0.2.</p></aside>
+<ul class="check"><li><label><input type="checkbox" data-check="project-turret:0"><span>Power off: turn it from stop to stop. No wire pulls</span></label></li><li><label><input type="checkbox" data-check="project-turret:1"><span>Turn it to the left by hand. The number must go <b>up</b>. If not, <a href="motor-direction">reverse the motor</a></span></label></li><li><label><input type="checkbox" data-check="project-turret:2"><span>Turn it 90° by hand. Does the screen say 90?</span></label></li><li><label><input type="checkbox" data-check="project-turret:3"><span>Not in the middle at INIT: it must not move</span></label></li><li><label><input type="checkbox" data-check="project-turret:4"><span>Turn the robot by hand on the floor. The turret keeps its direction</span></label></li><li><label><input type="checkbox" data-check="project-turret:5"><span>100 turns from end to end, then check every cable</span></label></li></ul>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>Wrong sign. The turret turns with the robot and runs into the stop.</li><li>Encoder zero at a random place.</li><li>Limits in the code only. After one hit the zero is wrong, and so are they.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener">BIOBUZZ Competition Manual TU15, R102 and R105</a></li><li><a href="https://gm0.org/en/latest/docs/common-mechanisms/turrets/index.html" target="_blank" rel="noopener">Game Manual 0, turrets</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="turret"><img src="../img/t/turret-bearing.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Turrets: aim without turning the robot</b><span class="s">Three ways to build one, and how to keep the wires alive</span><span class="m"><span class="lv advanced">Advanced</span><span>1 min</span></span></span></a></li><li><a class="card" href="project-shooter"><img src="../img/t/our-launcher.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Project: build a shooter</b><span class="s">Work out the first speed, build a stiff wheel, and find real numbers with a test program</span><span class="m"><span class="lv advanced">Advanced</span><span>5 min</span></span></span></a></li><li><a class="card" href="imu-basics"><img src="../img/t/hub-inside.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>The IMU: which way am I facing?</b><span class="s">Set up the gyro inside the Control Hub and read the heading</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="apriltag-biobuzz"><img src="../img/t/cell-detected.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>BIOBUZZ tags: aim at the HIVE</b><span class="s">Four clusters that move, and how to know which CELL is up</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="pid-tuning"><img src="../img/t/dash.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Tune a PID, step by step</b><span class="s">A safe order, live numbers, and a table from &quot;what I see&quot; to &quot;what I change&quot;</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Build Projects"><a href="project-shooter"><span>Previous</span><b>Project: build a shooter</b></a><a class="nx" href="project-indexer"><span>Next</span><b>Project: build an indexer</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-1-the-space">1. The space</a></li><li class="n2"><a href="#h-2-sums-first">2. Sums first</a></li><li class="n2"><a href="#h-3-parts">3. Parts</a></li><li class="n2"><a href="#h-4-cad">4. CAD</a></li><li class="n2"><a href="#h-5-wires">5. Wires</a></li><li class="n2"><a href="#h-6-code">6. Code</a></li><li class="n2"><a href="#h-7-test-it">7. Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

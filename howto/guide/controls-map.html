@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan the buttons for two drivers · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Who does what, which finger does it, and one class that holds the whole map. Bad controls feel like a bad driver. Good ones need no thinking.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/controls-map">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Plan the buttons for two drivers"><meta property="og:description" content="Who does what, which finger does it, and one class that holds the whole map. Bad controls feel like a bad driver. Good ones need no thinking."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/controls-map"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/robot-9889.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Plan the buttons for two drivers", "description": "Who does what, which finger does it, and one class that holds the whole map. Bad controls feel like a bad driver. Good ones need no thinking.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/controls-map", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/controls-map", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/robot-9889.jpg", "articleSection": "TeleOp Programming", "keywords": ["controls", "button map", "gamepad", "two drivers", "layout", "ergonomics"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/Gamepad.html", "https://ftc-resources.firstinspires.org/ftc/game/manual"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Plan the buttons for two drivers", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/controls-map"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/teleop">TeleOp Programming</a><span aria-current="page">Plan the buttons for two drivers</span></nav>
+<div class="art"><article><header class="ph"><h1>Plan the buttons for two drivers</h1><p>Who does what, which finger does it, and one class that holds the whole map</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>4 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/controls-map">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-1-list-what-happens-in-a-match">1. List what happens in a match</a></li><li class="n2"><a href="#h-2-give-it-to-a-finger">2. Give it to a finger</a></li><li class="n2"><a href="#h-3-an-example-map">3. An example map</a></li><li class="n2"><a href="#h-4-put-the-map-in-one-class">4. Put the map in one class</a></li><li class="n2"><a href="#h-5-practise-with-it-then-freeze-it">5. Practise with it, then freeze it</a></li><li class="n2"><a href="#h-rules-for-the-table-at-the-field">Rules for the table at the field</a></li><li class="n2"><a href="#h-help-the-driver-not-to-make-a-foul">Help the driver not to make a foul</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A robot with clear panels, so you can see inside"><img src="../img/robot-9889.jpg" data-full="../img/robot-9889.jpg" alt="A robot with clear panels, so you can see inside" width="860" height="459" style="--w:860px;--h:861.9px"></button><figcaption>A robot with clear panels, so you can see inside <small>Team 9889 Cruise Control, Rover Ruckus, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>Bad controls feel like a bad driver. Good ones need no thinking. Plan them with the drivers, not for them.</p>
+<h2 id="h-1-list-what-happens-in-a-match">1. List what happens in a match</h2>
+<p>Write every action. Then two marks: how <b>often</b>, and is the driver <b>moving</b> at the same time?</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Action</th><th scope="col">How often</th><th scope="col">While driving?</th></tr></thead><tbody><tr><td>Collect balls</td><td>All the time</td><td>Yes</td></tr><tr><td>Launch</td><td>Every trip</td><td>Often standing</td></tr><tr><td>Put NECTAR in a FLOWER</td><td>Last minute</td><td>No</td></tr><tr><td>Set the heading again</td><td>Rarely</td><td>No</td></tr></tbody></table></div>
+<h2 id="h-2-give-it-to-a-finger">2. Give it to a finger</h2>
+<ul><li>Thumbs on the sticks are <b>busy</b> while you drive. So the buttons A, B, X, Y are bad for the driver at that moment.</li><li>Bumpers and triggers can be pressed while driving. Put the most used things there.</li><li>Rare or dangerous things go far away, or need two buttons.</li></ul>
+<h2 id="h-3-an-example-map">3. An example map</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col"></th><th scope="col">Driver 1: moves the robot</th><th scope="col">Driver 2: mechanisms</th></tr></thead><tbody><tr><td>Left stick</td><td>Drive</td><td>Fine height of the lift</td></tr><tr><td>Right stick</td><td>Turn</td><td>-</td></tr><tr><td>Left trigger</td><td>Slow</td><td>Spin up the launcher</td></tr><tr><td>Right trigger</td><td>-</td><td>Launch</td></tr><tr><td>Right bumper</td><td>Intake in</td><td>Next height</td></tr><tr><td>Left bumper</td><td>Intake out</td><td>Lower height</td></tr><tr><td>B</td><td>-</td><td><b>Cancel</b> everything automatic</td></tr><tr><td>Options</td><td>Heading zero</td><td>-</td></tr></tbody></table></div>
+<p>It is only an example. Yours depends on your robot.</p>
+<aside class="tip"><p>The driver who drives often works the intake too. That hand already knows where the balls are.</p></aside>
+<h2 id="h-4-put-the-map-in-one-class">4. Put the map in one class</h2>
+<p>Now the rest of your code asks &quot;launch?&quot;, not &quot;right trigger?&quot;. To change a button, you change one line.</p>
+<figure class="code"><figcaption><span><b>Controls.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">Gamepad</i>;
+
+<i class="c">/** The whole button map. Nothing else in the code reads a gamepad. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">Controls</i> {
+    <i class="k">private</i> <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">DEAD_ZONE</i> = <i class="n">0.05</i>;
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Gamepad</i> driver, helper;
+
+    <i class="k">public</i> <i class="t">Controls</i>(<i class="t">Gamepad</i> driver, <i class="t">Gamepad</i> helper) {
+        <i class="k">this</i>.driver = driver;
+        <i class="k">this</i>.helper = helper;
+    }
+
+    <i class="c">/** Tiny stick values become 0. Small moves become smaller, full stays full. */</i>
+    <i class="k">private</i> <i class="k">static</i> <i class="k">double</i> smooth(<i class="k">double</i> x) {
+        <i class="k">return</i> <i class="t">Math</i>.abs(x) &lt; <i class="t">DEAD_ZONE</i> ? <i class="n">0</i> : x * <i class="t">Math</i>.abs(x);
+    }
+
+    <i class="c">// ---- driver 1 ----</i>
+    <i class="k">public</i> <i class="k">double</i> speed()   { <i class="k">return</i> <i class="n">1.0</i> - <i class="n">0.65</i> * driver.left_trigger; }
+    <i class="k">public</i> <i class="k">double</i> forward() { <i class="k">return</i> -smooth(driver.left_stick_y) * speed(); }
+    <i class="k">public</i> <i class="k">double</i> right()   { <i class="k">return</i> smooth(driver.left_stick_x) * speed(); }
+    <i class="k">public</i> <i class="k">double</i> turn()    { <i class="k">return</i> smooth(driver.right_stick_x) * speed(); }
+
+    <i class="c">/** 1 in, -1 out, 0 off. */</i>
+    <i class="k">public</i> <i class="k">double</i> intake() {
+        <i class="k">if</i> (driver.left_bumper) <i class="k">return</i> -<i class="n">1</i>;
+        <i class="k">return</i> driver.right_bumper ? <i class="n">1</i> : <i class="n">0</i>;
+    }
+
+    <i class="c">// ---- driver 2 ----</i>
+    <i class="k">public</i> <i class="k">boolean</i> launch() { <i class="k">return</i> helper.right_trigger &gt; <i class="n">0.5</i>; }
+
+    <i class="c">/** Ask the next ones only ONCE in each loop. They say true once for each press. */</i>
+    <i class="k">public</i> <i class="k">boolean</i> higher() { <i class="k">return</i> helper.rightBumperWasPressed(); }
+    <i class="k">public</i> <i class="k">boolean</i> lower()  { <i class="k">return</i> helper.leftBumperWasPressed(); }
+    <i class="k">public</i> <i class="k">boolean</i> cancel() { <i class="k">return</i> helper.bWasPressed(); }
+}</code></pre></figure>
+<p>In the OpMode:</p>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="t">Controls</i> c = <i class="k">new</i> <i class="t">Controls</i>(gamepad1, gamepad2);
+...
+robot.base.drive(c.forward(), c.right(), c.turn());
+intake.setPower(c.intake());
+<i class="k">if</i> (c.cancel()) macro.cancel();</code></pre></figure>
+<h2 id="h-5-practise-with-it-then-freeze-it">5. Practise with it, then freeze it</h2>
+<ol><li>Print the map. Tape it next to the practice field.</li><li>Drive ten matches. Write down every wrong button.</li><li>Change <b>one</b> thing. Drive ten more.</li><li>Stop changing about two weeks before the event. Fingers need time to learn.</li></ol>
+<h2 id="h-rules-for-the-table-at-the-field">Rules for the table at the field</h2>
+<ul><li>The gamepads need a <b>cable</b>. Wireless gamepads and Bluetooth are not allowed in a match (R904).</li><li>Only one Driver Station device may be connected and switched on (R901).</li><li>Everything together must fit in 3 ft by 1 ft 6 in by 2 ft (R903).</li></ul>
+<h2 id="h-help-the-driver-not-to-make-a-foul">Help the driver not to make a foul</h2>
+<p>NECTAR may go into a FLOWER only in the last 60 seconds (G410). You can lock that button in code until your own clock says so. But the <b>field timer</b> decides, not your robot. Set your lock two or three seconds later, and let the drive coach say &quot;flower open&quot;.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/Gamepad.html" target="_blank" rel="noopener">Gamepad in the SDK docs</a></li><li><a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener">BIOBUZZ Competition Manual TU15, R901 to R904 and G410</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="gamepad-buttons"><img src="../img/t/driver-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Gamepad buttons, sticks and triggers</b><span class="s">Read every input, press once for one action, and build a toggle</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="driver-feel"><img src="../img/t/robot-6022.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Rumble, lights, slow mode and safe buttons</b><span class="s">Small code changes that make drivers faster and calmer</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="teleop-macro"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>One button, many steps</b><span class="s">A small state machine in TeleOp: lift up, open, lift down, while you keep driving</span><span class="m"><span class="lv advanced">Advanced</span><span>3 min</span></span></span></a></li><li><a class="card" href="heading-hold"><img src="../img/t/mecanum-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Keep the nose straight while you drive</b><span class="s">Let go of the turn stick and the robot holds its heading. One button turns it to 0, 90 or 180</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="drive-jobs"><img src="../img/t/robot-9889.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>The drive team: four people, one robot</b><span class="s">What the coach, the drivers and the human player do, and what the rules let them do</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in TeleOp Programming"><a href="driver-feel"><span>Previous</span><b>Rumble, lights, slow mode and safe buttons</b></a><a class="nx" href="heading-hold"><span>Next</span><b>Keep the nose straight while you drive</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-1-list-what-happens-in-a-match">1. List what happens in a match</a></li><li class="n2"><a href="#h-2-give-it-to-a-finger">2. Give it to a finger</a></li><li class="n2"><a href="#h-3-an-example-map">3. An example map</a></li><li class="n2"><a href="#h-4-put-the-map-in-one-class">4. Put the map in one class</a></li><li class="n2"><a href="#h-5-practise-with-it-then-freeze-it">5. Practise with it, then freeze it</a></li><li class="n2"><a href="#h-rules-for-the-table-at-the-field">Rules for the table at the field</a></li><li class="n2"><a href="#h-help-the-driver-not-to-make-a-foul">Help the driver not to make a foul</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

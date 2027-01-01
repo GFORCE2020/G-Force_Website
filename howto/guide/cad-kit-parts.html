@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Put goBILDA and REV parts in your CAD · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Use the maker's own files, and stop drawing motors by hand. Never draw a motor. The makers give you exact models for free. Do not download them.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/cad-kit-parts">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Put goBILDA and REV parts in your CAD"><meta property="og:description" content="Use the maker's own files, and stop drawing motors by hand. Never draw a motor. The makers give you exact models for free. Do not download them."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/cad-kit-parts"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Put goBILDA and REV parts in your CAD", "description": "Use the maker's own files, and stop drawing motors by hand. Never draw a motor. The makers give you exact models for free. Do not download them.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/cad-kit-parts", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/cad-kit-parts", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "CAD and 3D Printing", "keywords": ["step", "import", "gobilda", "rev robotics", "parts library", "onshape", "cad"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://www.onshape.com/en/education/robotics", "https://www.onshape.com/en/resource-center/tech-tips/import-file-formats-step-parasolid-stl-dxf-dwg-pdf", "https://cad.onshape.com/help/Content/Assembly/standard_content.htm", "https://gm0.org/en/latest/docs/design-skills/cad.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Put goBILDA and REV parts in your CAD", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/cad-kit-parts"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/cad">CAD and 3D Printing</a><span aria-current="page">Put goBILDA and REV parts in your CAD</span></nav>
+<div class="art"><article><header class="ph"><h1>Put goBILDA and REV parts in your CAD</h1><p>Use the maker's own files, and stop drawing motors by hand</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>3 min read</span><a class="btn" href="../#a/cad-kit-parts">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-three-ways-to-get-a-part">Three ways to get a part</a></li><li class="n2"><a href="#h-import-a-step-file">Import a STEP file</a></li><li class="n2"><a href="#h-screws-and-nuts">Screws and nuts</a></li><li class="n2"><a href="#h-build-your-own-shelf">Build your own shelf</a></li><li class="n2"><a href="#h-two-kits-one-robot">Two kits, one robot</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="body"><p>Never draw a motor. The makers give you exact models for free.</p>
+<h2 id="h-three-ways-to-get-a-part">Three ways to get a part</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Way</th><th scope="col">Best for</th></tr></thead><tbody><tr><td><b>FTC Parts Library</b> in Onshape</td><td>Most common parts. Linked on Onshape's page for FIRST teams</td></tr><tr><td><b>STEP file</b> from the product page</td><td>One special part. Works in every CAD program</td></tr><tr><td><b>Onshape link</b> on a REV product page</td><td>REV parts, opens straight in Onshape</td></tr></tbody></table></div>
+<h2 id="h-import-a-step-file">Import a STEP file</h2>
+<ol><li>Open the part on the maker's shop page. Look for <b>STEP File</b>. goBILDA gives it as a zip.</li><li>Check the part number on the page and on your real part. They must match.</li><li>Unzip it.</li><li>In your Onshape document, press the <b>plus</b> at the bottom left and choose import. You can also drop files on the Documents page.</li><li>Wait for the new tab. Open it and measure one thing you know, such as the shaft. That shows the size came in right.</li><li>Go to your assembly, click <b>Insert</b>, and pick the part.</li></ol>
+<aside class="tip"><p>An imported part has no steps you can edit, only the shape. That is fine. You buy it, you do not make it.</p></aside>
+<h2 id="h-screws-and-nuts">Screws and nuts</h2>
+<p>Do not download them. In an assembly, Insert has a tab called <b>Standard content</b> with bolts, nuts and washers. The auto-size button picks a size from the hole you click.</p>
+<p>You do not need every screw. Put them where something could hit the head, and where a tool must fit.</p>
+<h2 id="h-build-your-own-shelf">Build your own shelf</h2>
+<p>Make one document called <code>kit parts</code>. Put in the motors, wheels, hubs, channel and hub plates that your team <b>really owns</b>. Everyone inserts from there. The model then uses the same parts as your cupboard.</p>
+<h2 id="h-two-kits-one-robot">Two kits, one robot</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Kit</th><th scope="col">Frame</th><th scope="col">Usual screw</th><th scope="col">Chain</th></tr></thead><tbody><tr><td>goBILDA</td><td>Channel with 4 mm holes on an 8 mm grid</td><td>M4</td><td>8 mm pitch</td></tr><tr><td>REV</td><td>15 mm extrusion, parts slide along the slot</td><td>M3</td><td>#25</td></tr></tbody></table></div>
+<p>The chains do not mix. A sprocket for one does not fit the other. If you join the kits, draw the adapter plate first and check both hole patterns.</p>
+<h2 id="h-test-it">Test it</h2>
+<ul class="check"><li><label><input type="checkbox" data-check="cad-kit-parts:0"><span>The part number in CAD is the part number on your shelf</span></label></li><li><label><input type="checkbox" data-check="cad-kit-parts:1"><span>The motor shaft goes through the hole and does not touch</span></label></li><li><label><input type="checkbox" data-check="cad-kit-parts:2"><span>The document still opens quickly. If not, use simpler models for small parts</span></label></li></ul>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>A file from an unknown website with the wrong size. Use the maker's own file first.</li><li>A model of the motor with the wrong gearbox. The length changes with the ratio.</li><li>Sharing a maker's file as your own work. Say where it comes from.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://www.onshape.com/en/education/robotics" target="_blank" rel="noopener">Onshape for FIRST teams, with the FTC Parts Library</a></li><li><a href="https://www.onshape.com/en/resource-center/tech-tips/import-file-formats-step-parasolid-stl-dxf-dwg-pdf" target="_blank" rel="noopener">Onshape, importing standard file formats</a></li><li><a href="https://cad.onshape.com/help/Content/Assembly/standard_content.htm" target="_blank" rel="noopener">Onshape help, standard content</a></li><li><a href="https://gm0.org/en/latest/docs/design-skills/cad.html" target="_blank" rel="noopener">Game Manual 0, getting parts</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="cad-start"><img src="../img/t/plate-cad.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Start with CAD</b><span class="s">Pick a free program, use ready parts and design in the right order</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="onshape-assembly"><img src="../img/t/card-onshape-assembly.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Assemblies and moving joints</b><span class="s">Put parts together, make them move, and stop them where the real ones stop</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="cad-drivetrain"><img src="../img/t/card-cad-drivetrain.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Draw a full drivetrain, start to finish</b><span class="s">Four wheels, four motors, one frame: the order that works</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="robot-parts"><img src="../img/t/our-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>The parts of an FTC robot</b><span class="s">What every box, wire and motor on the robot is for, and how they connect</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in CAD and 3D Printing"><a href="onshape-assembly"><span>Previous</span><b>Assemblies and moving joints</b></a><a class="nx" href="cad-plate"><span>Next</span><b>Design a plate with lightening holes</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-three-ways-to-get-a-part">Three ways to get a part</a></li><li class="n2"><a href="#h-import-a-step-file">Import a STEP file</a></li><li class="n2"><a href="#h-screws-and-nuts">Screws and nuts</a></li><li class="n2"><a href="#h-build-your-own-shelf">Build your own shelf</a></li><li class="n2"><a href="#h-two-kits-one-robot">Two kits, one robot</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

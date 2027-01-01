@@ -405,7 +405,7 @@ Command routine = sequential(
 title: Pedro codes, explained: 4 programs
 level: Intermediate
 ver: Pedro Pathing 3 with Ivy 1.1
-sum: The idea first, then a picture, then code with a comment on every step
+sum: Four Pedro Pathing programs: the idea first, then a picture, then code with a comment on every step
 tags: pedro pathing, code, example, explained, autonomous, teleop, ivy, launcher, intake, red and blue, ready code
 find: pedro pathing example code; pedro pathing full autonomous; pedro teleop code; pedro red and blue; how to cancel a path in pedro; pedro launcher code
 related: rr-codes, pedro-auto, pedro-teleop, ivy, pedro-autotune, auto-red-blue

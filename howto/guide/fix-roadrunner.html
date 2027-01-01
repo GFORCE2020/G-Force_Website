@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Road Runner 1.0 robot drives wrong · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Wrong size, wrong turn, drift or shaking: what each one points to. A Road Runner path ends in the wrong place, turns wrongly, drifts or shakes.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-roadrunner">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Road Runner 1.0 robot drives wrong"><meta property="og:description" content="Wrong size, wrong turn, drift or shaking: what each one points to. A Road Runner path ends in the wrong place, turns wrongly, drifts or shakes."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-roadrunner"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Road Runner 1.0 robot drives wrong", "description": "Wrong size, wrong turn, drift or shaking: what each one points to. A Road Runner path ends in the wrong place, turns wrongly, drifts or shakes.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-roadrunner", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-roadrunner", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Troubleshooting", "keywords": ["road runner", "roadrunner", "spline", "drift", "tuning", "localizer", "inpertick", "trackwidth"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": []}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Road Runner 1.0 robot drives wrong", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-roadrunner"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#fixes">Troubleshooting</a><span aria-current="page">Road Runner 1.0 robot drives wrong</span></nav>
+<div class="art"><article><header class="ph"><h1>Road Runner 1.0 robot drives wrong</h1><p>Wrong size, wrong turn, drift or shaking: what each one points to</p>
+<div class="meta"><span class="lv fix">Autonomous</span><span>1 min read</span><span>Road Runner 1.0</span><a class="btn" href="../#a/fix-roadrunner">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-what-you-see">What you see</a></li><li class="n2"><a href="#h-likely-causes">Likely causes</a></li><li class="n2"><a href="#h-check">Check</a></li><li class="n2"><a href="#h-fix">Fix</a></li><li class="n2"><a href="#h-stop-it-happening-again">Stop it happening again</a></li></ol></details>
+<div class="body"><h2 id="h-what-you-see">What you see</h2>
+<p>A Road Runner path ends in the wrong place, turns wrongly, drifts or shakes. Or example code from the internet does not compile.</p>
+<h2 id="h-likely-causes">Likely causes</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">You see</th><th scope="col">Look at</th></tr></thead><tbody><tr><td>Right shape, wrong size</td><td><code>inPerTick</code></td></tr><tr><td>Turns too much or too little</td><td><code>trackWidthTicks</code>, IMU direction</td></tr><tr><td>Shakes</td><td>Gains too high</td></tr><tr><td>Good at first, then drifts</td><td>The localizer. Test it alone</td></tr><tr><td>Ends in a shifted spot</td><td>The start pose in code is not where the robot stands</td></tr><tr><td>Code does not compile</td><td>The example is for 0.5.x, not 1.0</td></tr></tbody></table></div>
+<h2 id="h-check">Check</h2>
+<ol><li>Run <b>LocalizationTest</b> and drive around. The robot on the screen must match the real one.</li><li>Check that the start pose in your code is where the robot really stands.</li><li>Run <b>SplineTest</b>. Compare with the table above.</li><li>If the code will not compile, read <a href="rr-old">Old Road Runner (0.5.x)</a>. Words like <code>SampleMecanumDrive</code> or <code>trajectoryBuilder</code> belong to 0.5.x. Do not mix the two versions.</li></ol>
+<h2 id="h-fix">Fix</h2>
+<p>Go back to the tuning step that matches the problem in <a href="rr-tuning">Tune Road Runner</a> and redo it, then all the steps after it.</p>
+<h2 id="h-stop-it-happening-again">Stop it happening again</h2>
+<p>Re-tune after any change to wheels, weight or odometry. Keep tuned values in Git.</p></div>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="rr-tuning"><img src="../img/t/odo-offsets.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Tune Road Runner 1.0, step by step</b><span class="s">The right order, what each step measures, and what a good graph looks like</span><span class="m"><span class="lv advanced">Advanced</span><span>3 min</span></span></span></a></li><li><a class="card" href="rr-auto"><img src="../img/t/path-meep.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Your first Road Runner autonomous</b><span class="s">Poses, angles, splines and headings, in one program you can run</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="rr-old"><img src="../img/t/robot-8393.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>The old Road Runner 0.5.x</b><span class="s">How to spot old code, and how it maps to 1.0</span><span class="m"><span class="lv advanced">Advanced</span><span>1 min</span></span></span></a></li><li><a class="card fx" href="fix-auto"><span class="b"><b>Autonomous ends in a different place each time</b><span class="s">Start position, battery, slip and waiting</span><span class="m"><span class="lv fix">Code and configuration</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Troubleshooting"><a href="fix-pedro"><span>Previous</span><b>Pedro Pathing robot drives wrong</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-what-you-see">What you see</a></li><li class="n2"><a href="#h-likely-causes">Likely causes</a></li><li class="n2"><a href="#h-check">Check</a></li><li class="n2"><a href="#h-fix">Fix</a></li><li class="n2"><a href="#h-stop-it-happening-again">Stop it happening again</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

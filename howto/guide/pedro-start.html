@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedro Pathing 3: install and first setup · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="What it needs, how to add it, and the Constants file. Pedro Pathing follows curves and corrects the robot all the time.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-start">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Pedro Pathing 3: install and first setup"><meta property="og:description" content="What it needs, how to add it, and the Constants file. Pedro Pathing follows curves and corrects the robot all the time."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-start"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/odo-pod.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pedro Pathing 3: install and first setup", "description": "What it needs, how to add it, and the Constants file. Pedro Pathing follows curves and corrects the robot all the time.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-start", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-start", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/odo-pod.jpg", "articleSection": "Pedro Pathing", "keywords": ["pedro pathing", "install", "constants", "follower", "quickstart"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://pedropathing.com/docs/pathing", "https://pedropathing.com/docs/pathing/tuning/localization/pinpoint", "https://github.com/Pedro-Pathing/Quickstart"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Pedro Pathing 3: install and first setup", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-start"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pedro">Pedro Pathing</a><span aria-current="page">Pedro Pathing 3: install and first setup</span></nav>
+<div class="art"><article><header class="ph"><h1>Pedro Pathing 3: install and first setup</h1><p>What it needs, how to add it, and the Constants file</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><span>Pedro Pathing 3</span><a class="btn" href="../#a/pedro-start">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-you-need">You need</a></li><li class="n2"><a href="#h-install">Install</a></li><li class="n2"><a href="#h-the-constants-file">The Constants file</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: An odometry pod inside a robot"><img src="../img/odo-pod.jpg" data-full="../img/odo-pod.jpg" alt="An odometry pod inside a robot" width="860" height="644" style="--w:860px;--h:614.3px"></button><figcaption>An odometry pod inside a robot <small>Team 8802, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>Pedro Pathing follows curves and corrects the robot all the time. If something pushes it, it goes back to the path.</p>
+<h2 id="h-you-need">You need</h2>
+<ul><li>A drivetrain that moves sideways: <b>mecanum</b> or <b>swerve</b>. Tank will not work.</li><li>A localizer: Pinpoint, OctoQuad, OTOS, two wheels, three wheels, or three wheels and IMU. A <b>localizer</b> tells the robot where it is. <b>Pinpoint</b> is a small goBILDA computer that reads two odometry wheels and has its own IMU. <b>OTOS</b> is a SparkFun sensor that looks at the floor, like a computer mouse, and also has an IMU.</li><li><b>Android Studio</b>. OnBot Java and Blocks will not work.</li></ul>
+<h2 id="h-install">Install</h2>
+<p><b>Easy way:</b> File, New, Project from Version Control, then <code>https://github.com/Pedro-Pathing/Quickstart.git</code></p>
+<p><b>Into your project:</b> in <code>build.dependencies.gradle</code>:</p>
+<figure class="code"><figcaption><span><b>Gradle</b></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>repositories {
+    maven { url <i class="s">'https://repo.dairy.foundation/releases/'</i> }
+}
+
+dependencies {
+    implementation <i class="s">'com.pedropathing:revhub:3.0.2'</i>
+    implementation <i class="s">'com.pedropathing:tuning:1.0.3'</i>
+    implementation <i class="s">'com.pedropathing.ivy:pedro:1.1.1'</i>   <i class="c">// optional: Ivy commands</i>
+}</code></pre></figure>
+<p>Sync, then copy the <code>pedro</code> folder from the quickstart into your teamcode folder. Check the docs for newer numbers.</p>
+<h2 id="h-the-constants-file">The Constants file</h2>
+<p>This one file describes your robot. AutoTune writes most of the numbers for you.</p>
+<figure class="code"><figcaption><span><b>Constants.java</b><small>Compiles with Pedro Pathing 3.0.2. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode.pedro;
+
+<i class="k">import</i> com.pedropathing.algorithm.<i class="t">Foresight</i>;
+<i class="k">import</i> com.pedropathing.algorithm.<i class="t">ForesightConfig</i>;
+<i class="k">import</i> com.pedropathing.follower.<i class="t">Follower</i>;
+<i class="k">import</i> com.pedropathing.revhub.drivetrains.<i class="t">Mecanum</i>;
+<i class="k">import</i> com.pedropathing.revhub.drivetrains.<i class="t">MecanumConfig</i>;
+<i class="k">import</i> com.pedropathing.revhub.localizers.<i class="t">PinpointConfig</i>;
+<i class="k">import</i> com.pedropathing.revhub.localizers.<i class="t">PinpointLocalizer</i>;
+<i class="k">import</i> com.qualcomm.hardware.gobilda.<i class="t">GoBildaPinpointDriver</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorSimple</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+
+<i class="k">public</i> <i class="k">class</i> <i class="t">Constants</i> {
+    <i class="k">public</i> <i class="k">static</i> <i class="t">MecanumConfig</i> drivetrainConfig = <i class="k">new</i> <i class="t">MecanumConfig</i>(c -&gt; {
+        c.frontLeftName.set(<i class="s">&quot;front left&quot;</i>);
+        c.backLeftName.set(<i class="s">&quot;back left&quot;</i>);
+        c.frontRightName.set(<i class="s">&quot;front right&quot;</i>);
+        c.backRightName.set(<i class="s">&quot;back right&quot;</i>);
+        c.frontLeftDirection.set(<i class="t">DcMotorSimple</i>.<i class="t">Direction</i>.<i class="t">REVERSE</i>);
+        c.backLeftDirection.set(<i class="t">DcMotorSimple</i>.<i class="t">Direction</i>.<i class="t">REVERSE</i>);
+        c.frontRightDirection.set(<i class="t">DcMotorSimple</i>.<i class="t">Direction</i>.<i class="t">FORWARD</i>);
+        c.backRightDirection.set(<i class="t">DcMotorSimple</i>.<i class="t">Direction</i>.<i class="t">FORWARD</i>);
+    });
+
+    <i class="c">// AutoTune gives you these numbers. The ones here are only examples.</i>
+    <i class="k">public</i> <i class="k">static</i> <i class="t">PinpointConfig</i> localizerConfig = <i class="k">new</i> <i class="t">PinpointConfig</i>(c -&gt; {
+        c.name.set(<i class="s">&quot;pinpoint&quot;</i>);
+        c.xPodOffset.set(<i class="n">2.187</i>);     <i class="c">// inches from the turning center of the robot</i>
+        c.yPodOffset.set(-<i class="n">4.572</i>);    <i class="c">// inches too</i>
+        c.xPodDirection.set(<i class="t">GoBildaPinpointDriver</i>.<i class="t">EncoderDirection</i>.<i class="t">FORWARD</i>);
+        c.yPodDirection.set(<i class="t">GoBildaPinpointDriver</i>.<i class="t">EncoderDirection</i>.<i class="t">FORWARD</i>);
+    });
+
+    <i class="c">// Empty until you run the Foresight tuner. Paste its Java here.</i>
+    <i class="k">public</i> <i class="k">static</i> <i class="t">ForesightConfig</i> foresightConfig = <i class="k">new</i> <i class="t">ForesightConfig</i>(c -&gt; {
+    });
+
+    <i class="k">public</i> <i class="k">static</i> <i class="t">Follower</i> create(<i class="t">HardwareMap</i> hw) {
+        <i class="k">return</i> <i class="k">new</i> <i class="t">Follower</i>(
+                <i class="k">new</i> <i class="t">PinpointLocalizer</i>(hw, localizerConfig),
+                <i class="k">new</i> <i class="t">Mecanum</i>(hw, drivetrainConfig),
+                <i class="k">new</i> <i class="t">Foresight</i>(foresightConfig));
+    }
+}</code></pre></figure>
+<p>The two pod offsets are in <b>inches</b> in Pedro 3, unless you set <code>offsetUnits</code> to something else. goBILDA's own Pinpoint sample uses millimetres, so do not copy its numbers. AutoTune can measure them for you.</p>
+<p>The <b>Follower</b> joins three things: a localizer (where am I), a drivetrain (how do I move) and an algorithm (how do I correct). <b>Foresight</b> is Pedro 3's algorithm.</p>
+<aside class="warn"><p>Pedro 2 code does not work in Pedro 3. If a guide uses <code>PathChain</code>, <code>FollowerBuilder</code> or <code>new BezierLine</code>, it is for an older version.</p></aside>
+<p>Next: <a href="pedro-autotune">tune it with AutoTune</a>.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://pedropathing.com/docs/pathing" target="_blank" rel="noopener">Pedro Pathing docs</a></li><li><a href="https://pedropathing.com/docs/pathing/tuning/localization/pinpoint" target="_blank" rel="noopener">Pedro Pathing docs, Pinpoint</a></li><li><a href="https://github.com/Pedro-Pathing/Quickstart" target="_blank" rel="noopener">Pedro Pathing quickstart</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pedro-autotune"><img src="../img/t/odo-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>AutoTune: tune Pedro in the right order</b><span class="s">Drivetrain, localizer, Foresight, tests. The robot writes the numbers</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="pedro-auto"><img src="../img/t/path-pedro.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Build a Pedro autonomous</b><span class="s">Poses, lines, curves and headings, then a full program</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="odometry"><img src="../img/t/odo-pods.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Odometry: knowing where the robot is</b><span class="s">Dead wheels, Pinpoint and OTOS, and how small counts become a position</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="rr-start"><img src="../img/t/odo-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Road Runner 1.0: what it is and how to install it</b><span class="s">Smooth paths planned before you move, and the quickstart that sets it up</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Pedro Pathing"><span></span><a class="nx" href="pedro-auto"><span>Next</span><b>Build a Pedro autonomous</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-you-need">You need</a></li><li class="n2"><a href="#h-install">Install</a></li><li class="n2"><a href="#h-the-constants-file">The Constants file</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build a Pedro autonomous · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Poses, lines, curves and headings, then a full program.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-auto">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Build a Pedro autonomous"><meta property="og:description" content="Poses, lines, curves and headings, then a full program."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-auto"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/path-pedro.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Build a Pedro autonomous", "description": "Poses, lines, curves and headings, then a full program.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-auto", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-auto", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/path-pedro.jpg", "articleSection": "Pedro Pathing", "keywords": ["pedro pathing", "autonomous", "path", "curve", "line", "interpolation", "pose factory"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://pedropathing.com/docs/pathing/guide/auto-usage", "https://pedropathing.com/docs/pathing/reference/coordinates"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Build a Pedro autonomous", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-auto"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pedro">Pedro Pathing</a><span aria-current="page">Build a Pedro autonomous</span></nav>
+<div class="art"><article><header class="ph"><h1>Build a Pedro autonomous</h1><p>Poses, lines, curves and headings, then a full program</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><span>Pedro Pathing 3 with Ivy 1.1</span><a class="btn" href="../#a/pedro-auto">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-coordinates">Coordinates</a></li><li class="n2"><a href="#h-parts-of-a-path">Parts of a path</a></li><li class="n2"><a href="#h-where-does-the-robot-look">Where does the robot look?</a></li><li class="n2"><a href="#h-the-program">The program</a></li><li class="n2"><a href="#h-without-ivy">Without Ivy</a></li><li class="n2"><a href="#h-slow-down-one-path">Slow down one path</a></li><li class="n2"><a href="#h-both-alliances">Both alliances</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A path on the BIOBUZZ field"><img src="../img/path-pedro.jpg" data-full="../img/path-pedro.jpg" alt="A path on the BIOBUZZ field" width="860" height="620" style="--w:860px;--h:638.1px"></button><figcaption>A path on the BIOBUZZ field <small>Field from <a href="../img/CREDITS.txt">Pedro Visualizer</a>, path drawn by us</small></figcaption></figure></div>
+<div class="body"><h2 id="h-coordinates">Coordinates</h2>
+<figure class="fig"><svg viewBox="0 0 460 300" role="img" aria-label="Two coordinate systems"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d4ff1a"/></marker></defs><rect x="20" y="40" width="190" height="190" fill="#23231f" stroke="#6d6d65"/><circle cx="115" cy="135" r="5" fill="#d4ff1a"/><line x1="115" y1="135" x2="188" y2="135" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="115" y1="135" x2="115" y2="62" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><text x="176" y="156" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">x</text><text x="96" y="74" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">y</text><text x="115" y="258" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Road Runner and FTC</text><text x="115" y="280" fill="#8d8d85" font-size="15" font-weight="500" text-anchor="middle">zero in the middle</text><rect x="250" y="40" width="190" height="190" fill="#23231f" stroke="#6d6d65"/><circle cx="250" cy="230" r="5" fill="#d4ff1a"/><line x1="250" y1="230" x2="330" y2="230" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="250" y1="230" x2="250" y2="150" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><text x="316" y="220" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">x</text><text x="260" y="162" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">y</text><text x="345" y="258" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Pedro Pathing</text><text x="345" y="280" fill="#8d8d85" font-size="15" font-weight="500" text-anchor="middle">zero in the corner, 0 to 144</text></svg><figcaption>The two systems are also turned by 90 degrees from each other on the real field. Never copy numbers from one to the other. Convert them.</figcaption></figure>
+<p>Zero is the bottom left corner. x and y go from <b>0 to 144</b> inches. 0° points right and left turns are positive.</p>
+<p>Your numbers come from FTC or Road Runner coordinates? Use <code>x' = y + 72</code>, <code>y' = 72 - x</code>, and take 90° off the heading.</p>
+<h2 id="h-parts-of-a-path">Parts of a path</h2>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="t">PoseFactory</i> p = <i class="t">PoseFactory</i>.degrees();        <i class="c">// write angles in degrees</i>
+<i class="t">Pose</i> start = p.of(<i class="n">24</i>, <i class="n">24</i>, <i class="n">0</i>);
+<i class="t">Pose</i> bend  = p.of(<i class="n">36</i>, <i class="n">60</i>, <i class="n">0</i>);                 <i class="c">// control point: pulls the line, robot does not touch it</i>
+<i class="t">Pose</i> score = p.of(<i class="n">48</i>, <i class="n">48</i>, <i class="n">90</i>);
+
+line(start, score)                            <i class="c">// straight</i>
+curve(start, bend, score)                     <i class="c">// curve</i></code></pre></figure>
+<h2 id="h-where-does-the-robot-look">Where does the robot look?</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Add this</th><th scope="col">The robot looks</th></tr></thead><tbody><tr><td>nothing, or <code>.tangent()</code></td><td>where it drives</td></tr><tr><td><code>.reverseTangent()</code></td><td>backwards along the path</td></tr><tr><td><code>.linear(a, b)</code></td><td>turns slowly from a to b</td></tr><tr><td><code>.constant(a)</code></td><td>always the same way</td></tr><tr><td><code>.facingPoint(a)</code></td><td>always at one point, good for aiming</td></tr></tbody></table></div>
+<h2 id="h-the-program">The program</h2>
+<figure class="code"><figcaption><span><b>PedroAuto.java</b><small>Compiles with Pedro Pathing 3.0.2. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode.pedro;
+
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.api.<i class="t">Paths</i>.curve;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.api.<i class="t">Paths</i>.line;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.<i class="t">Scheduler</i>.schedule;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.commands.<i class="t">Commands</i>.waitMs;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.groups.<i class="t">Groups</i>.sequential;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.pedro.<i class="t">PedroCommands</i>.follow;
+
+<i class="k">import</i> com.pedropathing.api.<i class="t">PoseFactory</i>;
+<i class="k">import</i> com.pedropathing.follower.<i class="t">Follower</i>;
+<i class="k">import</i> com.pedropathing.ivy.<i class="t">Command</i>;
+<i class="k">import</i> com.pedropathing.ivy.<i class="t">Scheduler</i>;
+<i class="k">import</i> com.pedropathing.math.<i class="t">Pose</i>;
+<i class="k">import</i> com.pedropathing.paths.<i class="t">Path</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">Autonomous</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">OpMode</i>;
+
+<i class="a">@Autonomous</i>(name = <i class="s">&quot;Pedro auto&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">PedroAuto</i> <i class="k">extends</i> <i class="t">OpMode</i> {
+    <i class="k">private</i> <i class="k">final</i> <i class="t">PoseFactory</i> p = <i class="t">PoseFactory</i>.degrees();
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Pose</i> start = p.of(<i class="n">24</i>, <i class="n">24</i>, <i class="n">0</i>);
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Pose</i> score = p.of(<i class="n">48</i>, <i class="n">48</i>, <i class="n">90</i>);
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Pose</i> bend = p.of(<i class="n">72</i>, <i class="n">40</i>, <i class="n">0</i>);
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Pose</i> park = p.of(<i class="n">72</i>, <i class="n">72</i>, <i class="n">90</i>);
+
+    <i class="k">private</i> <i class="t">Follower</i> follower;
+
+    <i class="k">private</i> <i class="t">Path</i> toScore() {
+        <i class="k">return</i> line(start, score).linear(start, score);
+    }
+
+    <i class="k">private</i> <i class="t">Path</i> toPark() {
+        <i class="k">return</i> curve(score, bend, park).constant(score);
+    }
+
+    <i class="k">private</i> <i class="t">Command</i> routine() {
+        <i class="k">return</i> sequential(
+                follow(follower, toScore()),
+                waitMs(<i class="n">500</i>),                 <i class="c">// put your scoring command here</i>
+                follow(follower, toPark()));
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> init() {
+        <i class="t">Scheduler</i>.reset();
+        follower = <i class="t">Constants</i>.create(hardwareMap);
+        follower.setPose(start);
+        follower.update();
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> start() {
+        schedule(routine());
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> loop() {
+        follower.update();                   <i class="c">// every loop, no exceptions</i>
+        <i class="t">Scheduler</i>.execute();
+
+        telemetry.addData(<i class="s">&quot;X&quot;</i>, <i class="s">&quot;%.1f&quot;</i>, follower.pose().x());
+        telemetry.addData(<i class="s">&quot;Y&quot;</i>, <i class="s">&quot;%.1f&quot;</i>, follower.pose().y());
+        telemetry.addData(<i class="s">&quot;Heading&quot;</i>, <i class="s">&quot;%.0f&quot;</i>, <i class="t">Math</i>.toDegrees(follower.pose().heading()));
+        telemetry.addData(<i class="s">&quot;Mode&quot;</i>, follower.mode());
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Constants.java">Constants.java</a></p></figure>
+<h2 id="h-without-ivy">Without Ivy</h2>
+<p>Use a <a href="auto-state">state machine</a>. Start a path with <code>follower.follow(path)</code> and go to the next step when <code>!follower.isBusy()</code>.</p>
+<h2 id="h-slow-down-one-path">Slow down one path</h2>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>line(a, b).linear(a, b).with(<i class="t">Constants</i>.foresightConfig.maxPathSpeed.at(<i class="n">0.5</i>));</code></pre></figure>
+<h2 id="h-both-alliances">Both alliances</h2>
+<p>The BIOBUZZ field is <b>turned</b> by 180 degrees between red and blue. <code>p.mirrorAroundPoint(72, 72)</code> gives you a new factory that turns every pose around the middle of the field. In a season with a mirrored field you would use <code>p.mirrorX(72)</code>. See <a href="auto-red-blue">one autonomous for red and blue</a>.</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li><code>follower.update()</code> is missing, or something in the loop waits. The robot drives on without control.</li><li><code>setPose</code> is not where the robot stands.</li><li>Control points very close together make sharp corners. The robot cannot follow them fast.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://pedropathing.com/docs/pathing/guide/auto-usage" target="_blank" rel="noopener">Pedro autonomous guide</a></li><li><a href="https://pedropathing.com/docs/pathing/reference/coordinates" target="_blank" rel="noopener">Pedro coordinates</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="ivy"><img src="../img/t/arm-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Ivy: commands for mechanisms and paths</b><span class="s">Run things after each other or together, without a big switch</span><span class="m"><span class="lv advanced">Advanced</span><span>1 min</span></span></span></a></li><li><a class="card" href="pedro-visualizer"><img src="../img/t/path-points.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Pedro Visualizer: draw paths in the browser</b><span class="s">Draw a path, check it for crashes and copy the Java</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="pedro-start"><img src="../img/t/odo-pod.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Pedro Pathing 3: install and first setup</b><span class="s">What it needs, how to add it, and the Constants file</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-reliable"><img src="../img/t/robot-7161.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Make autonomous work every time</b><span class="s">Ten runs in a row, not one lucky one. Where the errors come from and how to kill them</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Pedro Pathing"><a href="pedro-start"><span>Previous</span><b>Pedro Pathing 3: install and first setup</b></a><a class="nx" href="pedro-teleop"><span>Next</span><b>Pedro in TeleOp, with a button that drives for you</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-coordinates">Coordinates</a></li><li class="n2"><a href="#h-parts-of-a-path">Parts of a path</a></li><li class="n2"><a href="#h-where-does-the-robot-look">Where does the robot look?</a></li><li class="n2"><a href="#h-the-program">The program</a></li><li class="n2"><a href="#h-without-ivy">Without Ivy</a></li><li class="n2"><a href="#h-slow-down-one-path">Slow down one path</a></li><li class="n2"><a href="#h-both-alliances">Both alliances</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

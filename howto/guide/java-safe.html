@@ -1,0 +1,100 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code that survives a missing part · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="One loose sensor cable should cost you one sensor, not the whole match. If hardwareMap.get does not find a name, the program stops.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/java-safe">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Code that survives a missing part"><meta property="og:description" content="One loose sensor cable should cost you one sensor, not the whole match. If hardwareMap.get does not find a name, the program stops."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/java-safe"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/wiring-good.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Code that survives a missing part", "description": "One loose sensor cable should cost you one sensor, not the whole match. If hardwareMap.get does not find a name, the program stops.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-safe", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-safe", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/wiring-good.jpg", "articleSection": "Java Programming", "keywords": ["robust", "null", "tryget", "exception", "try catch", "fallback", "limits"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/HardwareMap.html", "https://docs.oracle.com/javase/tutorial/essential/exceptions/catch.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Code that survives a missing part", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-safe"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/java">Java Programming</a><span aria-current="page">Code that survives a missing part</span></nav>
+<div class="art"><article><header class="ph"><h1>Code that survives a missing part</h1><p>One loose sensor cable should cost you one sensor, not the whole match</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>3 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/java-safe">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-must-have-or-nice-to-have">Must have or nice to have?</a></li><li class="n2"><a href="#h-never-trust-an-input">Never trust an input</a></li><li class="n2"><a href="#h-what-about-try-and-catch">What about try and catch?</a></li><li class="n2"><a href="#h-test-it">Test it</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Wires tied in groups, with the hubs easy to reach"><img src="../img/wiring-good.jpg" data-full="../img/wiring-good.jpg" alt="Wires tied in groups, with the hubs easy to reach" width="360" height="270" style="--w:360px;--h:613.3px"></button><figcaption>Wires tied in groups, with the hubs easy to reach <small>Team 731 Wannabee Strange, Rover Ruckus, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>If <code>hardwareMap.get</code> does not find a name, the program stops. For a drive motor that is right: you want to know. For a small colour sensor it is a pity. The robot could have played without it.</p>
+<h2 id="h-must-have-or-nice-to-have">Must have or nice to have?</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">If it is missing</th></tr></thead><tbody><tr><td>Drive motors, main mechanism</td><td>Stop with an error. Use <code>get</code></td></tr><tr><td>Distance or colour sensor, lights, camera</td><td>Go on without it. Use <code>tryGet</code></td></tr></tbody></table></div>
+<p><code>tryGet</code> gives <code>null</code> when the part is not in the configuration. So you must ask before you use it.</p>
+<figure class="code"><figcaption><span><b>SafeDistance.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DistanceSensor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">DistanceUnit</i>;
+
+<i class="c">/** A distance sensor that may be missing. Then the robot goes on without it. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">SafeDistance</i> {
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">MAX_INCHES</i> = <i class="n">40</i>;      <i class="c">// further away we do not trust it. Example number</i>
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DistanceSensor</i> sensor;      <i class="c">// null when it is not there</i>
+
+    <i class="k">public</i> <i class="t">SafeDistance</i>(<i class="t">HardwareMap</i> hw, <i class="t">String</i> name) {
+        sensor = hw.tryGet(<i class="t">DistanceSensor</i>.<i class="k">class</i>, name);
+    }
+
+    <i class="k">public</i> <i class="k">boolean</i> isThere() {
+        <i class="k">return</i> sensor != <i class="k">null</i>;
+    }
+
+    <i class="c">/** Inches, or -1 when there is no answer that makes sense. */</i>
+    <i class="k">public</i> <i class="k">double</i> inches() {
+        <i class="k">if</i> (sensor == <i class="k">null</i>) <i class="k">return</i> -<i class="n">1</i>;
+        <i class="k">double</i> d = sensor.getDistance(<i class="t">DistanceUnit</i>.<i class="t">INCH</i>);
+        <i class="k">return</i> d &gt; <i class="n">0</i> &amp;&amp; d &lt; <i class="t">MAX_INCHES</i> ? d : -<i class="n">1</i>;
+    }
+}</code></pre></figure>
+<p>And the program always has a plan B:</p>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">double</i> d = front.inches();
+<i class="k">if</i> (d &lt; <i class="n">0</i>) driveForwardByEncoder(<i class="n">18</i>);   <i class="c">// plan B</i>
+<i class="k">else</i> driveUntil(<i class="n">6</i>);                     <i class="c">// plan A</i>
+
+<i class="k">if</i> (!front.isThere()) telemetry.addLine(<i class="s">&quot;!! Front sensor missing&quot;</i>);</code></pre></figure>
+<aside class="warn"><p><code>tryGet</code> looks at the <b>configuration</b>. A sensor that is in the configuration but has a loose cable is a different thing: it may give strange numbers. That is why the class also checks the number.</p></aside>
+<h2 id="h-never-trust-an-input">Never trust an input</h2>
+<ul><li><b>Limit it.</b> <code>Range.clip(target, 0, HIGH_TICKS)</code> keeps a lift inside its travel.</li><li><b>Give every wait an end.</b> A <code>while</code> without a timeout can hold your robot for the whole match.</li><li><b>Check the list before you take from it.</b> <code>if (!list.isEmpty())</code>, then <code>list.get(0)</code>.</li><li><b>Choose the safe side.</b> If the code does not know, the mechanism stops.</li></ul>
+<h2 id="h-what-about-try-and-catch">What about try and catch?</h2>
+<p><code>try</code> runs code. If it throws an error, <code>catch</code> runs in place of a crash. Use it for one small thing that may fail, like saving a file.</p>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">try</i> {
+    saveTheLog();
+} <i class="k">catch</i> (<i class="t">RuntimeException</i> e) {
+    telemetry.addData(<i class="s">&quot;Log not saved&quot;</i>, e.getMessage());   <i class="c">// always tell somebody</i>
+}</code></pre></figure>
+<p>Do <b>not</b> put your whole program in one big <code>try</code>. And never leave <code>catch</code> empty. The robot then does nothing, and nobody knows why.</p>
+<h2 id="h-test-it">Test it</h2>
+<ol><li>Save a second robot configuration without the sensor. Activate it.</li><li>Press INIT. The warning must show, and the rest must work.</li><li>Go back to the right configuration. Pull the sensor cable with the robot <b>off</b>, then try again.</li><li>Run plan B five times. A plan that nobody has tested is not a plan.</li></ol></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/HardwareMap.html" target="_blank" rel="noopener">HardwareMap in the SDK docs</a></li><li><a href="https://docs.oracle.com/javase/tutorial/essential/exceptions/catch.html" target="_blank" rel="noopener">Oracle Java Tutorials, catch blocks</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card fx" href="fix-config"><span class="b"><b>&quot;Unable to find a hardware device with name&quot;</b><span class="s">The names in the code and on the robot are not the same</span><span class="m"><span class="lv fix">Code and configuration</span><span>1 min</span></span></span></a></li><li><a class="card fx" href="fix-teleop"><span class="b"><b>The OpMode stops or crashes</b><span class="s">Find the line in the log, then the usual suspects</span><span class="m"><span class="lv fix">Code and configuration</span><span>1 min</span></span></span></a></li><li><a class="card" href="java-robot-class"><img src="../img/t/our-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>One Robot class, short programs</b><span class="s">Put all parts in one class, so TeleOp and every auto start with one line</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="test-opmode"><img src="../img/t/inspection.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>One program that checks every motor</b><span class="s">Finds all motors by itself, so you can test the robot in the pit in two minutes</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="i2c-problems"><img src="../img/t/color-sensor.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>I2C problems, sensor cables and level shifters</b><span class="s">Same address, wrong voltage or bad cable: find out which</span><span class="m"><span class="lv advanced">Advanced</span><span>4 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Java Programming"><a href="java-robot-class"><span>Previous</span><b>One Robot class, short programs</b></a><a class="nx" href="loop-time"><span>Next</span><b>Make your loop fast</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-must-have-or-nice-to-have">Must have or nice to have?</a></li><li class="n2"><a href="#h-never-trust-an-input">Never trust an input</a></li><li class="n2"><a href="#h-what-about-try-and-catch">What about try and catch?</a></li><li class="n2"><a href="#h-test-it">Test it</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

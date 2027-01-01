@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Add an Expansion Hub · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Four more motors and more sensors: two cables and one setting. The Control Hub runs 4 motors. You may have 8, so most big robots add one Expansion Hub.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/expansion-hub">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Add an Expansion Hub"><meta property="og:description" content="Four more motors and more sensors: two cables and one setting. The Control Hub runs 4 motors. You may have 8, so most big robots add one Expansion Hub."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/expansion-hub"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/two-hubs.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Add an Expansion Hub", "description": "Four more motors and more sensors: two cables and one setting. The Control Hub runs 4 motors. You may have 8, so most big robots add one Expansion Hub.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/expansion-hub", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/expansion-hub", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/two-hubs.jpg", "articleSection": "Control Hub and Electronics", "keywords": ["expansion hub", "rs485", "ports", "motors"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.revrobotics.com/duo-control/control-system-overview/expansion-hub-basics"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Add an Expansion Hub", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/expansion-hub"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/control-hub">Control Hub and Electronics</a><span aria-current="page">Add an Expansion Hub</span></nav>
+<div class="art"><article><header class="ph"><h1>Add an Expansion Hub</h1><p>Four more motors and more sensors: two cables and one setting</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><a class="btn" href="../#a/expansion-hub">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-connect-it">Connect it</a></li><li class="n2"><a href="#h-addresses">Addresses</a></li><li class="n2"><a href="#h-what-to-put-where">What to put where</a></li><li class="n2"><a href="#h-read-faster-with-bulk-reads">Read faster with bulk reads</a></li></ol></details>
+<div class="body"><p>The Control Hub runs 4 motors. You may have 8, so most big robots add one Expansion Hub. The rules allow <b>one</b> at most (R701).</p>
+<ol class="flow"><li><b>Battery and switch</b></li><li><b>Control Hub</b></li><li><b>Expansion Hub</b></li></ol>
+<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Two hubs joined by power and by RS485. The photo uses two Expansion Hubs, and the cables are the same with a Control Hub."><img src="../img/two-hubs.jpg" data-full="../img/two-hubs.jpg" alt="Two hubs joined by power and by RS485. The photo uses two Expansion Hubs, and the cables are the same with a Control Hub." width="737" height="700" style="--w:737px;--h:484.3px" loading="lazy"></button><figcaption>Two hubs joined by power and by RS485. The photo uses two Expansion Hubs, and the cables are the same with a Control Hub. <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure>
+<h2 id="h-connect-it">Connect it</h2>
+<ol><li>Robot off.</li><li>Run an XT30 cable from the Control Hub's second battery port to the Expansion Hub.</li><li>Run a 3 pin <b>RS485</b> cable between the two RS485 ports. Both hubs have two of these. Either one works.</li><li>Power on. Both lights should settle.</li><li>In the Driver Hub, open the configuration and press <b>Scan</b>. &quot;Expansion Hub&quot; should show under the Control Hub Portal.</li></ol>
+<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: The RS485 port, close up."><img src="../img/rs485.jpg" data-full="../img/rs485.jpg" alt="The RS485 port, close up." width="640" height="360" style="--w:640px;--h:817.8px" loading="lazy"></button><figcaption>The RS485 port, close up. <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure>
+<aside class="warn"><p>RS485 and UART use the same 3 pin plug. If the hub is not found, check that first.</p></aside>
+<h2 id="h-addresses">Addresses</h2>
+<p>Each hub has a number called an address. A new Expansion Hub is usually 2. The Control Hub's inner hub has its own. If you ever see two with the same number, change one under Settings, Advanced Settings.</p>
+<h2 id="h-what-to-put-where">What to put where</h2>
+<ul><li><b>Drivetrain motors on one hub.</b> Commands to one hub travel together, so the wheels react at the same time.</li><li><b>Drive encoders on that same hub</b>, or your odometry on the Control Hub itself. Reading the Expansion Hub is slower because the data goes through RS485.</li></ul>
+<h2 id="h-read-faster-with-bulk-reads">Read faster with bulk reads</h2>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">for</i> (<i class="t">LynxModule</i> hub : hardwareMap.getAll(<i class="t">LynxModule</i>.<i class="k">class</i>)) {
+    hub.setBulkCachingMode(<i class="t">LynxModule</i>.<i class="t">BulkCachingMode</i>.<i class="t">AUTO</i>);
+}</code></pre></figure>
+<p>One bulk read fetches all encoder, digital and analog values of a hub together. In AUTO mode, reading the <b>same</b> thing twice in one loop sends a new request. So save values in variables.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.revrobotics.com/duo-control/control-system-overview/expansion-hub-basics" target="_blank" rel="noopener">REV Expansion Hub specifications</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="hub-ports"><img src="../img/t/control-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Control Hub ports, explained</b><span class="s">Which plug goes where, the limits of each port, and the traps</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="robot-config"><img src="../img/t/phone-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Robot configuration: give everything a name</b><span class="s">Tell the hub what is plugged in, so your Java can find it</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card fx" href="fix-config"><span class="b"><b>&quot;Unable to find a hardware device with name&quot;</b><span class="s">The names in the code and on the robot are not the same</span><span class="m"><span class="lv fix">Code and configuration</span><span>1 min</span></span></span></a></li><li><a class="card" href="power-wiring"><img src="../img/t/battery-plug.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Battery, power and wiring</b><span class="s">Wire the robot so it does not switch off in the middle of a match</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Control Hub and Electronics"><a href="hub-ports"><span>Previous</span><b>Control Hub ports, explained</b></a><a class="nx" href="robot-config"><span>Next</span><b>Robot configuration: give everything a name</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-connect-it">Connect it</a></li><li class="n2"><a href="#h-addresses">Addresses</a></li><li class="n2"><a href="#h-what-to-put-where">What to put where</a></li><li class="n2"><a href="#h-read-faster-with-bulk-reads">Read faster with bulk reads</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

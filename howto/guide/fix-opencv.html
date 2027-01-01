@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenCV error or crash in a processor · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Empty pictures, wrong types and threads. CvException, &quot;Assertion failed&quot;, or the app closes. Test the steps in Python on saved pictures.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-opencv">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="OpenCV error or crash in a processor"><meta property="og:description" content="Empty pictures, wrong types and threads. CvException, &quot;Assertion failed&quot;, or the app closes. Test the steps in Python on saved pictures."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-opencv"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenCV error or crash in a processor", "description": "Empty pictures, wrong types and threads. CvException, \"Assertion failed\", or the app closes. Test the steps in Python on saved pictures.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-opencv", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-opencv", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Troubleshooting", "keywords": ["opencv", "cvexception", "mat", "crash", "processor", "memory"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": []}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "OpenCV error or crash in a processor", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-opencv"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#fixes">Troubleshooting</a><span aria-current="page">OpenCV error or crash in a processor</span></nav>
+<div class="art"><article><header class="ph"><h1>OpenCV error or crash in a processor</h1><p>Empty pictures, wrong types and threads</p>
+<div class="meta"><span class="lv fix">Vision detection</span><span>1 min read</span><a class="btn" href="../#a/fix-opencv">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-what-you-see">What you see</a></li><li class="n2"><a href="#h-check">Check</a></li><li class="n2"><a href="#h-stop-it-happening-again">Stop it happening again</a></li></ol></details>
+<div class="body"><h2 id="h-what-you-see">What you see</h2>
+<p><code>CvException</code>, &quot;Assertion failed&quot;, or the app closes.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Message or sign</th><th scope="col">Cause</th><th scope="col">Fix</th></tr></thead><tbody><tr><td><code>!_src.empty()</code></td><td>The picture is empty</td><td>Check <code>mat.empty()</code> first</td></tr><tr><td><code>scn == 3 || scn == 4</code></td><td>Colour was expected, you gave a mask</td><td>Look at the order of your steps</td></tr><tr><td><code>roi.x + roi.width &lt;= m.cols</code></td><td>The cut-out is bigger than the picture</td><td>Use the size from <code>init()</code></td></tr><tr><td>Memory grows</td><td><code>new Mat()</code> in each frame</td><td>Make it once, as a field</td></tr><tr><td>Crash after some time</td><td>You read a Mat from the OpMode thread</td><td>Give out numbers, not Mats</td></tr></tbody></table></div>
+<h2 id="h-check">Check</h2>
+<ol><li>Read the first line in the log that has <b>your</b> file name.</li><li>Return after each step until it works. The last one you add is the bad one.</li></ol>
+<h2 id="h-stop-it-happening-again">Stop it happening again</h2>
+<p>Test the steps in Python on saved pictures. Then write them in Java. Remember: the laptop has BGR, the hub has RGB.</p></div>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="visionportal-custom"><img src="../img/t/ball-steps.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Write your own vision processor</b><span class="s">Run OpenCV on each frame and draw on the preview</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li><li><a class="card" href="pollen-opencv"><img src="../img/t/ball-detected.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Way A: find POLLEN with OpenCV</b><span class="s">Test on your laptop first, then run the same steps on the robot</span><span class="m"><span class="lv intermediate">Intermediate</span><span>5 min</span></span></span></a></li><li><a class="card fx" href="fix-teleop"><span class="b"><b>The OpMode stops or crashes</b><span class="s">Find the line in the log, then the usual suspects</span><span class="m"><span class="lv fix">Code and configuration</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Troubleshooting"><a href="fix-model"><span>Previous</span><b>The model does not load or works only on the laptop</b></a><a class="nx" href="fix-limelight"><span>Next</span><b>The Limelight does not connect or has no target</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-what-you-see">What you see</a></li><li class="n2"><a href="#h-check">Check</a></li><li class="n2"><a href="#h-stop-it-happening-again">Stop it happening again</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

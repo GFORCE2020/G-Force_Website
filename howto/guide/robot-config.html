@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Robot configuration: give everything a name · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Tell the hub what is plugged in, so your Java can find it. Your code asks for a motor by name. The configuration is the list that links each name to a port.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/robot-config">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Robot configuration: give everything a name"><meta property="og:description" content="Tell the hub what is plugged in, so your Java can find it. Your code asks for a motor by name. The configuration is the list that links each name to a port."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/robot-config"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/phone-hub.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Robot configuration: give everything a name", "description": "Tell the hub what is plugged in, so your Java can find it. Your code asks for a motor by name. The configuration is the list that links each name to a port.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/robot-config", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/robot-config", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/phone-hub.jpg", "articleSection": "Control Hub and Electronics", "keywords": ["configuration", "hardwaremap", "names", "setup"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/configuring/index.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Robot configuration: give everything a name", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/robot-config"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/control-hub">Control Hub and Electronics</a><span aria-current="page">Robot configuration: give everything a name</span></nav>
+<div class="art"><article><header class="ph"><h1>Robot configuration: give everything a name</h1><p>Tell the hub what is plugged in, so your Java can find it</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>1 min read</span><a class="btn" href="../#a/robot-config">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-make-one">Make one</a></li><li class="n2"><a href="#h-choose-the-right-motor-type">Choose the right motor type</a></li><li class="n2"><a href="#h-names-that-never-hurt-you">Names that never hurt you</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Two hubs, a battery and a phone"><img src="../img/phone-hub.jpg" data-full="../img/phone-hub.jpg" alt="Two hubs, a battery and a phone" width="860" height="616" style="--w:860px;--h:642.2px"></button><figcaption>Two hubs, a battery and a phone <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><p>Your code asks for a motor by name. The <b>configuration</b> is the list that links each name to a port. It lives on the Control Hub, not in your code.</p>
+<h2 id="h-make-one">Make one</h2>
+<ol><li>On the Driver Hub, connect to the robot.</li><li>Tap the three dots, then <b>Configure Robot</b>.</li><li>Tap <b>New</b>, then <b>Scan</b> if nothing shows.</li><li>Tap <b>Control Hub Portal</b>, then <b>Control Hub</b>.</li><li>Tap Motors, Servos, Digital, Analog or the I2C bus. Pick the type and type the name.</li><li>Tap <b>Done</b> until you are back at the top.</li><li>Tap <b>Save</b>, give it a name, and check that it is <b>active</b>.</li></ol>
+<h2 id="h-choose-the-right-motor-type">Choose the right motor type</h2>
+<p>Pick your real motor, for example &quot;goBILDA 5202/3/4 series&quot;. The hub uses the type to know how fast the motor can go and how many ticks it has. With a wrong type, speed control is wrong.</p>
+<h2 id="h-names-that-never-hurt-you">Names that never hurt you</h2>
+<ul><li>Small letters and spaces, or one style everywhere: <code>front left</code>, <code>lift</code>, <code>claw</code></li><li>Never two names that differ only by a capital letter</li><li>Write them in <b>one</b> Java file. The tool below makes it</li></ul>
+<ul class="grid small tl"><li><a class="card" href="../#t/hwmap"><img src="../img/t/motor-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>HardwareMap generator</b><span class="s">List your devices and copy a ready Java class</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h2 id="h-test-it">Test it</h2>
+<p>Run any OpMode that uses every device. If one name is wrong, the app stops and says: *Unable to find a hardware device with name &quot;lift&quot;*. Now check the spelling, the capitals, and that the right configuration is active.</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>You made a new configuration but the old one is still active.</li><li>You changed a port after configuring and did not update it.</li><li>A space at the end of a name. You cannot see it, but Java can.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/configuring/index.html" target="_blank" rel="noopener">FTC hardware configuration guide</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="hub-ports"><img src="../img/t/control-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Control Hub ports, explained</b><span class="s">Which plug goes where, the limits of each port, and the traps</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="hardwaremap"><img src="../img/t/motor-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>HardwareMap: connect code to parts</b><span class="s">Get motors, servos and sensors into your code, with a class made for you</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card fx" href="fix-config"><span class="b"><b>&quot;Unable to find a hardware device with name&quot;</b><span class="s">The names in the code and on the robot are not the same</span><span class="m"><span class="lv fix">Code and configuration</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Control Hub and Electronics"><a href="expansion-hub"><span>Previous</span><b>Add an Expansion Hub</b></a><a class="nx" href="driver-hub"><span>Next</span><b>Set up the Driver Hub and gamepads</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-make-one">Make one</a></li><li class="n2"><a href="#h-choose-the-right-motor-type">Choose the right motor type</a></li><li class="n2"><a href="#h-names-that-never-hurt-you">Names that never hurt you</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

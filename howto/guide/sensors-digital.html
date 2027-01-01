@@ -1,0 +1,98 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Touch sensors and beam breaks · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="The simplest sensors: is something there, yes or no. A digital sensor gives your code one of two answers: true or false. That is enough for many jobs.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-digital">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Touch sensors and beam breaks"><meta property="og:description" content="The simplest sensors: is something there, yes or no. A digital sensor gives your code one of two answers: true or false. That is enough for many jobs."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-digital"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/touch-plug.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Touch sensors and beam breaks", "description": "The simplest sensors: is something there, yes or no. A digital sensor gives your code one of two answers: true or false. That is enough for many jobs.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-digital", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-digital", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/touch-plug.jpg", "articleSection": "Robot Hardware", "keywords": ["touch sensor", "beam break", "limit switch", "digital", "sensor"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.revrobotics.com/duo-control/sensors/digital", "https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorTouch.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Touch sensors and beam breaks", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-digital"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/hardware">Robot Hardware</a><span aria-current="page">Touch sensors and beam breaks</span></nav>
+<div class="art"><article><header class="ph"><h1>Touch sensors and beam breaks</h1><p>The simplest sensors: is something there, yes or no</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>3 min read</span><a class="btn" href="../#a/sensors-digital">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-how-it-works">How it works</a></li><li class="n2"><a href="#h-connect-it">Connect it</a></li><li class="n2"><a href="#h-the-code">The code</a></li><li class="n3"><a href="#h-what-each-part-does">What each part does</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="body"><p>A digital sensor gives your code one of two answers: <b>true</b> or <b>false</b>. That is enough for many jobs.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Sensor</th><th scope="col">Says</th><th scope="col">Good for</th></tr></thead><tbody><tr><td>Touch sensor</td><td>Is it pressed?</td><td>Finding the bottom of a lift</td></tr><tr><td>Limit switch or magnetic switch</td><td>Has the part reached this spot?</td><td>Stopping an arm before it breaks</td></tr><tr><td>Beam break</td><td>Is something blocking the light?</td><td>Counting balls in the intake</td></tr></tbody></table></div>
+<h2 id="h-how-it-works">How it works</h2>
+<p>The sensor joins the signal wire to ground, or leaves it open. The hub pulls an open wire up to 3.3 V, so <b>an open wire reads true</b>. That is why many sensors read <code>false</code> when they are active.</p>
+<h2 id="h-connect-it">Connect it</h2>
+<ol><li>Plug the sensor into a <b>digital</b> port with a 4 pin JST-PH cable.</li><li>Each connector carries two channels, for example 0 and 1. A REV Touch Sensor uses the <b>second</b> one, so configure port 1, 3, 5 or 7.</li><li>In the <a href="robot-config">robot configuration</a>, add it under Digital Devices. Choose REV Touch Sensor, or Digital Device for a beam break.</li></ol>
+<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A touch sensor plugged into a digital port. This photo shows an Expansion Hub. The port is the same on a Control Hub."><img src="../img/touch-plug.jpg" data-full="../img/touch-plug.jpg" alt="A touch sensor plugged into a digital port. This photo shows an Expansion Hub. The port is the same on a Control Hub." width="676" height="381" style="--w:676px;--h:816.2px" loading="lazy"></button><figcaption>A touch sensor plugged into a digital port. This photo shows an Expansion Hub. The port is the same on a Control Hub. <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure>
+<aside class="warn"><p>The hub's digital pins are made for 3.3 V. A sensor that gives 5 V needs a level shifter. Read the sensor's own page first.</p></aside>
+<h2 id="h-the-code">The code</h2>
+<figure class="code"><figcaption><span><b>IntakeSensors.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DigitalChannel</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">TouchSensor</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Intake sensors&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">IntakeSensors</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">TouchSensor</i> liftBottom = hardwareMap.get(<i class="t">TouchSensor</i>.<i class="k">class</i>, <i class="s">&quot;lift bottom&quot;</i>);
+        <i class="t">DigitalChannel</i> beam = hardwareMap.get(<i class="t">DigitalChannel</i>.<i class="k">class</i>, <i class="s">&quot;beam&quot;</i>);
+        beam.setMode(<i class="t">DigitalChannel</i>.<i class="t">Mode</i>.<i class="t">INPUT</i>);
+
+        <i class="k">int</i> balls = <i class="n">0</i>;
+        <i class="k">boolean</i> wasBlocked = <i class="k">false</i>;
+
+        waitForStart();
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="c">// Many beam breaks read false when blocked. Check yours and flip this if needed.</i>
+            <i class="k">boolean</i> blocked = !beam.getState();
+
+            <i class="c">// Count only the moment it changes, not every loop.</i>
+            <i class="k">if</i> (blocked &amp;&amp; !wasBlocked) balls++;
+            wasBlocked = blocked;
+
+            telemetry.addData(<i class="s">&quot;Lift at bottom&quot;</i>, liftBottom.isPressed());
+            telemetry.addData(<i class="s">&quot;Beam blocked&quot;</i>, blocked);
+            telemetry.addData(<i class="s">&quot;Balls counted&quot;</i>, balls);
+            telemetry.update();
+        }
+    }
+}</code></pre></figure>
+<h3 id="h-what-each-part-does">What each part does</h3>
+<ul><li><code>isPressed()</code> already handles the true and false flip for a touch sensor.</li><li><code>getState()</code> is the raw signal from a digital device. You decide what it means.</li><li><code>wasBlocked</code> remembers the last loop. Without it, one slow ball would count as fifty.</li></ul>
+<p>A full counter for balls in and out, which stops at four: <a href="sensor-count">count the balls</a>.</p>
+<h2 id="h-test-it">Test it</h2>
+<p>Run it and block the beam by hand, slowly. &quot;Beam blocked&quot; must change straight away, and the count must go up by exactly 1.</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>Wrong channel number. Port 0-1 holds two channels.</li><li>A beam break that never changes because the two halves do not point at each other.</li><li>Counting inside the loop with no memory of the last state.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.revrobotics.com/duo-control/sensors/digital" target="_blank" rel="noopener">REV digital sensors</a></li><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorTouch.java" target="_blank" rel="noopener">SDK sample SensorTouch.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="hub-ports"><img src="../img/t/control-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Control Hub ports, explained</b><span class="s">Which plug goes where, the limits of each port, and the traps</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="lift-basics"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Lifts: linear slides that stay straight</b><span class="s">Choose the slides, string them, hold the height and find zero</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="pollen-robot"><img src="../img/t/our-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive to the ball and pick it up</b><span class="s">One button, a safe state machine, and a sensor that says we really have it</span><span class="m"><span class="lv advanced">Advanced</span><span>8 min</span></span></span></a></li><li><a class="card fx" href="fix-sensor"><span class="b"><b>A sensor gives nothing or nonsense</b><span class="s">Port type, address, cable and light</span><span class="m"><span class="lv fix">Sensors</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Robot Hardware"><a href="robot-parts"><span>Previous</span><b>The parts of an FTC robot</b></a><a class="nx" href="sensors-color-distance"><span>Next</span><b>Colour and distance sensors</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-how-it-works">How it works</a></li><li class="n2"><a href="#h-connect-it">Connect it</a></li><li class="n2"><a href="#h-the-code">The code</a></li><li class="n3"><a href="#h-what-each-part-does">What each part does</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

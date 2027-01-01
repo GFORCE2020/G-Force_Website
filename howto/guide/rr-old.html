@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The old Road Runner 0.5.x · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="How to spot old code, and how it maps to 1.0. Old tuning numbers do not move over. You tune 1.0 again from the start.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/rr-old">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="The old Road Runner 0.5.x"><meta property="og:description" content="How to spot old code, and how it maps to 1.0. Old tuning numbers do not move over. You tune 1.0 again from the start."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/rr-old"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/robot-8393.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "The old Road Runner 0.5.x", "description": "How to spot old code, and how it maps to 1.0. Old tuning numbers do not move over. You tune 1.0 again from the start.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/rr-old", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/rr-old", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/robot-8393.jpg", "articleSection": "Road Runner", "keywords": ["road runner", "0.5", "legacy", "trajectorysequence", "learnroadrunner"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://learnroadrunner.com/", "https://rr.brott.dev/docs/v1-0/new-features/"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "The old Road Runner 0.5.x", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/rr-old"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/roadrunner">Road Runner</a><span aria-current="page">The old Road Runner 0.5.x</span></nav>
+<div class="art"><article><header class="ph"><h1>The old Road Runner 0.5.x</h1><p>How to spot old code, and how it maps to 1.0</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>1 min read</span><span>Road Runner 0.5.6, legacy</span><a class="btn" href="../#a/rr-old">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-which-one-do-i-have">Which one do I have?</a></li><li class="n2"><a href="#h-what-old-code-looks-like">What old code looks like</a></li><li class="n2"><a href="#h-the-same-ideas-in-1-0">The same ideas in 1.0</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A fully custom robot"><img src="../img/robot-8393.jpg" data-full="../img/robot-8393.jpg" alt="A fully custom robot" width="860" height="465" style="--w:860px;--h:850.8px"></button><figcaption>A fully custom robot <small>Team 8393 Giant Diencephalic BrainSTEM, Relic Recovery, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><aside class="warn"><p>This page is only for teams with <b>old code</b>. New project? Use <a href="rr-start">1.0</a>. Code from the two versions does not mix.</p></aside>
+<h2 id="h-which-one-do-i-have">Which one do I have?</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">You see</th><th scope="col">Version</th></tr></thead><tbody><tr><td><code>import com.acmerobotics.roadrunner.geometry.Pose2d;</code></td><td>0.5.x</td></tr><tr><td><code>SampleMecanumDrive</code>, <code>DriveConstants</code></td><td>0.5.x</td></tr><tr><td><code>trajectorySequenceBuilder</code></td><td>0.5.x</td></tr><tr><td><code>import com.acmerobotics.roadrunner.Pose2d;</code></td><td>1.0</td></tr><tr><td><code>MecanumDrive</code>, <code>actionBuilder</code>, <code>Actions.runBlocking</code></td><td>1.0</td></tr></tbody></table></div>
+<h2 id="h-what-old-code-looks-like">What old code looks like</h2>
+<figure class="code"><figcaption><span><b>Java</b><small>Road Runner 0.5.x only. Will not compile with 1.0. Example, not tested by us.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="t">SampleMecanumDrive</i> drive = <i class="k">new</i> <i class="t">SampleMecanumDrive</i>(hardwareMap);
+<i class="t">Pose2d</i> start = <i class="k">new</i> <i class="t">Pose2d</i>(<i class="n">0</i>, <i class="n">0</i>, <i class="n">0</i>);
+drive.setPoseEstimate(start);
+
+<i class="t">TrajectorySequence</i> seq = drive.trajectorySequenceBuilder(start)
+        .forward(<i class="n">24</i>)
+        .turn(<i class="t">Math</i>.toRadians(<i class="n">90</i>))
+        .addDisplacementMarker(() -&gt; claw.open())
+        .build();
+
+waitForStart();
+drive.followTrajectorySequence(seq);</code></pre></figure>
+<h2 id="h-the-same-ideas-in-1-0">The same ideas in 1.0</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">0.5.x</th><th scope="col">1.0</th></tr></thead><tbody><tr><td><code>forward(24)</code></td><td><code>lineToX(...)</code> or <code>strafeTo(...)</code>, using field positions</td></tr><tr><td><code>addDisplacementMarker</code></td><td><code>afterDisp</code> or <code>stopAndAdd</code></td></tr><tr><td><code>addTemporalMarker</code></td><td><code>afterTime</code></td></tr><tr><td><code>followTrajectorySequence</code></td><td><code>Actions.runBlocking(...)</code></td></tr><tr><td><code>setPoseEstimate(pose)</code></td><td>Give the pose when you create <code>MecanumDrive</code></td></tr><tr><td><code>getPoseEstimate()</code></td><td><code>drive.localizer.getPose()</code></td></tr></tbody></table></div>
+<p>Old tuning numbers do not move over. You tune 1.0 again from the start.</p>
+<p>The old quickstart is on the <code>quickstart1</code> branch of the same GitHub project.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://learnroadrunner.com/" target="_blank" rel="noopener">Learn Road Runner, for 0.5.x</a></li><li><a href="https://rr.brott.dev/docs/v1-0/new-features/" target="_blank" rel="noopener">What changed in 1.0</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="rr-start"><img src="../img/t/odo-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Road Runner 1.0: what it is and how to install it</b><span class="s">Smooth paths planned before you move, and the quickstart that sets it up</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="rr-auto"><img src="../img/t/path-meep.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Your first Road Runner autonomous</b><span class="s">Poses, angles, splines and headings, in one program you can run</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="meepmeep"><img src="../img/t/path-meep.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Set up MeepMeep for Road Runner 1.0</b><span class="s">Watch your path on the laptop before the robot drives it</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Road Runner"><a href="rr-codes"><span>Previous</span><b>Road Runner codes, explained: 4 programs</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-which-one-do-i-have">Which one do I have?</a></li><li class="n2"><a href="#h-what-old-code-looks-like">What old code looks like</a></li><li class="n2"><a href="#h-the-same-ideas-in-1-0">The same ideas in 1.0</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

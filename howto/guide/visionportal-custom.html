@@ -1,0 +1,100 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Write your own vision processor · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Run OpenCV on each frame and draw on the preview. When the ready-made processors are not enough, write your own.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/visionportal-custom">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Write your own vision processor"><meta property="og:description" content="Run OpenCV on each frame and draw on the preview. When the ready-made processors are not enough, write your own."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/visionportal-custom"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/ball-steps.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Write your own vision processor", "description": "Run OpenCV on each frame and draw on the preview. When the ready-made processors are not enough, write your own.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/visionportal-custom", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/visionportal-custom", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/ball-steps.jpg", "articleSection": "FTC VisionPortal", "keywords": ["visionprocessor", "opencv", "custom", "processframe", "mat", "canvas"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-docs.firstinspires.org/en/latest/apriltag/vision_portal/vision_processor_init/vision-processor-init.html", "https://docs.opencv.org/4.x/javadoc/index.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Write your own vision processor", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/visionportal-custom"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/visionportal">FTC VisionPortal</a><span aria-current="page">Write your own vision processor</span></nav>
+<div class="art"><article><header class="ph"><h1>Write your own vision processor</h1><p>Run OpenCV on each frame and draw on the preview</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>2 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/visionportal-custom">Open in How To</a></div></header>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Photo, mask, cleaned mask and found ball"><img src="../img/ball-steps.jpg" data-full="../img/ball-steps.jpg" alt="Photo, mask, cleaned mask and found ball" width="960" height="800" style="--w:960px;--h:552.0px"></button><figcaption>Photo, mask, cleaned mask and found ball <small>Photo: G-Force #19013</small></figcaption></figure></div>
+<div class="body"><p>When the ready-made processors are not enough, write your own. Three methods:</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">When it runs</th><th scope="col">Your job</th></tr></thead><tbody><tr><td><code>init</code></td><td>Once</td><td>Remember width and height</td></tr><tr><td><code>processFrame</code></td><td>For every frame</td><td>Find things</td></tr><tr><td><code>onDrawFrame</code></td><td>For every preview</td><td>Draw</td></tr></tbody></table></div>
+<p>Here is a small one. It measures how bright the middle of the picture is.</p>
+<figure class="code"><figcaption><span><b>BrightnessProcessor.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> android.graphics.<i class="t">Canvas</i>;
+<i class="k">import</i> android.graphics.<i class="t">Color</i>;
+<i class="k">import</i> android.graphics.<i class="t">Paint</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.internal.camera.calibration.<i class="t">CameraCalibration</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.<i class="t">VisionProcessor</i>;
+<i class="k">import</i> org.opencv.core.<i class="t">Core</i>;
+<i class="k">import</i> org.opencv.core.<i class="t">Mat</i>;
+<i class="k">import</i> org.opencv.core.<i class="t">Rect</i>;
+<i class="k">import</i> org.opencv.imgproc.<i class="t">Imgproc</i>;
+
+<i class="k">public</i> <i class="k">class</i> <i class="t">BrightnessProcessor</i> <i class="k">implements</i> <i class="t">VisionProcessor</i> {
+    <i class="k">private</i> <i class="t">Rect</i> box;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Mat</i> gray = <i class="k">new</i> <i class="t">Mat</i>();          <i class="c">// made once, used for every frame</i>
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Paint</i> paint = <i class="k">new</i> <i class="t">Paint</i>();
+    <i class="k">private</i> <i class="k">volatile</i> <i class="k">double</i> brightness;          <i class="c">// volatile: another thread reads it</i>
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> init(<i class="k">int</i> width, <i class="k">int</i> height, <i class="t">CameraCalibration</i> calibration) {
+        box = <i class="k">new</i> <i class="t">Rect</i>(width / <i class="n">4</i>, height / <i class="n">4</i>, width / <i class="n">2</i>, height / <i class="n">2</i>);
+        paint.setColor(<i class="t">Color</i>.rgb(<i class="n">212</i>, <i class="n">255</i>, <i class="n">26</i>));
+        paint.setStyle(<i class="t">Paint</i>.<i class="t">Style</i>.<i class="t">STROKE</i>);
+        paint.setStrokeWidth(<i class="n">6</i>);
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="t">Object</i> processFrame(<i class="t">Mat</i> frame, <i class="k">long</i> captureTimeNanos) {
+        <i class="t">Mat</i> middle = frame.submat(box);
+        <i class="t">Imgproc</i>.cvtColor(middle, gray, <i class="t">Imgproc</i>.<i class="t">COLOR_RGB2GRAY</i>);   <i class="c">// frames are RGB here</i>
+        middle.release();
+        brightness = <i class="t">Core</i>.mean(gray).val[<i class="n">0</i>];
+        <i class="k">return</i> brightness;                       <i class="c">// comes back in onDrawFrame</i>
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> onDrawFrame(<i class="t">Canvas</i> canvas, <i class="k">int</i> w, <i class="k">int</i> h, <i class="k">float</i> scale, <i class="k">float</i> density, <i class="t">Object</i> result) {
+        canvas.drawRect(box.x * scale, box.y * scale,
+                (box.x + box.width) * scale, (box.y + box.height) * scale, paint);
+    }
+
+    <i class="k">public</i> <i class="k">double</i> getBrightness() {
+        <i class="k">return</i> brightness;
+    }
+}</code></pre></figure>
+<p>Add it with <code>.addProcessor(new BrightnessProcessor())</code>.</p>
+<h2 id="h-four-rules">Four rules</h2>
+<ol><li><b>Make a Mat once.</b> A <code>Mat</code> is an OpenCV picture. A new one in every frame fills the memory and the app crashes after some minutes.</li><li><b>Release</b> what you must create inside the frame, like <code>submat</code> and contours.</li><li><b>Never wait</b> in <code>processFrame</code>. No sleep, no hardware calls, no telemetry.</li><li><code>processFrame</code> runs in <b>another thread</b>. Share results with <code>volatile</code>, or hand over a new list that you never change again.</li></ol>
+<p>A full ball detector built like this is in <a href="pollen-opencv">Find POLLEN with OpenCV</a>.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-docs.firstinspires.org/en/latest/apriltag/vision_portal/vision_processor_init/vision-processor-init.html" target="_blank" rel="noopener">VisionPortal processors</a></li><li><a href="https://docs.opencv.org/4.x/javadoc/index.html" target="_blank" rel="noopener">OpenCV Java docs</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pollen-opencv"><img src="../img/t/ball-detected.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Way A: find POLLEN with OpenCV</b><span class="s">Test on your laptop first, then run the same steps on the robot</span><span class="m"><span class="lv intermediate">Intermediate</span><span>5 min</span></span></span></a></li><li><a class="card" href="visionportal-start"><img src="../img/t/webcam-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>VisionPortal: your first camera program</b><span class="s">Plug in a webcam, see the picture, and understand portal and processor</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="vision-methods"><img src="../img/t/ball-steps.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Masks, contours, templates and neural networks</b><span class="s">The main ways to find something in a picture, in plain words</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="pollen-performance"><img src="../img/t/hub-inside.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Make vision fast</b><span class="s">Measure first, then fix the slowest part</span><span class="m"><span class="lv advanced">Advanced</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in FTC VisionPortal"><a href="visionportal-controls"><span>Previous</span><b>Exposure, gain and white balance</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

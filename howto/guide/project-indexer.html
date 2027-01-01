@@ -1,0 +1,170 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project: build an indexer · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Hold the balls in a row and give the shooter exactly one at a time. The indexer sits between the intake and the shooter. It keeps up to four balls in order.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/project-indexer">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Project: build an indexer"><meta property="og:description" content="Hold the balls in a row and give the shooter exactly one at a time. The indexer sits between the intake and the shooter. It keeps up to four balls in order."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/project-indexer"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/transfer-belt.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Project: build an indexer", "description": "Hold the balls in a row and give the shooter exactly one at a time. The indexer sits between the intake and the shooter. It keeps up to four balls in order.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-indexer", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-indexer", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/transfer-belt.jpg", "articleSection": "Build Projects", "keywords": ["project", "indexer", "transfer", "belt", "feed", "one ball"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-resources.firstinspires.org/ftc/game/manual", "https://gm0.org/en/latest/docs/common-mechanisms/transfers/transfer-types.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Project: build an indexer", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-indexer"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/projects">Build Projects</a><span aria-current="page">Project: build an indexer</span></nav>
+<div class="art"><article><header class="ph"><h1>Project: build an indexer</h1><p>Hold the balls in a row and give the shooter exactly one at a time</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>5 min read</span><span>TU15, SDK 12.0</span><a class="btn" href="../#a/project-indexer">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-1-the-one-sum-that-matters">1. The one sum that matters</a></li><li class="n2"><a href="#h-2-try-it-by-hand">2. Try it by hand</a></li><li class="n2"><a href="#h-3-parts">3. Parts</a></li><li class="n2"><a href="#h-4-cad">4. CAD</a></li><li class="n2"><a href="#h-5-wires">5. Wires</a></li><li class="n2"><a href="#h-6-code">6. Code</a></li><li class="n2"><a href="#h-7-test-it">7. Test it</a></li><li class="n2"><a href="#h-8-make-it-better">8. Make it better</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Rubber bands carry a ball up through the robot"><img src="../img/transfer-belt.jpg" data-full="../img/transfer-belt.jpg" alt="Rubber bands carry a ball up through the robot" width="860" height="477" style="--w:860px;--h:829.4px"></button><figcaption>Rubber bands carry a ball up through the robot <small>Team 11115 Gluten Free, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>The indexer sits between the intake and the shooter. It keeps up to four balls in order. Ways to move balls are in <a href="transfer">Transfer</a>. This is an example design, not our robot.</p>
+<ol class="flow"><li><b>Load</b><span>belt runs until a ball is at the top</span></li><li><b>Wait</b><span>belt stands still</span></li><li><b>Feed</b><span>belt gives one ball to the wheel</span></li></ol>
+<h2 id="h-1-the-one-sum-that-matters">1. The one sum that matters</h2>
+<figure class="fig" style="margin:22px 0"><div role="img" aria-label="The sensor sits before the wheel, more than the stopping distance and less than one ball away"><div class="figwide"><svg viewBox="0 0 680 260" aria-hidden="true"><defs><marker id="pi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<text x="170" y="28" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Wait: ball 1 is ready</text><path d="M16 170H324" fill="none" stroke="#a3a39a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="286" cy="92" r="40" fill="none" stroke="#6ba6ff" stroke-width="3"/><text x="286" y="97" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="middle">wheel</text><path d="M190 84V170" fill="none" stroke="#ff6b61" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/><text x="190" y="76" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="middle">beam</text><text x="510" y="28" fill="#d4ff1a" font-size="15" font-weight="700" text-anchor="middle">Feed: the wheel has it</text><path d="M356 170H664" fill="none" stroke="#a3a39a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="626" cy="92" r="40" fill="none" stroke="#6ba6ff" stroke-width="3"/><text x="626" y="97" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="middle">wheel</text><path d="M530 84V170" fill="none" stroke="#ff6b61" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/><text x="530" y="76" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="middle">beam</text>
+<circle cx="161" cy="139" r="30" fill="#2d330d" stroke="#d4ff1a" stroke-width="2"/><text x="161" y="144" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">1</text><circle cx="97" cy="139" r="30" fill="#2d330d" stroke="#d4ff1a" stroke-width="2"/><text x="97" y="144" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">2</text>
+<circle cx="564" cy="139" r="30" fill="#2d330d" stroke="#d4ff1a" stroke-width="2"/><text x="564" y="144" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">1</text><circle cx="486" cy="139" r="30" fill="#2d330d" stroke="#d4ff1a" stroke-width="2"/><text x="486" y="144" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">2</text>
+<path d="M190 178V194M256 178V194M190 186H256" fill="none" stroke="#f4f4ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="223" y="214" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">this distance</text><text x="170" y="244" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">it does not touch the wheel</text><text x="510" y="214" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">beam is free again: belt stops</text><text x="510" y="244" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">ball 2 waits</text></svg></div><div class="figparts"><svg viewBox="0 6 340 250" aria-hidden="true"><defs><marker id="pi-0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<text x="170" y="28" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Wait: ball 1 is ready</text><path d="M16 170H324" fill="none" stroke="#a3a39a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="286" cy="92" r="40" fill="none" stroke="#6ba6ff" stroke-width="3"/><text x="286" y="97" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="middle">wheel</text><path d="M190 84V170" fill="none" stroke="#ff6b61" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/><text x="190" y="76" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="middle">beam</text><text x="510" y="28" fill="#d4ff1a" font-size="15" font-weight="700" text-anchor="middle">Feed: the wheel has it</text><path d="M356 170H664" fill="none" stroke="#a3a39a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="626" cy="92" r="40" fill="none" stroke="#6ba6ff" stroke-width="3"/><text x="626" y="97" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="middle">wheel</text><path d="M530 84V170" fill="none" stroke="#ff6b61" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/><text x="530" y="76" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="middle">beam</text>
+<circle cx="161" cy="139" r="30" fill="#2d330d" stroke="#d4ff1a" stroke-width="2"/><text x="161" y="144" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">1</text><circle cx="97" cy="139" r="30" fill="#2d330d" stroke="#d4ff1a" stroke-width="2"/><text x="97" y="144" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">2</text>
+<circle cx="564" cy="139" r="30" fill="#2d330d" stroke="#d4ff1a" stroke-width="2"/><text x="564" y="144" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">1</text><circle cx="486" cy="139" r="30" fill="#2d330d" stroke="#d4ff1a" stroke-width="2"/><text x="486" y="144" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">2</text>
+<path d="M190 178V194M256 178V194M190 186H256" fill="none" stroke="#f4f4ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="223" y="214" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">this distance</text><text x="170" y="244" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">it does not touch the wheel</text><text x="510" y="214" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">beam is free again: belt stops</text><text x="510" y="244" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">ball 2 waits</text></svg><svg viewBox="340 6 340 250" aria-hidden="true"><defs><marker id="pi-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<text x="170" y="28" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Wait: ball 1 is ready</text><path d="M16 170H324" fill="none" stroke="#a3a39a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="286" cy="92" r="40" fill="none" stroke="#6ba6ff" stroke-width="3"/><text x="286" y="97" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="middle">wheel</text><path d="M190 84V170" fill="none" stroke="#ff6b61" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/><text x="190" y="76" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="middle">beam</text><text x="510" y="28" fill="#d4ff1a" font-size="15" font-weight="700" text-anchor="middle">Feed: the wheel has it</text><path d="M356 170H664" fill="none" stroke="#a3a39a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="626" cy="92" r="40" fill="none" stroke="#6ba6ff" stroke-width="3"/><text x="626" y="97" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="middle">wheel</text><path d="M530 84V170" fill="none" stroke="#ff6b61" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/><text x="530" y="76" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="middle">beam</text>
+<circle cx="161" cy="139" r="30" fill="#2d330d" stroke="#d4ff1a" stroke-width="2"/><text x="161" y="144" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">1</text><circle cx="97" cy="139" r="30" fill="#2d330d" stroke="#d4ff1a" stroke-width="2"/><text x="97" y="144" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">2</text>
+<circle cx="564" cy="139" r="30" fill="#2d330d" stroke="#d4ff1a" stroke-width="2"/><text x="564" y="144" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">1</text><circle cx="486" cy="139" r="30" fill="#2d330d" stroke="#d4ff1a" stroke-width="2"/><text x="486" y="144" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">2</text>
+<path d="M190 178V194M256 178V194M190 186H256" fill="none" stroke="#f4f4ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="223" y="214" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">this distance</text><text x="170" y="244" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">it does not touch the wheel</text><text x="510" y="214" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">beam is free again: belt stops</text><text x="510" y="244" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">ball 2 waits</text></svg></div></div><figcaption>Seen from the side, not to scale. Balls move toward the wheel.</figcaption></figure>
+<p>The distance from the sensor to the place where the wheel grabs the ball must be:</p>
+<ul><li><b>Longer</b> than the way the belt still rolls after you stop it. Otherwise the waiting ball touches the wheel.</li><li><b>Shorter</b> than a ball. Then the wheel already holds ball 1 when its end leaves the sensor, and the belt can stop for ball 2.</li></ul>
+<p>Example for POLLEN (2.8 in): if the belt rolls on for 0.5 in, then 1.5 in is a good place to start.</p>
+<h2 id="h-2-try-it-by-hand">2. Try it by hand</h2>
+<p>A wooden channel, two strips of wood and a belt. Push four balls through. Look for the place where they get stuck. Use small, big and scratched balls.</p>
+<h2 id="h-3-parts">3. Parts</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">Compare when you choose</th></tr></thead><tbody><tr><td>Round belts or soft wheels</td><td>Grip, and an easy way to join them. See <a href="chain-belt">chain and belt</a></td></tr><tr><td>Motor or <a href="crservo">continuous servo</a></td><td>A few balls are light. You need speed control, not force</td></tr><tr><td>Smooth back wall</td><td>Thin plastic, no screw heads</td></tr><tr><td>Slots for one side</td><td>To set the squeeze</td></tr><tr><td>Beam break at the top</td><td>Close to the wheel, as in the sum</td></tr></tbody></table></div>
+<h2 id="h-4-cad">4. CAD</h2>
+<ol><li>Draw four balls of 2.8 in in a row, along the path. That is more than 11 in. Where does it fit? Often as a curve.</li><li>One side moves (belt), the other side stands still (wall). The ball rolls between them and moves at <b>half</b> the belt speed.</li><li>Shooting NECTAR too? Draw 3.6 in balls. One hard channel does not fit both, so one side needs to give.</li><li>A door or a flap to take balls out with the power off (R203).</li></ol>
+<h2 id="h-5-wires">5. Wires</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">Port</th><th scope="col">What</th></tr></thead><tbody><tr><td><code>belt</code></td><td>Motor</td><td>Indexer motor</td></tr><tr><td><code>beam top</code></td><td>Digital</td><td>Ball in front of the wheel</td></tr></tbody></table></div>
+<h2 id="h-6-code">6. Code</h2>
+<figure class="code"><figcaption><span><b>Indexer.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DigitalChannel</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+
+<i class="c">/** Keeps one ball ready and feeds one at a time. Call update() in every loop. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">Indexer</i> {
+    <i class="k">public</i> <i class="k">enum</i> <i class="t">State</i> { <i class="t">LOADING</i>, <i class="t">READY</i>, <i class="t">FEEDING</i>, <i class="t">JAMMED</i> }
+
+    <i class="c">// Example numbers.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">LOAD_POWER</i> = <i class="n">0.5</i>, <i class="t">FEED_POWER</i> = <i class="n">0.8</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">boolean</i> <i class="t">BLOCKED</i> = <i class="k">false</i>;      <i class="c">// what getState() gives with a ball there</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">FEED_TIMEOUT</i> = <i class="n">1.0</i>;    <i class="c">// seconds</i>
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DcMotorEx</i> belt;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DigitalChannel</i> top;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> timer = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="t">State</i> state = <i class="t">State</i>.<i class="t">LOADING</i>;
+    <i class="k">private</i> <i class="k">int</i> fed;
+
+    <i class="k">public</i> <i class="t">Indexer</i>(<i class="t">HardwareMap</i> hw) {
+        belt = hw.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="s">&quot;belt&quot;</i>);
+        top = hw.get(<i class="t">DigitalChannel</i>.<i class="k">class</i>, <i class="s">&quot;beam top&quot;</i>);
+        top.setMode(<i class="t">DigitalChannel</i>.<i class="t">Mode</i>.<i class="t">INPUT</i>);
+        belt.setZeroPowerBehavior(<i class="t">DcMotor</i>.<i class="t">ZeroPowerBehavior</i>.<i class="t">BRAKE</i>);   <i class="c">// stop at once</i>
+    }
+
+    <i class="c">/**
+     * collecting: true while balls may move up.
+     * shoot: true when the driver wants to shoot AND the wheel has the right speed.
+     */</i>
+    <i class="k">public</i> <i class="t">State</i> update(<i class="k">boolean</i> collecting, <i class="k">boolean</i> shoot) {
+        <i class="k">boolean</i> ball = top.getState() == <i class="t">BLOCKED</i>;
+        <i class="k">switch</i> (state) {
+            <i class="k">case</i> <i class="t">LOADING</i>:
+                belt.setPower(!ball &amp;&amp; (collecting || shoot) ? <i class="t">LOAD_POWER</i> : <i class="n">0</i>);
+                <i class="k">if</i> (ball) go(<i class="t">State</i>.<i class="t">READY</i>);
+                <i class="k">break</i>;
+            <i class="k">case</i> <i class="t">READY</i>:
+                belt.setPower(<i class="n">0</i>);
+                <i class="k">if</i> (!ball) go(<i class="t">State</i>.<i class="t">LOADING</i>);          <i class="c">// somebody took it out</i>
+                <i class="k">else</i> <i class="k">if</i> (shoot) go(<i class="t">State</i>.<i class="t">FEEDING</i>);
+                <i class="k">break</i>;
+            <i class="k">case</i> <i class="t">FEEDING</i>:
+                belt.setPower(<i class="t">FEED_POWER</i>);
+                <i class="k">if</i> (!ball) {                           <i class="c">// its end has left the sensor</i>
+                    belt.setPower(<i class="n">0</i>);
+                    fed++;
+                    go(<i class="t">State</i>.<i class="t">LOADING</i>);
+                } <i class="k">else</i> <i class="k">if</i> (timer.seconds() &gt; <i class="t">FEED_TIMEOUT</i>) {
+                    belt.setPower(<i class="n">0</i>);
+                    go(<i class="t">State</i>.<i class="t">JAMMED</i>);
+                }
+                <i class="k">break</i>;
+            <i class="k">case</i> <i class="t">JAMMED</i>:
+                belt.setPower(<i class="n">0</i>);                      <i class="c">// wait for the driver</i>
+                <i class="k">break</i>;
+        }
+        <i class="k">return</i> state;
+    }
+
+    <i class="c">/** For a button. Runs back while you hold it, then starts again. */</i>
+    <i class="k">public</i> <i class="k">void</i> clear() {
+        belt.setPower(-<i class="n">0.5</i>);
+        state = <i class="t">State</i>.<i class="t">LOADING</i>;
+    }
+
+    <i class="k">private</i> <i class="k">void</i> go(<i class="t">State</i> next) {
+        state = next;
+        timer.reset();
+    }
+
+    <i class="k">public</i> <i class="k">int</i> fed() {
+        <i class="k">return</i> fed;
+    }
+}</code></pre></figure>
+<p>Use it like this. The indexer waits for the wheel, so each ball flies at the right speed:</p>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">boolean</i> speedOk = <i class="t">Math</i>.abs(wheel.getVelocity() - target) &lt; <i class="n">40</i>;
+<i class="k">if</i> (gamepad2.left_bumper) indexer.clear();
+<i class="k">else</i> indexer.update(intakePower &gt; <i class="n">0</i>, gamepad2.right_bumper &amp;&amp; speedOk);
+<i class="k">if</i> (indexer.fed() &gt; lastFed) balls--;      <i class="c">// one has left</i></code></pre></figure>
+<aside class="tip"><p>With this indexer the belt feeds the wheel, so you do not need the feeder servo in <a href="../#code/Launcher.java"><code>Launcher.java</code></a>. Keep only its speed table.</p></aside>
+<p>Balls that touch can look like one long ball. Put the beam near the <b>edge</b> of the balls, as shown in <a href="sensor-count">count the balls</a>.</p>
+<h2 id="h-7-test-it">7. Test it</h2>
+<aside class="warn"><p>Shooter wheel <b>off</b> for the first three tests. Power off before you reach in.</p></aside>
+<ul class="check"><li><label><input type="checkbox" data-check="project-indexer:0"><span>Load 4 balls. The first one stops before the wheel, 20 times</span></label></li><li><label><input type="checkbox" data-check="project-indexer:1"><span>One press gives exactly one ball, 20 times</span></label></li><li><label><input type="checkbox" data-check="project-indexer:2"><span>Hold a ball so that it cannot move: JAMMED after 1 second</span></label></li><li><label><input type="checkbox" data-check="project-indexer:3"><span>Now with the wheel on: 4 balls, 4 good shots, 10 times</span></label></li><li><label><input type="checkbox" data-check="project-indexer:4"><span>Drive hard with 4 balls. Does one creep into the wheel?</span></label></li></ul>
+<h2 id="h-8-make-it-better">8. Make it better</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">You see</th><th scope="col">Try</th></tr></thead><tbody><tr><td>Two balls at once</td><td>Sensor nearer to the wheel, less feed power, or a gate with a servo</td></tr><tr><td>Ball touches the wheel while waiting</td><td>Sensor further away, or lower load power</td></tr><tr><td>Balls get stuck at the bottom</td><td>The belt must reach down to the intake roller</td></tr><tr><td>Too slow</td><td>Feed power up, and a wheel that recovers faster</td></tr></tbody></table></div>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>The sensor sits at any place where it fits. Do the sum first.</li><li>Belt set to float. It rolls on and pushes the ball into the wheel.</li><li>No way to run backward.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener">BIOBUZZ Competition Manual TU15, G407, R203 and section 9.8</a></li><li><a href="https://gm0.org/en/latest/docs/common-mechanisms/transfers/transfer-types.html" target="_blank" rel="noopener">Game Manual 0, transfer mechanisms</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="transfer"><img src="../img/t/transfer-belt.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Transfer: from the intake to the launcher</b><span class="s">Move balls inside the robot, one at a time, and know where they are</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="sensor-count"><img src="../img/t/card-sensor-count.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Count the balls in the robot</b><span class="s">One sensor in, one sensor out, and an intake that stops at four</span><span class="m"><span class="lv intermediate">Intermediate</span><span>4 min</span></span></span></a></li><li><a class="card" href="project-shooter"><img src="../img/t/our-launcher.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Project: build a shooter</b><span class="s">Work out the first speed, build a stiff wheel, and find real numbers with a test program</span><span class="m"><span class="lv advanced">Advanced</span><span>5 min</span></span></span></a></li><li><a class="card" href="project-intake"><img src="../img/t/intake-9971.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Project: build an intake</b><span class="s">From two sticks and a roller to an intake that stops at four balls</span><span class="m"><span class="lv intermediate">Intermediate</span><span>4 min</span></span></span></a></li><li><a class="card" href="chain-belt"><img src="../img/t/chain-drive.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Chains, belts and gears</b><span class="s">Move power from the motor to the wheel without slipping</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Build Projects"><a href="project-turret"><span>Previous</span><b>Project: build a turret</b></a><a class="nx" href="project-field"><span>Next</span><b>Project: a practice field at low cost</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-1-the-one-sum-that-matters">1. The one sum that matters</a></li><li class="n2"><a href="#h-2-try-it-by-hand">2. Try it by hand</a></li><li class="n2"><a href="#h-3-parts">3. Parts</a></li><li class="n2"><a href="#h-4-cad">4. CAD</a></li><li class="n2"><a href="#h-5-wires">5. Wires</a></li><li class="n2"><a href="#h-6-code">6. Code</a></li><li class="n2"><a href="#h-7-test-it">7. Test it</a></li><li class="n2"><a href="#h-8-make-it-better">8. Make it better</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

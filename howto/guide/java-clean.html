@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clean code for a whole team · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Names, short methods, comments that help, and a second pair of eyes. Clean code is not about beauty.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/java-clean">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Clean code for a whole team"><meta property="og:description" content="Names, short methods, comments that help, and a second pair of eyes. Clean code is not about beauty."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/java-clean"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Clean code for a whole team", "description": "Names, short methods, comments that help, and a second pair of eyes. Clean code is not about beauty.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-clean", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-clean", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Java Programming", "keywords": ["clean code", "naming", "comments", "code review", "branch", "pull request", "refactor"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://google.github.io/styleguide/javaguide.html", "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Clean code for a whole team", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-clean"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/java">Java Programming</a><span aria-current="page">Clean code for a whole team</span></nav>
+<div class="art"><article><header class="ph"><h1>Clean code for a whole team</h1><p>Names, short methods, comments that help, and a second pair of eyes</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>3 min read</span><a class="btn" href="../#a/java-clean">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-before-and-after">Before and after</a></li><li class="n2"><a href="#h-names">Names</a></li><li class="n2"><a href="#h-methods">Methods</a></li><li class="n2"><a href="#h-comments-say-why">Comments say why</a></li><li class="n2"><a href="#h-let-the-tool-do-the-boring-part">Let the tool do the boring part</a></li><li class="n2"><a href="#h-work-side-by-side-with-branches">Work side by side with branches</a></li><li class="n2"><a href="#h-the-five-minute-review">The five minute review</a></li><li class="n2"><a href="#h-freeze-before-the-event">Freeze before the event</a></li><li class="n2"><a href="#h-good-for-your-portfolio">Good for your portfolio</a></li></ol></details>
+<div class="body"><p>Clean code is not about beauty. At an event, somebody who did <b>not</b> write it must find the mistake in five minutes.</p>
+<h2 id="h-before-and-after">Before and after</h2>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="c">// Before: what does this do?</i>
+<i class="k">if</i> (g.a &amp;&amp; !f &amp;&amp; p &lt; <i class="n">812</i>) { m1.setPower(.<i class="n">8</i>); f = <i class="k">true</i>; }
+
+<i class="c">// After: you can read it aloud</i>
+<i class="k">if</i> (liftUpPressed &amp;&amp; !lift.isMoving() &amp;&amp; lift.position() &lt; <i class="t">HIGH_TICKS</i>) {
+    lift.goHigh();
+}</code></pre></figure>
+<h2 id="h-names">Names</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">What</th><th scope="col">How</th><th scope="col">Example</th></tr></thead><tbody><tr><td>Class</td><td>Big first letter, a thing</td><td><code>BallCounter</code></td></tr><tr><td>Method</td><td>Small first letter, a verb</td><td><code>countBalls()</code></td></tr><tr><td>Variable</td><td>Small first letter</td><td><code>ballsInside</code></td></tr><tr><td>Yes or no</td><td>Sounds like a question</td><td><code>isFull</code>, <code>hasBall</code></td></tr><tr><td>Constant</td><td>Capitals and lines</td><td><code>MAX_BALLS</code></td></tr></tbody></table></div>
+<p>A longer name that is clear beats a short one that is not. Android Studio types it for you.</p>
+<h2 id="h-methods">Methods</h2>
+<ul><li>One method does <b>one</b> thing. If you need &quot;and&quot; to describe it, make two.</li><li>If you must scroll to read it, it is too long.</li><li>The same five lines in two places? Make a method.</li></ul>
+<h2 id="h-comments-say-why">Comments say why</h2>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>i++;                 <i class="c">// add one to i          &lt;- useless, the code says it</i>
+power = -power;      <i class="c">// motor is mounted upside down since the new gearbox   &lt;- useful</i></code></pre></figure>
+<p>Delete old code. Do not leave it as a comment &quot;just in case&quot;. <a href="git-team">Git</a> keeps it for you.</p>
+<h2 id="h-let-the-tool-do-the-boring-part">Let the tool do the boring part</h2>
+<p>In Android Studio on Windows:</p>
+<ul><li><b>Ctrl, Alt and L</b> puts all lines in order</li><li><b>Shift and F6</b> gives something a new name everywhere at once</li><li><b>Ctrl and Alt and O</b> removes imports that nobody uses</li></ul>
+<p>On a Mac the keys are different. You find all of them in the Code and Refactor menus.</p>
+<h2 id="h-work-side-by-side-with-branches">Work side by side with branches</h2>
+<ol class="flow"><li><b>Main</b><span>always works on the robot</span></li><li><b>Branch</b><span>your change</span></li><li><b>Test on the robot</b></li><li><b>Pull request</b><span>a teammate looks</span></li><li><b>Back into main</b></li></ol>
+<p>A <b>pull request</b> on GitHub shows your changes and asks the others to look before they go into main.</p>
+<ol><li>Make a branch with a clear name: <code>lift-hold-power</code>.</li><li>Keep it small. One idea, one or two days.</li><li>Test it on the robot. Write in the pull request <b>what you tested</b>.</li><li>A teammate reads it. Then it goes into main.</li></ol>
+<h2 id="h-the-five-minute-review">The five minute review</h2>
+<ul class="check"><li><label><input type="checkbox" data-check="java-clean:0"><span>Do I understand it without asking?</span></label></li><li><label><input type="checkbox" data-check="java-clean:1"><span>Does every loop ask <code>opModeIsActive()</code>?</span></label></li><li><label><input type="checkbox" data-check="java-clean:2"><span>Does every wait have a timeout?</span></label></li><li><label><input type="checkbox" data-check="java-clean:3"><span>Do motors stop at the end?</span></label></li><li><label><input type="checkbox" data-check="java-clean:4"><span>Are numbers named and with units?</span></label></li><li><label><input type="checkbox" data-check="java-clean:5"><span>Was it tested on the robot, and by whom?</span></label></li></ul>
+<p>Talk about the code, not about the person. &quot;This loop has no timeout&quot; is better than &quot;you forgot again&quot;.</p>
+<h2 id="h-freeze-before-the-event">Freeze before the event</h2>
+<p>Choose a day, for example three days before. After that only fixes go in, no new ideas. Put a tag or a note on the last version that played well. On event day that is your way back.</p>
+<h2 id="h-good-for-your-portfolio">Good for your portfolio</h2>
+<p>A picture of a method before and after, with one line on why you changed it, shows judges how your team works. See <a href="engineering-notebook">the engineering notebook</a>.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://google.github.io/styleguide/javaguide.html" target="_blank" rel="noopener">Google Java Style Guide</a></li><li><a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests" target="_blank" rel="noopener">GitHub, about pull requests</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="git-team"><img src="../img/t/as-build.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Save your code with Git</b><span class="s">Never lose working code again, and work on it together</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="java-constants"><img src="../img/t/card-java-constants.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Put every number in one place</b><span class="s">Names in place of mystery numbers, so one change fixes TeleOp and all your autos</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="java-robot-class"><img src="../img/t/our-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>One Robot class, short programs</b><span class="s">Put all parts in one class, so TeleOp and every auto start with one line</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="java-debug"><img src="../img/t/card-java-debug.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Find bugs in robot code, step by step</b><span class="s">Telemetry first, then logs, then a smaller test. A method that finds most bugs fast</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="engineering-notebook"><img src="../img/t/plate-cad.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Keep an engineering notebook that turns into a portfolio</b><span class="s">A simple way to record decisions every week, so the portfolio almost writes itself</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Java Programming"><a href="test-opmode"><span>Previous</span><b>One program that checks every motor</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-before-and-after">Before and after</a></li><li class="n2"><a href="#h-names">Names</a></li><li class="n2"><a href="#h-methods">Methods</a></li><li class="n2"><a href="#h-comments-say-why">Comments say why</a></li><li class="n2"><a href="#h-let-the-tool-do-the-boring-part">Let the tool do the boring part</a></li><li class="n2"><a href="#h-work-side-by-side-with-branches">Work side by side with branches</a></li><li class="n2"><a href="#h-the-five-minute-review">The five minute review</a></li><li class="n2"><a href="#h-freeze-before-the-event">Freeze before the event</a></li><li class="n2"><a href="#h-good-for-your-portfolio">Good for your portfolio</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

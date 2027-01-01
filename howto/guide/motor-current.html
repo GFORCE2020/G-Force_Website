@@ -1,0 +1,133 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feel a jam or a hard stop with current · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Use the current of a motor as a sensor, and home a mechanism without a switch. A motor that pushes against something draws more current.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-current">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Feel a jam or a hard stop with current"><meta property="og:description" content="Use the current of a motor as a sensor, and home a mechanism without a switch. A motor that pushes against something draws more current."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-current"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Feel a jam or a hard stop with current", "description": "Use the current of a motor as a sensor, and home a mechanism without a switch. A motor that pushes against something draws more current.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-current", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-current", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Motors and Servos", "keywords": ["current", "stall detection", "homing", "jam", "hard stop", "amps", "overcurrent"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/DcMotorEx.html", "https://gm0.org/en/latest/docs/software/tutorials/bulk-reads.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Feel a jam or a hard stop with current", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-current"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/motors">Motors and Servos</a><span aria-current="page">Feel a jam or a hard stop with current</span></nav>
+<div class="art"><article><header class="ph"><h1>Feel a jam or a hard stop with current</h1><p>Use the current of a motor as a sensor, and home a mechanism without a switch</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>3 min read</span><span>TU15, SDK 12.0</span><a class="btn" href="../#a/motor-current">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-two-ways-to-read-it">Two ways to read it</a></li><li class="n2"><a href="#h-one-high-number-is-not-a-jam">One high number is not a jam</a></li><li class="n2"><a href="#h-clear-a-jam">Clear a jam</a></li><li class="n2"><a href="#h-find-zero-without-a-switch">Find zero without a switch</a></li><li class="n2"><a href="#h-find-your-limit">Find your limit</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="body"><p>A motor that pushes against something draws more current. The hub can measure it. So the motor itself becomes a sensor.</p>
+<figure class="fig" style="margin:22px 0"><div role="img" aria-label="Example of motor current: a short peak at the start is normal, a high current that stays is a jam"><div class="figwide"><svg viewBox="0 0 660 260" aria-hidden="true">
+<path d="M50 30V210H640" fill="none" stroke="#6d6d65" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 206H90C96 60 104 60 116 90C130 150 140 164 170 166H360C376 160 380 74 396 70H560" fill="none" stroke="#d4ff1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 110H640" fill="none" stroke="#ff6b61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="540" y="102" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="start">your limit</text><text x="112" y="46" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">start: normal</text><text x="250" y="152" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">running</text><text x="470" y="56" fill="#d4ff1a" font-size="14" font-weight="500" text-anchor="middle">stays high: jam</text><text x="56" y="24" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="start">amps</text><text x="200" y="236" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">time</text><text x="500" y="236" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">time</text></svg></div><div class="figparts"><svg viewBox="40 6 290 240" aria-hidden="true">
+<path d="M50 30V210H640" fill="none" stroke="#6d6d65" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 206H90C96 60 104 60 116 90C130 150 140 164 170 166H360C376 160 380 74 396 70H560" fill="none" stroke="#d4ff1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 110H640" fill="none" stroke="#ff6b61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="540" y="102" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="start">your limit</text><text x="112" y="46" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">start: normal</text><text x="250" y="152" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">running</text><text x="470" y="56" fill="#d4ff1a" font-size="14" font-weight="500" text-anchor="middle">stays high: jam</text><text x="56" y="24" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="start">amps</text><text x="200" y="236" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">time</text><text x="500" y="236" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">time</text></svg><svg viewBox="330 6 320 240" aria-hidden="true">
+<path d="M50 30V210H640" fill="none" stroke="#6d6d65" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 206H90C96 60 104 60 116 90C130 150 140 164 170 166H360C376 160 380 74 396 70H560" fill="none" stroke="#d4ff1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 110H640" fill="none" stroke="#ff6b61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="540" y="102" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="start">your limit</text><text x="112" y="46" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">start: normal</text><text x="250" y="152" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">running</text><text x="470" y="56" fill="#d4ff1a" font-size="14" font-weight="500" text-anchor="middle">stays high: jam</text><text x="56" y="24" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="start">amps</text><text x="200" y="236" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">time</text><text x="500" y="236" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">time</text></svg></div></div><figcaption>An example drawn by us, not a measurement.</figcaption></figure>
+<h2 id="h-two-ways-to-read-it">Two ways to read it</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Gives you</th><th scope="col">Cost</th></tr></thead><tbody><tr><td><code>getCurrent(CurrentUnit.AMPS)</code></td><td>The number</td><td>One extra message to the hub for each call</td></tr><tr><td><code>isOverCurrent()</code></td><td>True or false, above your limit</td><td>Comes with the normal bulk read</td></tr></tbody></table></div>
+<p>If you only need yes or no, use the second way. It keeps your loop quick.</p>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="t">DcMotorEx</i> intake = hardwareMap.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="s">&quot;intake&quot;</i>);
+intake.setCurrentAlert(<i class="n">5.0</i>, <i class="t">CurrentUnit</i>.<i class="t">AMPS</i>);   <i class="c">// your own limit, measured</i>
+<i class="k">boolean</i> tooHigh = intake.isOverCurrent();</code></pre></figure>
+<h2 id="h-one-high-number-is-not-a-jam">One high number is not a jam</h2>
+<p>A motor draws a lot for a moment every time it starts. Ask three questions:</p>
+<ol><li>Is the current high?</li><li>Is it <b>still</b> high after about 0.2 seconds?</li><li>Is the encoder standing still?</li></ol>
+<p>Three times yes means that it is stuck.</p>
+<h2 id="h-clear-a-jam">Clear a jam</h2>
+<p>The class <a href="../#code/Intake.java"><code>Intake.java</code></a> does this. It sees the high current, waits, turns back for a moment and tries again. The guide is <a href="intake">intakes</a>.</p>
+<h2 id="h-find-zero-without-a-switch">Find zero without a switch</h2>
+<p>Drive slowly down to a hard stop. When the motor is stuck, you are at zero.</p>
+<aside class="warn"><p>Low power only, and the stop must be strong. Keep hands away. A <a href="sensor-homing">limit switch</a> is safer and more exact, so use this only when there is no room for one.</p></aside>
+<figure class="code"><figcaption><span><b>HardStopHoming.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">CurrentUnit</i>;
+
+<i class="c">/** Finds zero by driving slowly against a hard stop. Call update() in every loop. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">HardStopHoming</i> {
+    <i class="c">// Example numbers. Measure your own with MotorTest.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">POWER</i> = -<i class="n">0.25</i>;       <i class="c">// toward the stop, slow</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">STUCK_AMPS</i> = <i class="n">1.5</i>;    <i class="c">// between &quot;moving&quot; and &quot;pushing&quot; at this power</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">STILL</i> = <i class="n">20</i>;          <i class="c">// ticks per second</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">HOLD_SECONDS</i> = <i class="n">0.20</i>; <i class="c">// longer than the peak at the start</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TIMEOUT</i> = <i class="n">2.5</i>;
+
+    <i class="k">public</i> <i class="k">enum</i> <i class="t">Result</i> { <i class="t">MOVING</i>, <i class="t">HOME</i>, <i class="t">FAILED</i> }
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DcMotorEx</i> motor;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> total = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> stuck = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="t">Result</i> result = <i class="t">Result</i>.<i class="t">FAILED</i>;
+
+    <i class="k">public</i> <i class="t">HardStopHoming</i>(<i class="t">DcMotorEx</i> motor) {
+        <i class="k">this</i>.motor = motor;
+        motor.setCurrentAlert(<i class="t">STUCK_AMPS</i>, <i class="t">CurrentUnit</i>.<i class="t">AMPS</i>);
+    }
+
+    <i class="c">/** Call once, after START. */</i>
+    <i class="k">public</i> <i class="k">void</i> start() {
+        motor.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">RUN_WITHOUT_ENCODER</i>);
+        motor.setPower(<i class="t">POWER</i>);
+        total.reset();
+        stuck.reset();
+        result = <i class="t">Result</i>.<i class="t">MOVING</i>;
+    }
+
+    <i class="k">public</i> <i class="t">Result</i> update() {
+        <i class="k">if</i> (result != <i class="t">Result</i>.<i class="t">MOVING</i>) <i class="k">return</i> result;
+
+        <i class="k">boolean</i> pushing = motor.isOverCurrent() &amp;&amp; <i class="t">Math</i>.abs(motor.getVelocity()) &lt; <i class="t">STILL</i>;
+        <i class="k">if</i> (!pushing) stuck.reset();         <i class="c">// the timer only runs while it pushes</i>
+
+        <i class="k">if</i> (stuck.seconds() &gt; <i class="t">HOLD_SECONDS</i>) {
+            motor.setPower(<i class="n">0</i>);
+            motor.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">STOP_AND_RESET_ENCODER</i>);  <i class="c">// set the next mode yourself</i>
+            result = <i class="t">Result</i>.<i class="t">HOME</i>;
+        } <i class="k">else</i> <i class="k">if</i> (total.seconds() &gt; <i class="t">TIMEOUT</i>) {
+            motor.setPower(<i class="n">0</i>);               <i class="c">// never reached the stop: do not trust the zero</i>
+            result = <i class="t">Result</i>.<i class="t">FAILED</i>;
+        }
+        <i class="k">return</i> result;
+    }
+}</code></pre></figure>
+<h2 id="h-find-your-limit">Find your limit</h2>
+<ol><li>Run toward the stop at your homing power. Write down the current while it <b>moves</b>.</li><li>Let it touch the stop for one second. Write down the current while it <b>pushes</b>.</li><li>Put the limit in the middle.</li></ol>
+<p>At a quarter of the power, the stall current is also only about a quarter. So do not copy the stall current from the shop page.</p>
+<h2 id="h-test-it">Test it</h2>
+<ul class="check"><li><label><input type="checkbox" data-check="motor-current:0"><span>It finds zero ten times. The height must be the same each time</span></label></li><li><label><input type="checkbox" data-check="motor-current:1"><span>It fails safely: hold the lift halfway with a block of wood, not with a hand. What does your code do?</span></label></li><li><label><input type="checkbox" data-check="motor-current:2"><span>Low battery and full battery</span></label></li></ul>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>No timeout. A broken string means that it turns forever.</li><li>The limit was measured at a different power.</li><li>Starting on the stop already. It must still work.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/DcMotorEx.html" target="_blank" rel="noopener">DcMotorEx in the SDK docs</a></li><li><a href="https://gm0.org/en/latest/docs/software/tutorials/bulk-reads.html" target="_blank" rel="noopener">Game Manual 0, bulk reads</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="intake"><img src="../img/t/intake-wheels.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Intakes: touch it, own it</b><span class="s">Pull balls in fast, know how many you have, and clear a jam</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="lift-basics"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Lifts: linear slides that stay straight</b><span class="s">Choose the slides, string them, hold the height and find zero</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="motor-curve"><img src="../img/t/card-motor-curve.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Read a motor curve</b><span class="s">Free speed, stall torque and the point in between where a motor works best</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="motor-care"><img src="../img/t/our-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Keep motors and gearboxes alive</b><span class="s">Why motors get hot, what breaks gearboxes, and a five minute check</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Motors and Servos"><a href="motor-choose"><span>Previous</span><b>Which motor for which job</b></a><a class="nx" href="motor-care"><span>Next</span><b>Keep motors and gearboxes alive</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-two-ways-to-read-it">Two ways to read it</a></li><li class="n2"><a href="#h-one-high-number-is-not-a-jam">One high number is not a jam</a></li><li class="n2"><a href="#h-clear-a-jam">Clear a jam</a></li><li class="n2"><a href="#h-find-zero-without-a-switch">Find zero without a switch</a></li><li class="n2"><a href="#h-find-your-limit">Find your limit</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

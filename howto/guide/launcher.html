@@ -1,0 +1,171 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Launchers: the same shot each time · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Flywheels, velocity control, waiting for speed and a distance table. A flywheel is a heavy wheel that spins fast. The ball touches it and flies.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/launcher">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Launchers: the same shot each time"><meta property="og:description" content="Flywheels, velocity control, waiting for speed and a distance table. A flywheel is a heavy wheel that spins fast. The ball touches it and flies."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/launcher"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/our-launcher.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Launchers: the same shot each time", "description": "Flywheels, velocity control, waiting for speed and a distance table. A flywheel is a heavy wheel that spins fast. The ball touches it and flies.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/launcher", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/launcher", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/our-launcher.jpg", "articleSection": "Robot Mechanisms", "keywords": ["launcher", "flywheel", "shooter", "velocity", "hood", "pidf", "pollen", "hive"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController", "https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Launchers: the same shot each time", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/launcher"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/mechanisms">Robot Mechanisms</a><span aria-current="page">Launchers: the same shot each time</span></nav>
+<div class="art"><article><header class="ph"><h1>Launchers: the same shot each time</h1><p>Flywheels, velocity control, waiting for speed and a distance table</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>4 min read</span><span>TU15, SDK 12.0</span><a class="btn" href="../#a/launcher">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-what-changes-a-shot">What changes a shot</a></li><li class="n2"><a href="#h-code">Code</a></li><li class="n2"><a href="#h-why-the-second-shot-falls-short">Why the second shot falls short</a></li><li class="n2"><a href="#h-make-the-table">Make the table</a></li><li class="n2"><a href="#h-biobuzz-shoot-only-at-the-cell-that-looks-up">BIOBUZZ: shoot only at the CELL that looks up</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-build-one">Build one</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: The launcher on our robot"><img src="../img/our-launcher.jpg" data-full="../img/our-launcher.jpg" alt="The launcher on our robot" width="720" height="544" style="--w:720px;--h:608.8px"></button><figcaption>The launcher on our robot <small>Photo: G-Force #19013</small></figcaption></figure></div>
+<div class="body"><p>A <b>flywheel</b> is a heavy wheel that spins fast. The ball touches it and flies. If wheel speed, squeeze and angle are always the same, the shot is always the same.</p>
+<h2 id="h-what-changes-a-shot">What changes a shot</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Thing</th><th scope="col">Keep it the same by</th></tr></thead><tbody><tr><td>Wheel speed</td><td>Velocity control, not power</td></tr><tr><td>Battery</td><td>Velocity control fixes most of it</td></tr><tr><td>Squeeze</td><td>Stiff side plates</td></tr><tr><td>Angle</td><td>A fixed hood, or a servo with a few set positions</td></tr><tr><td>Feeding</td><td>One ball at a time, always with the same speed</td></tr></tbody></table></div>
+<p><b>Never use only <code>setPower</code>.</b> The same power gives a slower wheel with an empty battery.</p>
+<h2 id="h-code">Code</h2>
+<figure class="code"><figcaption><span><b>Launcher.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">PIDFCoefficients</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">Servo</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+
+<i class="c">/** Spins up, waits until the speed is steady, then feeds one ball. Call update() in every loop. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">Launcher</i> {
+    <i class="c">// Example numbers. Measure distance (inches) and the speed that scores (ticks per second).</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i>[][] <i class="t">TABLE</i> = {{<i class="n">30</i>, <i class="n">1250</i>}, {<i class="n">45</i>, <i class="n">1400</i>}, {<i class="n">60</i>, <i class="n">1580</i>}, {<i class="n">75</i>, <i class="n">1780</i>}};
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TOLERANCE</i> = <i class="n">40</i>;          <i class="c">// ticks per second</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">STEADY</i> = <i class="n">0.10</i>;           <i class="c">// seconds at the right speed</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">FEED</i> = <i class="n">0.25</i>, <i class="t">RETURN</i> = <i class="n">0.25</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">FEED_OUT</i> = <i class="n">0.60</i>, <i class="t">FEED_IN</i> = <i class="n">0.20</i>;
+
+    <i class="k">private</i> <i class="k">enum</i> <i class="t">State</i> { <i class="t">IDLE</i>, <i class="t">SPIN_UP</i>, <i class="t">FEEDING</i>, <i class="t">RETURNING</i> }
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DcMotorEx</i> wheel;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Servo</i> feeder;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> timer = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="t">State</i> state = <i class="t">State</i>.<i class="t">IDLE</i>;
+    <i class="k">private</i> <i class="k">double</i> target;
+    <i class="k">private</i> <i class="k">int</i> shotsLeft;
+
+    <i class="k">public</i> <i class="t">Launcher</i>(<i class="t">HardwareMap</i> hw) {
+        wheel = hw.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="s">&quot;launcher&quot;</i>);
+        feeder = hw.get(<i class="t">Servo</i>.<i class="k">class</i>, <i class="s">&quot;feeder&quot;</i>);
+        wheel.setZeroPowerBehavior(<i class="t">DcMotor</i>.<i class="t">ZeroPowerBehavior</i>.<i class="t">FLOAT</i>);
+        wheel.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">RUN_USING_ENCODER</i>);
+        <i class="c">// Example: F = 32767 / your fastest speed. Then raise P until it recovers quickly.</i>
+        wheel.setPIDFCoefficients(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">RUN_USING_ENCODER</i>,
+                <i class="k">new</i> <i class="t">PIDFCoefficients</i>(<i class="n">20</i>, <i class="n">0</i>, <i class="n">0</i>, <i class="n">13</i>));
+    }
+
+    <i class="c">/** Speed for a distance. Between two lines of the table it draws a straight line. */</i>
+    <i class="k">public</i> <i class="k">static</i> <i class="k">double</i> speedFor(<i class="k">double</i> inches) {
+        <i class="k">if</i> (inches &lt;= <i class="t">TABLE</i>[<i class="n">0</i>][<i class="n">0</i>]) <i class="k">return</i> <i class="t">TABLE</i>[<i class="n">0</i>][<i class="n">1</i>];
+        <i class="k">for</i> (<i class="k">int</i> i = <i class="n">1</i>; i &lt; <i class="t">TABLE</i>.length; i++) {
+            <i class="k">if</i> (inches &lt;= <i class="t">TABLE</i>[i][<i class="n">0</i>]) {
+                <i class="k">double</i> part = (inches - <i class="t">TABLE</i>[i - <i class="n">1</i>][<i class="n">0</i>]) / (<i class="t">TABLE</i>[i][<i class="n">0</i>] - <i class="t">TABLE</i>[i - <i class="n">1</i>][<i class="n">0</i>]);
+                <i class="k">return</i> <i class="t">TABLE</i>[i - <i class="n">1</i>][<i class="n">1</i>] + part * (<i class="t">TABLE</i>[i][<i class="n">1</i>] - <i class="t">TABLE</i>[i - <i class="n">1</i>][<i class="n">1</i>]);
+            }
+        }
+        <i class="k">return</i> <i class="t">TABLE</i>[<i class="t">TABLE</i>.length - <i class="n">1</i>][<i class="n">1</i>];
+    }
+
+    <i class="k">public</i> <i class="k">void</i> shoot(<i class="k">double</i> inches, <i class="k">int</i> balls) {
+        target = speedFor(inches);
+        shotsLeft = balls;
+        <i class="k">if</i> (state == <i class="t">State</i>.<i class="t">IDLE</i>) go(<i class="t">State</i>.<i class="t">SPIN_UP</i>);
+    }
+
+    <i class="k">public</i> <i class="k">void</i> stop() {
+        shotsLeft = <i class="n">0</i>;
+        feeder.setPosition(<i class="t">FEED_IN</i>);
+        wheel.setPower(<i class="n">0</i>);
+        go(<i class="t">State</i>.<i class="t">IDLE</i>);
+    }
+
+    <i class="k">private</i> <i class="k">void</i> go(<i class="t">State</i> next) {
+        state = next;
+        timer.reset();
+    }
+
+    <i class="k">public</i> <i class="k">void</i> update() {
+        <i class="k">if</i> (state == <i class="t">State</i>.<i class="t">IDLE</i>) <i class="k">return</i>;
+        wheel.setVelocity(target);
+        <i class="k">switch</i> (state) {
+            <i class="k">case</i> <i class="t">SPIN_UP</i>:
+                <i class="c">// The timer only counts while the speed is right.</i>
+                <i class="k">if</i> (<i class="t">Math</i>.abs(wheel.getVelocity() - target) &gt; <i class="t">TOLERANCE</i>) timer.reset();
+                <i class="k">else</i> <i class="k">if</i> (timer.seconds() &gt; <i class="t">STEADY</i>) {
+                    feeder.setPosition(<i class="t">FEED_OUT</i>);
+                    go(<i class="t">State</i>.<i class="t">FEEDING</i>);
+                }
+                <i class="k">break</i>;
+            <i class="k">case</i> <i class="t">FEEDING</i>:
+                <i class="k">if</i> (timer.seconds() &gt; <i class="t">FEED</i>) {
+                    feeder.setPosition(<i class="t">FEED_IN</i>);
+                    shotsLeft--;
+                    go(<i class="t">State</i>.<i class="t">RETURNING</i>);
+                }
+                <i class="k">break</i>;
+            <i class="k">case</i> <i class="t">RETURNING</i>:
+                <i class="k">if</i> (timer.seconds() &gt; <i class="t">RETURN</i>) {
+                    <i class="k">if</i> (shotsLeft &gt; <i class="n">0</i>) go(<i class="t">State</i>.<i class="t">SPIN_UP</i>);
+                    <i class="k">else</i> stop();
+                }
+                <i class="k">break</i>;
+            <i class="k">default</i>:
+                <i class="k">break</i>;
+        }
+    }
+
+    <i class="k">public</i> <i class="k">boolean</i> isBusy() {
+        <i class="k">return</i> state != <i class="t">State</i>.<i class="t">IDLE</i>;
+    }
+
+    <i class="k">public</i> <i class="k">double</i> speed() {
+        <i class="k">return</i> wheel.getVelocity();
+    }
+}</code></pre></figure>
+<h2 id="h-why-the-second-shot-falls-short">Why the second shot falls short</h2>
+<p>The first ball takes energy from the wheel, so it slows down. The code goes back to SPIN_UP and waits. To wait less: a heavier wheel, two motors, or a higher P.</p>
+<h2 id="h-make-the-table">Make the table</h2>
+<ol><li>Full battery. Put the robot at 30 inches. Change the speed until 9 of 10 go in.</li><li>Write down distance and speed. Do it again every 15 inches.</li><li>Test a distance <b>between</b> two lines.</li></ol>
+<p>Where does the distance come from? <a href="apriltag-biobuzz">AprilTags</a> or <a href="odometry">odometry</a>.</p>
+<h2 id="h-biobuzz-shoot-only-at-the-cell-that-looks-up">BIOBUZZ: shoot only at the CELL that looks up</h2>
+<p>The HIVE tips and the CELLS swap. Only the CELL that looks <b>up</b> counts, and shooting on purpose at the outside or bottom of a CELL is a foul (G417). Check the roll of the <a href="apriltag-biobuzz">tag cluster</a> before each shot.</p>
+<aside class="warn"><p>A flywheel stores a lot of energy. Eyes protected, hands away, and never look into it. Let it stop before you reach in.</p></aside>
+<h2 id="h-test-it">Test it</h2>
+<ul class="check"><li><label><input type="checkbox" data-check="launcher:0"><span>10 shots from one place: how many go in?</span></label></li><li><label><input type="checkbox" data-check="launcher:1"><span>4 in a row, as fast as possible</span></label></li><li><label><input type="checkbox" data-check="launcher:2"><span>Same test with a battery at about 12 V</span></label></li><li><label><input type="checkbox" data-check="launcher:3"><span>10 shots after a fast drive</span></label></li></ul>
+<h2 id="h-build-one">Build one</h2>
+<p>Parts, CAD, wires, code and tests in one place: <a href="project-shooter">Build a shooter</a>.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController" target="_blank" rel="noopener">SDK sample ConceptMotorBulkRead and DcMotorEx</a></li><li><a href="https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html" target="_blank" rel="noopener">BIOBUZZ Competition Manual, G417</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="motor-modes"><img src="../img/t/motor-mounted.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Run modes and motor velocity</b><span class="s">Which of the four modes to use, and how to hold an exact speed</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="pid-feedforward"><img src="../img/t/pivot-arm.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Feedforward: give it what it needs before it is wrong</b><span class="s">Hold a lift, hold an arm and spin a wheel, with P only fixing the rest</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li><li><a class="card" href="apriltag-biobuzz"><img src="../img/t/cell-detected.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>BIOBUZZ tags: aim at the HIVE</b><span class="s">Four clusters that move, and how to know which CELL is up</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="gear-ratio"><img src="../img/t/gear-mesh.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Gear ratios, RPM and torque</b><span class="s">Pick the right motor so your lift does not stall and your wheels are not slow</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="intake"><img src="../img/t/intake-wheels.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Intakes: touch it, own it</b><span class="s">Pull balls in fast, know how many you have, and clear a jam</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Robot Mechanisms"><a href="claw"><span>Previous</span><b>Claws and grippers</b></a><a class="nx" href="transfer"><span>Next</span><b>Transfer: from the intake to the launcher</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-what-changes-a-shot">What changes a shot</a></li><li class="n2"><a href="#h-code">Code</a></li><li class="n2"><a href="#h-why-the-second-shot-falls-short">Why the second shot falls short</a></li><li class="n2"><a href="#h-make-the-table">Make the table</a></li><li class="n2"><a href="#h-biobuzz-shoot-only-at-the-cell-that-looks-up">BIOBUZZ: shoot only at the CELL that looks up</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-build-one">Build one</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

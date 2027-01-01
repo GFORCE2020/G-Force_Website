@@ -96,6 +96,7 @@ window.HOWTO_REG = {
   /* What changed, and why. Add a line for every real change. Reviewer stays empty until a team member
      has really reviewed it. */
   revisions: [
+    ["2027-01-01", "Every guide has its own address", "Each guide is now also a plain page in howto/guide, with its full text, and there is a list of all guides. Old links still work", "Each page is compared with its guide, and every link between the pages is checked"],
     ["2027-01-01", "Wire sizes, robot signs and one safety page", "The wire sizes and colours, the charge rate from REV and the sizes of the robot signs are now in the guides. New: Safety, start here. The Mecanum TeleOp ignores tiny stick values. Links to our other tools at the bottom of each page", "Checked against manual TU16 (E101, E511, R104, R401 to R403, R609, R610) and the REV battery page. The Java was compiled, not run on a robot"],
     ["2027-01-01", "How To checked against manual TU16", "Team Update 16 (31 December 2026) has no changes, so guides that name TU15 are still right", "Compared TU16 with TU15 word by word"],
     ["2026-12-31", "Reach Award corrected", "The guides now name the four groups in manual TU15, table 6-5: new teams, coaches, mentors or volunteers who were not in FIRST before", "Checked against manual TU15"],

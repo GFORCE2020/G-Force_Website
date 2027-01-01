@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The picture is black or the portal never starts · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Where to look for the picture, and what blocks the camera. Black, grey, or stuck in OPENING_CAMERA_DEVICE. Set exposure only after the state is STREAMING.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-black">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="The picture is black or the portal never starts"><meta property="og:description" content="Where to look for the picture, and what blocks the camera. Black, grey, or stuck in OPENING_CAMERA_DEVICE. Set exposure only after the state is STREAMING."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-black"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "The picture is black or the portal never starts", "description": "Where to look for the picture, and what blocks the camera. Black, grey, or stuck in OPENING_CAMERA_DEVICE. Set exposure only after the state is STREAMING.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-black", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-black", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Troubleshooting", "keywords": ["black screen", "visionportal", "live view", "stream", "opening"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": []}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "The picture is black or the portal never starts", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-black"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#fixes">Troubleshooting</a><span aria-current="page">The picture is black or the portal never starts</span></nav>
+<div class="art"><article><header class="ph"><h1>The picture is black or the portal never starts</h1><p>Where to look for the picture, and what blocks the camera</p>
+<div class="meta"><span class="lv fix">Camera</span><span>1 min read</span><a class="btn" href="../#a/fix-black">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-what-you-see">What you see</a></li><li class="n2"><a href="#h-likely-causes">Likely causes</a></li><li class="n2"><a href="#h-check">Check</a></li><li class="n2"><a href="#h-fix">Fix</a></li><li class="n2"><a href="#h-stop-it-happening-again">Stop it happening again</a></li></ol></details>
+<div class="body"><h2 id="h-what-you-see">What you see</h2>
+<p>Black, grey, or stuck in <code>OPENING_CAMERA_DEVICE</code>.</p>
+<h2 id="h-likely-causes">Likely causes</h2>
+<ul><li>You look in the wrong place</li><li>The exposure is so short that everything is black</li><li>Another program already has the camera</li><li>The size is not supported by this camera</li></ul>
+<h2 id="h-check">Check</h2>
+<ol><li>On the Driver Hub, the picture works only in <b>INIT</b>. Open the menu, choose Camera Stream, and tap to get a new picture.</li><li>Show <code>portal.getCameraState()</code> in telemetry.</li><li>Comment out your exposure code. Is the picture back?</li><li>Use 640 x 480. Nearly every webcam has it.</li></ol>
+<h2 id="h-fix">Fix</h2>
+<p>Set exposure only <b>after</b> the state is <code>STREAMING</code>. Make only one VisionPortal for each camera. Call <code>portal.close()</code> at the end.</p>
+<h2 id="h-stop-it-happening-again">Stop it happening again</h2>
+<p>Start from the simple <a href="../#code/CameraCheck.java">camera check</a>, then add one thing at a time.</p></div>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="visionportal-start"><img src="../img/t/webcam-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>VisionPortal: your first camera program</b><span class="s">Plug in a webcam, see the picture, and understand portal and processor</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="visionportal-controls"><img src="../img/t/exposure.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Exposure, gain and white balance</b><span class="s">Set the camera by hand so that the picture is the same in every match</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card fx" href="fix-camera"><span class="b"><b>The camera is not found</b><span class="s">USB port, configuration and cable</span><span class="m"><span class="lv fix">Camera</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Troubleshooting"><a href="fix-camdrop"><span>Previous</span><b>The camera disconnects while driving</b></a><a class="nx" href="fix-vision-image"><span>Next</span><b>Blurry, too dark or wrong colours</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-what-you-see">What you see</a></li><li class="n2"><a href="#h-likely-causes">Likely causes</a></li><li class="n2"><a href="#h-check">Check</a></li><li class="n2"><a href="#h-fix">Fix</a></li><li class="n2"><a href="#h-stop-it-happening-again">Stop it happening again</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

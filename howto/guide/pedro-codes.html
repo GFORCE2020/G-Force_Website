@@ -1,0 +1,467 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedro codes, explained: 4 programs · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Four Pedro Pathing programs: the idea first, then a picture, then code with a comment on every step. Do not copy these yet.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-codes">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Pedro codes, explained: 4 programs"><meta property="og:description" content="Four Pedro Pathing programs: the idea first, then a picture, then code with a comment on every step. Do not copy these yet."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-codes"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/our-wheel.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pedro codes, explained: 4 programs", "description": "Four Pedro Pathing programs: the idea first, then a picture, then code with a comment on every step. Do not copy these yet.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-codes", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-codes", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/our-wheel.jpg", "articleSection": "Pedro Pathing", "keywords": ["pedro pathing", "code", "example", "explained", "autonomous", "teleop", "ivy", "launcher", "intake", "red and blue", "ready code"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://pedropathing.com/docs/pathing/guide/auto-usage", "https://pedropathing.com/docs/pathing/guide/teleop-usage", "https://pedropathing.com/docs/ivy"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Pedro codes, explained: 4 programs", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-codes"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pedro">Pedro Pathing</a><span aria-current="page">Pedro codes, explained: 4 programs</span></nav>
+<div class="art"><article><header class="ph"><h1>Pedro codes, explained: 4 programs</h1><p>Four Pedro Pathing programs: the idea first, then a picture, then code with a comment on every step</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>16 min read</span><span>Pedro Pathing 3 with Ivy 1.1</span><a class="btn" href="../#a/pedro-codes">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-four-words-to-know-first">Four words to know first</a></li><li class="n2"><a href="#h-you-need">You need</a></li><li class="n2"><a href="#h-1-drive-test">1. Drive test</a></li><li class="n2"><a href="#h-2-launcher-feeder-and-intake">2. Launcher, feeder and intake</a></li><li class="n2"><a href="#h-3-full-match-autonomous">3. Full match autonomous</a></li><li class="n2"><a href="#h-4-teleop-that-can-drive-for-you">4. TeleOp that can drive for you</a></li><li class="n2"><a href="#h-if-it-goes-wrong">If it goes wrong</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A mecanum wheel and the intake roller on our robot"><img src="../img/our-wheel.jpg" data-full="../img/our-wheel.jpg" alt="A mecanum wheel and the intake roller on our robot" width="720" height="585" style="--w:720px;--h:566.2px"></button><figcaption>A mecanum wheel and the intake roller on our robot <small>Photo: G-Force #19013</small></figcaption></figure></div>
+<div class="body"><p>Do not copy these yet. Each program starts with <b>the idea</b>. Read that, look at the picture, then read the code. If you understand it, you can change it when something goes wrong at an event.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Program</th><th scope="col">What you learn</th></tr></thead><tbody><tr><td>1. Drive test</td><td>Can I trust where the robot thinks it is?</td></tr><tr><td>2. Launcher and intake</td><td>How to turn a job into a <b>command</b></td></tr><tr><td>3. Match autonomous</td><td>How to put commands and paths in order</td></tr><tr><td>4. TeleOp</td><td>How the driver and the robot share control</td></tr></tbody></table></div>
+<p>Using Road Runner? The same four programs are in <a href="rr-codes">Road Runner codes</a>. Never mix the two in one program.</p>
+<aside class="warn"><p>These codes compile, but we have not run them on a robot. Run <a href="pedro-autotune">AutoTune</a> first. Every position, speed and servo number is an <b>example</b>. Change them to yours.</p></aside>
+<h2 id="h-four-words-to-know-first">Four words to know first</h2>
+<ul><li><b>Pose</b>: where the robot is and where it looks. Three numbers: x, y and heading.</li><li><b>Path</b>: the line the robot must drive, from one pose to another.</li><li><b>Follower</b>: the part of Pedro that keeps the robot on the path. You must call <code>follower.update()</code> in every loop.</li><li><b>Command</b>: one small job, like &quot;turn the intake on&quot;. Ivy, Pedro's helper library, runs them.</li></ul>
+<figure class="fig"><svg viewBox="0 0 460 300" role="img" aria-label="Two coordinate systems"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d4ff1a"/></marker></defs><rect x="20" y="40" width="190" height="190" fill="#23231f" stroke="#6d6d65"/><circle cx="115" cy="135" r="5" fill="#d4ff1a"/><line x1="115" y1="135" x2="188" y2="135" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="115" y1="135" x2="115" y2="62" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><text x="176" y="156" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">x</text><text x="96" y="74" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">y</text><text x="115" y="258" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Road Runner and FTC</text><text x="115" y="280" fill="#8d8d85" font-size="15" font-weight="500" text-anchor="middle">zero in the middle</text><rect x="250" y="40" width="190" height="190" fill="#23231f" stroke="#6d6d65"/><circle cx="250" cy="230" r="5" fill="#d4ff1a"/><line x1="250" y1="230" x2="330" y2="230" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="250" y1="230" x2="250" y2="150" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><text x="316" y="220" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">x</text><text x="260" y="162" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">y</text><text x="345" y="258" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Pedro Pathing</text><text x="345" y="280" fill="#8d8d85" font-size="15" font-weight="500" text-anchor="middle">zero in the corner, 0 to 144</text></svg><figcaption>The two systems are also turned by 90 degrees from each other on the real field. Never copy numbers from one to the other. Convert them.</figcaption></figure>
+<p>Pedro's zero is the <b>bottom left corner</b>, and the field goes from 0 to 144 inches. <code>PoseFactory.degrees()</code> lets us write angles in degrees.</p>
+<h2 id="h-you-need">You need</h2>
+<ul><li>Your own <a href="pedro-start">Constants file</a>, already tuned</li><li>Ivy in your Gradle file</li><li>Motors named <code>launcher</code> and <code>intake</code>, and a servo named <code>feeder</code></li></ul>
+<h2 id="h-1-drive-test">1. Drive test</h2>
+<h3 id="h-the-idea">The idea</h3>
+<p>A robot cannot see the floor. It <b>counts wheel turns</b> and works out where it must be. That guess is called localization. If the guess is wrong, every path is wrong too, even with perfect code.</p>
+<p>So the first program asks one question: drive away, come back, how far off are you?</p>
+<figure class="fig" style="margin:22px 0"><svg viewBox="0 0 640 210" role="img" aria-label="Drive 48 inches and back"><defs><marker id="pl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d4ff1a"/></marker></defs><rect x="40" y="62" width="64" height="64" rx="9" fill="#23231f" stroke="#f4f4ee"/><text x="72" y="100" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">start</text><rect x="500" y="62" width="64" height="64" rx="9" fill="none" stroke="#6d6d65" stroke-dasharray="6 5"/><path d="M112 80H492" fill="none" stroke="#d4ff1a" stroke-width="3" marker-end="url(#pl)"/><path d="M492 108H118" fill="none" stroke="#6ba6ff" stroke-width="3" marker-end="url(#pl)"/><text x="302" y="68" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">1. go 48 inches</text><text x="302" y="134" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">2. come back</text><rect x="52" y="70" width="64" height="64" rx="9" fill="none" stroke="#ff6b61" stroke-width="2.5"/><path d="M72 150V166M84 150V166M72 158H84" stroke="#ff6b61" stroke-width="2.5"/><text x="96" y="178" fill="#ff6b61" font-size="15" font-weight="700" text-anchor="start">3. this gap is the error</text></svg><figcaption>Out and back. A perfect robot stops exactly where it began.</figcaption></figure>
+<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Small extra wheels between the big ones only measure. They do not push, so they slip less."><img src="../img/odo-robot.jpg" data-full="../img/odo-robot.jpg" alt="Small extra wheels between the big ones only measure. They do not push, so they slip less." width="860" height="645" style="--w:860px;--h:613.3px" loading="lazy"></button><figcaption>Small extra wheels between the big ones only measure. They do not push, so they slip less. <small>Team 14320, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure>
+<h3 id="h-why-there-is-a-step-number">Why there is a step number</h3>
+<p>Pedro's <code>follow()</code> does <b>not</b> wait. It says &quot;start this path&quot; and your program goes on at once. So the code needs to remember where it is in the plan. That is the job of <code>step</code>: 0 means going, 1 means coming back.</p>
+<h3 id="h-the-code">The code</h3>
+<figure class="code"><figcaption><span><b>PedroLineTest.java</b><small>Compiles with Pedro Pathing 3.0.2. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode.pedro;
+
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.api.<i class="t">Paths</i>.line;
+
+<i class="k">import</i> com.pedropathing.api.<i class="t">PoseFactory</i>;
+<i class="k">import</i> com.pedropathing.follower.<i class="t">Follower</i>;
+<i class="k">import</i> com.pedropathing.math.<i class="t">Pose</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">Autonomous</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">OpMode</i>;
+
+<i class="a">@Autonomous</i>(name = <i class="s">&quot;Pedro line test&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">PedroLineTest</i> <i class="k">extends</i> <i class="t">OpMode</i> {
+    <i class="c">// A factory makes poses. This one takes x, y and an angle in degrees.</i>
+    <i class="k">private</i> <i class="k">final</i> <i class="t">PoseFactory</i> p = <i class="t">PoseFactory</i>.degrees();
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Pose</i> start = p.of(<i class="n">48</i>, <i class="n">72</i>, <i class="n">0</i>);
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Pose</i> end = p.of(<i class="n">96</i>, <i class="n">72</i>, <i class="n">0</i>);      <i class="c">// 48 inches away. Keep this space free.</i>
+
+    <i class="k">private</i> <i class="t">Follower</i> follower;
+    <i class="k">private</i> <i class="k">int</i> step;                              <i class="c">// 0 = going, 1 = coming back</i>
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> init() {
+        follower = <i class="t">Constants</i>.create(hardwareMap);  <i class="c">// your motors and your tuning</i>
+        follower.setPose(start);                   <i class="c">// tell the robot where it stands</i>
+        follower.update();
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> start() {
+        <i class="c">// STEP 1: begin the first path. constant(start) means: always look the same way.</i>
+        follower.follow(line(start, end).constant(start));
+    }
+
+    <i class="c">// loop() runs many times each second. Nothing in here may wait.</i>
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> loop() {
+        follower.update();                         <i class="c">// read the wheels, correct, drive a bit</i>
+
+        <i class="c">// STEP 2: the first path is finished, so begin the way back. Only once.</i>
+        <i class="k">if</i> (step == <i class="n">0</i> &amp;&amp; !follower.isBusy()) {
+            follower.follow(line(end, start).constant(start));
+            step = <i class="n">1</i>;
+        }
+
+        <i class="c">// STEP 3: show how far we are from where we began.</i>
+        <i class="t">Pose</i> now = follower.pose();
+        telemetry.addData(<i class="s">&quot;Step&quot;</i>, step == <i class="n">0</i> ? <i class="s">&quot;going&quot;</i> : follower.isBusy() ? <i class="s">&quot;coming back&quot;</i> : <i class="s">&quot;done&quot;</i>);
+        telemetry.addData(<i class="s">&quot;X error&quot;</i>, <i class="s">&quot;%.2f in&quot;</i>, now.x() - start.x());
+        telemetry.addData(<i class="s">&quot;Y error&quot;</i>, <i class="s">&quot;%.2f in&quot;</i>, now.y() - start.y());
+        telemetry.addData(<i class="s">&quot;Heading&quot;</i>, <i class="s">&quot;%.1f deg&quot;</i>, <i class="t">Math</i>.toDegrees(now.heading()));
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Constants.java">Constants.java</a></p></figure>
+<h3 id="h-what-the-result-tells-you">What the result tells you</h3>
+<p>Read the numbers when the screen says <b>done</b>.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Screen says</th><th scope="col">Tape says</th><th scope="col">It means</th></tr></thead><tbody><tr><td>About 0</td><td>About 0</td><td>Good. Go to program 2</td></tr><tr><td>About 0</td><td>3 inches off</td><td>The robot <b>thinks</b> it is right. The localizer is wrong. Tune it again</td></tr><tr><td>3 inches off</td><td>3 inches off</td><td>The localizer is right, but the robot does not follow well. Run AutoTune again</td></tr></tbody></table></div>
+<p><b>Try it:</b> push the robot sideways while it drives. Pedro goes back to the line.</p>
+<h2 id="h-2-launcher-feeder-and-intake">2. Launcher, feeder and intake</h2>
+<h3 id="h-the-idea-2">The idea</h3>
+<p>Imagine a cook with two pans. They do not stare at one pan until it is done. They look at pan one, look at pan two, look at pan one again.</p>
+<p>A robot must work the same way. If your code waits for the launcher with <code>sleep</code>, the follower gets no updates and the robot drives on without control. So Ivy uses <b>commands</b>: small jobs it can check again and again.</p>
+<figure class="fig" style="margin:22px 0"><svg viewBox="0 0 640 190" role="img" aria-label="How a command runs"><defs><marker id="pc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d4ff1a"/></marker></defs><rect x="20" y="60" width="150" height="64" rx="10" fill="#23231f" stroke="#6d6d65"/><text x="95" y="89" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">setStart</text><text x="95" y="109" fill="#a3a39a" font-size="13.5" font-weight="500" text-anchor="middle">once</text><rect x="236" y="60" width="170" height="64" rx="10" fill="#d4ff1a" stroke="#d4ff1a"/><text x="321" y="89" fill="#000" font-size="16" font-weight="700" text-anchor="middle">setDone</text><text x="321" y="109" fill="#000" font-size="13.5" font-weight="500" text-anchor="middle">asked every loop</text><rect x="472" y="60" width="150" height="64" rx="10" fill="#23231f" stroke="#6d6d65"/><text x="547" y="98" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">Next command</text><path d="M174 92H230" fill="none" stroke="#d4ff1a" stroke-width="3" marker-end="url(#pc)"/><path d="M410 92H466" fill="none" stroke="#d4ff1a" stroke-width="3" marker-end="url(#pc)"/><path d="M365 56V24H277V54" fill="none" stroke="#6ba6ff" stroke-width="3" marker-end="url(#pc)"/><text x="321" y="18" fill="#6ba6ff" font-size="15" font-weight="700" text-anchor="middle">no: ask again</text><text x="438" y="144" fill="#d4ff1a" font-size="15" font-weight="700" text-anchor="middle">yes: finished</text></svg><figcaption>A command never waits. It starts once, then Ivy asks in every loop: are you done? That is how two commands can run together.</figcaption></figure>
+<h3 id="h-why-we-wait-for-the-speed">Why we wait for the speed</h3>
+<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: The launcher on our robot. A heavy wheel keeps more of its speed when a ball goes through."><img src="../img/our-launcher.jpg" data-full="../img/our-launcher.jpg" alt="The launcher on our robot. A heavy wheel keeps more of its speed when a ball goes through." width="720" height="544" style="--w:720px;--h:608.8px" loading="lazy"></button><figcaption>The launcher on our robot. A heavy wheel keeps more of its speed when a ball goes through. <small>Photo: G-Force #19013</small></figcaption></figure>
+<figure class="fig" style="margin:22px 0"><svg viewBox="0 0 640 246" role="img" aria-label="Launcher speed drops after each ball and recovers"><rect x="60" y="61.599999999999994" width="540" height="16.80000000000001" fill="#d4ff1a" opacity=".2"/><line x1="230" x2="230" y1="48" y2="210" stroke="#6d6d65" stroke-dasharray="5 5"/><text x="230" y="40" fill="#6ba6ff" font-size="15" font-weight="700" text-anchor="middle">ball 1</text><line x1="350" x2="350" y1="48" y2="210" stroke="#6d6d65" stroke-dasharray="5 5"/><text x="350" y="40" fill="#6ba6ff" font-size="15" font-weight="700" text-anchor="middle">ball 2</text><line x1="469.99999999999994" x2="469.99999999999994" y1="48" y2="210" stroke="#6d6d65" stroke-dasharray="5 5"/><text x="469.99999999999994" y="40" fill="#6ba6ff" font-size="15" font-weight="700" text-anchor="middle">ball 3</text><path d="M60 210L60.0 202.7L62.0 195.8L64.0 189.3L66.0 183.1L68.0 177.2L70.0 171.6L72.0 166.3L74.0 161.3L76.0 156.6L78.0 152.1L80.0 147.8L82.0 143.8L84.0 139.9L86.0 136.3L88.0 132.8L90.0 129.6L92.0 126.5L94.0 123.5L96.0 120.8L98.0 118.1L100.0 115.6L102.0 113.2L104.0 111.0L106.0 108.9L108.0 106.8L110.0 104.9L112.0 103.1L114.0 101.4L116.0 99.8L118.0 98.2L120.0 96.7L122.0 95.4L124.0 94.0L126.0 92.8L128.0 91.6L130.0 90.5L132.0 89.4L134.0 88.4L136.0 87.4L138.0 86.5L140.0 85.7L142.0 84.9L144.0 84.1L146.0 83.4L148.0 82.7L150.0 82.0L152.0 81.4L154.0 80.8L156.0 80.2L158.0 79.7L160.0 79.2L162.0 78.7L164.0 78.3L166.0 77.8L168.0 77.4L170.0 77.0L172.0 76.7L174.0 76.3L176.0 76.0L178.0 75.7L180.0 75.4L182.0 75.1L184.0 74.8L186.0 74.6L188.0 74.4L190.0 74.1L192.0 73.9L194.0 73.7L196.0 73.5L198.0 73.3L200.0 73.2L202.0 73.0L204.0 72.8L206.0 72.7L208.0 72.6L210.0 72.4L212.0 72.3L214.0 72.2L216.0 72.1L218.0 72.0L220.0 71.9L222.0 71.8L224.0 71.7L226.0 71.6L228.0 71.5L230.0 105.9L232.0 104.1L234.0 102.3L236.0 100.6L238.0 99.0L240.0 97.5L242.0 96.1L244.0 94.7L246.0 93.4L248.0 92.2L250.0 91.1L252.0 90.0L254.0 88.9L256.0 87.9L258.0 87.0L260.0 86.1L262.0 85.3L264.0 84.5L266.0 83.7L268.0 83.0L270.0 82.3L272.0 81.7L274.0 81.1L276.0 80.5L278.0 80.0L280.0 79.5L282.0 79.0L284.0 78.5L286.0 78.1L288.0 77.6L290.0 77.2L292.0 76.9L294.0 76.5L296.0 76.2L298.0 75.8L300.0 75.5L302.0 75.3L304.0 75.0L306.0 74.7L308.0 74.5L310.0 74.2L312.0 74.0L314.0 73.8L316.0 73.6L318.0 73.4L320.0 73.2L322.0 73.1L324.0 72.9L326.0 72.8L328.0 72.6L330.0 72.5L332.0 72.4L334.0 72.2L336.0 72.1L338.0 72.0L340.0 71.9L342.0 71.8L344.0 71.7L346.0 71.6L348.0 71.5L350.0 106.0L352.0 104.1L354.0 102.3L356.0 100.6L358.0 99.0L360.0 97.5L362.0 96.1L364.0 94.7L366.0 93.5L368.0 92.2L370.0 91.1L372.0 90.0L374.0 88.9L376.0 88.0L378.0 87.0L380.0 86.1L382.0 85.3L384.0 84.5L386.0 83.8L388.0 83.0L390.0 82.4L392.0 81.7L394.0 81.1L396.0 80.5L398.0 80.0L400.0 79.5L402.0 79.0L404.0 78.5L406.0 78.1L408.0 77.6L410.0 77.2L412.0 76.9L414.0 76.5L416.0 76.2L418.0 75.9L420.0 75.5L422.0 75.3L424.0 75.0L426.0 74.7L428.0 74.5L430.0 74.2L432.0 74.0L434.0 73.8L436.0 73.6L438.0 73.4L440.0 73.3L442.0 73.1L444.0 72.9L446.0 72.8L448.0 72.6L450.0 72.5L452.0 72.4L454.0 72.2L456.0 72.1L458.0 72.0L460.0 71.9L462.0 71.8L464.0 71.7L466.0 71.6L468.0 71.5L470.0 106.0L472.0 104.1L474.0 102.3L476.0 100.6L478.0 99.0L480.0 97.5L482.0 96.1L484.0 94.7L486.0 93.5L488.0 92.2L490.0 91.1L492.0 90.0L494.0 88.9L496.0 88.0L498.0 87.0L500.0 86.1L502.0 85.3L504.0 84.5L506.0 83.8L508.0 83.0L510.0 82.4L512.0 81.7L514.0 81.1L516.0 80.5L518.0 80.0L520.0 79.5L522.0 79.0L524.0 78.5L526.0 78.1L528.0 77.6L530.0 77.2L532.0 76.9L534.0 76.5L536.0 76.2L538.0 75.9L540.0 75.5L542.0 75.3L544.0 75.0L546.0 74.7L548.0 74.5L550.0 74.2L552.0 74.0L554.0 73.8L556.0 73.6L558.0 73.4L560.0 73.3L562.0 73.1L564.0 72.9L566.0 72.8L568.0 72.6L570.0 72.5L572.0 72.4L574.0 72.2L576.0 72.1L578.0 72.0L580.0 71.9L582.0 71.8L584.0 71.7L586.0 71.6L588.0 71.5L590.0 71.5L592.0 71.4L594.0 71.3L596.0 71.2L598.0 71.2L600.0 71.1" fill="none" stroke="#d4ff1a" stroke-width="3.5"/><path d="M60 40V210H606" fill="none" stroke="#6d6d65" stroke-width="2"/><text x="64" y="232" fill="#a3a39a" font-size="15" font-weight="500" text-anchor="start">start</text><text x="596" y="232" fill="#a3a39a" font-size="15" font-weight="500" text-anchor="end">time</text><text x="66" y="62" fill="#a3a39a" font-size="15" font-weight="500" text-anchor="start">speed</text><text x="594" y="56" fill="#d4ff1a" font-size="15" font-weight="700" text-anchor="end">fast enough</text></svg><figcaption>The wheel slows down each time a ball takes energy from it. If you feed the next ball too early, that shot falls short. So the code waits until the speed is back in the green band. Drawing, not measured data.</figcaption></figure>
+<p>A fixed wait like &quot;half a second&quot; is a guess. A full battery is faster than an empty one. Checking the <b>real speed</b> is right every time. But we also add a limit of 2 seconds, because a broken encoder cable must not stop the whole autonomous.</p>
+<h3 id="h-the-code-2">The code</h3>
+<p>This file does not run alone. Programs 3 and 4 use it.</p>
+<figure class="code"><figcaption><span><b>PedroScorer.java</b><small>Compiles with Pedro Pathing 3.0.2. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode.pedro;
+
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.commands.<i class="t">Commands</i>.instant;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.commands.<i class="t">Commands</i>.waitMs;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.groups.<i class="t">Groups</i>.sequential;
+
+<i class="k">import</i> com.pedropathing.ivy.<i class="t">Command</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">Servo</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+
+<i class="k">import</i> java.util.<i class="t">ArrayList</i>;
+<i class="k">import</i> java.util.<i class="t">List</i>;
+
+<i class="k">public</i> <i class="k">class</i> <i class="t">PedroScorer</i> {
+    <i class="c">// All numbers live here, so you change them in one place. These are examples.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">SPEED</i> = <i class="n">1200</i>;     <i class="c">// launcher, in encoder ticks per second</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TOLERANCE</i> = <i class="n">50</i>;   <i class="c">// this close to SPEED is good enough</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">FEED_REST</i> = <i class="n">0.2</i>;  <i class="c">// servo position: waiting</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">FEED_PUSH</i> = <i class="n">0.5</i>;  <i class="c">// servo position: pushes one ball into the wheel</i>
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DcMotorEx</i> launcher;     <i class="c">// DcMotorEx, because we need its real speed</i>
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DcMotor</i> intake;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Servo</i> feeder;
+
+    <i class="k">public</i> <i class="t">PedroScorer</i>(<i class="t">HardwareMap</i> hw) {
+        <i class="c">// The names in quotes must match your robot configuration exactly.</i>
+        launcher = hw.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="s">&quot;launcher&quot;</i>);
+        intake = hw.get(<i class="t">DcMotor</i>.<i class="k">class</i>, <i class="s">&quot;intake&quot;</i>);
+        feeder = hw.get(<i class="t">Servo</i>.<i class="k">class</i>, <i class="s">&quot;feeder&quot;</i>);
+        launcher.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">RUN_USING_ENCODER</i>);   <i class="c">// needed for setVelocity</i>
+    }
+
+    <i class="c">// An instant command does one thing and is finished at once.</i>
+    <i class="c">// The motor keeps running after it, until somebody tells it to stop.</i>
+    <i class="k">public</i> <i class="t">Command</i> spinUp()    { <i class="k">return</i> instant(() -&gt; launcher.setVelocity(<i class="t">SPEED</i>)); }
+    <i class="k">public</i> <i class="t">Command</i> intakeOn()  { <i class="k">return</i> instant(() -&gt; intake.setPower(<i class="n">0.8</i>)); }
+    <i class="k">public</i> <i class="t">Command</i> intakeOff() { <i class="k">return</i> instant(() -&gt; intake.setPower(<i class="n">0</i>)); }
+
+    <i class="c">/** Waits until the wheel is fast enough, but never more than 2 seconds. */</i>
+    <i class="k">private</i> <i class="t">Command</i> waitForSpeed() {
+        <i class="t">ElapsedTime</i> timer = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+        <i class="k">return</i> <i class="t">Command</i>.build()
+                <i class="c">// When this command begins: set the clock to zero.</i>
+                .setStart(timer::reset)
+                <i class="c">// In every loop: are we done? Yes if the speed is right, OR if 2 seconds are over.</i>
+                .setDone(() -&gt; <i class="t">Math</i>.abs(launcher.getVelocity() - <i class="t">SPEED</i>) &lt; <i class="t">TOLERANCE</i>
+                        || timer.seconds() &gt; <i class="n">2.0</i>);
+    }
+
+    <i class="c">/** Shoots this many balls. Waits for the speed before each one. */</i>
+    <i class="k">public</i> <i class="t">Command</i> shoot(<i class="k">int</i> balls) {
+        <i class="t">List</i>&lt;<i class="t">Command</i>&gt; steps = <i class="k">new</i> <i class="t">ArrayList</i>&lt;&gt;();                    <i class="c">// a to-do list</i>
+        steps.add(spinUp());
+        <i class="k">for</i> (<i class="k">int</i> i = <i class="n">0</i>; i &lt; balls; i++) {
+            steps.add(waitForSpeed());                              <i class="c">// 1. fast enough?</i>
+            steps.add(instant(() -&gt; feeder.setPosition(<i class="t">FEED_PUSH</i>)));  <i class="c">// 2. push the ball</i>
+            steps.add(waitMs(<i class="n">250</i>));                                 <i class="c">// 3. let the servo move</i>
+            steps.add(instant(() -&gt; feeder.setPosition(<i class="t">FEED_REST</i>)));  <i class="c">// 4. servo back</i>
+            steps.add(waitMs(<i class="n">250</i>));                                 <i class="c">// 5. next ball rolls in</i>
+        }
+        <i class="k">return</i> sequential(steps.toArray(<i class="k">new</i> <i class="t">Command</i>[<i class="n">0</i>]));           <i class="c">// do the list from top to bottom</i>
+    }
+
+    <i class="c">/** Stops everything at once. A normal method, not a command, so it works immediately. */</i>
+    <i class="k">public</i> <i class="k">void</i> stop() {
+        launcher.setVelocity(<i class="n">0</i>);
+        intake.setPower(<i class="n">0</i>);
+        feeder.setPosition(<i class="t">FEED_REST</i>);
+    }
+}</code></pre></figure>
+<h3 id="h-the-part-people-get-wrong">The part people get wrong</h3>
+<p><code>waitMs(250)</code> is not <code>sleep(250)</code>. <code>sleep</code> freezes your program. <code>waitMs</code> only says &quot;I am not finished yet&quot;, and the follower keeps driving.</p>
+<p><b>Try it:</b> change <code>TOLERANCE</code> to 10. Do the shots get better, or does the robot only wait longer?</p>
+<h2 id="h-3-full-match-autonomous">3. Full match autonomous</h2>
+<h3 id="h-the-idea-3">The idea</h3>
+<p>An autonomous is a list: go, shoot, collect, come back, shoot, park. Three ideas make it good:</p>
+<ol><li><b>Do two things at once.</b> The wheel gets fast while the robot drives.</li><li><b>Look at the clock.</b> Do not start a trip that you cannot finish.</li><li><b>Write it once for red.</b> Let the code work out blue.</li></ol>
+<figure class="fig" style="margin:22px 0"><svg viewBox="0 0 640 230" role="img" aria-label="One after the other compared with at the same time"><text x="20" y="28" fill="#f4f4ee" font-size="17" font-weight="700" text-anchor="start">One after the other</text><rect x="20" y="40" width="250" height="44" rx="10" fill="#23231f" stroke="#6d6d65"/><text x="145" y="68" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">drive</text><rect x="276" y="40" width="170" height="44" rx="10" fill="#23231f" stroke="#6d6d65"/><text x="361" y="68" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">speed up</text><rect x="452" y="40" width="130" height="44" rx="10" fill="#d4ff1a" stroke="#d4ff1a"/><text x="517" y="68" fill="#000" font-size="16" font-weight="700" text-anchor="middle">shoot</text><text x="20" y="128" fill="#f4f4ee" font-size="17" font-weight="700" text-anchor="start">At the same time</text><rect x="20" y="140" width="250" height="34" rx="10" fill="#23231f" stroke="#6d6d65"/><text x="145" y="163" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">drive</text><rect x="20" y="180" width="170" height="34" rx="10" fill="#23231f" stroke="#6d6d65"/><text x="105" y="203" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">speed up</text><rect x="276" y="140" width="130" height="74" rx="10" fill="#d4ff1a" stroke="#d4ff1a"/><text x="341" y="183" fill="#000" font-size="16" font-weight="700" text-anchor="middle">shoot</text><text x="426" y="183" fill="#d4ff1a" font-size="15" font-weight="700" text-anchor="start">time you win back</text></svg><figcaption>The wheel can get fast while the robot drives. That is free time, in every cycle.</figcaption></figure>
+<h3 id="h-walk-through-it">Walk through it</h3>
+<ul class="grid small tl"><li><a class="card" href="../#t/auto-steps"><img src="../img/t/path-points.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Walk through an autonomous</b><span class="s">Press Next and see where the robot goes and which line of code does it</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h3 id="h-the-four-words-that-build-the-plan">The four words that build the plan</h3>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>sequential(a, b)</code></td><td>First a, then b</td></tr><tr><td><code>parallel(a, b)</code></td><td>Both together. It ends when both are done</td></tr><tr><td><code>conditional(test, a, b)</code></td><td>Ask a question. Yes: do a. No: do b</td></tr><tr><td><code>instant(...)</code></td><td>Do one thing now</td></tr></tbody></table></div>
+<h3 id="h-how-red-becomes-blue">How red becomes blue</h3>
+<p>The BIOBUZZ field is <b>turned</b> by 180° between red and blue. The middle is at 72, 72. So <code>p.mirrorAroundPoint(72, 72)</code> gives us a new factory, and every pose it makes is already on the blue side: 144 - x, 144 - y, heading + 180.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Spot</th><th scope="col">Red: x, y, heading</th><th scope="col">Blue: x, y, heading</th></tr></thead><tbody><tr><td>Start</td><td>36, 132, -90°</td><td>108, 12, 90°</td></tr><tr><td>Score</td><td>48, 96, -45°</td><td>96, 48, 135°</td></tr><tr><td>Balls</td><td>24, 72, 180°</td><td>120, 72, 0°</td></tr><tr><td>Park</td><td>60, 84, -90°</td><td>84, 60, 90°</td></tr></tbody></table></div>
+<aside class="warn"><p>These spots are <b>examples to show the idea</b>. They are not BIOBUZZ positions, and this Park spot scores nothing. In BIOBUZZ, PARK counts only when the robot is at least partly inside your <b>own</b> alliance's LOADING ZONE. Measure your field and put in your own numbers.</p></aside>
+<p>In another season the field may be <b>mirrored</b> and not turned. Then use <code>p.mirrorX(72)</code>. Check the field drawing every year. More in <a href="auto-red-blue">one autonomous for red and blue</a>.</p>
+<h3 id="h-the-code-3">The code</h3>
+<figure class="code"><figcaption><span><b>PedroMatchAuto.java</b><small>Compiles with Pedro Pathing 3.0.2. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode.pedro;
+
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.api.<i class="t">Paths</i>.line;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.<i class="t">Scheduler</i>.schedule;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.commands.<i class="t">Commands</i>.conditional;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.commands.<i class="t">Commands</i>.instant;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.commands.<i class="t">Commands</i>.waitMs;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.groups.<i class="t">Groups</i>.parallel;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.groups.<i class="t">Groups</i>.sequential;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.pedro.<i class="t">PedroCommands</i>.follow;
+
+<i class="k">import</i> com.pedropathing.api.<i class="t">PoseFactory</i>;
+<i class="k">import</i> com.pedropathing.follower.<i class="t">Follower</i>;
+<i class="k">import</i> com.pedropathing.ivy.<i class="t">Command</i>;
+<i class="k">import</i> com.pedropathing.ivy.<i class="t">Scheduler</i>;
+<i class="k">import</i> com.pedropathing.math.<i class="t">Pose</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">Autonomous</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">OpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+
+<i class="a">@Autonomous</i>(name = <i class="s">&quot;Pedro match auto&quot;</i>, group = <i class="s">&quot;Match&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">PedroMatchAuto</i> <i class="k">extends</i> <i class="t">OpMode</i> {
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">LAST_CYCLE_START</i> = <i class="n">20</i>;   <i class="c">// seconds. After this, only park. Time your own cycle!</i>
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> timer = <i class="k">new</i> <i class="t">ElapsedTime</i>();   <i class="c">// our match clock</i>
+    <i class="k">private</i> <i class="t">Follower</i> follower;
+    <i class="k">private</i> <i class="t">PedroScorer</i> scorer;
+    <i class="k">private</i> <i class="k">boolean</i> blue;                        <i class="c">// false = red</i>
+    <i class="k">private</i> <i class="t">Pose</i> start, score, balls, park;
+
+    <i class="c">// ---------- the spots ----------</i>
+
+    <i class="c">/** Write every spot for red. The factory turns them for blue. */</i>
+    <i class="k">private</i> <i class="k">void</i> setSpots() {
+        <i class="t">PoseFactory</i> p = <i class="t">PoseFactory</i>.degrees();
+        <i class="k">if</i> (blue) p = p.mirrorAroundPoint(<i class="n">72</i>, <i class="n">72</i>);   <i class="c">// turned by 180 degrees around the middle</i>
+        start = p.of(<i class="n">36</i>, <i class="n">132</i>, -<i class="n">90</i>);
+        score = p.of(<i class="n">48</i>, <i class="n">96</i>, -<i class="n">45</i>);
+        balls = p.of(<i class="n">24</i>, <i class="n">72</i>, <i class="n">180</i>);
+        park = p.of(<i class="n">60</i>, <i class="n">84</i>, -<i class="n">90</i>);
+        follower.setPose(start);                 <i class="c">// tell the robot where it stands</i>
+    }
+
+    <i class="c">// ---------- the parts of our plan ----------</i>
+
+    <i class="c">/** Drive in a straight line, and turn slowly from the first heading to the second. */</i>
+    <i class="k">private</i> <i class="t">Command</i> drive(<i class="t">Pose</i> from, <i class="t">Pose</i> to) {
+        <i class="k">return</i> follow(follower, line(from, to).linear(from, to));
+    }
+
+    <i class="c">/** One trip: score to balls, back to score, shoot. */</i>
+    <i class="k">private</i> <i class="t">Command</i> cycle() {
+        <i class="k">return</i> sequential(
+                scorer.intakeOn(),               <i class="c">// intake first, so it is ready</i>
+                drive(score, balls),
+                waitMs(<i class="n">300</i>),                     <i class="c">// give the balls time to come in</i>
+                parallel(                        <i class="c">// these two happen together:</i>
+                        drive(balls, score),     <i class="c">//   drive back</i>
+                        sequential(waitMs(<i class="n">500</i>), scorer.intakeOff())),   <i class="c">//   intake off after half a second</i>
+                scorer.shoot(<i class="n">3</i>));
+    }
+
+    <i class="c">/** Do one more trip, but only if there is time. If not, do nothing. */</i>
+    <i class="k">private</i> <i class="t">Command</i> cycleIfTime() {
+        <i class="c">// () -&gt; means: ask this question later, when we get here. Not now.</i>
+        <i class="k">return</i> conditional(() -&gt; timer.seconds() &lt; <i class="t">LAST_CYCLE_START</i>, cycle(), instant(() -&gt; { }));
+    }
+
+    <i class="c">/** The whole autonomous, from top to bottom. */</i>
+    <i class="k">private</i> <i class="t">Command</i> routine() {
+        <i class="k">return</i> sequential(
+                scorer.spinUp(),                 <i class="c">// starts the wheel and is done at once,</i>
+                drive(start, score),             <i class="c">// so the wheel gets fast while we drive</i>
+                scorer.shoot(<i class="n">3</i>),                 <i class="c">// the balls we already have</i>
+                cycleIfTime(),
+                cycleIfTime(),
+                cycleIfTime(),
+                drive(score, park),
+                instant(scorer::stop));          <i class="c">// never leave a motor running</i>
+    }
+
+    <i class="c">// ---------- the program ----------</i>
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> init() {
+        <i class="t">Scheduler</i>.reset();                       <i class="c">// forget commands from the last run</i>
+        follower = <i class="t">Constants</i>.create(hardwareMap);
+        scorer = <i class="k">new</i> <i class="t">PedroScorer</i>(hardwareMap);
+        setSpots();
+    }
+
+    <i class="c">// Before START: choose the alliance.</i>
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> init_loop() {
+        <i class="k">if</i> (gamepad1.xWasPressed()) { blue = <i class="k">true</i>; setSpots(); }    <i class="c">// X is blue</i>
+        <i class="k">if</i> (gamepad1.bWasPressed()) { blue = <i class="k">false</i>; setSpots(); }   <i class="c">// B is red</i>
+        follower.update();
+        telemetry.addData(<i class="s">&quot;Alliance&quot;</i>, blue ? <i class="s">&quot;BLUE&quot;</i> : <i class="s">&quot;RED&quot;</i>);
+        telemetry.addLine(<i class="s">&quot;X = blue, B = red&quot;</i>);
+    }
+
+    <i class="c">// START was pressed. This runs one time.</i>
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> start() {
+        timer.reset();
+        schedule(routine());                     <i class="c">// hand the whole plan to Ivy</i>
+    }
+
+    <i class="c">// This runs many times each second. Nothing in here may wait.</i>
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> loop() {
+        follower.update();                       <i class="c">// keeps the robot on the path</i>
+        <i class="t">Scheduler</i>.execute();                     <i class="c">// moves the plan forward</i>
+        telemetry.addData(<i class="s">&quot;Time&quot;</i>, <i class="s">&quot;%.1f&quot;</i>, timer.seconds());
+        telemetry.addData(<i class="s">&quot;Position&quot;</i>, <i class="s">&quot;%.1f, %.1f&quot;</i>, follower.pose().x(), follower.pose().y());
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> stop() {
+        <i class="t">Scheduler</i>.reset();
+        <i class="k">if</i> (scorer != <i class="k">null</i>) scorer.stop();
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Constants.java">Constants.java</a>, <a href="../#code/PedroScorer.java">PedroScorer.java</a></p></figure>
+<h3 id="h-the-part-people-get-wrong-2">The part people get wrong</h3>
+<p><code>routine()</code> does not drive. It only <b>writes the plan</b>. The robot moves later, a little bit in every <code>loop()</code>. If <code>follower.update()</code> or <code>Scheduler.execute()</code> is missing, the plan is there but it does not work.</p>
+<p><b>Try it:</b> time one trip with a stopwatch. If it takes 8 seconds and autonomous is 30 seconds, the last trip must begin before second 22. Parking needs time too, so choose a smaller number for <code>LAST_CYCLE_START</code>.</p>
+<p>Before you run it on a field, draw the path in the <a href="pedro-visualizer">Visualizer</a>.</p>
+<h2 id="h-4-teleop-that-can-drive-for-you">4. TeleOp that can drive for you</h2>
+<h3 id="h-the-idea-4">The idea</h3>
+<p>The robot always knows its pose. So in TeleOp it can drive to the goal <b>alone</b>, better than a nervous driver. But the driver must always be able to take over.</p>
+<figure class="fig" style="margin:22px 0"><svg viewBox="0 0 640 220" role="img" aria-label="Two modes: driver and automatic"><defs><marker id="pt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d4ff1a"/></marker></defs><rect x="20" y="70" width="200" height="80" rx="10" fill="#d4ff1a" stroke="#d4ff1a"/><text x="120" y="107" fill="#000" font-size="16" font-weight="700" text-anchor="middle">Driver mode</text><text x="120" y="127" fill="#000" font-size="13.5" font-weight="500" text-anchor="middle">sticks move the robot</text><rect x="420" y="70" width="200" height="80" rx="10" fill="#23231f" stroke="#6d6d65"/><text x="520" y="107" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">Automatic mode</text><text x="520" y="127" fill="#a3a39a" font-size="13.5" font-weight="500" text-anchor="middle">the path moves the robot</text><path d="M226 92H412" fill="none" stroke="#d4ff1a" stroke-width="3" marker-end="url(#pt)"/><path d="M414 130H228" fill="none" stroke="#6ba6ff" stroke-width="3" marker-end="url(#pt)"/><text x="320" y="80" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">press A or X</text><text x="320" y="154" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">finished, or</text><text x="320" y="174" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">a stick is touched</text></svg><figcaption>The robot is always in exactly one of these two modes. One variable remembers which.</figcaption></figure>
+<p>One variable, <code>automatic</code>, remembers the mode. If it is <code>null</code>, the driver drives. If it holds a command, the robot follows it.</p>
+<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: The gamepads are plugged into the Driver Hub. The driver presses A, then can touch a stick to take over."><img src="../img/driver-hub.jpg" data-full="../img/driver-hub.jpg" alt="The gamepads are plugged into the Driver Hub. The driver presses A, then can touch a stick to take over." width="860" height="860" style="--w:860px;--h:460.0px" loading="lazy"></button><figcaption>The gamepads are plugged into the Driver Hub. The driver presses A, then can touch a stick to take over. <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure>
+<h3 id="h-the-code-4">The code</h3>
+<figure class="code"><figcaption><span><b>PedroMatchTeleOp.java</b><small>Compiles with Pedro Pathing 3.0.2. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode.pedro;
+
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.api.<i class="t">Paths</i>.line;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.groups.<i class="t">Groups</i>.sequential;
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.ivy.pedro.<i class="t">PedroCommands</i>.follow;
+
+<i class="k">import</i> com.pedropathing.api.<i class="t">PoseFactory</i>;
+<i class="k">import</i> com.pedropathing.follower.<i class="t">Follower</i>;
+<i class="k">import</i> com.pedropathing.follower.<i class="t">ManualDrive</i>;
+<i class="k">import</i> com.pedropathing.ivy.<i class="t">Command</i>;
+<i class="k">import</i> com.pedropathing.ivy.<i class="t">Scheduler</i>;
+<i class="k">import</i> com.pedropathing.math.<i class="t">Pose</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">OpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Pedro match TeleOp&quot;</i>, group = <i class="s">&quot;Match&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">PedroMatchTeleOp</i> <i class="k">extends</i> <i class="t">OpMode</i> {
+    <i class="c">// Example spots. Start must be where the robot really stands.</i>
+    <i class="k">private</i> <i class="k">final</i> <i class="t">PoseFactory</i> p = <i class="t">PoseFactory</i>.degrees();
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Pose</i> start = p.of(<i class="n">60</i>, <i class="n">84</i>, -<i class="n">90</i>);
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Pose</i> score = p.of(<i class="n">48</i>, <i class="n">96</i>, -<i class="n">45</i>);
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Pose</i> balls = p.of(<i class="n">24</i>, <i class="n">72</i>, <i class="n">180</i>);
+
+    <i class="k">private</i> <i class="t">Follower</i> follower;
+    <i class="k">private</i> <i class="t">PedroScorer</i> scorer;
+    <i class="k">private</i> <i class="t">Command</i> automatic;                        <i class="c">// null = the driver drives</i>
+
+    <i class="c">/** A new path from where the robot is right now, wherever that is. */</i>
+    <i class="k">private</i> <i class="t">Command</i> driveTo(<i class="t">Pose</i> target) {
+        <i class="t">Pose</i> now = follower.pose();
+        <i class="k">return</i> follow(follower, line(now, target).linear(now, target));
+    }
+
+    <i class="c">/** Switch to automatic mode. We keep the command, so we can cancel it later. */</i>
+    <i class="k">private</i> <i class="k">void</i> run(<i class="t">Command</i> command) {
+        automatic = command;
+        <i class="t">Scheduler</i>.schedule(command);
+    }
+
+    <i class="c">/** Back to driver mode, at once. */</i>
+    <i class="k">private</i> <i class="k">void</i> cancel() {
+        <i class="k">if</i> (automatic != <i class="k">null</i>) <i class="t">Scheduler</i>.cancel(automatic);
+        automatic = <i class="k">null</i>;
+        scorer.stop();
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> init() {
+        <i class="t">Scheduler</i>.reset();                            <i class="c">// forget commands from autonomous</i>
+        follower = <i class="t">Constants</i>.create(hardwareMap);
+        scorer = <i class="k">new</i> <i class="t">PedroScorer</i>(hardwareMap);
+        follower.setPose(start);
+        follower.update();
+    }
+
+    <i class="c">// loop() runs many times each second. Nothing in here may wait.</i>
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> loop() {
+        <i class="c">// 1. READ THE STICKS. Up on a stick is negative, so we flip it.</i>
+        <i class="k">double</i> forward = -gamepad1.left_stick_y;
+        <i class="k">double</i> right = gamepad1.left_stick_x;
+        <i class="k">double</i> turn = gamepad1.right_stick_x;
+        <i class="c">// 0.15 and not 0, because a stick never rests exactly at zero.</i>
+        <i class="k">boolean</i> driverMoves = <i class="t">Math</i>.abs(forward) + <i class="t">Math</i>.abs(right) + <i class="t">Math</i>.abs(turn) &gt; <i class="n">0.15</i>;
+
+        <i class="c">// 2. DOES THE DRIVER ASK FOR HELP?</i>
+        <i class="k">if</i> (automatic == <i class="k">null</i>) {
+            <i class="k">if</i> (gamepad1.aWasPressed()) {             <i class="c">// A: go to the goal and shoot</i>
+                run(sequential(scorer.spinUp(), driveTo(score), scorer.shoot(<i class="n">3</i>)));
+            } <i class="k">else</i> <i class="k">if</i> (gamepad1.xWasPressed()) {      <i class="c">// X: go to the balls</i>
+                run(sequential(scorer.intakeOn(), driveTo(balls)));
+            }
+        }
+
+        <i class="c">// 3. THE DRIVER ALWAYS WINS. A stick stops the path. B stops everything.</i>
+        <i class="k">if</i> (gamepad1.bWasPressed() || (automatic != <i class="k">null</i> &amp;&amp; driverMoves)) cancel();
+
+        <i class="c">// 4. DRIVER MODE: send the sticks to the robot.</i>
+        <i class="c">//    Field centric: pushing the stick always moves the same way on the field.</i>
+        <i class="k">if</i> (automatic == <i class="k">null</i>) {
+            follower.manual(<i class="t">ManualDrive</i>.fieldCentric(
+                    forward, right, turn, follower.pose().heading()));
+        }
+
+        <i class="c">// 5. KEEP EVERYTHING GOING. In both modes, in every loop.</i>
+        follower.update();
+        <i class="t">Scheduler</i>.execute();
+
+        <i class="c">// 6. FINISHED? Then give the robot back to the driver.</i>
+        <i class="k">if</i> (automatic != <i class="k">null</i> &amp;&amp; !<i class="t">Scheduler</i>.isRunning(automatic)) automatic = <i class="k">null</i>;
+
+        telemetry.addData(<i class="s">&quot;Automatic&quot;</i>, automatic != <i class="k">null</i>);
+        telemetry.addData(<i class="s">&quot;Position&quot;</i>, <i class="s">&quot;%.1f, %.1f&quot;</i>, follower.pose().x(), follower.pose().y());
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> stop() {
+        <i class="t">Scheduler</i>.reset();
+        <i class="k">if</i> (scorer != <i class="k">null</i>) scorer.stop();
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Constants.java">Constants.java</a>, <a href="../#code/PedroScorer.java">PedroScorer.java</a></p></figure>
+<h3 id="h-the-part-people-get-wrong-3">The part people get wrong</h3>
+<p>When you cancel, you must cancel the <b>command</b> too, not only set <code>automatic</code> to <code>null</code>. If you forget <code>Scheduler.cancel</code>, the plan is still running and the robot may shoot later, when nobody expects it.</p>
+<p><b>Try it:</b> press A in an empty space, then touch a stick. The robot must be yours again at once. Practise this before you need it.</p>
+<aside class="warn"><p>The robot does not see walls or other robots. Keep a thumb on the stick.</p></aside>
+<h2 id="h-if-it-goes-wrong">If it goes wrong</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">You see</th><th scope="col">Look here</th></tr></thead><tbody><tr><td>Robot goes to a wrong place</td><td>Is the start spot in the code where the robot really stands?</td></tr><tr><td>It shoots too soon or too slowly</td><td>The launcher never reaches <code>SPEED</code>. Add <code>getVelocity()</code> to your telemetry</td></tr><tr><td>Blue goes the wrong way</td><td>Mirrored or turned field? See program 3</td></tr><tr><td>Robot keeps driving without control</td><td>Something in <code>loop()</code> waits. Never use <code>sleep</code> here</td></tr><tr><td>It skips the last trip</td><td><code>LAST_CYCLE_START</code>. Time one trip with a stopwatch</td></tr></tbody></table></div></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://pedropathing.com/docs/pathing/guide/auto-usage" target="_blank" rel="noopener">Pedro autonomous guide</a></li><li><a href="https://pedropathing.com/docs/pathing/guide/teleop-usage" target="_blank" rel="noopener">Pedro TeleOp guide</a></li><li><a href="https://pedropathing.com/docs/ivy" target="_blank" rel="noopener">Ivy docs</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="rr-codes"><img src="../img/t/our-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Road Runner codes, explained: 4 programs</b><span class="s">Four Road Runner programs: the idea first, then a picture, then code with a comment on every step</span><span class="m"><span class="lv intermediate">Intermediate</span><span>15 min</span></span></span></a></li><li><a class="card" href="pedro-auto"><img src="../img/t/path-pedro.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Build a Pedro autonomous</b><span class="s">Poses, lines, curves and headings, then a full program</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="pedro-teleop"><img src="../img/t/robot-9889.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Pedro in TeleOp, with a button that drives for you</b><span class="s">Manual and field centric driving, plus an automatic move you can cancel</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="ivy"><img src="../img/t/arm-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Ivy: commands for mechanisms and paths</b><span class="s">Run things after each other or together, without a big switch</span><span class="m"><span class="lv advanced">Advanced</span><span>1 min</span></span></span></a></li><li><a class="card" href="pedro-autotune"><img src="../img/t/odo-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>AutoTune: tune Pedro in the right order</b><span class="s">Drivetrain, localizer, Foresight, tests. The robot writes the numbers</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="auto-red-blue"><img src="../img/t/app-sim-code.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>One autonomous for red and blue</b><span class="s">The BIOBUZZ field is turned by 180 degrees, not mirrored. That makes your job easier</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Pedro Pathing"><a href="ivy"><span>Previous</span><b>Ivy: commands for mechanisms and paths</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-four-words-to-know-first">Four words to know first</a></li><li class="n2"><a href="#h-you-need">You need</a></li><li class="n2"><a href="#h-1-drive-test">1. Drive test</a></li><li class="n2"><a href="#h-2-launcher-feeder-and-intake">2. Launcher, feeder and intake</a></li><li class="n2"><a href="#h-3-full-match-autonomous">3. Full match autonomous</a></li><li class="n2"><a href="#h-4-teleop-that-can-drive-for-you">4. TeleOp that can drive for you</a></li><li class="n2"><a href="#h-if-it-goes-wrong">If it goes wrong</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Use MeepMeep well · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Move a path to the robot, use your own field picture, and show two robots. Only the first words change. Copy the middle part.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/meepmeep-use">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Use MeepMeep well"><meta property="og:description" content="Move a path to the robot, use your own field picture, and show two robots. Only the first words change. Copy the middle part."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/meepmeep-use"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/path-points.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Use MeepMeep well", "description": "Move a path to the robot, use your own field picture, and show two robots. Only the first words change. Copy the middle part.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/meepmeep-use", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/meepmeep-use", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/path-points.jpg", "articleSection": "MeepMeep", "keywords": ["meepmeep", "background", "two robots", "export", "field image"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/acmerobotics/MeepMeep"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Use MeepMeep well", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/meepmeep-use"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/meepmeep">MeepMeep</a><span aria-current="page">Use MeepMeep well</span></nav>
+<div class="art"><article><header class="ph"><h1>Use MeepMeep well</h1><p>Move a path to the robot, use your own field picture, and show two robots</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>1 min read</span><span>MeepMeep 0.1.7 with Road Runner 1.0</span><a class="btn" href="../#a/meepmeep-use">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-same-path-two-places">Same path, two places</a></li><li class="n2"><a href="#h-this-season-s-field">This season's field</a></li><li class="n2"><a href="#h-show-your-partner-as-well">Show your partner as well</a></li><li class="n2"><a href="#h-what-it-cannot-tell-you">What it cannot tell you</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Start, middle and end of a path"><img src="../img/path-points.jpg" data-full="../img/path-points.jpg" alt="Start, middle and end of a path" width="860" height="620" style="--w:860px;--h:638.1px"></button><figcaption>Start, middle and end of a path <small>Field from <a href="../img/CREDITS.txt">Pedro Visualizer</a>, path drawn by us</small></figcaption></figure></div>
+<div class="body"><h2 id="h-same-path-two-places">Same path, two places</h2>
+<p>Only the first words change.</p>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="c">// MeepMeep</i>
+bot.runAction(bot.getDrive().actionBuilder(start) ...path... .build());
+
+<i class="c">// Robot</i>
+<i class="t">Actions</i>.runBlocking(drive.actionBuilder(start) ...path... .build());</code></pre></figure>
+<p>Copy the middle part. Motors and servos do not exist in MeepMeep, so replace them with <code>.waitSeconds(1)</code> while you draw.</p>
+<h2 id="h-this-season-s-field">This season's field</h2>
+<p>Version 0.1.7 has fields up to DECODE. It has no BIOBUZZ picture. Download the field drawing from the FTC site, crop it to the outer walls, and load it:</p>
+<figure class="code"><figcaption><span><b>CustomField.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> com.example.meepmeeptesting;
+
+<i class="k">import</i> com.acmerobotics.roadrunner.<i class="t">Pose2d</i>;
+<i class="k">import</i> com.noahbres.meepmeep.<i class="t">MeepMeep</i>;
+<i class="k">import</i> com.noahbres.meepmeep.roadrunner.<i class="t">DefaultBotBuilder</i>;
+<i class="k">import</i> com.noahbres.meepmeep.roadrunner.entity.<i class="t">RoadRunnerBotEntity</i>;
+
+<i class="k">import</i> java.awt.<i class="t">Image</i>;
+<i class="k">import</i> java.io.<i class="t">File</i>;
+<i class="k">import</i> java.io.<i class="t">IOException</i>;
+
+<i class="k">import</i> javax.imageio.<i class="t">ImageIO</i>;
+
+<i class="k">public</i> <i class="k">class</i> <i class="t">CustomField</i> {
+    <i class="k">public</i> <i class="k">static</i> <i class="k">void</i> main(<i class="t">String</i>[] args) <i class="k">throws</i> <i class="t">IOException</i> {
+        <i class="c">// A square picture of the field, seen from above. Use your own path.</i>
+        <i class="t">Image</i> field = <i class="t">ImageIO</i>.read(<i class="k">new</i> <i class="t">File</i>(<i class="s">&quot;C:/ftc/biobuzz-field.png&quot;</i>));
+
+        <i class="t">MeepMeep</i> meepMeep = <i class="k">new</i> <i class="t">MeepMeep</i>(<i class="n">800</i>);
+        <i class="t">RoadRunnerBotEntity</i> bot = <i class="k">new</i> <i class="t">DefaultBotBuilder</i>(meepMeep).build();
+        bot.runAction(bot.getDrive().actionBuilder(<i class="k">new</i> <i class="t">Pose2d</i>(<i class="n">0</i>, <i class="n">0</i>, <i class="n">0</i>)).lineToX(<i class="n">30</i>).build());
+
+        meepMeep.setBackground(field).setBackgroundAlpha(<i class="n">0.95f</i>).addEntity(bot).start();
+    }
+}</code></pre></figure>
+<p>Check it: a robot at (0, 0) must sit in the middle. Check which way +x points in your picture too. Turn the picture if needed.</p>
+<h2 id="h-show-your-partner-as-well">Show your partner as well</h2>
+<p>Make a second <code>RoadRunnerBotEntity</code> with its own path and call <code>addEntity</code> twice. You will see if two autos hit each other. Our <a href="gforce-scouting">scouting app</a> does this in a browser.</p>
+<h2 id="h-what-it-cannot-tell-you">What it cannot tell you</h2>
+<p>MeepMeep shows the <b>plan</b>. It does not know about slipping wheels, weight, battery or balls. If it looks right here and wrong on the floor, the problem is <a href="rr-tuning">tuning</a>, not the path.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/acmerobotics/MeepMeep" target="_blank" rel="noopener">MeepMeep for Road Runner 1.0</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="meepmeep"><img src="../img/t/path-meep.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Set up MeepMeep for Road Runner 1.0</b><span class="s">Watch your path on the laptop before the robot drives it</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="rr-auto"><img src="../img/t/path-meep.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Your first Road Runner autonomous</b><span class="s">Poses, angles, splines and headings, in one program you can run</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="gforce-scouting"><img src="../img/t/app-scouter-match.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Use the G-Force Scouting app</b><span class="s">Scout with many phones, rank teams and test two autos together</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in MeepMeep"><a href="meepmeep"><span>Previous</span><b>Set up MeepMeep for Road Runner 1.0</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-same-path-two-places">Same path, two places</a></li><li class="n2"><a href="#h-this-season-s-field">This season's field</a></li><li class="n2"><a href="#h-show-your-partner-as-well">Show your partner as well</a></li><li class="n2"><a href="#h-what-it-cannot-tell-you">What it cannot tell you</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

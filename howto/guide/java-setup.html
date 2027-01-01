@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Install Android Studio and the FTC SDK · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="From an empty laptop to a project that builds. SDK means software development kit. It is the official code that talks to the hubs.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/java-setup">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Install Android Studio and the FTC SDK"><meta property="og:description" content="From an empty laptop to a project that builds. SDK means software development kit. It is the official code that talks to the hubs."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/java-setup"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/as-layout.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Install Android Studio and the FTC SDK", "description": "From an empty laptop to a project that builds. SDK means software development kit. It is the official code that talks to the hubs.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-setup", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-setup", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/as-layout.jpg", "articleSection": "Java Programming", "keywords": ["android studio", "sdk", "install", "setup", "onbot java", "blocks", "gradle"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController", "https://ftc-docs.firstinspires.org/en/latest/programming_resources/android_studio_java/Android-Studio-Tutorial.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Install Android Studio and the FTC SDK", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-setup"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/java">Java Programming</a><span aria-current="page">Install Android Studio and the FTC SDK</span></nav>
+<div class="art"><article><header class="ph"><h1>Install Android Studio and the FTC SDK</h1><p>From an empty laptop to a project that builds</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>2 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/java-setup">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-three-ways-to-program">Three ways to program</a></li><li class="n2"><a href="#h-install">Install</a></li><li class="n2"><a href="#h-what-is-in-the-project">What is in the project</a></li><li class="n2"><a href="#h-put-it-on-the-robot">Put it on the robot</a></li><li class="n2"><a href="#h-use-the-samples">Use the samples</a></li></ol></details>
+<div class="body"><p><b>SDK</b> means software development kit. It is the official code that talks to the hubs. Your own code sits on top of it.</p>
+<h2 id="h-three-ways-to-program">Three ways to program</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Tool</th><th scope="col">Where it runs</th><th scope="col">Choose it when</th></tr></thead><tbody><tr><td>Blocks</td><td>Web page on the hub</td><td>It is your first week ever</td></tr><tr><td>OnBot Java</td><td>Web page on the hub</td><td>You want Java with nothing to install</td></tr><tr><td>Android Studio</td><td>Your laptop</td><td>You want Road Runner, Pedro Pathing, Git and good error help</td></tr></tbody></table></div>
+<p>This site teaches Android Studio. Most basic code also works in OnBot Java.</p>
+<h2 id="h-install">Install</h2>
+<ol><li>Install <b>Android Studio Narwhal 3 Feature Drop</b> or newer. SDK 12.0 will not build in older ones.</li><li>Get the project: <b>File, New, Project from Version Control</b>, and paste <code>https://github.com/FIRST-Tech-Challenge/FtcRobotController.git</code></li><li>Wait for the first Gradle sync. It downloads a lot. Use good internet, not the robot's Wi-Fi.</li><li>Press <b>Build, Make Project</b>. &quot;Build successful&quot; means you are ready.</li></ol>
+<aside class="tip"><p>Want Pedro Pathing or Road Runner? Start from their quickstart project instead. It is the same SDK with the library already added. See <a href="pedro-start">Pedro</a> and <a href="rr-start">Road Runner</a>.</p></aside>
+<div class="gal n3"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Android Studio with an FTC project"><img src="../img/t/as-layout.jpg" data-full="../img/as-layout.jpg" alt="Android Studio with an FTC project" width="860" height="632" style="--w:860px;--h:625.9px" loading="lazy"></button><figcaption>Android Studio with an FTC project <small>Photo: <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Your code goes in TeamCode, java"><img src="../img/t/as-project.jpg" data-full="../img/as-project.jpg" alt="Your code goes in TeamCode, java" width="860" height="786" style="--w:860px;--h:503.3px" loading="lazy"></button><figcaption>Your code goes in TeamCode, java <small>Photo: <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Make a new Java class"><img src="../img/t/as-newclass.jpg" data-full="../img/as-newclass.jpg" alt="Make a new Java class" width="860" height="545" style="--w:860px;--h:725.9px" loading="lazy"></button><figcaption>Make a new Java class <small>Photo: <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<h2 id="h-what-is-in-the-project">What is in the project</h2>
+<ul><li><b>FtcRobotController</b>: the official app and samples. Read it. Do not change it.</li><li><b>TeamCode</b>: yours. Your Java goes in <code>TeamCode/src/main/java/org/firstinspires/ftc/teamcode</code>.</li><li><b>build.dependencies.gradle</b>: the list of libraries.</li></ul>
+<h2 id="h-put-it-on-the-robot">Put it on the robot</h2>
+<ol><li>Connect the laptop to the Control Hub by USB-C, or join its Wi-Fi.</li><li>For Wi-Fi, run this in the Android Studio terminal:</li></ol>
+<figure class="code"><figcaption><span><b>Terminal</b></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>adb connect <i class="n">192.168.43.1</i>:<i class="n">5555</i></code></pre></figure>
+<ol start="3"><li>The hub shows in the device list at the top. Press the green <b>Run</b> button.</li><li>The robot restarts. Your programs show on the Driver Hub.</li></ol>
+<h2 id="h-use-the-samples">Use the samples</h2>
+<p>Open <code>FtcRobotController/.../external/samples</code>. Copy one into your teamcode folder and delete the <code>@Disabled</code> line. Without that, it stays hidden on the Driver Hub.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController" target="_blank" rel="noopener">FtcRobotController on GitHub</a></li><li><a href="https://ftc-docs.firstinspires.org/en/latest/programming_resources/android_studio_java/Android-Studio-Tutorial.html" target="_blank" rel="noopener">Android Studio guide</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="opmode-first"><img src="../img/t/card-opmode-first.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Write your first OpMode</b><span class="s">A complete program, line by line, that moves one motor with a stick</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="java-first"><img src="../img/t/as-newclass.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Java basics: variables, types and maths</b><span class="s">Store numbers, do sums and avoid the classic integer trap</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card fx" href="fix-build"><span class="b"><b>The code does not build</b><span class="s">Read the first red line, not the last</span><span class="m"><span class="lv fix">Code and configuration</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Java Programming"><span></span><a class="nx" href="java-first"><span>Next</span><b>Java basics: variables, types and maths</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-three-ways-to-program">Three ways to program</a></li><li class="n2"><a href="#h-install">Install</a></li><li class="n2"><a href="#h-what-is-in-the-project">What is in the project</a></li><li class="n2"><a href="#h-put-it-on-the-robot">Put it on the robot</a></li><li class="n2"><a href="#h-use-the-samples">Use the samples</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

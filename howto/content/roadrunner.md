@@ -355,7 +355,7 @@ Put `afterDisp` and `afterTime` **before** the move they belong to.
 title: Road Runner codes, explained: 4 programs
 level: Intermediate
 ver: Road Runner 1.0
-sum: The idea first, then a picture, then code with a comment on every step
+sum: Four Road Runner programs: the idea first, then a picture, then code with a comment on every step
 tags: road runner, code, example, explained, autonomous, teleop, launcher, intake, red and blue, ready code
 find: road runner example code; road runner full autonomous; road runner teleop code; road runner red and blue; how to drive to a point in teleop with road runner; road runner launcher code
 related: pedro-codes, rr-auto, rr-actions, rr-tuning, meepmeep, auto-red-blue

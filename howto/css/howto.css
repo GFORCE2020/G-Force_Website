@@ -182,3 +182,5 @@ dialog.big{background:#111;color:var(--ink);border:0;border-radius:18px;padding:
   .figparts { display: grid; gap: 14px; }
   .fignotes { display: block; margin: 12px 0 0; font-size: 15px; }
 }
+/* plain guide pages (howto/guide): the card that opens a tool */
+.body .tl{padding:0;margin:24px 0}.body .tl li{margin:0}

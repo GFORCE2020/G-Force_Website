@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Read a Limelight in Java · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="The code, what tx and ty mean, and how to spot old data. A colour pipeline tells you there is something yellow.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-java">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Read a Limelight in Java"><meta property="og:description" content="The code, what tx and ty mean, and how to spot old data. A colour pipeline tells you there is something yellow."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-java"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/our-limelight.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Read a Limelight in Java", "description": "The code, what tx and ty mean, and how to spot old data. A colour pipeline tells you there is something yellow.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-java", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-java", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/our-limelight.jpg", "articleSection": "Limelight", "keywords": ["limelight", "java", "tx", "ty", "ta", "llresult", "detector"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorLimelight3A.java", "https://docs.limelightvision.io/docs/docs-limelight/apis/ftc-programming"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Read a Limelight in Java", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-java"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/limelight">Limelight</a><span aria-current="page">Read a Limelight in Java</span></nav>
+<div class="art"><article><header class="ph"><h1>Read a Limelight in Java</h1><p>The code, what tx and ty mean, and how to spot old data</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><span>Limelight 3A, SDK 12.0</span><a class="btn" href="../#a/limelight-java">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-the-numbers">The numbers</a></li><li class="n2"><a href="#h-always-check-three-things">Always check three things</a></li><li class="n2"><a href="#h-colour-and-detector-results-are-different">Colour and detector results are different</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: The Limelight on our robot"><img src="../img/our-limelight.jpg" data-full="../img/our-limelight.jpg" alt="The Limelight on our robot" width="720" height="540" style="--w:720px;--h:613.3px"></button><figcaption>The Limelight on our robot <small>Photo: G-Force #19013</small></figcaption></figure></div>
+<div class="body"><figure class="code"><figcaption><span><b>LimelightCheck.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.hardware.limelightvision.<i class="t">LLResult</i>;
+<i class="k">import</i> com.qualcomm.hardware.limelightvision.<i class="t">LLResultTypes</i>;
+<i class="k">import</i> com.qualcomm.hardware.limelightvision.<i class="t">LLStatus</i>;
+<i class="k">import</i> com.qualcomm.hardware.limelightvision.<i class="t">Limelight3A</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Limelight check&quot;</i>, group = <i class="s">&quot;Vision&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">LimelightCheck</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">Limelight3A</i> limelight = hardwareMap.get(<i class="t">Limelight3A</i>.<i class="k">class</i>, <i class="s">&quot;limelight&quot;</i>);
+        limelight.setPollRateHz(<i class="n">100</i>);      <i class="c">// ask 100 times a second</i>
+        limelight.pipelineSwitch(<i class="n">1</i>);
+        limelight.start();                 <i class="c">// without this you get null</i>
+
+        waitForStart();
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="k">if</i> (gamepad1.dpadUpWasPressed()) limelight.pipelineSwitch(<i class="n">2</i>);
+            <i class="k">if</i> (gamepad1.dpadDownWasPressed()) limelight.pipelineSwitch(<i class="n">1</i>);
+
+            <i class="t">LLStatus</i> status = limelight.getStatus();
+            telemetry.addData(<i class="s">&quot;Connected&quot;</i>, limelight.isConnected());
+            telemetry.addData(<i class="s">&quot;Pipeline&quot;</i>, status.getPipelineIndex());
+            telemetry.addData(<i class="s">&quot;FPS and temperature&quot;</i>, <i class="s">&quot;%.0f, %.0f C&quot;</i>, status.getFps(), status.getTemp());
+
+            <i class="t">LLResult</i> result = limelight.getLatestResult();
+            <i class="k">if</i> (result != <i class="k">null</i> &amp;&amp; result.isValid() &amp;&amp; result.getStaleness() &lt; <i class="n">100</i>) {
+                telemetry.addData(<i class="s">&quot;tx&quot;</i>, <i class="s">&quot;%.1f&quot;</i>, result.getTx());
+                telemetry.addData(<i class="s">&quot;ty&quot;</i>, <i class="s">&quot;%.1f&quot;</i>, result.getTy());
+                telemetry.addData(<i class="s">&quot;ta&quot;</i>, <i class="s">&quot;%.2f&quot;</i>, result.getTa());
+
+                <i class="c">// Only a neural detector pipeline fills this list.</i>
+                <i class="k">for</i> (<i class="t">LLResultTypes</i>.<i class="t">DetectorResult</i> d : result.getDetectorResults()) {
+                    telemetry.addLine(<i class="t">String</i>.format(<i class="s">&quot;%s  score %.2f  x %.1f  y %.1f&quot;</i>,
+                            d.getClassName(), d.getConfidence(),
+                            d.getTargetXDegrees(), d.getTargetYDegrees()));
+                }
+                <i class="c">// Only a colour pipeline fills this one.</i>
+                telemetry.addData(<i class="s">&quot;Colour targets&quot;</i>, result.getColorResults().size());
+            } <i class="k">else</i> {
+                telemetry.addLine(<i class="s">&quot;No target, or the data is old&quot;</i>);
+            }
+            telemetry.update();
+        }
+        limelight.stop();
+    }
+}</code></pre></figure>
+<h2 id="h-the-numbers">The numbers</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>tx</code></td><td>Degrees to the target. Right is positive</td></tr><tr><td><code>ty</code></td><td>Degrees up or down. Up is positive</td></tr><tr><td><code>ta</code></td><td>How much of the picture the target fills, in percent</td></tr><tr><td><code>getStaleness()</code></td><td>How old the result is, in ms</td></tr></tbody></table></div>
+<aside class="tip"><p><code>tx</code> is positive to the <b>right</b>. Road Runner, Pedro and the IMU are positive to the <b>left</b>. Put a minus there when you join them.</p></aside>
+<h2 id="h-always-check-three-things">Always check three things</h2>
+<ol><li><code>result != null</code>: the first answer may not be there yet.</li><li><code>isValid()</code>: there is a target.</li><li><code>getStaleness()</code>: it is fresh. If the cable falls out, the last result stays. Your robot would chase a ghost.</li></ol>
+<h2 id="h-colour-and-detector-results-are-different">Colour and detector results are different</h2>
+<p>A colour pipeline tells you there is something yellow. It does <b>not</b> give a class name or a confidence. The detector gives both. Do not call <code>getDetectorResults()</code> on a colour pipeline and wonder why it is empty.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorLimelight3A.java" target="_blank" rel="noopener">SDK sample SensorLimelight3A.java</a></li><li><a href="https://docs.limelightvision.io/docs/docs-limelight/apis/ftc-programming" target="_blank" rel="noopener">Limelight FTC programming</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="limelight-start"><img src="../img/t/limelight.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Set up the Limelight 3A</b><span class="s">Mount it, plug it in, open its page and add it to the configuration</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="pollen-robot"><img src="../img/t/our-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive to the ball and pick it up</b><span class="s">One button, a safe state machine, and a sensor that says we really have it</span><span class="m"><span class="lv advanced">Advanced</span><span>8 min</span></span></span></a></li><li><a class="card" href="pollen-coordinates"><img src="../img/t/path-points.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>From a pixel to inches in front of the robot</b><span class="s">The maths, step by step, with Java and a way to check it with a tape measure</span><span class="m"><span class="lv advanced">Advanced</span><span>4 min</span></span></span></a></li><li><a class="card fx" href="fix-limelight"><span class="b"><b>The Limelight does not connect or has no target</b><span class="s">Configuration, start(), pipeline number and validity</span><span class="m"><span class="lv fix">Limelight and AprilTags</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Limelight"><a href="limelight-start"><span>Previous</span><b>Set up the Limelight 3A</b></a><a class="nx" href="limelight-neural"><span>Next</span><b>Run your own neural network on a Limelight 3A</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-the-numbers">The numbers</a></li><li class="n2"><a href="#h-always-check-three-things">Always check three things</a></li><li class="n2"><a href="#h-colour-and-detector-results-are-different">Colour and detector results are different</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

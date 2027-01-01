@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Odometry: knowing where the robot is · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Dead wheels, Pinpoint and OTOS, and how small counts become a position. A pose is x, y and the heading. Localization means working out the pose.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/odometry">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Odometry: knowing where the robot is"><meta property="og:description" content="Dead wheels, Pinpoint and OTOS, and how small counts become a position. A pose is x, y and the heading. Localization means working out the pose."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/odometry"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/odo-pods.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Odometry: knowing where the robot is", "description": "Dead wheels, Pinpoint and OTOS, and how small counts become a position. A pose is x, y and the heading. Localization means working out the pose.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/odometry", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/odometry", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/odo-pods.jpg", "articleSection": "Chassis and Drivetrains", "keywords": ["odometry", "dead wheels", "localization", "pinpoint", "otos", "pose", "position"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorGoBildaPinpoint.java", "https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorSparkFunOTOS.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Odometry: knowing where the robot is", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/odometry"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/chassis">Chassis and Drivetrains</a><span aria-current="page">Odometry: knowing where the robot is</span></nav>
+<div class="art"><article><header class="ph"><h1>Odometry: knowing where the robot is</h1><p>Dead wheels, Pinpoint and OTOS, and how small counts become a position</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><a class="btn" href="../#a/odometry">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-why-not-use-the-drive-wheels">Why not use the drive wheels?</a></li><li class="n2"><a href="#h-four-ways-to-do-it">Four ways to do it</a></li><li class="n2"><a href="#h-pinpoint-in-plain-code">Pinpoint in plain code</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-it-always-drifts">It always drifts</a></li></ol></details>
+<div class="body"><p>A <b>pose</b> is x, y and the heading. <b>Localization</b> means working out the pose. <b>Odometry</b> is one way: add up many small movements.</p>
+<ul class="grid small tl"><li><a class="card" href="../#t/odometry"><img src="../img/t/odo-pods.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Odometry calculator</b><span class="s">Type what three dead wheels counted and get the new robot position</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h2 id="h-why-not-use-the-drive-wheels">Why not use the drive wheels?</h2>
+<p>They slip when you speed up, stop or get pushed. The encoder still counts, so the position goes wrong. A <b>dead wheel</b> has no motor and is pressed on the floor by a spring. It hardly slips.</p>
+<div class="gal n3"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Three odometry pods with springs that push them down"><img src="../img/t/odo-pods.jpg" data-full="../img/odo-pods.jpg" alt="Three odometry pods with springs that push them down" width="860" height="484" style="--w:860px;--h:817.4px" loading="lazy"></button><figcaption>Three odometry pods with springs that push them down <small>Team 18172, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A small robot with odometry pods between its mecanum wheels"><img src="../img/t/odo-robot.jpg" data-full="../img/odo-robot.jpg" alt="A small robot with odometry pods between its mecanum wheels" width="860" height="645" style="--w:860px;--h:613.3px" loading="lazy"></button><figcaption>A small robot with odometry pods between its mecanum wheels <small>Team 14320, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: The distances that three-wheel odometry needs, seen from below"><img src="../img/t/odo-offsets.jpg" data-full="../img/odo-offsets.jpg" alt="The distances that three-wheel odometry needs, seen from below" width="649" height="588" style="--w:649px;--h:507.7px" loading="lazy"></button><figcaption>The distances that three-wheel odometry needs, seen from below <small>Team 17508 Rising Tau, Skystone, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<h2 id="h-four-ways-to-do-it">Four ways to do it</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Way</th><th scope="col">Parts</th><th scope="col">Good</th><th scope="col">Watch out</th></tr></thead><tbody><tr><td>Drive encoders and IMU</td><td>Nothing extra</td><td>Free</td><td>Wheels slip, strafe is worst</td></tr><tr><td>2 dead wheels and IMU</td><td>2 pods</td><td>Good</td><td>Needs a clean heading</td></tr><tr><td>3 dead wheels</td><td>3 pods</td><td>Heading from wheels too</td><td>More space, more tuning</td></tr><tr><td>goBILDA Pinpoint</td><td>2 pods and a small board</td><td>The board does the maths</td><td>Costs money</td></tr><tr><td>SparkFun OTOS</td><td>One optical sensor</td><td>No wheels at all</td><td>Height above the floor matters a lot</td></tr></tbody></table></div>
+<p>Two pods are enough: one points <b>forward</b>, one points <b>sideways</b>.</p>
+<h2 id="h-pinpoint-in-plain-code">Pinpoint in plain code</h2>
+<figure class="code"><figcaption><span><b>PinpointTest.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.hardware.gobilda.<i class="t">GoBildaPinpointDriver</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">AngleUnit</i>;
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">DistanceUnit</i>;
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">Pose2D</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Pinpoint test&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">PinpointTest</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">GoBildaPinpointDriver</i> odo = hardwareMap.get(<i class="t">GoBildaPinpointDriver</i>.<i class="k">class</i>, <i class="s">&quot;pinpoint&quot;</i>);
+
+        <i class="c">// Example offsets. Measure yours from the centre of the robot.</i>
+        <i class="c">// First: how far LEFT the forward pod is. Second: how far FORWARD the strafe pod is.</i>
+        odo.setOffsets(-<i class="n">3.3</i>, -<i class="n">6.6</i>, <i class="t">DistanceUnit</i>.<i class="t">INCH</i>);
+        odo.setEncoderResolution(<i class="t">GoBildaPinpointDriver</i>.<i class="t">GoBildaOdometryPods</i>.goBILDA_4_BAR_POD);
+        odo.setEncoderDirections(<i class="t">GoBildaPinpointDriver</i>.<i class="t">EncoderDirection</i>.<i class="t">FORWARD</i>,
+                <i class="t">GoBildaPinpointDriver</i>.<i class="t">EncoderDirection</i>.<i class="t">FORWARD</i>);
+        odo.resetPosAndIMU();       <i class="c">// the robot must stand still here</i>
+
+        waitForStart();
+        <i class="k">while</i> (opModeIsActive()) {
+            odo.update();
+            <i class="t">Pose2D</i> p = odo.getPosition();
+            telemetry.addData(<i class="s">&quot;X (in)&quot;</i>, <i class="s">&quot;%.1f&quot;</i>, p.getX(<i class="t">DistanceUnit</i>.<i class="t">INCH</i>));
+            telemetry.addData(<i class="s">&quot;Y (in)&quot;</i>, <i class="s">&quot;%.1f&quot;</i>, p.getY(<i class="t">DistanceUnit</i>.<i class="t">INCH</i>));
+            telemetry.addData(<i class="s">&quot;Heading&quot;</i>, <i class="s">&quot;%.1f&quot;</i>, p.getHeading(<i class="t">AngleUnit</i>.<i class="t">DEGREES</i>));
+            telemetry.addData(<i class="s">&quot;Status&quot;</i>, odo.getDeviceStatus());
+            telemetry.update();
+        }
+    }
+}</code></pre></figure>
+<p>Plug the Pinpoint into I2C port 1, 2 or 3. Pedro's docs say not to use port 0, because the hub's own IMU is there.</p>
+<h2 id="h-test-it">Test it</h2>
+<ol><li>Push the robot <b>forward</b> 48 inches by hand. X must go up to about 48.</li><li>Push it <b>left</b> 48 inches. Y must go up to about 48.</li><li>Turn left one full turn. Heading comes back to 0, and x and y hardly change.</li></ol>
+<p>If step 3 moves x or y a lot, the offsets are wrong.</p>
+<h2 id="h-it-always-drifts">It always drifts</h2>
+<p>Every small mistake stays in the sum. After 30 seconds you may be an inch off, and after two minutes more. Fix it with something that does not drift, like touching a wall or seeing an <a href="apriltag-basics">AprilTag</a> that does not move.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorGoBildaPinpoint.java" target="_blank" rel="noopener">SDK sample SensorGoBildaPinpoint.java</a></li><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorSparkFunOTOS.java" target="_blank" rel="noopener">SDK sample SensorSparkFunOTOS.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="encoders"><img src="../img/t/odo-pod.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Encoders: counting how far it moved</b><span class="s">What ticks are, where the cable goes, and how to check it</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="rr-start"><img src="../img/t/odo-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Road Runner 1.0: what it is and how to install it</b><span class="s">Smooth paths planned before you move, and the quickstart that sets it up</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="pedro-start"><img src="../img/t/odo-pod.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Pedro Pathing 3: install and first setup</b><span class="s">What it needs, how to add it, and the Constants file</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-reliable"><img src="../img/t/robot-7161.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Make autonomous work every time</b><span class="s">Ten runs in a row, not one lucky one. Where the errors come from and how to kill them</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-point"><img src="../img/t/odo-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive to a point, without a library</b><span class="s">Say &quot;go to x, y and look that way&quot;. One class with Pinpoint odometry does it</span><span class="m"><span class="lv advanced">Advanced</span><span>5 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Chassis and Drivetrains"><a href="mecanum-drive"><span>Previous</span><b>How mecanum wheels work</b></a><a class="nx" href="chain-belt"><span>Next</span><b>Chains, belts and gears</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-why-not-use-the-drive-wheels">Why not use the drive wheels?</a></li><li class="n2"><a href="#h-four-ways-to-do-it">Four ways to do it</a></li><li class="n2"><a href="#h-pinpoint-in-plain-code">Pinpoint in plain code</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-it-always-drifts">It always drifts</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

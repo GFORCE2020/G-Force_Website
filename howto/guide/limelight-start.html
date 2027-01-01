@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Set up the Limelight 3A · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Mount it, plug it in, open its page and add it to the configuration. The Limelight 3A is a camera with its own computer.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-start">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Set up the Limelight 3A"><meta property="og:description" content="Mount it, plug it in, open its page and add it to the configuration. The Limelight 3A is a camera with its own computer."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-start"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/limelight.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Set up the Limelight 3A", "description": "Mount it, plug it in, open its page and add it to the configuration. The Limelight 3A is a camera with its own computer.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-start", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-start", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/limelight.jpg", "articleSection": "Limelight", "keywords": ["limelight", "setup", "pipeline", "usb", "configuration", "web interface"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.limelightvision.io/docs/docs-limelight/apis/ftc-programming", "https://docs.limelightvision.io/docs/docs-limelight/getting-started/limelight-3a"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Set up the Limelight 3A", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-start"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/limelight">Limelight</a><span aria-current="page">Set up the Limelight 3A</span></nav>
+<div class="art"><article><header class="ph"><h1>Set up the Limelight 3A</h1><p>Mount it, plug it in, open its page and add it to the configuration</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>2 min read</span><span>Limelight 3A, SDK 12.0</span><a class="btn" href="../#a/limelight-start">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-set-it-up-on-a-laptop-first">Set it up on a laptop first</a></li><li class="n2"><a href="#h-mount-it">Mount it</a></li><li class="n2"><a href="#h-connect-to-the-robot">Connect to the robot</a></li><li class="n2"><a href="#h-pipelines">Pipelines</a></li><li class="n2"><a href="#h-make-a-colour-pipeline">Make a colour pipeline</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A Limelight 3A, powered on"><img src="../img/limelight.jpg" data-full="../img/limelight.jpg" alt="A Limelight 3A, powered on" width="760" height="560" style="--w:760px;--h:624.3px"></button><figcaption>A Limelight 3A, powered on <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><p>The Limelight 3A is a camera with its own computer. It does the hard work and sends the answer to the hub: &quot;ball, 8° to the right&quot;. Your Control Hub stays free.</p>
+<p>It is the only programmable vision computer allowed this season (R702).</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col"></th><th scope="col"></th></tr></thead><tbody><tr><td>Power and data</td><td>One USB-C cable</td></tr><tr><td>Needs</td><td>4.1 to 5.75 V, up to 4 W</td></tr><tr><td>View</td><td>54.5° wide, 42° high</td></tr><tr><td>Camera</td><td>640 x 480 at up to 90 frames each second</td></tr></tbody></table></div>
+<h2 id="h-set-it-up-on-a-laptop-first">Set it up on a laptop first</h2>
+<ol><li>Plug it into the laptop with USB-C. Wait for the lights.</li><li>Open <code>http://limelight.local:5801</code> in a browser.</li><li>Check for an update on the Limelight site. <b>Download your pipelines first.</b> An update erases them.</li></ol>
+<aside class="warn"><p>In a match, no laptop may be on the robot's Wi-Fi, and you may not stream video (R704). Do all setup in the pit.</p></aside>
+<h2 id="h-mount-it">Mount it</h2>
+<ul><li>High and tilted down, so that balls do not hide behind each other</li><li>Stiff. If it shakes, the angles shake</li><li>Straight. A camera that is rolled 5° gives wrong angles</li><li>Not in the way of balls, robots or the human player</li></ul>
+<h2 id="h-connect-to-the-robot">Connect to the robot</h2>
+<ol><li>USB-C into the Limelight, the other end into the Control Hub's blue <b>USB 3.0</b> port.</li><li>Open the configuration and press <b>Scan</b>. An Ethernet device appears.</li><li>Name it <code>limelight</code> and save.</li></ol>
+<h2 id="h-pipelines">Pipelines</h2>
+<p>A <b>pipeline</b> is one saved job, with its own exposure and settings. You have 10, numbered 0 to 9. For example:</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Number</th><th scope="col">Type</th><th scope="col">Job</th></tr></thead><tbody><tr><td>0</td><td>Fiducial</td><td>AprilTags on the HIVE</td></tr><tr><td>1</td><td>Color</td><td>POLLEN by colour</td></tr><tr><td>2</td><td>Neural detector</td><td>POLLEN and NECTAR, trained model</td></tr></tbody></table></div>
+<p>Your Java changes between them with <code>pipelineSwitch(1)</code>.</p>
+<h2 id="h-make-a-colour-pipeline">Make a colour pipeline</h2>
+<ol><li>Choose a free number and set the type to <b>Color / Retroreflective</b>.</li><li>Lower exposure until a moving ball is sharp.</li><li>Set the colour range. Use the eye dropper tool on a ball, then widen it a little.</li><li>Set the area and shape filters so that a far ball stays and noise goes.</li><li>Save. Write the pipeline number on your sheet.</li></ol></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.limelightvision.io/docs/docs-limelight/apis/ftc-programming" target="_blank" rel="noopener">Limelight FTC docs</a></li><li><a href="https://docs.limelightvision.io/docs/docs-limelight/getting-started/limelight-3a" target="_blank" rel="noopener">Limelight 3A quick start</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="limelight-java"><img src="../img/t/our-limelight.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Read a Limelight in Java</b><span class="s">The code, what tx and ty mean, and how to spot old data</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="limelight-neural"><img src="../img/t/webcam-limelight.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Run your own neural network on a Limelight 3A</b><span class="s">From labelled photos to a detector that runs on the camera</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li><li><a class="card" href="vision-choose"><img src="../img/t/webcam-limelight.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Which vision method should we use?</b><span class="s">Webcam or Limelight, colour or network, and what FTC allows</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card fx" href="fix-limelight"><span class="b"><b>The Limelight does not connect or has no target</b><span class="s">Configuration, start(), pipeline number and validity</span><span class="m"><span class="lv fix">Limelight and AprilTags</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Limelight"><span></span><a class="nx" href="limelight-java"><span>Next</span><b>Read a Limelight in Java</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-set-it-up-on-a-laptop-first">Set it up on a laptop first</a></li><li class="n2"><a href="#h-mount-it">Mount it</a></li><li class="n2"><a href="#h-connect-to-the-robot">Connect to the robot</a></li><li class="n2"><a href="#h-pipelines">Pipelines</a></li><li class="n2"><a href="#h-make-a-colour-pipeline">Make a colour pipeline</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

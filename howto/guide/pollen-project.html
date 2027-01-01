@@ -1,0 +1,144 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The 20 stage POLLEN project · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="One stage at a time, each with a goal, steps, a result to see and a check. Do one stage, tick its box, then go on. Your ticks are saved in this browser.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-project">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="The 20 stage POLLEN project"><meta property="og:description" content="One stage at a time, each with a goal, steps, a result to see and a check. Do one stage, tick its box, then go on. Your ticks are saved in this browser."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-project"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/our-robot.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "The 20 stage POLLEN project", "description": "One stage at a time, each with a goal, steps, a result to see and a check. Do one stage, tick its box, then go on. Your ticks are saved in this browser.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-project", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-project", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/our-robot.jpg", "articleSection": "POLLEN and NECTAR Detection", "keywords": ["project", "pollen", "checklist", "step by step", "plan", "detection"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "The 20 stage POLLEN project", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-project"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pollen">POLLEN and NECTAR Detection</a><span aria-current="page">The 20 stage POLLEN project</span></nav>
+<div class="art"><article><header class="ph"><h1>The 20 stage POLLEN project</h1><p>One stage at a time, each with a goal, steps, a result to see and a check</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>6 min read</span><span>BIOBUZZ 2026-27, SDK 12.0</span><a class="btn" href="../#a/pollen-project">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-stage-1-know-the-game">Stage 1: Know the game</a></li><li class="n2"><a href="#h-stage-2-choose-the-method">Stage 2: Choose the method</a></li><li class="n2"><a href="#h-stage-3-mount-the-camera">Stage 3: Mount the camera</a></li><li class="n2"><a href="#h-stage-4-see-a-picture">Stage 4: See a picture</a></li><li class="n2"><a href="#h-stage-5-fix-the-picture">Stage 5: Fix the picture</a></li><li class="n2"><a href="#h-stage-6-calibrate">Stage 6: Calibrate</a></li><li class="n2"><a href="#h-stage-7-detect-by-colour">Stage 7: Detect by colour</a></li><li class="n2"><a href="#h-stage-8-collect-photos-model-only">Stage 8: Collect photos (model only)</a></li><li class="n2"><a href="#h-stage-9-label-model-only">Stage 9: Label (model only)</a></li><li class="n2"><a href="#h-stage-10-train-model-only">Stage 10: Train (model only)</a></li><li class="n2"><a href="#h-stage-11-judge-the-model-model-only">Stage 11: Judge the model (model only)</a></li><li class="n2"><a href="#h-stage-12-put-it-on-the-limelight-model-only">Stage 12: Put it on the Limelight (model only)</a></li><li class="n2"><a href="#h-stage-13-angles">Stage 13: Angles</a></li><li class="n2"><a href="#h-stage-14-inches">Stage 14: Inches</a></li><li class="n2"><a href="#h-stage-15-track">Stage 15: Track</a></li><li class="n2"><a href="#h-stage-16-turn-to-the-ball">Stage 16: Turn to the ball</a></li><li class="n2"><a href="#h-stage-17-drive-and-grab">Stage 17: Drive and grab</a></li><li class="n2"><a href="#h-stage-18-prove-it">Stage 18: Prove it</a></li><li class="n2"><a href="#h-stage-19-break-it-on-purpose">Stage 19: Break it on purpose</a></li><li class="n2"><a href="#h-stage-20-match-ready">Stage 20: Match ready</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Our robot on the workbench"><img src="../img/our-robot.jpg" data-full="../img/our-robot.jpg" alt="Our robot on the workbench" width="710" height="710" style="--w:710px;--h:460.0px"></button><figcaption>Our robot on the workbench <small>Photo: G-Force #19013</small></figcaption></figure></div>
+<div class="body"><p>Do one stage, tick its box, then go on. Your ticks are saved in this browser. Stages 8 to 12 are only for the trained model. Skip them if colour works well enough.</p>
+<figure class="fig"><svg viewBox="0 0 700 430" role="img" aria-label="Full detection system"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d4ff1a"/></marker></defs><rect x="20" y="30" width="135" height="70" rx="12" fill="#23231f" stroke="#6d6d65"/><text x="87" y="61" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">Camera</text><text x="87" y="83" fill="#8d8d85" font-size="13" font-weight="500" text-anchor="middle">USB 3.0 port</text><rect x="195" y="30" width="135" height="70" rx="12" fill="#23231f" stroke="#6d6d65"/><text x="262" y="61" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">Detector</text><text x="262" y="83" fill="#8d8d85" font-size="13" font-weight="500" text-anchor="middle">colour blob or model</text><rect x="370" y="30" width="135" height="70" rx="12" fill="#23231f" stroke="#6d6d65"/><text x="437" y="61" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">Filter</text><text x="437" y="83" fill="#8d8d85" font-size="13" font-weight="500" text-anchor="middle">size, score, class</text><rect x="545" y="30" width="135" height="70" rx="12" fill="#23231f" stroke="#6d6d65"/><text x="612" y="61" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">Tracker</text><text x="612" y="83" fill="#8d8d85" font-size="13" font-weight="500" text-anchor="middle">same ball each frame</text><rect x="545" y="170" width="135" height="70" rx="12" fill="#23231f" stroke="#6d6d65"/><text x="612" y="201" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">Locator</text><text x="612" y="223" fill="#8d8d85" font-size="13" font-weight="500" text-anchor="middle">pixel to inches</text><rect x="370" y="170" width="135" height="70" rx="12" fill="#23231f" stroke="#6d6d65"/><text x="437" y="201" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">Target picker</text><text x="437" y="223" fill="#8d8d85" font-size="13" font-weight="500" text-anchor="middle">nearest legal ball</text><rect x="195" y="170" width="135" height="70" rx="12" fill="#23231f" stroke="#6d6d65"/><text x="262" y="201" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">Drive helper</text><text x="262" y="223" fill="#8d8d85" font-size="13" font-weight="500" text-anchor="middle">turn and drive</text><rect x="20" y="170" width="135" height="70" rx="12" fill="#23231f" stroke="#6d6d65"/><text x="87" y="201" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">Drivetrain</text><text x="87" y="223" fill="#8d8d85" font-size="13" font-weight="500" text-anchor="middle">4 motors</text><rect x="195" y="310" width="135" height="70" rx="12" fill="#23231f" stroke="#6d6d65"/><text x="262" y="341" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">State machine</text><text x="262" y="363" fill="#8d8d85" font-size="13" font-weight="500" text-anchor="middle">timeouts and cancel</text><rect x="370" y="310" width="135" height="70" rx="12" fill="#23231f" stroke="#6d6d65"/><text x="437" y="341" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">Intake</text><text x="437" y="363" fill="#8d8d85" font-size="13" font-weight="500" text-anchor="middle">motor</text><rect x="545" y="310" width="135" height="70" rx="12" fill="#23231f" stroke="#6d6d65"/><text x="612" y="341" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">Beam break</text><text x="612" y="363" fill="#8d8d85" font-size="13" font-weight="500" text-anchor="middle">ball is really in</text><rect x="20" y="310" width="135" height="70" rx="12" fill="#23231f" stroke="#6d6d65"/><text x="87" y="341" fill="#f4f4ee" font-size="16" font-weight="700" text-anchor="middle">Driver</text><text x="87" y="363" fill="#8d8d85" font-size="13" font-weight="500" text-anchor="middle">can always take over</text><line x1="155" y1="65" x2="191" y2="65" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="330" y1="65" x2="366" y2="65" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="505" y1="65" x2="541" y2="65" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="612" y1="100" x2="612" y2="166" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="545" y1="205" x2="509" y2="205" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="370" y1="205" x2="334" y2="205" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="195" y1="205" x2="159" y2="205" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="262" y1="310" x2="262" y2="244" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="330" y1="345" x2="366" y2="345" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="155" y1="345" x2="191" y2="345" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><path d="M612 380V408H262V384" fill="none" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/></svg><figcaption>The finished system. Detection is one box out of twelve.</figcaption></figure>
+<h2 id="h-stage-1-know-the-game">Stage 1: Know the game</h2>
+<p><b>Goal:</b> everyone can say what we pick up and what we must not touch. <b>You need:</b> the manual.</p>
+<ol><li>Read <a href="biobuzz-game">the game</a> and rules G407, G408 and G410.</li><li>Write three sentences: what the robot picks up, when, and where it takes it.</li></ol>
+<p><b>Result:</b> a page in your notebook. <b>Mistake to avoid:</b> starting with code.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:0"><span>We wrote down the job</span></label></li></ul>
+<h2 id="h-stage-2-choose-the-method">Stage 2: Choose the method</h2>
+<p><b>Goal:</b> one clear choice. <b>You need:</b> <a href="vision-choose">the comparison</a>.</p>
+<ol><li>Choose webcam or Limelight.</li><li>Choose way A, colour, for the first version.</li><li>Write why. Judges will ask.</li></ol>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:1"><span>Method and reasons are written down</span></label></li></ul>
+<h2 id="h-stage-3-mount-the-camera">Stage 3: Mount the camera</h2>
+<p><b>Goal:</b> a stiff mount with known numbers. <b>You need:</b> printed mount, tape measure, phone angle app.</p>
+<ol><li>Follow <a href="pollen-hardware">camera placement</a>.</li><li>Measure height, tilt and offsets.</li><li>Shake the robot. Measure again.</li></ol>
+<p><b>Result:</b> the same numbers twice. <b>If not:</b> the mount bends. Add a second screw.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:2"><span>Four mount numbers are on our sheet</span></label></li></ul>
+<h2 id="h-stage-4-see-a-picture">Stage 4: See a picture</h2>
+<p><b>Goal:</b> a live picture in INIT. <b>Code:</b> <a href="../#code/CameraCheck.java"><code>CameraCheck.java</code></a>.</p>
+<ol><li>Plug into USB 3.0 and configure.</li><li>Press INIT and open the Camera Stream.</li></ol>
+<p><b>Result:</b> state is STREAMING and FPS is steady. <b>If not:</b> <a href="fix-camera">camera not found</a>.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:3"><span>We see a POLLEN on the Driver Hub</span></label></li></ul>
+<h2 id="h-stage-5-fix-the-picture">Stage 5: Fix the picture</h2>
+<p><b>Goal:</b> a sharp ball while the robot turns. <b>Code:</b> <a href="../#code/CameraSettings.java"><code>CameraSettings.java</code></a>.</p>
+<ol><li>Set exposure, gain and white balance by hand.</li><li>Spin the robot. Save frames.</li></ol>
+<p><b>Result:</b> the ball stays round. <b>Mistake to avoid:</b> leaving auto exposure on.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:4"><span>Three camera numbers are on our sheet</span></label></li></ul>
+<h2 id="h-stage-6-calibrate">Stage 6: Calibrate</h2>
+<p><b>Goal:</b> know fx, fy, cx, cy and the true tilt. <b>Code:</b> <a href="../#code/calibrate.py"><code>calibrate.py</code></a>.</p>
+<ol><li>Follow <a href="pollen-calibrate">calibration</a>.</li><li>Do the 36 inch ball check for the tilt.</li></ol>
+<p><b>Result:</b> error below 1 pixel. <b>If not:</b> the board is bent, or the photos are all alike.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:5"><span>Lens numbers are written with their resolution</span></label></li></ul>
+<h2 id="h-stage-7-detect-by-colour">Stage 7: Detect by colour</h2>
+<p><b>Goal:</b> find balls in saved frames, then live. <b>Code:</b> <a href="../#code/find_pollen.py"><code>find_pollen.py</code></a> and <a href="../#code/BallProcessor.java"><code>BallProcessor.java</code></a>.</p>
+<ol><li>Find your range with the <a href="hsv-tool">colour tool</a>.</li><li>Test on the laptop, then on the robot.</li></ol>
+<p><b>Result:</b> every near ball has a circle, and the empty field has none. <b>If not:</b> <a href="fix-false">false finds</a> or <a href="fix-notfound">nothing found</a>.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:6"><span>20 of 20 frames are right, or we know why not</span></label></li></ul>
+<h2 id="h-stage-8-collect-photos-model-only">Stage 8: Collect photos (model only)</h2>
+<p><b>Goal:</b> varied photos from the robot's camera. <b>Guide:</b> <a href="pollen-dataset">dataset</a>.</p>
+<p><b>Result:</b> at least three sessions in different places. <b>Mistake to avoid:</b> 500 photos of one spot.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:7"><span>Photos have no people in them</span></label></li></ul>
+<h2 id="h-stage-9-label-model-only">Stage 9: Label (model only)</h2>
+<p><b>Goal:</b> a tight box on every ball. <b>Guide:</b> <a href="pollen-annotate">labels</a>.</p>
+<p><b>Result:</b> a second person checked 50 random photos. <b>Mistake to avoid:</b> skipping far balls in some photos but not in others.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:8"><span>Our label rules are written down</span></label></li></ul>
+<h2 id="h-stage-10-train-model-only">Stage 10: Train (model only)</h2>
+<p><b>Goal:</b> a first model. <b>Guide:</b> <a href="limelight-neural">Limelight trainer</a>, or <a href="pollen-train">YOLO</a> to learn.</p>
+<ol><li>Do a short training first, to see that everything works.</li><li>Then the long one.</li></ol>
+<p><b>Result:</b> loss goes down, then gets flat. <b>If not:</b> check the labels before you change settings.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:9"><span>First model is trained</span></label></li></ul>
+<h2 id="h-stage-11-judge-the-model-model-only">Stage 11: Judge the model (model only)</h2>
+<p><b>Goal:</b> honest numbers. <b>Use:</b> the test photos, once.</p>
+<p><b>Result:</b> precision and recall, and a folder with every mistake. <b>Next:</b> take more photos of what failed.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:10"><span>We looked at each mistake</span></label></li></ul>
+<h2 id="h-stage-12-put-it-on-the-limelight-model-only">Stage 12: Put it on the Limelight (model only)</h2>
+<p><b>Goal:</b> boxes on the Limelight page. <b>Guide:</b> <a href="pollen-export">which file runs where</a>.</p>
+<ol><li>Upload the <code>.tflite</code> and <code>labels.txt</code>. Engine: cpu.</li><li>Write down the FPS.</li></ol>
+<p><b>Result:</b> right names, steady boxes. <b>If not:</b> <a href="fix-model">model does not load</a>.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:11"><span>FPS on the real camera is written down</span></label></li></ul>
+<h2 id="h-stage-13-angles">Stage 13: Angles</h2>
+<p><b>Goal:</b> pixel to degrees. <b>Guide:</b> <a href="pollen-coordinates">coordinates</a>.</p>
+<p><b>Result:</b> ball in the middle gives 0. Ball to the right gives plus. Ball nearer gives a lower ty.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:12"><span>All three signs are right</span></label></li></ul>
+<h2 id="h-stage-14-inches">Stage 14: Inches</h2>
+<p><b>Goal:</b> x and y from the robot centre. <b>Code:</b> <a href="../#code/BallLocator.java"><code>BallLocator.java</code></a>.</p>
+<p><b>Result:</b> within 2 inches at 24 and 36 inches. <b>If not:</b> <a href="fix-distance">wrong distance</a>.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:13"><span>The five point table is filled in</span></label></li></ul>
+<h2 id="h-stage-15-track">Stage 15: Track</h2>
+<p><b>Goal:</b> stay on one ball. <b>Code:</b> <a href="../#code/BallTracker.java"><code>BallTracker.java</code></a>.</p>
+<ol><li>Put two balls at the same distance.</li><li>Cover one for a moment.</li></ol>
+<p><b>Result:</b> the target does not jump. <b>If not:</b> <a href="fix-jump">jumping target</a>.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:14"><span>Target is steady for 10 seconds</span></label></li></ul>
+<h2 id="h-stage-16-turn-to-the-ball">Stage 16: Turn to the ball</h2>
+<p><b>Goal:</b> the robot faces it. <b>Code:</b> the ALIGN state in <a href="../#code/BallCollector.java"><code>BallCollector.java</code></a>.</p>
+<ol><li>Robot on blocks. Check the direction of the wheels.</li><li>On the floor, ball 20° to the side.</li></ol>
+<p><b>Result:</b> stops within 5°, no wobble. <b>If not:</b> lower <code>TURN_GAIN</code>.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:15"><span>It turns the right way from both sides</span></label></li></ul>
+<h2 id="h-stage-17-drive-and-grab">Stage 17: Drive and grab</h2>
+<p><b>Goal:</b> ball goes into the intake. <b>Guide:</b> <a href="pollen-robot">drive and pick up</a>.</p>
+<ol><li>Measure your blind spot. Set <code>GRAB_AT_IN</code> a little above it.</li><li>Start at half speed.</li></ol>
+<p><b>Result:</b> the ball is inside. <b>Mistake to avoid:</b> switching the intake on too late.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:16"><span>5 in a row at half speed</span></label></li></ul>
+<h2 id="h-stage-18-prove-it">Stage 18: Prove it</h2>
+<p><b>Goal:</b> the beam break counts right. <b>Guide:</b> <a href="sensors-digital">beam breaks</a>.</p>
+<ol><li>Push 4 balls in by hand.</li><li>Reverse one out. What does the count say?</li></ol>
+<p><b>Result:</b> the count is right, or the driver can correct it.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:17"><span>It never starts with 4 balls inside</span></label></li></ul>
+<h2 id="h-stage-19-break-it-on-purpose">Stage 19: Break it on purpose</h2>
+<p><b>Goal:</b> it fails safely. <b>Guide:</b> <a href="pollen-testing">test list</a>.</p>
+<p>Cover the camera. Pull the plug. Take the ball away. Block the robot.</p>
+<p><b>Result:</b> the robot stops each time and the driver gets control.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:18"><span>All four tests stop the robot</span></label></li></ul>
+<h2 id="h-stage-20-match-ready">Stage 20: Match ready</h2>
+<p><b>Goal:</b> the drivers trust it. <b>You need:</b> the drivers and 20 practice matches.</p>
+<ol><li>Time the pickup with and without help. Is it really faster?</li><li>If not, use it only where the driver cannot see well.</li><li>Write the results in your portfolio.</li></ol>
+<ul class="check"><li><label><input type="checkbox" data-check="pollen-project:19"><span>We have numbers for with and without</span></label></li><li><label><input type="checkbox" data-check="pollen-project:20"><span>Driver has a plan B</span></label></li><li><label><input type="checkbox" data-check="pollen-project:21"><span>Code is saved in two places</span></label></li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController" target="_blank" rel="noopener">FtcRobotController SDK</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pollen-overview"><img src="../img/t/ball-steps.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Build a POLLEN detection system, from zero to robot</b><span class="s">The full map: 16 steps from light in a camera to a ball in the intake</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="pollen-testing"><img src="../img/t/cell-detected.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Test the detector like an engineer</b><span class="s">A table of tests, numbers that mean something, and a place to write results</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="team-roles"><img src="../img/t/robot-9889.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Team roles and who does what</b><span class="s">Share the work so that nothing important belongs to only one person</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="judging-portfolio"><img src="../img/t/robot-731.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Judging, awards and the portfolio</b><span class="s">What judges may use, how the interview works, and a portfolio that gets read</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in POLLEN and NECTAR Detection"><a href="pollen-testing"><span>Previous</span><b>Test the detector like an engineer</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-stage-1-know-the-game">Stage 1: Know the game</a></li><li class="n2"><a href="#h-stage-2-choose-the-method">Stage 2: Choose the method</a></li><li class="n2"><a href="#h-stage-3-mount-the-camera">Stage 3: Mount the camera</a></li><li class="n2"><a href="#h-stage-4-see-a-picture">Stage 4: See a picture</a></li><li class="n2"><a href="#h-stage-5-fix-the-picture">Stage 5: Fix the picture</a></li><li class="n2"><a href="#h-stage-6-calibrate">Stage 6: Calibrate</a></li><li class="n2"><a href="#h-stage-7-detect-by-colour">Stage 7: Detect by colour</a></li><li class="n2"><a href="#h-stage-8-collect-photos-model-only">Stage 8: Collect photos (model only)</a></li><li class="n2"><a href="#h-stage-9-label-model-only">Stage 9: Label (model only)</a></li><li class="n2"><a href="#h-stage-10-train-model-only">Stage 10: Train (model only)</a></li><li class="n2"><a href="#h-stage-11-judge-the-model-model-only">Stage 11: Judge the model (model only)</a></li><li class="n2"><a href="#h-stage-12-put-it-on-the-limelight-model-only">Stage 12: Put it on the Limelight (model only)</a></li><li class="n2"><a href="#h-stage-13-angles">Stage 13: Angles</a></li><li class="n2"><a href="#h-stage-14-inches">Stage 14: Inches</a></li><li class="n2"><a href="#h-stage-15-track">Stage 15: Track</a></li><li class="n2"><a href="#h-stage-16-turn-to-the-ball">Stage 16: Turn to the ball</a></li><li class="n2"><a href="#h-stage-17-drive-and-grab">Stage 17: Drive and grab</a></li><li class="n2"><a href="#h-stage-18-prove-it">Stage 18: Prove it</a></li><li class="n2"><a href="#h-stage-19-break-it-on-purpose">Stage 19: Break it on purpose</a></li><li class="n2"><a href="#h-stage-20-match-ready">Stage 20: Match ready</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

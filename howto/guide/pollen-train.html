@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Way B, step 3: train a model · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Train a small YOLO on a laptop, and read the results honestly. Ultralytics is free under the AGPL-3.0 licence.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-train">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Way B, step 3: train a model"><meta property="og:description" content="Train a small YOLO on a laptop, and read the results honestly. Ultralytics is free under the AGPL-3.0 licence."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-train"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/exposure.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Way B, step 3: train a model", "description": "Train a small YOLO on a laptop, and read the results honestly. Ultralytics is free under the AGPL-3.0 licence.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-train", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-train", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/exposure.jpg", "articleSection": "POLLEN and NECTAR Detection", "keywords": ["yolo", "training", "epochs", "batch", "map", "precision", "recall", "confusion matrix", "pollen"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.ultralytics.com/modes/train/", "https://www.ultralytics.com/license"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Way B, step 3: train a model", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-train"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pollen">POLLEN and NECTAR Detection</a><span aria-current="page">Way B, step 3: train a model</span></nav>
+<div class="art"><article><header class="ph"><h1>Way B, step 3: train a model</h1><p>Train a small YOLO on a laptop, and read the results honestly</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>2 min read</span><a class="btn" href="../#a/pollen-train">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-set-up">Set up</a></li><li class="n2"><a href="#h-train">Train</a></li><li class="n2"><a href="#h-the-words">The words</a></li><li class="n2"><a href="#h-read-the-results">Read the results</a></li><li class="n2"><a href="#h-take-the-honest-exam">Take the honest exam</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: The same scene at five exposures"><img src="../img/exposure.jpg" data-full="../img/exposure.jpg" alt="The same scene at five exposures" width="900" height="261" style="--w:900px;--h:1586.2px"></button><figcaption>The same scene at five exposures <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><aside class="warn"><p>For a <b>Limelight 3A</b>, train with Limelight's own trainer, because it makes the file the camera needs. See <a href="limelight-neural">this guide</a>. YOLO here is the best way to <b>learn</b> how training works, and to check if your photos are good. Its file does not go onto the Control Hub.</p></aside>
+<h2 id="h-set-up">Set up</h2>
+<figure class="code"><figcaption><span><b>Terminal</b></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>pip install ultralytics</code></pre></figure>
+<p>Ultralytics is free under the AGPL-3.0 licence. Read what that means for your team before you share code.</p>
+<p>Make <code>pollen.yaml</code>:</p>
+<figure class="code"><figcaption><span><b>YAML</b></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>path: dataset
+train: images/train
+val: images/val
+test: images/test
+names:
+  <i class="n">0</i>: pollen
+  <i class="n">1</i>: nectar_red
+  <i class="n">2</i>: nectar_blue</code></pre></figure>
+<h2 id="h-train">Train</h2>
+<figure class="code"><figcaption><span><b>Terminal</b></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>yolo detect train data=pollen.yaml model=yolo26n.pt epochs=<i class="n">100</i> imgsz=<i class="n">640</i></code></pre></figure>
+<p><code>yolo26n.pt</code> is a small model that already knows everyday objects. You teach it yours. This is called <b>transfer learning</b>, and it needs far fewer photos. A graphics card makes it much faster. A free cloud notebook also works.</p>
+<h2 id="h-the-words">The words</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>Epoch</td><td>Once through all training photos</td></tr><tr><td>Batch</td><td>How many photos at one time. Out of memory? Make it smaller</td></tr><tr><td>Learning rate</td><td>How big each change is</td></tr><tr><td>Loss</td><td>How wrong it is. Should go down</td></tr><tr><td>Overfitting</td><td>Learned the photos by heart. Train loss goes down while validation gets worse</td></tr><tr><td>Augmentation</td><td>Changes photos a bit, such as light or flip, for more variety</td></tr></tbody></table></div>
+<h2 id="h-read-the-results">Read the results</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Number</th><th scope="col">Question it answers</th></tr></thead><tbody><tr><td>Precision</td><td>When it says &quot;ball&quot;, how often is it right?</td></tr><tr><td>Recall</td><td>Of all real balls, how many did it find?</td></tr><tr><td>mAP50</td><td>One score for both, with loose boxes</td></tr><tr><td>mAP50-95</td><td>The same, but boxes must be tight</td></tr></tbody></table></div>
+<p><b>Confusion matrix:</b> a table of what was really there and what the model said. Look at two places: red NECTAR called POLLEN, and *background* called POLLEN.</p>
+<p>Try confidence and NMS yourself:</p>
+<ul class="grid small tl"><li><a class="card" href="../#t/bbox"><img src="../img/t/ball-detected.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Bounding box visualizer</b><span class="s">Filter by confidence, remove doubles with NMS, and measure overlap</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h2 id="h-take-the-honest-exam">Take the honest exam</h2>
+<figure class="code"><figcaption><span><b>Terminal</b></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>yolo detect val data=pollen.yaml model=runs/detect/train/weights/best.pt split=test
+yolo detect predict model=runs/detect/train/weights/best.pt source=dataset/images/test save=True</code></pre></figure>
+<p>Use the test photos <b>once</b>, at the end. Then look at every picture it got wrong. That tells you more than any score.</p>
+<p>The folder name can be <code>train2</code>, <code>train3</code> and so on. The program prints it.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.ultralytics.com/modes/train/" target="_blank" rel="noopener">Ultralytics training docs</a></li><li><a href="https://www.ultralytics.com/license" target="_blank" rel="noopener">Ultralytics licence</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pollen-export"><img src="../img/t/limelight.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Way B, step 4: which model file runs where</b><span class="s">ONNX, TFLite and quantization, and a table that stops you from losing a week</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li><li><a class="card" href="limelight-neural"><img src="../img/t/webcam-limelight.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Run your own neural network on a Limelight 3A</b><span class="s">From labelled photos to a detector that runs on the camera</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li><li><a class="card" href="pollen-dataset"><img src="../img/t/real-ball.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Way B, step 1: take photos for a model</b><span class="s">A good set of photos beats a big one. Plan, shoot, split</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="pollen-testing"><img src="../img/t/cell-detected.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Test the detector like an engineer</b><span class="s">A table of tests, numbers that mean something, and a place to write results</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in POLLEN and NECTAR Detection"><a href="pollen-annotate"><span>Previous</span><b>Way B, step 2: label the photos</b></a><a class="nx" href="pollen-export"><span>Next</span><b>Way B, step 4: which model file runs where</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-set-up">Set up</a></li><li class="n2"><a href="#h-train">Train</a></li><li class="n2"><a href="#h-the-words">The words</a></li><li class="n2"><a href="#h-read-the-results">Read the results</a></li><li class="n2"><a href="#h-take-the-honest-exam">Take the honest exam</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

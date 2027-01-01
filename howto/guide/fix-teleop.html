@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The OpMode stops or crashes · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Find the line in the log, then the usual suspects. A red message on the Driver Hub, or the robot stops reacting. Get hardware inside runOpMode().">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-teleop">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="The OpMode stops or crashes"><meta property="og:description" content="Find the line in the log, then the usual suspects. A red message on the Driver Hub, or the robot stops reacting. Get hardware inside runOpMode()."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-teleop"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "The OpMode stops or crashes", "description": "Find the line in the log, then the usual suspects. A red message on the Driver Hub, or the robot stops reacting. Get hardware inside runOpMode().", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-teleop", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-teleop", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Troubleshooting", "keywords": ["crash", "null pointer", "stuck", "opmode", "log", "exception"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": []}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "The OpMode stops or crashes", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-teleop"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#fixes">Troubleshooting</a><span aria-current="page">The OpMode stops or crashes</span></nav>
+<div class="art"><article><header class="ph"><h1>The OpMode stops or crashes</h1><p>Find the line in the log, then the usual suspects</p>
+<div class="meta"><span class="lv fix">Code and configuration</span><span>1 min read</span><a class="btn" href="../#a/fix-teleop">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-what-you-see">What you see</a></li><li class="n2"><a href="#h-likely-causes">Likely causes</a></li><li class="n2"><a href="#h-check">Check</a></li><li class="n2"><a href="#h-fix">Fix</a></li><li class="n2"><a href="#h-stop-it-happening-again">Stop it happening again</a></li></ol></details>
+<div class="body"><h2 id="h-what-you-see">What you see</h2>
+<p>A red message on the Driver Hub, or the robot stops reacting.</p>
+<h2 id="h-likely-causes">Likely causes</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Message or sign</th><th scope="col">Usual reason</th></tr></thead><tbody><tr><td><code>NullPointerException</code></td><td>You used something before <code>hardwareMap.get</code>, often as a field at the top of the class</td></tr><tr><td><code>ArrayIndexOutOfBounds</code></td><td>A list is empty. Common with vision results</td></tr><tr><td>&quot;Stuck in loop&quot; or &quot;stuck in stop()&quot;</td><td>A <code>while</code> without <code>opModeIsActive()</code></td></tr><tr><td>Not in the list</td><td>No <code>@TeleOp</code>, or <code>@Disabled</code> is still there</td></tr><tr><td>Works once, not twice</td><td>A <code>static</code> variable kept its old value</td></tr></tbody></table></div>
+<h2 id="h-check">Check</h2>
+<ol><li>Read the message. It has the file name and a line number.</li><li>Connect to the robot and open the Robot Controller Console. Under Manage, download the log.</li><li>Search for your class name.</li></ol>
+<h2 id="h-fix">Fix</h2>
+<p>Get hardware <b>inside</b> <code>runOpMode()</code>. Check lists with <code>isEmpty()</code>. Every loop asks <code>opModeIsActive()</code>.</p>
+<h2 id="h-stop-it-happening-again">Stop it happening again</h2>
+<p>Test each new OpMode: INIT, START, STOP, three times in a row.</p></div>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="opmode-first"><img src="../img/t/card-opmode-first.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Write your first OpMode</b><span class="s">A complete program, line by line, that moves one motor with a stick</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="hardwaremap"><img src="../img/t/motor-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>HardwareMap: connect code to parts</b><span class="s">Get motors, servos and sensors into your code, with a class made for you</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="telemetry"><img src="../img/t/cell-telemetry.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Telemetry: make the robot talk</b><span class="s">Show numbers on the Driver Hub, so you stop guessing</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card fx" href="fix-config"><span class="b"><b>&quot;Unable to find a hardware device with name&quot;</b><span class="s">The names in the code and on the robot are not the same</span><span class="m"><span class="lv fix">Code and configuration</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Troubleshooting"><a href="fix-build"><span>Previous</span><b>The code does not build</b></a><a class="nx" href="fix-auto"><span>Next</span><b>Autonomous ends in a different place each time</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-what-you-see">What you see</a></li><li class="n2"><a href="#h-likely-causes">Likely causes</a></li><li class="n2"><a href="#h-check">Check</a></li><li class="n2"><a href="#h-fix">Fix</a></li><li class="n2"><a href="#h-stop-it-happening-again">Stop it happening again</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

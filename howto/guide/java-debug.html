@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find bugs in robot code, step by step · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Telemetry first, then logs, then a smaller test. A method that finds most bugs fast.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/java-debug">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Find bugs in robot code, step by step"><meta property="og:description" content="Telemetry first, then logs, then a smaller test. A method that finds most bugs fast."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/java-debug"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Find bugs in robot code, step by step", "description": "Telemetry first, then logs, then a smaller test. A method that finds most bugs fast.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-debug", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-debug", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Java Programming", "keywords": ["debug", "debugging", "bug", "telemetry", "logcat", "robotlog", "exception", "null pointer"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Find bugs in robot code, step by step", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-debug"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/java">Java Programming</a><span aria-current="page">Find bugs in robot code, step by step</span></nav>
+<div class="art"><article><header class="ph"><h1>Find bugs in robot code, step by step</h1><p>Telemetry first, then logs, then a smaller test. A method that finds most bugs fast</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>1 min read</span><a class="btn" href="../#a/java-debug">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-1-make-the-problem-repeat">1. Make the problem repeat</a></li><li class="n2"><a href="#h-2-look-at-the-values">2. Look at the values</a></li><li class="n2"><a href="#h-3-read-the-error">3. Read the error</a></li><li class="n2"><a href="#h-4-make-it-smaller">4. Make it smaller</a></li><li class="n2"><a href="#h-5-change-one-thing-test-repeat">5. Change one thing, test, repeat</a></li></ol></details>
+<div class="body"><h2 id="h-1-make-the-problem-repeat">1. Make the problem repeat</h2>
+<p>Write down exactly what you did: which OpMode, which buttons, what happened. A bug you can repeat is half fixed.</p>
+<h2 id="h-2-look-at-the-values">2. Look at the values</h2>
+<p>Most bugs are a number that is not what you think. Show it on the Driver Station:</p>
+<figure class="code"><figcaption><span><b>Java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>telemetry.addData(<i class="s">&quot;lift ticks&quot;</i>, lift.getCurrentPosition());
+telemetry.addData(<i class="s">&quot;target&quot;</i>, target);
+telemetry.update();</code></pre></figure>
+<p>Add one line for each value on the path from <b>input</b> (gamepad, sensor) to <b>output</b> (motor power). The first value that looks wrong is where the bug is.</p>
+<h2 id="h-3-read-the-error">3. Read the error</h2>
+<p>If the robot stops with an error, the Driver Station shows a short message. The full story is in the log (see <a href="read-logs">Read the robot logs</a>). Look for the <b>first line that names one of your own files</b> and its line number.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Error</th><th scope="col">Usual cause</th></tr></thead><tbody><tr><td><code>NullPointerException</code></td><td>An object was never created, often a <code>hardwareMap.get</code> that did not run</td></tr><tr><td>&quot;unable to find a hardware device&quot;</td><td>The name in code and in the configuration do not match</td></tr><tr><td>Robot does not respond to STOP quickly</td><td>A loop or <code>sleep</code> that ignores <code>opModeIsActive()</code></td></tr></tbody></table></div>
+<h2 id="h-4-make-it-smaller">4. Make it smaller</h2>
+<p>Still stuck? Copy the broken part into a tiny new OpMode that does only that one thing. If it works there, the bug is in how it fits with the rest.</p>
+<h2 id="h-5-change-one-thing-test-repeat">5. Change one thing, test, repeat</h2>
+<p>And put each fix into Git with a clear message, so you can undo it.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController" target="_blank" rel="noopener">FTC SDK on GitHub</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="telemetry"><img src="../img/t/cell-telemetry.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Telemetry: make the robot talk</b><span class="s">Show numbers on the Driver Hub, so you stop guessing</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="read-logs"><img src="../img/t/as-logcat.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Read the robot's log</b><span class="s">Logcat and the saved log tell you which line broke</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="java-first"><img src="../img/t/as-newclass.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Java basics: variables, types and maths</b><span class="s">Store numbers, do sums and avoid the classic integer trap</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card fx" href="fix-config"><span class="b"><b>&quot;Unable to find a hardware device with name&quot;</b><span class="s">The names in the code and on the robot are not the same</span><span class="m"><span class="lv fix">Code and configuration</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Java Programming"><a href="opmode-types"><span>Previous</span><b>LinearOpMode or OpMode: the two kinds of OpMode</b></a><a class="nx" href="java-timers"><span>Next</span><b>Wait without stopping the robot</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-1-make-the-problem-repeat">1. Make the problem repeat</a></li><li class="n2"><a href="#h-2-look-at-the-values">2. Look at the values</a></li><li class="n2"><a href="#h-3-read-the-error">3. Read the error</a></li><li class="n2"><a href="#h-4-make-it-smaller">4. Make it smaller</a></li><li class="n2"><a href="#h-5-change-one-thing-test-repeat">5. Change one thing, test, repeat</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

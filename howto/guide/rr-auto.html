@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your first Road Runner autonomous · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Poses, angles, splines and headings, in one program you can run. Zero is the middle of the field. Inches for distance.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/rr-auto">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Your first Road Runner autonomous"><meta property="og:description" content="Poses, angles, splines and headings, in one program you can run. Zero is the middle of the field. Inches for distance."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/rr-auto"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/path-meep.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Your first Road Runner autonomous", "description": "Poses, angles, splines and headings, in one program you can run. Zero is the middle of the field. Inches for distance.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/rr-auto", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/rr-auto", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/path-meep.jpg", "articleSection": "Road Runner", "keywords": ["road runner", "autonomous", "spline", "pose2d", "trajectory", "action builder"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://rr.brott.dev/docs/v1-0/builder-ref/"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Your first Road Runner autonomous", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/rr-auto"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/roadrunner">Road Runner</a><span aria-current="page">Your first Road Runner autonomous</span></nav>
+<div class="art"><article><header class="ph"><h1>Your first Road Runner autonomous</h1><p>Poses, angles, splines and headings, in one program you can run</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><span>Road Runner 1.0</span><a class="btn" href="../#a/rr-auto">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-coordinates-first">Coordinates first</a></li><li class="n2"><a href="#h-the-program">The program</a></li><li class="n2"><a href="#h-the-words-you-will-use-most">The words you will use most</a></li><li class="n2"><a href="#h-tangent-is-not-heading">Tangent is not heading</a></li><li class="n2"><a href="#h-errors-you-will-meet">Errors you will meet</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A path on the DECODE field"><img src="../img/path-meep.jpg" data-full="../img/path-meep.jpg" alt="A path on the DECODE field" width="860" height="620" style="--w:860px;--h:638.1px"></button><figcaption>A path on the DECODE field <small>Field from <a href="../img/CREDITS.txt">Pedro Visualizer</a>, path drawn by us</small></figcaption></figure></div>
+<div class="body"><h2 id="h-coordinates-first">Coordinates first</h2>
+<figure class="fig"><svg viewBox="0 0 460 300" role="img" aria-label="Two coordinate systems"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d4ff1a"/></marker></defs><rect x="20" y="40" width="190" height="190" fill="#23231f" stroke="#6d6d65"/><circle cx="115" cy="135" r="5" fill="#d4ff1a"/><line x1="115" y1="135" x2="188" y2="135" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="115" y1="135" x2="115" y2="62" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><text x="176" y="156" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">x</text><text x="96" y="74" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">y</text><text x="115" y="258" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Road Runner and FTC</text><text x="115" y="280" fill="#8d8d85" font-size="15" font-weight="500" text-anchor="middle">zero in the middle</text><rect x="250" y="40" width="190" height="190" fill="#23231f" stroke="#6d6d65"/><circle cx="250" cy="230" r="5" fill="#d4ff1a"/><line x1="250" y1="230" x2="330" y2="230" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="250" y1="230" x2="250" y2="150" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><text x="316" y="220" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">x</text><text x="260" y="162" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">y</text><text x="345" y="258" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Pedro Pathing</text><text x="345" y="280" fill="#8d8d85" font-size="15" font-weight="500" text-anchor="middle">zero in the corner, 0 to 144</text></svg><figcaption>The two systems are also turned by 90 degrees from each other on the real field. Never copy numbers from one to the other. Convert them.</figcaption></figure>
+<p>Zero is the middle of the field. Inches for distance. Angles in <b>radians</b>: 0 points along +x and left is positive. Use <code>Math.toRadians(90)</code>.</p>
+<h2 id="h-the-program">The program</h2>
+<figure class="code"><figcaption><span><b>RoadRunnerAuto.java</b><small>Compiles with Road Runner 1.0 and its quickstart. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.acmerobotics.roadrunner.<i class="t">Action</i>;
+<i class="k">import</i> com.acmerobotics.roadrunner.<i class="t">Pose2d</i>;
+<i class="k">import</i> com.acmerobotics.roadrunner.<i class="t">Vector2d</i>;
+<i class="k">import</i> com.acmerobotics.roadrunner.ftc.<i class="t">Actions</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">Autonomous</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+
+<i class="a">@Autonomous</i>(name = <i class="s">&quot;Road Runner auto&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">RoadRunnerAuto</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="c">// Where the robot really is at the start. Example numbers.</i>
+        <i class="t">Pose2d</i> start = <i class="k">new</i> <i class="t">Pose2d</i>(<i class="n">0</i>, <i class="n">0</i>, <i class="n">0</i>);
+        <i class="t">MecanumDrive</i> drive = <i class="k">new</i> <i class="t">MecanumDrive</i>(hardwareMap, start);
+
+        <i class="c">// Build the path during INIT. It takes some time.</i>
+        <i class="t">Action</i> path = drive.actionBuilder(start)
+                .splineTo(<i class="k">new</i> <i class="t">Vector2d</i>(<i class="n">24</i>, <i class="n">24</i>), <i class="t">Math</i>.toRadians(<i class="n">90</i>))
+                .waitSeconds(<i class="n">0.5</i>)
+                .strafeTo(<i class="k">new</i> <i class="t">Vector2d</i>(<i class="n">0</i>, <i class="n">24</i>))
+                .turn(<i class="t">Math</i>.toRadians(-<i class="n">90</i>))
+                .build();
+
+        telemetry.addLine(<i class="s">&quot;Ready&quot;</i>);
+        telemetry.update();
+        waitForStart();
+        <i class="k">if</i> (isStopRequested()) <i class="k">return</i>;
+
+        <i class="t">Actions</i>.runBlocking(path);
+    }
+}</code></pre></figure>
+<h2 id="h-the-words-you-will-use-most">The words you will use most</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">What the robot does</th></tr></thead><tbody><tr><td><code>lineToX(24)</code></td><td>Drives along its current line until x is 24</td></tr><tr><td><code>strafeTo(v)</code></td><td>Straight to a point, heading stays the same</td></tr><tr><td><code>strafeToLinearHeading(v, h)</code></td><td>Straight, and turns on the way</td></tr><tr><td><code>splineTo(v, tangent)</code></td><td>Smooth curve, robot looks where it drives</td></tr><tr><td><code>splineToConstantHeading(v, tangent)</code></td><td>Curve, heading stays</td></tr><tr><td><code>splineToLinearHeading(pose, tangent)</code></td><td>Curve, and turns on the way</td></tr><tr><td><code>turn(angle)</code>, <code>turnTo(h)</code></td><td>Turns on the spot</td></tr><tr><td><code>setTangent(a)</code></td><td>Choose which way to leave</td></tr><tr><td><code>setReversed(true)</code></td><td>Leave backwards</td></tr></tbody></table></div>
+<h2 id="h-tangent-is-not-heading">Tangent is not heading</h2>
+<p><b>Heading</b> is where the robot looks. <b>Tangent</b> is the way it moves. A mecanum robot can look up and move left at the same time.</p>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="c">// Leave sideways (to the left) but keep looking forward</i>
+.setTangent(<i class="t">Math</i>.toRadians(<i class="n">90</i>))
+.splineToConstantHeading(<i class="k">new</i> <i class="t">Vector2d</i>(<i class="n">0</i>, <i class="n">24</i>), <i class="t">Math</i>.toRadians(<i class="n">90</i>))</code></pre></figure>
+<h2 id="h-errors-you-will-meet">Errors you will meet</h2>
+<ul><li><b>lineToX fails when you face 90°.</b> If you move straight along y, x never changes, so the line never gets there. Use <code>lineToY</code> or <code>strafeTo</code>.</li><li><b>A strange loop in the path.</b> The end tangent points the wrong way. See it in <a href="meepmeep">MeepMeep</a>.</li><li><b>Wrong place on the field.</b> The start pose in code is not where you put the robot.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://rr.brott.dev/docs/v1-0/builder-ref/" target="_blank" rel="noopener">Road Runner trajectory builder reference</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="rr-actions"><img src="../img/t/turret-slides.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Actions: drive and score at the same time</b><span class="s">Write your own action and mix it with a path</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li><li><a class="card" href="rr-tuning"><img src="../img/t/odo-offsets.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Tune Road Runner 1.0, step by step</b><span class="s">The right order, what each step measures, and what a good graph looks like</span><span class="m"><span class="lv advanced">Advanced</span><span>3 min</span></span></span></a></li><li><a class="card" href="meepmeep"><img src="../img/t/path-meep.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Set up MeepMeep for Road Runner 1.0</b><span class="s">Watch your path on the laptop before the robot drives it</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-reliable"><img src="../img/t/robot-7161.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Make autonomous work every time</b><span class="s">Ten runs in a row, not one lucky one. Where the errors come from and how to kill them</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Road Runner"><a href="rr-tuning"><span>Previous</span><b>Tune Road Runner 1.0, step by step</b></a><a class="nx" href="rr-actions"><span>Next</span><b>Actions: drive and score at the same time</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-coordinates-first">Coordinates first</a></li><li class="n2"><a href="#h-the-program">The program</a></li><li class="n2"><a href="#h-the-words-you-will-use-most">The words you will use most</a></li><li class="n2"><a href="#h-tangent-is-not-heading">Tangent is not heading</a></li><li class="n2"><a href="#h-errors-you-will-meet">Errors you will meet</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Run your own neural network on a Limelight 3A · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="From labelled photos to a detector that runs on the camera. The Limelight 3A can run a detection model on its CPU.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-neural">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Run your own neural network on a Limelight 3A"><meta property="og:description" content="From labelled photos to a detector that runs on the camera. The Limelight 3A can run a detection model on its CPU."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-neural"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/webcam-limelight.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Run your own neural network on a Limelight 3A", "description": "From labelled photos to a detector that runs on the camera. The Limelight 3A can run a detection model on its CPU.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-neural", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-neural", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/webcam-limelight.jpg", "articleSection": "Limelight", "keywords": ["limelight", "neural network", "detector", "tflite", "roboflow", "training", "model"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.limelightvision.io/docs/docs-limelight/pipeline-neural/training-your-own-detector", "https://tools.limelightvision.io/neural-network-trainer"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Run your own neural network on a Limelight 3A", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/limelight-neural"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/limelight">Limelight</a><span aria-current="page">Run your own neural network on a Limelight 3A</span></nav>
+<div class="art"><article><header class="ph"><h1>Run your own neural network on a Limelight 3A</h1><p>From labelled photos to a detector that runs on the camera</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>2 min read</span><span>Limelight 3A</span><a class="btn" href="../#a/limelight-neural">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-what-it-needs">What it needs</a></li><li class="n2"><a href="#h-steps">Steps</a></li><li class="n2"><a href="#h-test-it-before-you-trust-it">Test it before you trust it</a></li><li class="n2"><a href="#h-when-colour-is-better">When colour is better</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Webcams and a Limelight 3A"><img src="../img/webcam-limelight.jpg" data-full="../img/webcam-limelight.jpg" alt="Webcams and a Limelight 3A" width="800" height="548" style="--w:800px;--h:671.5px"></button><figcaption>Webcams and a Limelight 3A <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><p>The Limelight 3A can run a detection model on its CPU. It returns boxes with a class name and a score.</p>
+<ol class="flow"><li><b>Photos</b><span>from this camera</span></li><li><b>Labels</b><span>a box around each ball</span></li><li><b>Trainer</b><span>makes a model</span></li><li><b>Limelight</b><span>upload two files</span></li><li><b>Java</b><span>read results</span></li></ol>
+<h2 id="h-what-it-needs">What it needs</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Item</th><th scope="col">This path</th></tr></thead><tbody><tr><td>Labels exported as</td><td>TFRecord</td></tr><tr><td>Model</td><td>8-bit TFLite, made for <b>Limelight CPU / Google Coral</b></td></tr><tr><td>Second file</td><td><code>labels.txt</code>, one class name on each line</td></tr><tr><td>Runs on</td><td>The Limelight's CPU, not on the Control Hub</td></tr></tbody></table></div>
+<aside class="warn"><p>A Google Coral is a USB stick that makes models faster on other Limelights. The <b>3A has no place for it</b>, so choose CPU.</p></aside>
+<h2 id="h-steps">Steps</h2>
+<ol><li>Make a <a href="pollen-dataset">dataset</a> with photos <b>from the Limelight</b>, then <a href="pollen-annotate">label it</a>. Use small letters in class names: <code>pollen</code>, <code>nectar_red</code>, <code>nectar_blue</code>.</li><li>Export it as <b>TFRecord</b>. Limelight's guide uses Roboflow. Its free plan makes your project public, so never use photos with people in them.</li><li>Open the Limelight Neural Network Trainer and upload the export.</li><li>Choose the Limelight CPU target. Train about <b>4000 steps</b> for a first try and about <b>20000</b> for a better one.</li><li>Download the <code>.tflite</code> file and <code>labels.txt</code>.</li><li>In the Limelight page: new pipeline, type <b>Neural Detector</b>. Upload both files. Set the runtime engine to <b>cpu</b>.</li><li>Set the confidence. Start near 0.5 and test.</li></ol>
+<h2 id="h-test-it-before-you-trust-it">Test it before you trust it</h2>
+<ul><li>Look at the FPS on the page. A CPU detector is far slower than a colour pipeline. Write the number down.</li><li>Point it at an empty field. Nothing should appear.</li><li>Point it at a red NECTAR. It must not say pollen.</li><li>Drive past a ball. Does the box stay on it?</li></ul>
+<h2 id="h-when-colour-is-better">When colour is better</h2>
+<p>A colour pipeline runs at up to 90 FPS and needs no data. Use the network only if colour fails on <b>your</b> test photos.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.limelightvision.io/docs/docs-limelight/pipeline-neural/training-your-own-detector" target="_blank" rel="noopener">Limelight, train your own detector</a></li><li><a href="https://tools.limelightvision.io/neural-network-trainer" target="_blank" rel="noopener">Limelight neural network trainer</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pollen-train"><img src="../img/t/exposure.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Way B, step 3: train a model</b><span class="s">Train a small YOLO on a laptop, and read the results honestly</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li><li><a class="card" href="pollen-export"><img src="../img/t/limelight.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Way B, step 4: which model file runs where</b><span class="s">ONNX, TFLite and quantization, and a table that stops you from losing a week</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li><li><a class="card" href="pollen-dataset"><img src="../img/t/real-ball.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Way B, step 1: take photos for a model</b><span class="s">A good set of photos beats a big one. Plan, shoot, split</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="limelight-java"><img src="../img/t/our-limelight.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Read a Limelight in Java</b><span class="s">The code, what tx and ty mean, and how to spot old data</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Limelight"><a href="limelight-java"><span>Previous</span><b>Read a Limelight in Java</b></a><a class="nx" href="limelight-python"><span>Next</span><b>Custom code on the Limelight with SnapScript</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-what-it-needs">What it needs</a></li><li class="n2"><a href="#h-steps">Steps</a></li><li class="n2"><a href="#h-test-it-before-you-trust-it">Test it before you trust it</a></li><li class="n2"><a href="#h-when-colour-is-better">When colour is better</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

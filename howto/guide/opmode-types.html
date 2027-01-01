@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LinearOpMode or OpMode: the two kinds of OpMode · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="How each kind runs, when to use which, and how to switch between them. Every program you run from the Driver Station is an OpMode. There are two kinds.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/opmode-types">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="LinearOpMode or OpMode: the two kinds of OpMode"><meta property="og:description" content="How each kind runs, when to use which, and how to switch between them. Every program you run from the Driver Station is an OpMode. There are two kinds."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/opmode-types"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "LinearOpMode or OpMode: the two kinds of OpMode", "description": "How each kind runs, when to use which, and how to switch between them. Every program you run from the Driver Station is an OpMode. There are two kinds.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/opmode-types", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/opmode-types", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Java Programming", "keywords": ["opmode", "linearopmode", "iterative opmode", "loop", "init_loop", "runopmode", "waitforstart", "annotations"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController", "https://ftc-docs.firstinspires.org/"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "LinearOpMode or OpMode: the two kinds of OpMode", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/opmode-types"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/java">Java Programming</a><span aria-current="page">LinearOpMode or OpMode: the two kinds of OpMode</span></nav>
+<div class="art"><article><header class="ph"><h1>LinearOpMode or OpMode: the two kinds of OpMode</h1><p>How each kind runs, when to use which, and how to switch between them</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>1 min read</span><span>FTC SDK</span><a class="btn" href="../#a/opmode-types">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-linearopmode-top-to-bottom">LinearOpMode: top to bottom</a></li><li class="n2"><a href="#h-opmode-the-sdk-calls-you">OpMode: the SDK calls you</a></li><li class="n2"><a href="#h-annotations">Annotations</a></li><li class="n2"><a href="#h-switching-from-linear-to-iterative">Switching from linear to iterative</a></li></ol></details>
+<div class="body"><p>Every program you run from the Driver Station is an <b>OpMode</b>. There are two kinds.</p>
+<h2 id="h-linearopmode-top-to-bottom">LinearOpMode: top to bottom</h2>
+<p>You write one method, <code>runOpMode()</code>. It runs from top to bottom like a normal program.</p>
+<figure class="code"><figcaption><span><b>LinearExample.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Linear example&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">LinearExample</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="c">// INIT: set up hardware here</i>
+        waitForStart();                 <i class="c">// waits until PLAY is pressed</i>
+        <i class="k">while</i> (opModeIsActive()) {      <i class="c">// repeats until STOP</i>
+            <i class="c">// read gamepads, set powers, telemetry.update()</i>
+        }
+    }
+}</code></pre></figure>
+<p>Good for: autonomous step lists, and beginners. Never wait in a way that ignores <code>opModeIsActive()</code>, or STOP will not work in time.</p>
+<h2 id="h-opmode-the-sdk-calls-you">OpMode: the SDK calls you</h2>
+<p>You fill in methods and the SDK calls them at the right time:</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">When it runs</th></tr></thead><tbody><tr><td><code>init()</code></td><td>Once, when INIT is pressed</td></tr><tr><td><code>init_loop()</code></td><td>Again and again, until PLAY</td></tr><tr><td><code>start()</code></td><td>Once, when PLAY is pressed</td></tr><tr><td><code>loop()</code></td><td>Again and again, until STOP</td></tr><tr><td><code>stop()</code></td><td>Once, at STOP</td></tr></tbody></table></div>
+<p>Each call must be <b>quick</b>. Never use <code>sleep</code> or long <code>while</code> loops inside <code>loop()</code>. Good for: TeleOp, and code with many things happening at once (state machines).</p>
+<h2 id="h-annotations">Annotations</h2>
+<ul><li><code>@TeleOp(name = &quot;...&quot;)</code> or <code>@Autonomous(name = &quot;...&quot;)</code> puts it in the right list on the Driver Station.</li><li><code>@Disabled</code> hides it.</li></ul>
+<h2 id="h-switching-from-linear-to-iterative">Switching from linear to iterative</h2>
+<p>Code before <code>waitForStart()</code> goes to <code>init()</code>. Code inside <code>while (opModeIsActive())</code> goes to <code>loop()</code>. Fields replace local variables, because each method call starts fresh. Any <code>sleep</code> must become a timer check (see <a href="auto-state">state machines</a>).</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController" target="_blank" rel="noopener">FTC SDK on GitHub (samples)</a></li><li><a href="https://ftc-docs.firstinspires.org/" target="_blank" rel="noopener">FTC Docs</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="opmode-first"><img src="../img/t/card-opmode-first.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Write your first OpMode</b><span class="s">A complete program, line by line, that moves one motor with a stick</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="java-inheritance"><img src="../img/t/card-java-inheritance.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Classes, extends and interfaces in FTC code</b><span class="s">What &quot;extends LinearOpMode&quot; really means, and how to make your own reusable classes</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="telemetry"><img src="../img/t/cell-telemetry.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Telemetry: make the robot talk</b><span class="s">Show numbers on the Driver Hub, so you stop guessing</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="hardwaremap"><img src="../img/t/motor-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>HardwareMap: connect code to parts</b><span class="s">Get motors, servos and sensors into your code, with a class made for you</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Java Programming"><a href="java-inheritance"><span>Previous</span><b>Classes, extends and interfaces in FTC code</b></a><a class="nx" href="java-debug"><span>Next</span><b>Find bugs in robot code, step by step</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-linearopmode-top-to-bottom">LinearOpMode: top to bottom</a></li><li class="n2"><a href="#h-opmode-the-sdk-calls-you">OpMode: the SDK calls you</a></li><li class="n2"><a href="#h-annotations">Annotations</a></li><li class="n2"><a href="#h-switching-from-linear-to-iterative">Switching from linear to iterative</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

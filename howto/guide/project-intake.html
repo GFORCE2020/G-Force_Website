@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project: build an intake · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="From two sticks and a roller to an intake that stops at four balls. This project takes you through parts, CAD, wires, code and tests.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/project-intake">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Project: build an intake"><meta property="og:description" content="From two sticks and a roller to an intake that stops at four balls. This project takes you through parts, CAD, wires, code and tests."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/project-intake"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/intake-9971.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Project: build an intake", "description": "From two sticks and a roller to an intake that stops at four balls. This project takes you through parts, CAD, wires, code and tests.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-intake", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-intake", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/intake-9971.jpg", "articleSection": "Build Projects", "keywords": ["project", "intake", "roller", "build", "pollen", "collect"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-resources.firstinspires.org/ftc/game/manual", "https://gm0.org/en/latest/docs/common-mechanisms/active-intake/index.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Project: build an intake", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-intake"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/projects">Build Projects</a><span aria-current="page">Project: build an intake</span></nav>
+<div class="art"><article><header class="ph"><h1>Project: build an intake</h1><p>From two sticks and a roller to an intake that stops at four balls</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>4 min read</span><span>TU15, SDK 12.0</span><a class="btn" href="../#a/project-intake">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-1-write-the-goal">1. Write the goal</a></li><li class="n2"><a href="#h-2-try-it-with-your-hands">2. Try it with your hands</a></li><li class="n2"><a href="#h-3-parts">3. Parts</a></li><li class="n2"><a href="#h-4-cad">4. CAD</a></li><li class="n2"><a href="#h-5-wires">5. Wires</a></li><li class="n2"><a href="#h-6-code">6. Code</a></li><li class="n2"><a href="#h-7-test-it">7. Test it</a></li><li class="n2"><a href="#h-8-make-it-better">8. Make it better</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: An intake with rubber wheels on springs"><img src="../img/intake-9971.jpg" data-full="../img/intake-9971.jpg" alt="An intake with rubber wheels on springs" width="860" height="459" style="--w:860px;--h:861.9px"></button><figcaption>An intake with rubber wheels on springs <small>Team 9971 LanBros, Relic Recovery, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>This project takes you through parts, CAD, wires, code and tests. How an intake works is in <a href="intake">Intakes: touch it, own it</a>. Read that first.</p>
+<p>An example design, not our robot.</p>
+<ol class="flow"><li><b>Try</b><span>wood and hands</span></li><li><b>Draw</b><span>the gap in CAD</span></li><li><b>Build</b><span>side plates and roller</span></li><li><b>Code</b><span>in, out, count</span></li><li><b>Test</b><span>20 balls</span></li></ol>
+<h2 id="h-1-write-the-goal">1. Write the goal</h2>
+<p>&quot;Picks up a POLLEN from the floor in under 1 second, 19 times out of 20, and never holds more than 4.&quot; Your numbers may differ, but write numbers.</p>
+<p>Rules to remember:</p>
+<ul><li>4 balls at most (G407)</li><li>18 inch cube at the start, 18 x 24 x 29 inches when open (R102, R105)</li><li>Balls must come out with the power <b>off</b> (R203)</li></ul>
+<h2 id="h-2-try-it-with-your-hands">2. Try it with your hands</h2>
+<p>Two pieces of wood, a shaft and some soft wheels. Turn the shaft with a drill, slowly. Push a ball in at different heights.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Gap</th><th scope="col">POLLEN 1</th><th scope="col">POLLEN 2</th><th scope="col">NECTAR</th></tr></thead><tbody><tr><td>2.6 in</td><td></td><td></td><td></td></tr><tr><td>2.4 in</td><td></td><td></td><td></td></tr><tr><td>2.2 in</td><td></td><td></td><td></td></tr></tbody></table></div>
+<p>Which gap works for all balls? This table saves you a week. POLLEN is about 2.8 in, and no two are the same.</p>
+<aside class="warn"><p>Drill with a mentor. No gloves, no loose sleeves or long hair near a shaft that turns.</p></aside>
+<h2 id="h-3-parts">3. Parts</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">Compare when you choose</th></tr></thead><tbody><tr><td>Roller</td><td>Soft wheels, flexible print or flaps. How far do they bend?</td></tr><tr><td>Shaft and 2 bearings</td><td>Hex shafts hold wheels without slipping</td></tr><tr><td>Motor</td><td>Fast, for example about 435 RPM. See <a href="motor-choose">which motor</a></td></tr><tr><td>Belt or chain</td><td>Keeps the motor out of the way of crashes. See <a href="chain-belt">chain and belt</a></td></tr><tr><td>2 side plates</td><td>Slots for the shaft, so that the gap can change</td></tr><tr><td>2 beam breaks</td><td>For the counter</td></tr></tbody></table></div>
+<h2 id="h-4-cad">4. CAD</h2>
+<ol><li>Draw a circle of 2.8 in on the floor line, and one of 3.6 in.</li><li>Put the roller over it, with your gap from step 2.</li><li>Draw the side plate around it. <b>Slots</b> for the bearings, about 0.5 in long. How: <a href="cad-plate">draw a plate</a>.</li><li>The roller must be the first thing that touches the ball, in front of the frame.</li><li>Check the 18 inch cube. Does it fold? Check it open as well: <a href="cad-check">check your CAD</a>.</li></ol>
+<h2 id="h-5-wires">5. Wires</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">Port</th><th scope="col">What</th></tr></thead><tbody><tr><td><code>intake</code></td><td>Motor</td><td>Intake motor</td></tr><tr><td><code>beam in</code></td><td>Digital</td><td>Behind the roller</td></tr><tr><td><code>beam out</code></td><td>Digital</td><td>Where balls leave the robot</td></tr></tbody></table></div>
+<p>Tie the motor cable to the part that does not move. Where to put the beams: <a href="sensor-count">count the balls</a>.</p>
+<h2 id="h-6-code">6. Code</h2>
+<p>Take <a href="../#code/Intake.java"><code>Intake.java</code></a>, which clears jams, and <a href="../#code/BallCounter.java"><code>BallCounter.java</code></a>. This OpMode joins them:</p>
+<figure class="code"><figcaption><span><b>IntakeTeleOp.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+
+<i class="c">/** Tests the intake on its own. Needs Intake and BallCounter from the How To. */</i>
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Intake project&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">IntakeTeleOp</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">Intake</i> intake = <i class="k">new</i> <i class="t">Intake</i>(hardwareMap);
+        <i class="t">BallCounter</i> balls = <i class="k">new</i> <i class="t">BallCounter</i>(hardwareMap, <i class="n">0</i>);
+        <i class="k">boolean</i> wasFull = <i class="k">false</i>;
+
+        waitForStart();
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="k">double</i> power = gamepad1.right_trigger - gamepad1.left_trigger;
+
+            balls.update(power &gt;= <i class="n">0</i>);
+            <i class="k">if</i> (balls.isFull() &amp;&amp; power &gt; <i class="n">0</i>) power = <i class="n">0</i>;     <i class="c">// G407: stop at four</i>
+            <i class="k">if</i> (balls.count() &gt; <i class="t">BallCounter</i>.<i class="t">MAX</i>) power = -<i class="n">0.5</i>;   <i class="c">// one too many: out again</i>
+
+            intake.setPower(power);
+            intake.update();
+
+            <i class="k">if</i> (balls.isFull() &amp;&amp; !wasFull) gamepad1.rumble(<i class="n">300</i>);
+            wasFull = balls.isFull();
+            <i class="k">if</i> (gamepad1.backWasPressed()) balls.set(<i class="n">0</i>);    <i class="c">// the robot is empty</i>
+
+            telemetry.addData(<i class="s">&quot;Balls&quot;</i>, <i class="s">&quot;%d of %d&quot;</i>, balls.count(), <i class="t">BallCounter</i>.<i class="t">MAX</i>);
+            telemetry.addData(<i class="s">&quot;Power&quot;</i>, <i class="s">&quot;%.2f&quot;</i>, power);
+            telemetry.update();
+        }
+    }
+}</code></pre></figure>
+<h2 id="h-7-test-it">7. Test it</h2>
+<aside class="warn"><p>Robot on blocks, wheels in the air. Fingers away from the roller. Switch <b>off</b> before you pull out a jam.</p></aside>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Test</th><th scope="col">Tries</th><th scope="col">Goal</th><th scope="col">Yours</th></tr></thead><tbody><tr><td>Ball in front, robot stands still</td><td>20</td><td>19</td><td></td></tr><tr><td>Ball at the edge of the roller</td><td>20</td><td>17</td><td></td></tr><tr><td>Driving at full speed</td><td>20</td><td>17</td><td></td></tr><tr><td>Against a wall</td><td>10</td><td>8</td><td></td></tr><tr><td>Fifth ball stays out</td><td>10</td><td>10</td><td></td></tr><tr><td>Take 4 balls out with power off</td><td>3</td><td>3</td><td></td></tr></tbody></table></div>
+<p>More about good tests: <a href="test-mechanism">test a mechanism</a>.</p>
+<h2 id="h-8-make-it-better">8. Make it better</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">You see</th><th scope="col">Try</th></tr></thead><tbody><tr><td>Ball spins in front</td><td>Smaller gap, or softer roller</td></tr><tr><td>Motor slows down</td><td>Bigger gap, or a slower gearbox</td></tr><tr><td>Ball is pushed away</td><td>Roller faster, or drive slower</td></tr><tr><td>Jams at one side</td><td>Funnel, and no screw heads inside</td></tr></tbody></table></div>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>CAD first and the hand test never. The gap is then a guess.</li><li>Round holes for the bearings. You cannot change the gap any more.</li><li>Only new, clean balls in the test.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener">BIOBUZZ Competition Manual TU15, G407, R105 and R203</a></li><li><a href="https://gm0.org/en/latest/docs/common-mechanisms/active-intake/index.html" target="_blank" rel="noopener">Game Manual 0, active intakes</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="intake"><img src="../img/t/intake-wheels.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Intakes: touch it, own it</b><span class="s">Pull balls in fast, know how many you have, and clear a jam</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="sensor-count"><img src="../img/t/card-sensor-count.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Count the balls in the robot</b><span class="s">One sensor in, one sensor out, and an intake that stops at four</span><span class="m"><span class="lv intermediate">Intermediate</span><span>4 min</span></span></span></a></li><li><a class="card" href="project-indexer"><img src="../img/t/transfer-belt.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Project: build an indexer</b><span class="s">Hold the balls in a row and give the shooter exactly one at a time</span><span class="m"><span class="lv advanced">Advanced</span><span>5 min</span></span></span></a></li><li><a class="card" href="motor-choose"><img src="../img/t/chain-drive.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Which motor for which job</b><span class="s">The motors are nearly the same. You are really choosing the gearbox</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li><li><a class="card" href="test-mechanism"><img src="../img/t/dash.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Test a mechanism properly before it goes on the robot</b><span class="s">A simple test plan with numbers, so you know if a change really helped</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Build Projects"><a href="project-week"><span>Previous</span><b>Project: a simple robot in one week</b></a><a class="nx" href="project-lift"><span>Next</span><b>Project: build a lift</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-1-write-the-goal">1. Write the goal</a></li><li class="n2"><a href="#h-2-try-it-with-your-hands">2. Try it with your hands</a></li><li class="n2"><a href="#h-3-parts">3. Parts</a></li><li class="n2"><a href="#h-4-cad">4. CAD</a></li><li class="n2"><a href="#h-5-wires">5. Wires</a></li><li class="n2"><a href="#h-6-code">6. Code</a></li><li class="n2"><a href="#h-7-test-it">7. Test it</a></li><li class="n2"><a href="#h-8-make-it-better">8. Make it better</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

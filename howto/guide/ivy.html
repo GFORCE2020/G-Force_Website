@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ivy: commands for mechanisms and paths · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Run things after each other or together, without a big switch. Ivy is Pedro's command library.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/ivy">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Ivy: commands for mechanisms and paths"><meta property="og:description" content="Run things after each other or together, without a big switch. Ivy is Pedro's command library."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/ivy"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/arm-robot.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ivy: commands for mechanisms and paths", "description": "Run things after each other or together, without a big switch. Ivy is Pedro's command library.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/ivy", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/ivy", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/arm-robot.jpg", "articleSection": "Pedro Pathing", "keywords": ["ivy", "commands", "sequential", "parallel", "pedro pathing", "scheduler"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://pedropathing.com/docs/ivy"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Ivy: commands for mechanisms and paths", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/ivy"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pedro">Pedro Pathing</a><span aria-current="page">Ivy: commands for mechanisms and paths</span></nav>
+<div class="art"><article><header class="ph"><h1>Ivy: commands for mechanisms and paths</h1><p>Run things after each other or together, without a big switch</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>1 min read</span><span>Ivy 1.1</span><a class="btn" href="../#a/ivy">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-make-a-command">Make a command</a></li><li class="n2"><a href="#h-put-commands-together">Put commands together</a></li><li class="n2"><a href="#h-remember-these-three">Remember these three</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A robot with a long arm that moves in several ways"><img src="../img/arm-robot.jpg" data-full="../img/arm-robot.jpg" alt="A robot with a long arm that moves in several ways" width="860" height="484" style="--w:860px;--h:817.4px"></button><figcaption>A robot with a long arm that moves in several ways <small>Team 11146 Barker Redbacks, Into The Deep, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>Ivy is Pedro's command library. A <b>command</b> is one job with a start, a repeat, an end test and a clean up.</p>
+<h2 id="h-make-a-command">Make a command</h2>
+<figure class="code"><figcaption><span><b>LiftCommands.java</b><small>Compiles with Pedro Pathing 3.0.2. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode.pedro;
+
+<i class="k">import</i> com.pedropathing.ivy.<i class="t">Command</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+
+<i class="k">public</i> <i class="k">class</i> <i class="t">LiftCommands</i> {
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DcMotorEx</i> lift;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> timer = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+
+    <i class="k">public</i> <i class="t">LiftCommands</i>(<i class="t">HardwareMap</i> hw) {
+        lift = hw.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="s">&quot;lift&quot;</i>);
+        lift.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">STOP_AND_RESET_ENCODER</i>);
+        lift.setTargetPosition(<i class="n">0</i>);
+        lift.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">RUN_TO_POSITION</i>);
+    }
+
+    <i class="k">public</i> <i class="t">Command</i> goTo(<i class="k">int</i> ticks) {
+        <i class="k">return</i> <i class="t">Command</i>.build()
+                .setStart(() -&gt; {
+                    timer.reset();
+                    lift.setTargetPosition(ticks);
+                    lift.setPower(<i class="n">0.6</i>);
+                })
+                .setDone(() -&gt; <i class="t">Math</i>.abs(lift.getCurrentPosition() - ticks) &lt; <i class="n">15</i>
+                        || timer.seconds() &gt; <i class="n">2.0</i>)
+                .requiring(lift);
+    }
+}</code></pre></figure>
+<p><code>requiring(lift)</code> tells Ivy that this command uses the lift. Two commands cannot fight over it.</p>
+<h2 id="h-put-commands-together">Put commands together</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>sequential(a, b)</code></td><td>a, then b</td></tr><tr><td><code>parallel(a, b)</code></td><td>Both. Ends when <b>all</b> are done</td></tr><tr><td><code>race(a, b)</code></td><td>Both. Ends when the <b>first</b> is done</td></tr><tr><td><code>deadline(a, b)</code></td><td>Both. Ends when <b>a</b> is done</td></tr><tr><td><code>waitMs(500)</code></td><td>Wait without blocking</td></tr><tr><td><code>waitUntil(() -&gt; x)</code></td><td>Wait for something to become true</td></tr><tr><td><code>instant(() -&gt; ...)</code></td><td>Do it once</td></tr><tr><td><code>conditional(test, a, b)</code></td><td>Choose one</td></tr></tbody></table></div>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="t">Command</i> routine = sequential(
+    parallel(
+        follow(follower, toScore()),
+        lift.goTo(<i class="n">800</i>)),
+    instant(() -&gt; claw.open()),
+    waitMs(<i class="n">250</i>),
+    race(
+        follow(follower, toBalls()),
+        waitUntil(() -&gt; beam.isBlocked())),    <i class="c">// stop early when we have a ball</i>
+    lift.goTo(<i class="n">0</i>));</code></pre></figure>
+<h2 id="h-remember-these-three">Remember these three</h2>
+<ol><li><code>Scheduler.reset()</code> in <code>init()</code>. Otherwise old commands from the last run may still be there.</li><li><code>schedule(...)</code> one time, in <code>start()</code>.</li><li><code>Scheduler.execute()</code> in every <code>loop()</code>.</li></ol></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://pedropathing.com/docs/ivy" target="_blank" rel="noopener">Ivy docs</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pedro-auto"><img src="../img/t/path-pedro.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Build a Pedro autonomous</b><span class="s">Poses, lines, curves and headings, then a full program</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-state"><img src="../img/t/transfer-roller.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>State machines: many things at once</b><span class="s">Drive, lift and intake at the same time, without sleep()</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="lift-basics"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Lifts: linear slides that stay straight</b><span class="s">Choose the slides, string them, hold the height and find zero</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Pedro Pathing"><a href="pedro-teleop"><span>Previous</span><b>Pedro in TeleOp, with a button that drives for you</b></a><a class="nx" href="pedro-codes"><span>Next</span><b>Pedro codes, explained: 4 programs</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-make-a-command">Make a command</a></li><li class="n2"><a href="#h-put-commands-together">Put commands together</a></li><li class="n2"><a href="#h-remember-these-three">Remember these three</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

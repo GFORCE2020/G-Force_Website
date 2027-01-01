@@ -1,0 +1,133 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Know the colour of a ball and sort it · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Check distance first, compare the hue with your own numbers, and ask three times.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/sensor-sort">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Know the colour of a ball and sort it"><meta property="og:description" content="Check distance first, compare the hue with your own numbers, and ask three times."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/sensor-sort"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/color-sensor.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Know the colour of a ball and sort it", "description": "Check distance first, compare the hue with your own numbers, and ask three times.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensor-sort", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensor-sort", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/color-sensor.jpg", "articleSection": "Robot Hardware", "keywords": ["color sensor", "sort", "hue", "nectar", "pollen", "indexer", "colour"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-resources.firstinspires.org/ftc/game/manual", "https://docs.revrobotics.com/rev-crossover-products/sensors/color-sensor/application-examples", "https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorColor.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Know the colour of a ball and sort it", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensor-sort"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/hardware">Robot Hardware</a><span aria-current="page">Know the colour of a ball and sort it</span></nav>
+<div class="art"><article><header class="ph"><h1>Know the colour of a ball and sort it</h1><p>Check distance first, compare the hue with your own numbers, and ask three times</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>5 min read</span><span>TU15, SDK 12.0</span><a class="btn" href="../#a/sensor-sort">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-read-the-rule-first">Read the rule first</a></li><li class="n2"><a href="#h-three-steps-to-a-safe-answer">Three steps to a safe answer</a></li><li class="n2"><a href="#h-mount-it">Mount it</a></li><li class="n2"><a href="#h-measure-your-own-hues">Measure your own hues</a></li><li class="n2"><a href="#h-the-code">The code</a></li><li class="n2"><a href="#h-send-it-the-right-way">Send it the right way</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A colour sensor on a hub"><img src="../img/color-sensor.jpg" data-full="../img/color-sensor.jpg" alt="A colour sensor on a hub" width="676" height="381" style="--w:676px;--h:816.2px"></button><figcaption>A colour sensor on a hub <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><p>In BIOBUZZ there are three kinds of balls: yellow POLLEN, red NECTAR and blue NECTAR. A colour sensor in the robot can tell them apart.</p>
+<h2 id="h-read-the-rule-first">Read the rule first</h2>
+<p>You may not control the other alliance's NECTAR (G408). The manual says that doing it again and again can count as <b>on purpose</b>, even if your robot sorts such a ball out and gives it back by itself.</p>
+<p>So a sorter is the second line of defence. The first line is to not pick it up: a good driver, and a <a href="pollen-overview">camera</a> if you have one.</p>
+<h2 id="h-three-steps-to-a-safe-answer">Three steps to a safe answer</h2>
+<ol class="flow"><li><b>Near</b><span>is something there?</span></li><li><b>Hue</b><span>which group is closest?</span></li><li><b>Again</b><span>three times the same?</span></li></ol>
+<ol><li><b>Near.</b> With no ball, the sensor still gives a hue, but it means nothing. So check the distance first.</li><li><b>Hue.</b> Compare with the hues that <b>you</b> measured.</li><li><b>Again.</b> A ball that rolls gives a wrong value now and then. Wait for three in a row.</li></ol>
+<h2 id="h-mount-it">Mount it</h2>
+<ul><li>REV says that colour works best within <b>2 cm</b> of the target. Put it where the ball is pressed against a wall.</li><li>Turn the small light on the sensor <b>on</b>. Keep daylight away with a dark cover.</li><li>Leave the window free. A scratched clear plate in front changes the colour.</li><li>NECTAR is bigger than POLLEN (3.6 in and 2.8 in), so the distance is not the same for both.</li></ul>
+<h2 id="h-measure-your-own-hues">Measure your own hues</h2>
+<p>There are no official numbers. Use <a href="../#code/ColorAndDistance.java"><code>ColorAndDistance.java</code></a> and write down 10 values for each ball, at the place where the sensor sits.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Ball</th><th scope="col">Hue 1</th><th scope="col">Hue 2</th><th scope="col">...</th><th scope="col">Middle</th></tr></thead><tbody><tr><td>POLLEN</td><td></td><td></td><td></td><td></td></tr><tr><td>Red NECTAR</td><td></td><td></td><td></td><td></td></tr><tr><td>Blue NECTAR</td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+<aside class="tip"><p>Red sits at <b>both</b> ends of the hue circle, near 0 and near 360. A simple &quot;less than 20&quot; misses half of it. The code below measures around the circle.</p></aside>
+<h2 id="h-the-code">The code</h2>
+<figure class="code"><figcaption><span><b>BallColor.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> android.graphics.<i class="t">Color</i>;
+
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DistanceSensor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">NormalizedColorSensor</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">DistanceUnit</i>;
+
+<i class="c">/** Says which ball is in front of the sensor. Call update() in every loop while the intake runs. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">BallColor</i> {
+    <i class="k">public</i> <i class="k">enum</i> <i class="t">Ball</i> { <i class="t">NONE</i>, <i class="t">POLLEN</i>, <i class="t">RED</i>, <i class="t">BLUE</i>, <i class="t">UNSURE</i> }
+
+    <i class="c">// Example numbers. Replace all of them with the ones you measured on your robot.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">POLLEN_HUE</i> = <i class="n">70</i>, <i class="t">RED_HUE</i> = <i class="n">15</i>, <i class="t">BLUE_HUE</i> = <i class="n">215</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">MAX_DIFFERENCE</i> = <i class="n">25</i>;   <i class="c">// further away than this: we are not sure</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">NEAR_CM</i> = <i class="n">4.0</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">int</i> <i class="t">SAME_IN_A_ROW</i> = <i class="n">3</i>;
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">NormalizedColorSensor</i> color;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DistanceSensor</i> near;
+    <i class="k">private</i> <i class="k">final</i> <i class="k">float</i>[] hsv = <i class="k">new</i> <i class="k">float</i>[<i class="n">3</i>];
+    <i class="k">private</i> <i class="t">Ball</i> last = <i class="t">Ball</i>.<i class="t">NONE</i>, sure = <i class="t">Ball</i>.<i class="t">NONE</i>;
+    <i class="k">private</i> <i class="k">int</i> count;
+
+    <i class="k">public</i> <i class="t">BallColor</i>(<i class="t">HardwareMap</i> hw) {
+        color = hw.get(<i class="t">NormalizedColorSensor</i>.<i class="k">class</i>, <i class="s">&quot;ball color&quot;</i>);
+        near = (<i class="t">DistanceSensor</i>) color;         <i class="c">// works with the REV Color Sensor V3</i>
+        color.setGain(<i class="n">8</i>);                      <i class="c">// the same gain as when you measured</i>
+    }
+
+    <i class="k">public</i> <i class="t">Ball</i> update() {
+        <i class="t">Ball</i> now = look();
+        count = now == last ? count + <i class="n">1</i> : <i class="n">1</i>;
+        last = now;
+        <i class="k">if</i> (count &gt;= <i class="t">SAME_IN_A_ROW</i>) sure = now;
+        <i class="k">return</i> sure;
+    }
+
+    <i class="k">private</i> <i class="t">Ball</i> look() {
+        <i class="c">// &quot;not smaller&quot; also catches a reading that is not a number</i>
+        <i class="k">if</i> (!(near.getDistance(<i class="t">DistanceUnit</i>.<i class="t">CM</i>) &lt; <i class="t">NEAR_CM</i>)) <i class="k">return</i> <i class="t">Ball</i>.<i class="t">NONE</i>;
+
+        <i class="t">Color</i>.colorToHSV(color.getNormalizedColors().toColor(), hsv);
+        <i class="k">double</i> p = around(hsv[<i class="n">0</i>], <i class="t">POLLEN_HUE</i>);
+        <i class="k">double</i> r = around(hsv[<i class="n">0</i>], <i class="t">RED_HUE</i>);
+        <i class="k">double</i> b = around(hsv[<i class="n">0</i>], <i class="t">BLUE_HUE</i>);
+        <i class="k">double</i> best = <i class="t">Math</i>.min(p, <i class="t">Math</i>.min(r, b));
+
+        <i class="k">if</i> (best &gt; <i class="t">MAX_DIFFERENCE</i>) <i class="k">return</i> <i class="t">Ball</i>.<i class="t">UNSURE</i>;
+        <i class="k">if</i> (best == p) <i class="k">return</i> <i class="t">Ball</i>.<i class="t">POLLEN</i>;
+        <i class="k">return</i> best == r ? <i class="t">Ball</i>.<i class="t">RED</i> : <i class="t">Ball</i>.<i class="t">BLUE</i>;
+    }
+
+    <i class="c">/** Distance between two hues on a circle of 360 degrees. 350 and 10 are 20 apart. */</i>
+    <i class="k">static</i> <i class="k">double</i> around(<i class="k">double</i> a, <i class="k">double</i> b) {
+        <i class="k">double</i> d = <i class="t">Math</i>.abs(a - b) % <i class="n">360</i>;
+        <i class="k">return</i> d &gt; <i class="n">180</i> ? <i class="n">360</i> - d : d;
+    }
+}</code></pre></figure>
+<h2 id="h-send-it-the-right-way">Send it the right way</h2>
+<p>A small gate with a fast <a href="servo-choose">servo</a> can guide the ball left or right. The gate must be there <b>before</b> the ball.</p>
+<p><code>time you have = way from sensor to gate / speed of the ball</code></p>
+<p>Example: 10 cm at 50 cm each second is 0.2 s. The three readings and the servo must fit into that. Too short? Move the sensor further forward, or slow the belt.</p>
+<p>What if it says <code>UNSURE</code>? Choose now, not in the match. For most robots, treating it like POLLEN is fine. Tell the driver with a light or a rumble.</p>
+<h2 id="h-test-it">Test it</h2>
+<ul class="check"><li><label><input type="checkbox" data-check="sensor-sort:0"><span>20 of each kind, one at a time. Write a table: what it was, and what the robot said</span></label></li><li><label><input type="checkbox" data-check="sensor-sort:1"><span>The same with the hall lights on and off</span></label></li><li><label><input type="checkbox" data-check="sensor-sort:2"><span>Balls with scratches and dirt</span></label></li><li><label><input type="checkbox" data-check="sensor-sort:3"><span>At full intake speed, not by hand</span></label></li><li><label><input type="checkbox" data-check="sensor-sort:4"><span>No ball at all for one minute: it must stay at NONE</span></label></li></ul>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>Numbers copied from this page. They are made up as an example.</li><li>Gain changed after you measured.</li><li>The colour sensor on the same I2C port as a REV 2m Distance Sensor. They have the same address.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener">BIOBUZZ Competition Manual TU15, G408 and section 9.8</a></li><li><a href="https://docs.revrobotics.com/rev-crossover-products/sensors/color-sensor/application-examples" target="_blank" rel="noopener">REV Color Sensor V3, application examples</a></li><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/SensorColor.java" target="_blank" rel="noopener">SDK sample SensorColor.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="sensors-color-distance"><img src="../img/t/color-sensor.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Colour and distance sensors</b><span class="s">Tell red from blue, and measure how far away something is</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="sensor-count"><img src="../img/t/card-sensor-count.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Count the balls in the robot</b><span class="s">One sensor in, one sensor out, and an intake that stops at four</span><span class="m"><span class="lv intermediate">Intermediate</span><span>4 min</span></span></span></a></li><li><a class="card" href="transfer"><img src="../img/t/transfer-belt.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Transfer: from the intake to the launcher</b><span class="s">Move balls inside the robot, one at a time, and know where they are</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="i2c-problems"><img src="../img/t/color-sensor.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>I2C problems, sensor cables and level shifters</b><span class="s">Same address, wrong voltage or bad cable: find out which</span><span class="m"><span class="lv advanced">Advanced</span><span>4 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Robot Hardware"><a href="sensor-wall"><span>Previous</span><b>Line up with a wall using two distance sensors</b></a><a class="nx" href="sensor-count"><span>Next</span><b>Count the balls in the robot</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-read-the-rule-first">Read the rule first</a></li><li class="n2"><a href="#h-three-steps-to-a-safe-answer">Three steps to a safe answer</a></li><li class="n2"><a href="#h-mount-it">Mount it</a></li><li class="n2"><a href="#h-measure-your-own-hues">Measure your own hues</a></li><li class="n2"><a href="#h-the-code">The code</a></li><li class="n2"><a href="#h-send-it-the-right-way">Send it the right way</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Servos that tell you where they are · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Use the fourth wire of a servo like the Axon to know that it arrived. A normal servo never answers. getPosition() only repeats what you sent.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/servo-feedback">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Servos that tell you where they are"><meta property="og:description" content="Use the fourth wire of a servo like the Axon to know that it arrived. A normal servo never answers. getPosition() only repeats what you sent."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/servo-feedback"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Servos that tell you where they are", "description": "Use the fourth wire of a servo like the Axon to know that it arrived. A normal servo never answers. getPosition() only repeats what you sent.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/servo-feedback", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/servo-feedback", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Motors and Servos", "keywords": ["axon", "servo feedback", "absolute encoder", "analog", "fourth wire", "position"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.axon-robotics.com/servos/analog-output", "https://docs.revrobotics.com/duo-control/sensors/analog", "https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/AnalogInput.html", "https://ftc-resources.firstinspires.org/ftc/game/manual"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Servos that tell you where they are", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/servo-feedback"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/motors">Motors and Servos</a><span aria-current="page">Servos that tell you where they are</span></nav>
+<div class="art"><article><header class="ph"><h1>Servos that tell you where they are</h1><p>Use the fourth wire of a servo like the Axon to know that it arrived</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>3 min read</span><span>TU15, SDK 12.0</span><a class="btn" href="../#a/servo-feedback">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-connect-it">Connect it</a></li><li class="n2"><a href="#h-the-code">The code</a></li><li class="n2"><a href="#h-use-it">Use it</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="body"><p>A normal servo never answers. <code>getPosition()</code> only repeats what you sent. Some servos, such as the Axon MAX and MINI, have one more wire. It gives a voltage that shows the <b>real</b> angle.</p>
+<p>What can you do with it?</p>
+<ul><li>Go on as soon as the claw is really closed, not after a guess of 0.4 s.</li><li>See that something is stuck.</li><li>Know the angle at power on, before anything moves.</li></ul>
+<p>Servos with such a wire are allowed (R502).</p>
+<h2 id="h-connect-it">Connect it</h2>
+<ol><li>The normal 3-wire plug goes to a <b>servo</b> port.</li><li>The extra wire goes to the signal pin of an <b>analog</b> port. The ground is already shared through the hub.</li><li>In the configuration add the servo, and an <b>Analog Input</b> on the right channel.</li></ol>
+<aside class="warn"><p>An analog plug has a power pin next to the signal pins. A wrong pin can damage the hub. Check the pins on REV's page and with a <a href="multimeter">multimeter</a>, with a mentor.</p></aside>
+<p>Axon's page about this wire is still short, so do not trust a formula from the internet. Measure two points and let the code draw the line.</p>
+<h2 id="h-the-code">The code</h2>
+<figure class="code"><figcaption><span><b>FeedbackServo.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">AnalogInput</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">Servo</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">Range</i>;
+
+<i class="c">/** A servo that knows its real position from an analog wire. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">FeedbackServo</i> {
+    <i class="c">// Example numbers. Send 0.2, wait, write down the volts. Then do the same with 0.8.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">POS_A</i> = <i class="n">0.2</i>, <i class="t">VOLTS_A</i> = <i class="n">0.71</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">POS_B</i> = <i class="n">0.8</i>, <i class="t">VOLTS_B</i> = <i class="n">2.58</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">CLOSE_ENOUGH</i> = <i class="n">0.03</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TIMEOUT</i> = <i class="n">0.8</i>;             <i class="c">// longer than the slowest normal move</i>
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Servo</i> servo;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">AnalogInput</i> wire;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> moving = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="k">double</i> target;
+
+    <i class="k">public</i> <i class="t">FeedbackServo</i>(<i class="t">HardwareMap</i> hw, <i class="t">String</i> servoName, <i class="t">String</i> analogName) {
+        servo = hw.get(<i class="t">Servo</i>.<i class="k">class</i>, servoName);
+        wire = hw.get(<i class="t">AnalogInput</i>.<i class="k">class</i>, analogName);
+        target = real();                           <i class="c">// the place where it is now</i>
+    }
+
+    <i class="k">public</i> <i class="k">void</i> goTo(<i class="k">double</i> position) {
+        <i class="k">double</i> next = <i class="t">Range</i>.clip(position, <i class="n">0</i>, <i class="n">1</i>);
+        <i class="k">if</i> (next != target) moving.reset();
+        target = next;
+        servo.setPosition(target);
+    }
+
+    <i class="c">/** The real position, in the same 0 to 1 numbers as setPosition. */</i>
+    <i class="k">public</i> <i class="k">double</i> real() {
+        <i class="k">return</i> <i class="t">Range</i>.scale(wire.getVoltage(), <i class="t">VOLTS_A</i>, <i class="t">VOLTS_B</i>, <i class="t">POS_A</i>, <i class="t">POS_B</i>);
+    }
+
+    <i class="k">public</i> <i class="k">boolean</i> hasArrived() {
+        <i class="k">return</i> <i class="t">Math</i>.abs(real() - target) &lt; <i class="t">CLOSE_ENOUGH</i>;
+    }
+
+    <i class="c">/** True when it had enough time and is still not there. */</i>
+    <i class="k">public</i> <i class="k">boolean</i> isStuck() {
+        <i class="k">return</i> !hasArrived() &amp;&amp; moving.seconds() &gt; <i class="t">TIMEOUT</i>;
+    }
+}</code></pre></figure>
+<h2 id="h-use-it">Use it</h2>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>claw.goTo(<i class="t">CLOSED</i>);
+<i class="k">if</i> (claw.hasArrived()) lift.goTo(<i class="t">HIGH</i>);            <i class="c">// the claw is empty or fully closed</i>
+<i class="k">else</i> <i class="k">if</i> (claw.isStuck()) lift.goTo(<i class="t">HIGH</i>);          <i class="c">// a piece stops the fingers: we hold something</i></code></pre></figure>
+<p>For a claw, &quot;stuck&quot; can be good news. The fingers stop early because a piece is between them.</p>
+<h2 id="h-test-it">Test it</h2>
+<ol><li>Send 0.2, 0.5 and 0.8. Compare <code>real()</code> with the number that you sent.</li><li>The middle is wrong by more than 0.03? Check the wire and measure again.</li><li>Block the claw with something soft. <code>isStuck()</code> must become true.</li></ol>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>Using the voltage at the very end of the turn. There it can jump from high to low.</li><li>A servo in <b>continuous</b> mode with this class. It has no positions.</li><li>Forgetting to measure again after you change the horn, the range or the servo.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.axon-robotics.com/servos/analog-output" target="_blank" rel="noopener">Axon, analog output</a></li><li><a href="https://docs.revrobotics.com/duo-control/sensors/analog" target="_blank" rel="noopener">REV analog sensors</a></li><li><a href="https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/AnalogInput.html" target="_blank" rel="noopener">AnalogInput in the SDK docs</a></li><li><a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener">BIOBUZZ Competition Manual TU15, R502</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="sensors-analog"><img src="../img/t/servo-link.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Analog sensors and potentiometers</b><span class="s">Read a voltage and turn it into an angle that survives a restart</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="servo-basics"><img src="../img/t/servo-plug.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Servos: move to an angle and stay there</b><span class="s">Positions, limits, setup by hand, and slow, smooth movement</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="servo-choose"><img src="../img/t/printed-claw.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Pick a servo: speed against strength</b><span class="s">Read a servo page, check the rule, and match the servo to the job</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li><li><a class="card" href="multimeter"><img src="../img/t/card-multimeter.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Use a multimeter in ten minutes</b><span class="s">Volts, the beep test and ohms: three settings that find most faults</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Motors and Servos"><a href="servo-linkage"><span>Previous</span><b>Servo savers, linkages and two servos together</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-connect-it">Connect it</a></li><li class="n2"><a href="#h-the-code">The code</a></li><li class="n2"><a href="#h-use-it">Use it</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

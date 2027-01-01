@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How a robot sees · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Pixels, frames, resolution, and the path from a camera to a moving wheel. You see a yellow ball. A robot sees a table of numbers.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/vision-start">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="How a robot sees"><meta property="og:description" content="Pixels, frames, resolution, and the path from a camera to a moving wheel. You see a yellow ball. A robot sees a table of numbers."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/vision-start"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/usb-webcams.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How a robot sees", "description": "Pixels, frames, resolution, and the path from a camera to a moving wheel. You see a yellow ball. A robot sees a table of numbers.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/vision-start", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/vision-start", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/usb-webcams.jpg", "articleSection": "Computer Vision", "keywords": ["computer vision", "pixel", "frame", "fps", "resolution", "latency", "camera"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-docs.firstinspires.org/en/latest/programming_resources/vision/vision_overview/vision-overview.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "How a robot sees", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/vision-start"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/vision">Computer Vision</a><span aria-current="page">How a robot sees</span></nav>
+<div class="art"><article><header class="ph"><h1>How a robot sees</h1><p>Pixels, frames, resolution, and the path from a camera to a moving wheel</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>2 min read</span><a class="btn" href="../#a/vision-start">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-the-words">The words</a></li><li class="n2"><a href="#h-where-is-pixel-0-0">Where is pixel (0, 0)?</a></li><li class="n2"><a href="#h-more-pixels-or-more-speed">More pixels or more speed?</a></li><li class="n2"><a href="#h-what-makes-a-picture-bad">What makes a picture bad</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Different webcams that teams use"><img src="../img/usb-webcams.jpg" data-full="../img/usb-webcams.jpg" alt="Different webcams that teams use" width="800" height="489" style="--w:800px;--h:752.6px"></button><figcaption>Different webcams that teams use <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><p>You see a yellow ball. A robot sees a table of numbers. <b>Computer vision</b> is the work of turning those numbers into &quot;there is a ball, 20° to the left&quot;.</p>
+<ol class="flow"><li><b>Camera</b><span>light to pixels</span></li><li><b>Detector</b><span>which pixels matter</span></li><li><b>Maths</b><span>pixels to angle and distance</span></li><li><b>Motors</b><span>turn and drive</span></li></ol>
+<h2 id="h-the-words">The words</h2>
+<ul><li><b>Pixel</b>: one dot of the picture. It has three numbers for its colour.</li><li><b>Frame</b>: one full picture.</li><li><b>FPS</b>: frames per second. How many pictures the robot looks at each second.</li><li><b>Resolution</b>: how many pixels. 640 x 480 is 640 across and 480 down.</li><li><b>Latency</b>: how old the answer is when you get it.</li></ul>
+<h2 id="h-where-is-pixel-0-0">Where is pixel (0, 0)?</h2>
+<p>In the <b>top left</b> corner. x grows to the right. y grows <b>down</b>. New people always get y wrong.</p>
+<ul class="grid small tl"><li><a class="card" href="../#t/pixel"><img src="../img/t/path-points.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Pixel to angle calculator</b><span class="s">Turn a pixel position into the angle your robot must turn</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h2 id="h-more-pixels-or-more-speed">More pixels or more speed?</h2>
+<p>Twice the width and twice the height is four times the work. That lowers FPS and adds latency. While the robot waits for an answer, it keeps moving: at 40 inches a second and 100 ms latency, it has gone 4 inches.</p>
+<p>So start small: <b>320 x 240</b> for a colour ball, <b>640 x 480</b> for AprilTags. Go higher only if the target is too small to find.</p>
+<ul class="grid small tl"><li><a class="card" href="../#t/fov"><img src="../img/t/webcam-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Camera field of view</b><span class="s">What the camera sees, and how many pixels a ball gets</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h2 id="h-what-makes-a-picture-bad">What makes a picture bad</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Problem</th><th scope="col">Looks like</th><th scope="col">Fix</th></tr></thead><tbody><tr><td>Motion blur</td><td>Ball is a long smear</td><td>Shorter exposure</td></tr><tr><td>Too bright</td><td>White patches</td><td>Lower gain or exposure</td></tr><tr><td>Too dark</td><td>Grainy</td><td>More light or more gain</td></tr><tr><td>Out of focus</td><td>Soft edges</td><td>Turn the lens ring</td></tr><tr><td>Wrong white balance</td><td>Yellow looks orange</td><td>Set it by hand</td></tr></tbody></table></div>
+<aside class="tip"><p>Better picture first, better code second. No code can repair a smear.</p></aside></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-docs.firstinspires.org/en/latest/programming_resources/vision/vision_overview/vision-overview.html" target="_blank" rel="noopener">FTC computer vision overview</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="vision-color"><img src="../img/t/real-ball.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Colour spaces: RGB, BGR, HSV and YCrCb</b><span class="s">Four ways to write the same colour, and which one finds a ball</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="vision-choose"><img src="../img/t/webcam-limelight.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Which vision method should we use?</b><span class="s">Webcam or Limelight, colour or network, and what FTC allows</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="visionportal-start"><img src="../img/t/webcam-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>VisionPortal: your first camera program</b><span class="s">Plug in a webcam, see the picture, and understand portal and processor</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="pollen-overview"><img src="../img/t/ball-steps.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Build a POLLEN detection system, from zero to robot</b><span class="s">The full map: 16 steps from light in a camera to a ball in the intake</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Computer Vision"><span></span><a class="nx" href="vision-color"><span>Next</span><b>Colour spaces: RGB, BGR, HSV and YCrCb</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-the-words">The words</a></li><li class="n2"><a href="#h-where-is-pixel-0-0">Where is pixel (0, 0)?</a></li><li class="n2"><a href="#h-more-pixels-or-more-speed">More pixels or more speed?</a></li><li class="n2"><a href="#h-what-makes-a-picture-bad">What makes a picture bad</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

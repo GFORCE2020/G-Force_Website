@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Way B, step 2: label the photos · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Draw boxes the right way, and understand YOLO, COCO and TFRecord. To annotate means to draw a box around every ball and say what it is.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-annotate">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Way B, step 2: label the photos"><meta property="og:description" content="Draw boxes the right way, and understand YOLO, COCO and TFRecord. To annotate means to draw a box around every ball and say what it is."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-annotate"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/real-ball.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Way B, step 2: label the photos", "description": "Draw boxes the right way, and understand YOLO, COCO and TFRecord. To annotate means to draw a box around every ball and say what it is.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-annotate", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-annotate", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/real-ball.jpg", "articleSection": "POLLEN and NECTAR Detection", "keywords": ["annotation", "label", "bounding box", "yolo", "coco", "tfrecord", "pollen"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.ultralytics.com/datasets/detect/", "https://cocodataset.org/#format-data"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Way B, step 2: label the photos", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-annotate"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pollen">POLLEN and NECTAR Detection</a><span aria-current="page">Way B, step 2: label the photos</span></nav>
+<div class="art"><article><header class="ph"><h1>Way B, step 2: label the photos</h1><p>Draw boxes the right way, and understand YOLO, COCO and TFRecord</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>1 min read</span><a class="btn" href="../#a/pollen-annotate">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-rules-for-the-team">Rules for the team</a></li><li class="n2"><a href="#h-the-formats">The formats</a></li><li class="n2"><a href="#h-tools">Tools</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A DECODE ball on our field tiles"><img src="../img/real-ball.jpg" data-full="../img/real-ball.jpg" alt="A DECODE ball on our field tiles" width="480" height="360" style="--w:480px;--h:613.3px"></button><figcaption>A DECODE ball on our field tiles <small>Photo: G-Force #19013</small></figcaption></figure></div>
+<div class="body"><p>To <b>annotate</b> means to draw a box around every ball and say what it is. It is boring, and it decides how good your model will be.</p>
+<ul class="grid small tl"><li><a class="card" href="../#t/annotate"><img src="../img/t/ball-steps.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Annotation explainer</b><span class="s">Draw boxes and see the YOLO and COCO text they become</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h2 id="h-rules-for-the-team">Rules for the team</h2>
+<p>Agree on these and write them down. Two people who label in two ways confuse the model.</p>
+<ol><li><b>Tight.</b> The box touches the ball on all four sides.</li><li><b>Every ball.</b> If you skip one, you teach the model that it is not a ball.</li><li><b>Half hidden?</b> Box only the part you can see.</li><li><b>Too small to be sure?</b> Choose a limit, for example 8 pixels, and never label below it.</li><li><b>Same names:</b> <code>pollen</code>, <code>nectar_red</code>, <code>nectar_blue</code>. Small letters.</li><li>A second person checks.</li></ol>
+<h2 id="h-the-formats">The formats</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Format</th><th scope="col">One ball looks like</th><th scope="col">Used by</th></tr></thead><tbody><tr><td>YOLO</td><td><code>0 0.512500 0.640000 0.125000 0.166667</code></td><td>YOLO training</td></tr><tr><td>COCO</td><td><code>&quot;bbox&quot;: [217.6, 170.4, 60, 60]</code></td><td>Many tools</td></tr><tr><td>TFRecord</td><td>A binary file, you cannot read it</td><td>Limelight's trainer</td></tr></tbody></table></div>
+<p><b>YOLO:</b> class, centre x, centre y, width, height, all from 0 to 1. One text file for each picture, with the same name.</p>
+<p><b>COCO:</b> left, top, width, height in pixels. One JSON file for all pictures.</p>
+<p>Most bugs come from mixing these. A box that is down and right of the ball means that a <b>corner</b> was read as a <b>centre</b>.</p>
+<h2 id="h-tools">Tools</h2>
+<p>Any label tool that can export the format you need is fine. Free ones exist that run on your own computer, such as <b>CVAT</b> and <b>Label Studio</b>. Roboflow is easy and exports TFRecord, but its free plan makes your project public.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.ultralytics.com/datasets/detect/" target="_blank" rel="noopener">Ultralytics detection dataset format</a></li><li><a href="https://cocodataset.org/#format-data" target="_blank" rel="noopener">COCO data format</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pollen-dataset"><img src="../img/t/real-ball.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Way B, step 1: take photos for a model</b><span class="s">A good set of photos beats a big one. Plan, shoot, split</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="pollen-train"><img src="../img/t/exposure.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Way B, step 3: train a model</b><span class="s">Train a small YOLO on a laptop, and read the results honestly</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li><li><a class="card" href="limelight-neural"><img src="../img/t/webcam-limelight.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Run your own neural network on a Limelight 3A</b><span class="s">From labelled photos to a detector that runs on the camera</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in POLLEN and NECTAR Detection"><a href="pollen-dataset"><span>Previous</span><b>Way B, step 1: take photos for a model</b></a><a class="nx" href="pollen-train"><span>Next</span><b>Way B, step 3: train a model</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-rules-for-the-team">Rules for the team</a></li><li class="n2"><a href="#h-the-formats">The formats</a></li><li class="n2"><a href="#h-tools">Tools</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

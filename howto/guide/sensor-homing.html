@@ -1,0 +1,152 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Limit switches and homing, step by step · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Mount the switch, check it by hand, and touch it twice for an exact zero. An encoder only knows how far it moved, not where it is.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/sensor-homing">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Limit switches and homing, step by step"><meta property="og:description" content="Mount the switch, check it by hand, and touch it twice for an exact zero. An encoder only knows how far it moved, not where it is."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/sensor-homing"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/touch-plug.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Limit switches and homing, step by step", "description": "Mount the switch, check it by hand, and touch it twice for an exact zero. An encoder only knows how far it moved, not where it is.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensor-homing", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensor-homing", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/touch-plug.jpg", "articleSection": "Robot Hardware", "keywords": ["limit switch", "homing", "zero", "touch sensor", "magnetic limit switch", "lift", "arm"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.revrobotics.com/rev-crossover-products/sensors/touch-sensor/application-examples", "https://docs.revrobotics.com/rev-crossover-products/sensors/magnetic-limit-switch/application-examples", "https://ftc-resources.firstinspires.org/ftc/game/manual"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Limit switches and homing, step by step", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensor-homing"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/hardware">Robot Hardware</a><span aria-current="page">Limit switches and homing, step by step</span></nav>
+<div class="art"><article><header class="ph"><h1>Limit switches and homing, step by step</h1><p>Mount the switch, check it by hand, and touch it twice for an exact zero</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>4 min read</span><span>TU15, SDK 12.0</span><a class="btn" href="../#a/sensor-homing">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-what-you-need">What you need</a></li><li class="n2"><a href="#h-1-mount-it">1. Mount it</a></li><li class="n2"><a href="#h-2-connect-it">2. Connect it</a></li><li class="n2"><a href="#h-3-check-it-by-hand-motor-off">3. Check it by hand, motor off</a></li><li class="n2"><a href="#h-4-touch-it-twice">4. Touch it twice</a></li><li class="n2"><a href="#h-5-use-it-in-a-match">5. Use it in a match</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A touch sensor on a hub"><img src="../img/touch-plug.jpg" data-full="../img/touch-plug.jpg" alt="A touch sensor on a hub" width="676" height="381" style="--w:676px;--h:816.2px"></button><figcaption>A touch sensor on a hub <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><p>An encoder only knows how far it moved, not where it is. <b>Homing</b> means: drive to a place that you know, and call it zero.</p>
+<h2 id="h-what-you-need">What you need</h2>
+<ul><li>A touch sensor or a magnetic limit switch, and a 4-pin sensor cable</li><li>A bracket that does not bend</li><li>A strong <b>hard stop</b> next to the switch</li></ul>
+<h2 id="h-1-mount-it">1. Mount it</h2>
+<figure class="fig" style="margin:22px 0"><div role="img" aria-label="Mount the switch next to a hard stop, then go fast to the switch, back off and come back slowly"><div class="figwide"><svg viewBox="0 0 680 270" aria-hidden="true"><defs><marker id="sh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<text x="170" y="28" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Where it sits</text><rect x="40" y="50" width="26" height="170" rx="0" fill="#55554f" stroke="#f4f4ee" stroke-width="2"/><rect x="66" y="84" width="130" height="36" rx="3" fill="#23231f" stroke="#d4ff1a" stroke-width="2"/><text x="131" y="107" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">moving part</text><path d="M131 126V158" fill="none" stroke="#d4ff1a" stroke-width="2.5" marker-end="url(#sh)"/><rect x="66" y="196" width="70" height="24" rx="0" fill="#55554f" stroke="#f4f4ee" stroke-width="2"/><text x="101" y="213" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">stop</text><rect x="152" y="184" width="60" height="36" rx="3" fill="#23231f" stroke="#6ba6ff" stroke-width="2"/><rect x="172" y="174" width="20" height="10" rx="2" fill="#6ba6ff" stroke="#6ba6ff" stroke-width="2"/><text x="220" y="206" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">switch</text><path d="M152 220H212M66 220H40" fill="none" stroke="#f4f4ee" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="170" y="250" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">switch first, then the metal stop</text>
+<text x="510" y="28" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Touch it twice</text><path d="M360 206H660" fill="none" stroke="#6ba6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="590" y="226" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">switch</text><path d="M410 66V196" fill="none" stroke="#ff6b61" stroke-width="2.5" marker-end="url(#sh)"/><text x="410" y="54" fill="#ff6b61" font-size="15" font-weight="500" text-anchor="middle">1 fast</text><path d="M500 200V130" fill="none" stroke="#f4f4ee" stroke-width="2.5" marker-end="url(#sh)"/><text x="500" y="116" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="middle">2 back</text><path d="M590 130V196" fill="none" stroke="#d4ff1a" stroke-width="2.5" marker-end="url(#sh)"/><text x="590" y="116" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">3 slow</text><text x="510" y="250" fill="#d4ff1a" font-size="14" font-weight="500" text-anchor="middle">only touch 3 sets zero</text></svg></div><div class="figparts"><svg viewBox="0 6 340 256" aria-hidden="true"><defs><marker id="sh-0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<text x="170" y="28" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Where it sits</text><rect x="40" y="50" width="26" height="170" rx="0" fill="#55554f" stroke="#f4f4ee" stroke-width="2"/><rect x="66" y="84" width="130" height="36" rx="3" fill="#23231f" stroke="#d4ff1a" stroke-width="2"/><text x="131" y="107" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">moving part</text><path d="M131 126V158" fill="none" stroke="#d4ff1a" stroke-width="2.5" marker-end="url(#sh-0)"/><rect x="66" y="196" width="70" height="24" rx="0" fill="#55554f" stroke="#f4f4ee" stroke-width="2"/><text x="101" y="213" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">stop</text><rect x="152" y="184" width="60" height="36" rx="3" fill="#23231f" stroke="#6ba6ff" stroke-width="2"/><rect x="172" y="174" width="20" height="10" rx="2" fill="#6ba6ff" stroke="#6ba6ff" stroke-width="2"/><text x="220" y="206" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">switch</text><path d="M152 220H212M66 220H40" fill="none" stroke="#f4f4ee" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="170" y="250" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">switch first, then the metal stop</text>
+<text x="510" y="28" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Touch it twice</text><path d="M360 206H660" fill="none" stroke="#6ba6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="590" y="226" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">switch</text><path d="M410 66V196" fill="none" stroke="#ff6b61" stroke-width="2.5" marker-end="url(#sh-0)"/><text x="410" y="54" fill="#ff6b61" font-size="15" font-weight="500" text-anchor="middle">1 fast</text><path d="M500 200V130" fill="none" stroke="#f4f4ee" stroke-width="2.5" marker-end="url(#sh-0)"/><text x="500" y="116" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="middle">2 back</text><path d="M590 130V196" fill="none" stroke="#d4ff1a" stroke-width="2.5" marker-end="url(#sh-0)"/><text x="590" y="116" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">3 slow</text><text x="510" y="250" fill="#d4ff1a" font-size="14" font-weight="500" text-anchor="middle">only touch 3 sets zero</text></svg><svg viewBox="340 6 340 256" aria-hidden="true"><defs><marker id="sh-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<text x="170" y="28" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Where it sits</text><rect x="40" y="50" width="26" height="170" rx="0" fill="#55554f" stroke="#f4f4ee" stroke-width="2"/><rect x="66" y="84" width="130" height="36" rx="3" fill="#23231f" stroke="#d4ff1a" stroke-width="2"/><text x="131" y="107" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">moving part</text><path d="M131 126V158" fill="none" stroke="#d4ff1a" stroke-width="2.5" marker-end="url(#sh-1)"/><rect x="66" y="196" width="70" height="24" rx="0" fill="#55554f" stroke="#f4f4ee" stroke-width="2"/><text x="101" y="213" fill="#f4f4ee" font-size="14" font-weight="500" text-anchor="middle">stop</text><rect x="152" y="184" width="60" height="36" rx="3" fill="#23231f" stroke="#6ba6ff" stroke-width="2"/><rect x="172" y="174" width="20" height="10" rx="2" fill="#6ba6ff" stroke="#6ba6ff" stroke-width="2"/><text x="220" y="206" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">switch</text><path d="M152 220H212M66 220H40" fill="none" stroke="#f4f4ee" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="170" y="250" fill="#a3a39a" font-size="14" font-weight="500" text-anchor="middle">switch first, then the metal stop</text>
+<text x="510" y="28" fill="#f4f4ee" font-size="15" font-weight="700" text-anchor="middle">Touch it twice</text><path d="M360 206H660" fill="none" stroke="#6ba6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="590" y="226" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="start">switch</text><path d="M410 66V196" fill="none" stroke="#ff6b61" stroke-width="2.5" marker-end="url(#sh-1)"/><text x="410" y="54" fill="#ff6b61" font-size="15" font-weight="500" text-anchor="middle">1 fast</text><path d="M500 200V130" fill="none" stroke="#f4f4ee" stroke-width="2.5" marker-end="url(#sh-1)"/><text x="500" y="116" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="middle">2 back</text><path d="M590 130V196" fill="none" stroke="#d4ff1a" stroke-width="2.5" marker-end="url(#sh-1)"/><text x="590" y="116" fill="#d4ff1a" font-size="15" font-weight="500" text-anchor="middle">3 slow</text><text x="510" y="250" fill="#d4ff1a" font-size="14" font-weight="500" text-anchor="middle">only touch 3 sets zero</text></svg></div></div><figcaption>Not to scale. The switch changes a few millimetres before the part reaches the stop.</figcaption></figure>
+<ul><li>The metal hard stop takes the force. The switch only looks. Set it so that it switches a few millimetres <b>before</b> the stop.</li><li>The part must come straight at the button. If it can twist, it may miss.</li><li>Magnetic: glue the magnet to the moving part. REV gives about 10 mm of distance from the top and 5 mm from the side. Test yours.</li></ul>
+<aside class="warn"><p>A switch and code do not replace a hard stop. R105 says that the robot must fit its size limits <b>without the help of software</b>.</p></aside>
+<h2 id="h-2-connect-it">2. Connect it</h2>
+<p>Digital port, configured as <b>REV Touch Sensor</b>. REV says to use this type for the magnetic switch too. The touch sensor works only on channels 1, 3, 5 and 7.</p>
+<h2 id="h-3-check-it-by-hand-motor-off">3. Check it by hand, motor off</h2>
+<p>Run <a href="../#code/IntakeSensors.java"><code>IntakeSensors.java</code></a> and press the switch with a finger.</p>
+<ul class="check"><li><label><input type="checkbox" data-check="sensor-homing:0"><span>It changes at once</span></label></li><li><label><input type="checkbox" data-check="sensor-homing:1"><span>The light on the REV Touch Sensor turns on</span></label></li><li><label><input type="checkbox" data-check="sensor-homing:2"><span>Unplug the cable. What does it show?</span></label></li></ul>
+<p>The last one is important. With no cable, it says <b>not pressed</b>. So a broken cable looks the same as &quot;not there yet&quot;. That is why the code needs a timeout.</p>
+<h2 id="h-4-touch-it-twice">4. Touch it twice</h2>
+<p>If the lift hits the switch fast, it stops a bit late, and zero is a bit different each time. So go down fast, move up a little, and come back slowly.</p>
+<figure class="code"><figcaption><span><b>TwoTouchHoming.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">TouchSensor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+
+<i class="c">/** Fast to the switch, back off, slowly to the switch again. Call update() in every loop. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">TwoTouchHoming</i> {
+    <i class="c">// Example numbers. Minus is toward the switch here. Check yours first.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">FAST</i> = -<i class="n">0.35</i>, <i class="t">SLOW</i> = -<i class="n">0.12</i>, <i class="t">BACK</i> = <i class="n">0.25</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">BACK_SECONDS</i> = <i class="n">0.25</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TIMEOUT</i> = <i class="n">3.0</i>;
+
+    <i class="k">public</i> <i class="k">enum</i> <i class="t">State</i> { <i class="t">FAST_IN</i>, <i class="t">BACK_OFF</i>, <i class="t">SLOW_IN</i>, <i class="t">HOME</i>, <i class="t">FAILED</i> }
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DcMotorEx</i> motor;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">TouchSensor</i> bottom;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> total = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> step = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="t">State</i> state = <i class="t">State</i>.<i class="t">FAILED</i>;
+
+    <i class="k">public</i> <i class="t">TwoTouchHoming</i>(<i class="t">DcMotorEx</i> motor, <i class="t">TouchSensor</i> bottom) {
+        <i class="k">this</i>.motor = motor;
+        <i class="k">this</i>.bottom = bottom;
+    }
+
+    <i class="c">/** Call once, after START. */</i>
+    <i class="k">public</i> <i class="k">void</i> start() {
+        motor.setZeroPowerBehavior(<i class="t">DcMotor</i>.<i class="t">ZeroPowerBehavior</i>.<i class="t">BRAKE</i>);
+        motor.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">RUN_WITHOUT_ENCODER</i>);
+        total.reset();
+        go(bottom.isPressed() ? <i class="t">State</i>.<i class="t">BACK_OFF</i> : <i class="t">State</i>.<i class="t">FAST_IN</i>);
+    }
+
+    <i class="k">private</i> <i class="k">void</i> go(<i class="t">State</i> next) {
+        state = next;
+        step.reset();
+    }
+
+    <i class="k">public</i> <i class="t">State</i> update() {
+        <i class="k">if</i> (state == <i class="t">State</i>.<i class="t">HOME</i> || state == <i class="t">State</i>.<i class="t">FAILED</i>) <i class="k">return</i> state;
+        <i class="k">if</i> (total.seconds() &gt; <i class="t">TIMEOUT</i>) {       <i class="c">// cable off, string broken, stuck</i>
+            motor.setPower(<i class="n">0</i>);
+            go(<i class="t">State</i>.<i class="t">FAILED</i>);
+            <i class="k">return</i> state;
+        }
+        <i class="k">switch</i> (state) {
+            <i class="k">case</i> <i class="t">FAST_IN</i>:
+                motor.setPower(<i class="t">FAST</i>);
+                <i class="k">if</i> (bottom.isPressed()) go(<i class="t">State</i>.<i class="t">BACK_OFF</i>);
+                <i class="k">break</i>;
+            <i class="k">case</i> <i class="t">BACK_OFF</i>:
+                motor.setPower(<i class="t">BACK</i>);
+                <i class="k">if</i> (step.seconds() &gt; <i class="t">BACK_SECONDS</i>) {
+                    <i class="c">// still pressed after moving away: the switch is stuck</i>
+                    <i class="k">if</i> (bottom.isPressed()) { motor.setPower(<i class="n">0</i>); go(<i class="t">State</i>.<i class="t">FAILED</i>); }
+                    <i class="k">else</i> go(<i class="t">State</i>.<i class="t">SLOW_IN</i>);
+                }
+                <i class="k">break</i>;
+            <i class="k">case</i> <i class="t">SLOW_IN</i>:
+                motor.setPower(<i class="t">SLOW</i>);
+                <i class="k">if</i> (bottom.isPressed()) {
+                    motor.setPower(<i class="n">0</i>);
+                    motor.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">STOP_AND_RESET_ENCODER</i>);  <i class="c">// set the next mode yourself</i>
+                    go(<i class="t">State</i>.<i class="t">HOME</i>);
+                }
+                <i class="k">break</i>;
+            <i class="k">default</i>:
+                <i class="k">break</i>;
+        }
+        <i class="k">return</i> state;
+    }
+}</code></pre></figure>
+<p>After <code>HOME</code>, your lift class can go to heights, like <a href="../#code/HomingLift.java"><code>HomingLift.java</code></a> in the <a href="lift-basics">lift guide</a>.</p>
+<h2 id="h-5-use-it-in-a-match">5. Use it in a match</h2>
+<ul><li>The robot may not move before START. Home at the <b>start</b> of AUTO, or start with the lift down.</li><li>Reset again each time the lift comes down and touches the switch. Small errors then never add up.</li><li><code>FAILED</code>? Let the driver move the lift slowly with a stick, and show a clear message.</li></ul>
+<h2 id="h-test-it">Test it</h2>
+<aside class="warn"><p>Wheels off the ground, hands away from the lift. One person holds the STOP button.</p></aside>
+<ul class="check"><li><label><input type="checkbox" data-check="sensor-homing:3"><span>Home ten times from different heights. Measure the height each time</span></label></li><li><label><input type="checkbox" data-check="sensor-homing:4"><span>Start with the switch already pressed</span></label></li><li><label><input type="checkbox" data-check="sensor-homing:5"><span>Pull the cable of the switch: the motor must stop by itself</span></label></li><li><label><input type="checkbox" data-check="sensor-homing:6"><span>Full battery and low battery</span></label></li></ul>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>The switch <b>is</b> the hard stop. It breaks in the first week.</li><li>Wrong direction. The lift drives up at full speed and never finds the switch. Test at low power.</li><li>Even channel for the touch sensor. It never changes.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.revrobotics.com/rev-crossover-products/sensors/touch-sensor/application-examples" target="_blank" rel="noopener">REV Touch Sensor, application examples</a></li><li><a href="https://docs.revrobotics.com/rev-crossover-products/sensors/magnetic-limit-switch/application-examples" target="_blank" rel="noopener">REV Magnetic Limit Switch, application examples</a></li><li><a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener">BIOBUZZ Competition Manual TU15, R102 and R105</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="lift-basics"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Lifts: linear slides that stay straight</b><span class="s">Choose the slides, string them, hold the height and find zero</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="sensors-digital"><img src="../img/t/touch-plug.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Touch sensors and beam breaks</b><span class="s">The simplest sensors: is something there, yes or no</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li><li><a class="card" href="motor-current"><img src="../img/t/card-motor-current.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Feel a jam or a hard stop with current</b><span class="s">Use the current of a motor as a sensor, and home a mechanism without a switch</span><span class="m"><span class="lv advanced">Advanced</span><span>3 min</span></span></span></a></li><li><a class="card" href="motor-encoder"><img src="../img/t/slides-flat.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Move a motor to an exact position</b><span class="s">Use the encoder and RUN_TO_POSITION, in the right order, with a safe way out</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Robot Hardware"><a href="sensor-choose"><span>Previous</span><b>Choose the right sensor</b></a><a class="nx" href="sensor-wall"><span>Next</span><b>Line up with a wall using two distance sensors</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-what-you-need">What you need</a></li><li class="n2"><a href="#h-1-mount-it">1. Mount it</a></li><li class="n2"><a href="#h-2-connect-it">2. Connect it</a></li><li class="n2"><a href="#h-3-check-it-by-hand-motor-off">3. Check it by hand, motor off</a></li><li class="n2"><a href="#h-4-touch-it-twice">4. Touch it twice</a></li><li class="n2"><a href="#h-5-use-it-in-a-match">5. Use it in a match</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

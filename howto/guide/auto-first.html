@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your first autonomous, by time · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Drive forward and stop. The simplest auto there is, and why it is not enough. In BIOBUZZ, moving off the wall in AUTO gives 3 points for LEAVE.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-first">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Your first autonomous, by time"><meta property="og:description" content="Drive forward and stop. The simplest auto there is, and why it is not enough. In BIOBUZZ, moving off the wall in AUTO gives 3 points for LEAVE."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-first"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/double-fourbar.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Your first autonomous, by time", "description": "Drive forward and stop. The simplest auto there is, and why it is not enough. In BIOBUZZ, moving off the wall in AUTO gives 3 points for LEAVE.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-first", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-first", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/double-fourbar.jpg", "articleSection": "Autonomous Programming", "keywords": ["autonomous", "timed", "beginner", "leave"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveByTime_Linear.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Your first autonomous, by time", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-first"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/autonomous">Autonomous Programming</a><span aria-current="page">Your first autonomous, by time</span></nav>
+<div class="art"><article><header class="ph"><h1>Your first autonomous, by time</h1><p>Drive forward and stop. The simplest auto there is, and why it is not enough</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>1 min read</span><a class="btn" href="../#a/auto-first">Open in How To</a></div></header>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A double reverse four bar lifts blocks high"><img src="../img/double-fourbar.jpg" data-full="../img/double-fourbar.jpg" alt="A double reverse four bar lifts blocks high" width="860" height="484" style="--w:860px;--h:817.4px"></button><figcaption>A double reverse four bar lifts blocks high <small>Team 11115 Gluten Free, Skystone, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>In BIOBUZZ, moving off the wall in AUTO gives <b>3 points</b> for LEAVE. Seven lines of code do it.</p>
+<p>You need the <a href="mecanum-teleop"><code>MecanumBase</code></a> class first.</p>
+<figure class="code"><figcaption><span><b>LeaveAuto.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">Autonomous</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+
+<i class="a">@Autonomous</i>(name = <i class="s">&quot;Leave by time&quot;</i>, group = <i class="s">&quot;Match&quot;</i>, preselectTeleOp = <i class="s">&quot;Main TeleOp&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">LeaveAuto</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">MecanumBase</i> base = <i class="k">new</i> <i class="t">MecanumBase</i>(hardwareMap);
+        telemetry.addLine(<i class="s">&quot;Ready&quot;</i>);
+        telemetry.update();
+        waitForStart();
+
+        <i class="t">ElapsedTime</i> timer = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+        <i class="k">while</i> (opModeIsActive() &amp;&amp; timer.seconds() &lt; <i class="n">1.0</i>) {
+            base.drive(<i class="n">0.4</i>, <i class="n">0</i>, <i class="n">0</i>);      <i class="c">// forward at 40% power</i>
+        }
+        base.stop();
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/MecanumBase.java">MecanumBase.java</a></p></figure>
+<h2 id="h-what-each-part-does">What each part does</h2>
+<ul><li><code>ElapsedTime</code> is a stopwatch. It starts when you create it.</li><li>The loop has <b>two</b> reasons to end: the time is up, or someone pressed STOP. Always keep both.</li><li><code>preselectTeleOp</code> picks your TeleOp on the Driver Hub when autonomous ends.</li></ul>
+<h2 id="h-why-time-is-not-enough">Why time is not enough</h2>
+<p>One second at 40% is a different distance when:</p>
+<ul><li>the battery is fresh or tired</li><li>the robot is heavier today</li><li>the tiles are dusty</li></ul>
+<p>Two runs can end several inches apart. That is fine for LEAVE. It is useless for scoring.</p>
+<ol class="flow"><li><b>Time</b><span>guesses</span></li><li><b>Encoders</b><span>counts wheels</span></li><li><b>IMU</b><span>knows the angle</span></li><li><b>Odometry</b><span>knows the place</span></li></ol>
+<p>Each step to the right makes autonomous more reliable. Next: <a href="auto-encoder">drive by encoder</a>.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveByTime_Linear.java" target="_blank" rel="noopener">SDK sample RobotAutoDriveByTime_Linear.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="auto-encoder"><img src="../img/t/four-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive an exact distance with encoders</b><span class="s">Turn inches into ticks and drive straight with a speed that slows at the end</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="imu-turn"><img src="../img/t/hub-inside.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Turn to an exact angle</b><span class="s">Turn with the IMU, take the short way, and stop without overshooting</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="match-structure"><img src="../img/t/timer.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>How a match works</b><span class="s">AUTO, the 8 second gap, TELEOP, and what your drive team does in each</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="opmode-first"><img src="../img/t/card-opmode-first.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Write your first OpMode</b><span class="s">A complete program, line by line, that moves one motor with a stick</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-plan"><img src="../img/t/field-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Plan your autonomous on paper</b><span class="s">What scores in 30 seconds, what the rules say about the start, and a time budget</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li><li><a class="card" href="auto-choose"><img src="../img/t/path-points.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Which way of driving should our auto use?</b><span class="s">Time, encoders, IMU, your own point driver, Pedro or Road Runner: pick the smallest that works</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Autonomous Programming"><span></span><a class="nx" href="auto-encoder"><span>Next</span><b>Drive an exact distance with encoders</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

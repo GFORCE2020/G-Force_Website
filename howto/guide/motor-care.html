@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keep motors and gearboxes alive · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Why motors get hot, what breaks gearboxes, and a five minute check. Motors rarely die by accident. Heat and hits kill them, and you can prevent both.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-care">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Keep motors and gearboxes alive"><meta property="og:description" content="Why motors get hot, what breaks gearboxes, and a five minute check. Motors rarely die by accident. Heat and hits kill them, and you can prevent both."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-care"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Keep motors and gearboxes alive", "description": "Why motors get hot, what breaks gearboxes, and a five minute check. Motors rarely die by accident. Heat and hits kill them, and you can prevent both.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-care", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-care", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Motors and Servos", "keywords": ["motor", "overheating", "hot", "gearbox", "maintenance", "grease", "backlash"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.revrobotics.com/duo-build/motion/motors", "https://docs.revrobotics.com/rev-crossover-products/ultraplanetary/assembly-instructions", "https://gm0.org/en/latest/docs/power-and-electronics/motor-guide/gearbox-anatomy.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Keep motors and gearboxes alive", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-care"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/motors">Motors and Servos</a><span aria-current="page">Keep motors and gearboxes alive</span></nav>
+<div class="art"><article><header class="ph"><h1>Keep motors and gearboxes alive</h1><p>Why motors get hot, what breaks gearboxes, and a five minute check</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>2 min read</span><span>TU15</span><a class="btn" href="../#a/motor-care">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-heat">Heat</a></li><li class="n2"><a href="#h-hits">Hits</a></li><li class="n2"><a href="#h-grease">Grease</a></li><li class="n2"><a href="#h-the-five-minute-check">The five minute check</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="body"><p>Motors rarely die by accident. Heat and hits kill them, and you can prevent both.</p>
+<h2 id="h-heat">Heat</h2>
+<p>A motor with too much load turns power into heat faster than it can lose it. REV warns that it then wears out early or fails suddenly.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Cause</th><th scope="col">What to do</th></tr></thead><tbody><tr><td>Pushing against a hard stop</td><td>Limits in code, or <a href="motor-current">detect it</a></td></tr><tr><td>Holding a heavy lift with power</td><td>More gear ratio, a spring or a counterweight</td></tr><tr><td>Too much load</td><td><a href="motor-choose">Choose again</a></td></tr><tr><td>Something rubs</td><td>Turn it by hand with the power off</td></tr><tr><td>No break between matches</td><td>Let it cool. A small fan helps</td></tr></tbody></table></div>
+<aside class="warn"><p>Power off before you touch a motor. First hold your hand near it, not on it. If you feel strong heat, wait.</p></aside>
+<p><b>A burnt smell?</b> Stop. Let it cool, then <a href="motor-check">test it</a>. The coating inside may be damaged, and it can fail later in a match.</p>
+<h2 id="h-hits">Hits</h2>
+<p>A sudden hit goes through the gears. REV names three things that shorten the life of a gearbox:</p>
+<ul><li><b>Sudden load.</b> Use a hard stop made of metal, not the motor, to catch the end of a move.</li><li><b>Fast changes of direction.</b> Slow the power down over a few loops.</li><li><b>A shaft without support.</b> The shaft of a motor is not made to carry a load from the side. Put a <a href="bearings-shafts">bearing</a> on the far side.</li></ul>
+<h2 id="h-grease">Grease</h2>
+<p>Most gearboxes arrive ready to use. REV says that its UltraPlanetary cartridges are greased and closed. If one needs more, REV recommends a molybdenum grease. Read the page of <b>your</b> maker before you open anything.</p>
+<p>Never spray oil into a motor. It carries dirt inside.</p>
+<aside class="tip"><p>Looking after a motor as its maker says is allowed. Changing the motor inside is not (R504).</p></aside>
+<h2 id="h-the-five-minute-check">The five minute check</h2>
+<p>Do this after each event, with the battery <b>out</b>:</p>
+<ul class="check"><li><label><input type="checkbox" data-check="motor-care:0"><span>Screws of the motor mount are tight</span></label></li><li><label><input type="checkbox" data-check="motor-care:1"><span>Set screws and clamps on the shaft are tight</span></label></li><li><label><input type="checkbox" data-check="motor-care:2"><span>The shaft turns smoothly by hand, with no click</span></label></li><li><label><input type="checkbox" data-check="motor-care:3"><span>The shaft does not move from side to side</span></label></li><li><label><input type="checkbox" data-check="motor-care:4"><span>The play between the two motors of a pair feels the same</span></label></li><li><label><input type="checkbox" data-check="motor-care:5"><span>No cut in the cable, and the plug holds</span></label></li></ul>
+<h2 id="h-test-it">Test it</h2>
+<p>Drive for two minutes. Then switch off and compare the drive motors. One is much hotter? Its wheel drags or its gears are too tight.</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>Screws that are too long for the front of the motor. They press on the gears. Use the length on the maker's page.</li><li>Mixing old and new motors on one drivetrain.</li><li>Hitting a gear onto the shaft with a hammer.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.revrobotics.com/duo-build/motion/motors" target="_blank" rel="noopener">REV, motor basics</a></li><li><a href="https://docs.revrobotics.com/rev-crossover-products/ultraplanetary/assembly-instructions" target="_blank" rel="noopener">REV UltraPlanetary, greasing guide</a></li><li><a href="https://gm0.org/en/latest/docs/power-and-electronics/motor-guide/gearbox-anatomy.html" target="_blank" rel="noopener">Game Manual 0, gearbox internals</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="motor-check"><img src="../img/t/motor-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Test a used motor</b><span class="s">Ten minutes to sort a box of old motors into good, practice and bin</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li><li><a class="card" href="motor-curve"><img src="../img/t/card-motor-curve.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Read a motor curve</b><span class="s">Free speed, stall torque and the point in between where a motor works best</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card fx" href="fix-motor"><span class="b"><b>A motor does not move</b><span class="s">Sort it out in two minutes: code, cable or motor</span><span class="m"><span class="lv fix">Motors and servos</span><span>1 min</span></span></span></a></li><li><a class="card" href="bearings-shafts"><img src="../img/t/turret-center.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Bearings and shafts: make things spin freely</b><span class="s">Why shafts need two supports, which bearing to use and how to stop wobble</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Motors and Servos"><a href="motor-current"><span>Previous</span><b>Feel a jam or a hard stop with current</b></a><a class="nx" href="motor-check"><span>Next</span><b>Test a used motor</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-heat">Heat</a></li><li class="n2"><a href="#h-hits">Hits</a></li><li class="n2"><a href="#h-grease">Grease</a></li><li class="n2"><a href="#h-the-five-minute-check">The five minute check</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

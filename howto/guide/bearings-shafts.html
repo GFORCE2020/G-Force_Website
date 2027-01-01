@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bearings and shafts: make things spin freely · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Why shafts need two supports, which bearing to use and how to stop wobble. Anything that spins in your robot sits on a shaft, and the shaft sits in bearings.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/bearings-shafts">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Bearings and shafts: make things spin freely"><meta property="og:description" content="Why shafts need two supports, which bearing to use and how to stop wobble. Anything that spins in your robot sits on a shaft, and the shaft sits in bearings."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/bearings-shafts"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Bearings and shafts: make things spin freely", "description": "Why shafts need two supports, which bearing to use and how to stop wobble. Anything that spins in your robot sits on a shaft, and the shaft sits in bearings.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/bearings-shafts", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/bearings-shafts", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Robot Mechanisms", "keywords": ["bearing", "shaft", "hex shaft", "d shaft", "axle", "flange bearing", "friction", "collar"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": []}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Bearings and shafts: make things spin freely", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/bearings-shafts"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/mechanisms">Robot Mechanisms</a><span aria-current="page">Bearings and shafts: make things spin freely</span></nav>
+<div class="art"><article><header class="ph"><h1>Bearings and shafts: make things spin freely</h1><p>Why shafts need two supports, which bearing to use and how to stop wobble</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>1 min read</span><a class="btn" href="../#a/bearings-shafts">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-two-supports-always">Two supports, always</a></li><li class="n2"><a href="#h-shaft-shapes">Shaft shapes</a></li><li class="n2"><a href="#h-bearing-types">Bearing types</a></li><li class="n2"><a href="#h-stop-sideways-sliding">Stop sideways sliding</a></li><li class="n2"><a href="#h-test-it">Test it</a></li></ol></details>
+<div class="body"><p>Anything that spins in your robot sits on a <b>shaft</b>, and the shaft sits in <b>bearings</b>. Most &quot;my mechanism is slow&quot; problems are really bearing problems.</p>
+<h2 id="h-two-supports-always">Two supports, always</h2>
+<p>A shaft held at one point only acts like a lever: it bends and wobbles. Hold every shaft in <b>two bearings</b>, as far apart as you can, with the load between them. A wheel or gear hanging far out past the last bearing (&quot;cantilever&quot;) bends the shaft and wears the hole.</p>
+<h2 id="h-shaft-shapes">Shaft shapes</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Shape</th><th scope="col">Good for</th><th scope="col">Watch out</th></tr></thead><tbody><tr><td>Hex</td><td>Gears, wheels and sprockets turn with the shaft, no set screws</td><td>Needs hex-bore parts</td></tr><tr><td>D-shaft</td><td>Many kit motors and servos</td><td>Set screws loosen, use thread-lock where allowed</td></tr><tr><td>Round, smooth</td><td>Idlers that spin free</td><td>Parts need bearings or clamps</td></tr></tbody></table></div>
+<h2 id="h-bearing-types">Bearing types</h2>
+<ul><li><b>Flanged ball bearings</b> press into a hole in a plate. The flange stops them from falling through. The usual choice.</li><li><b>Plain bushings</b> (plastic) are cheap and light, fine for slow parts.</li><li><b>Thrust bearings</b> take load along the shaft, for example under a turret.</li></ul>
+<h2 id="h-stop-sideways-sliding">Stop sideways sliding</h2>
+<p>Hold the shaft with <b>shaft collars</b> or spacers on both sides, so it cannot slide. Leave a tiny gap, so nothing is squeezed.</p>
+<h2 id="h-test-it">Test it</h2>
+<p>With motors unplugged, spin the mechanism by hand. It should keep turning a little after you let go. If it stops at once, something rubs, is squeezed or is not lined up. Fix that before adding more power.</p></div>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="gear-ratio"><img src="../img/t/gear-mesh.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Gear ratios, RPM and torque</b><span class="s">Pick the right motor so your lift does not stall and your wheels are not slow</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="chain-belt"><img src="../img/t/chain-drive.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Chains, belts and gears</b><span class="s">Move power from the motor to the wheel without slipping</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="intake"><img src="../img/t/intake-wheels.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Intakes: touch it, own it</b><span class="s">Pull balls in fast, know how many you have, and clear a jam</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="mecanum-drive"><img src="../img/t/our-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>How mecanum wheels work</b><span class="s">Why the robot goes sideways, how to mount the wheels, and the maths</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Robot Mechanisms"><a href="weight-balance"><span>Previous</span><b>Weight and balance: keep the robot planted</b></a><a class="nx" href="materials"><span>Next</span><b>Choose the right material for each part</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-two-supports-always">Two supports, always</a></li><li class="n2"><a href="#h-shaft-shapes">Shaft shapes</a></li><li class="n2"><a href="#h-bearing-types">Bearing types</a></li><li class="n2"><a href="#h-stop-sideways-sliding">Stop sideways sliding</a></li><li class="n2"><a href="#h-test-it">Test it</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

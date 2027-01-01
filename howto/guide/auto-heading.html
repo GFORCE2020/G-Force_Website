@@ -1,0 +1,150 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drive a straight line with encoders and the IMU · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Encoders say how far, the IMU keeps the nose straight, together they make an L shape work.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-heading">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Drive a straight line with encoders and the IMU"><meta property="og:description" content="Encoders say how far, the IMU keeps the nose straight, together they make an L shape work."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-heading"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/control-hub.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Drive a straight line with encoders and the IMU", "description": "Encoders say how far, the IMU keeps the nose straight, together they make an L shape work.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-heading", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-heading", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/control-hub.jpg", "articleSection": "Autonomous Programming", "keywords": ["imu", "encoder", "heading", "straight", "autonomous", "mecanum"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveByGyro_Linear.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Drive a straight line with encoders and the IMU", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-heading"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/autonomous">Autonomous Programming</a><span aria-current="page">Drive a straight line with encoders and the IMU</span></nav>
+<div class="art"><article><header class="ph"><h1>Drive a straight line with encoders and the IMU</h1><p>Encoders say how far, the IMU keeps the nose straight, together they make an L shape work</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>3 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/auto-heading">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-the-idea">The idea</a></li><li class="n2"><a href="#h-why-the-average-of-two-encoders">Why the average of two encoders?</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-headings-are-always-from-the-start">Headings are always from the start</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: The REV Control Hub"><img src="../img/control-hub.jpg" data-full="../img/control-hub.jpg" alt="The REV Control Hub" width="860" height="860" style="--w:860px;--h:460.0px"></button><figcaption>The REV Control Hub <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><p>A robot that turns by only 3 degrees at the start is 2.5 inches off after 48 inches. The encoders do not see it, because the wheels did turn the right amount. The IMU sees it at once.</p>
+<h2 id="h-the-idea">The idea</h2>
+<p>In each loop, two small sums:</p>
+<ul><li><b>How far still?</b> From the encoders. It sets the forward power.</li><li><b>How crooked?</b> From the IMU. It sets a small turn power.</li></ul>
+<p><code>turn = (heading I want - heading now) x a small number</code></p>
+<figure class="code"><figcaption><span><b>StraightAuto.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.hardware.rev.<i class="t">RevHubOrientationOnRobot</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">Autonomous</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">IMU</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">Range</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">AngleUnit</i>;
+
+<i class="a">@Autonomous</i>(name = <i class="s">&quot;Straight with IMU&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">StraightAuto</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="c">// Example: 537.7 ticks for each wheel turn, 104 mm (4.094 in) wheel. Use your own numbers.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TICKS_PER_INCH</i> = <i class="n">537.7</i> / (<i class="t">Math</i>.<i class="t">PI</i> * <i class="n">4.094</i>);
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">KP_DRIVE</i> = <i class="n">0.06</i>;     <i class="c">// power for each inch still to go</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">KP_TURN</i> = <i class="n">0.02</i>;      <i class="c">// power for each degree crooked</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">MAX_DRIVE</i> = <i class="n">0.5</i>, <i class="t">MIN_DRIVE</i> = <i class="n">0.12</i>, <i class="t">MAX_TURN</i> = <i class="n">0.3</i>;
+
+    <i class="k">private</i> <i class="t">MecanumBase</i> base;
+    <i class="k">private</i> <i class="t">DcMotorEx</i> left, right;
+    <i class="k">private</i> <i class="t">IMU</i> imu;
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        base = <i class="k">new</i> <i class="t">MecanumBase</i>(hardwareMap);
+        left = hardwareMap.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="s">&quot;front left&quot;</i>);
+        right = hardwareMap.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="s">&quot;front right&quot;</i>);
+        imu = hardwareMap.get(<i class="t">IMU</i>.<i class="k">class</i>, <i class="s">&quot;imu&quot;</i>);
+        imu.initialize(<i class="k">new</i> <i class="t">IMU</i>.<i class="t">Parameters</i>(<i class="k">new</i> <i class="t">RevHubOrientationOnRobot</i>(
+                <i class="t">RevHubOrientationOnRobot</i>.<i class="t">LogoFacingDirection</i>.<i class="t">UP</i>,        <i class="c">// match your robot</i>
+                <i class="t">RevHubOrientationOnRobot</i>.<i class="t">UsbFacingDirection</i>.<i class="t">FORWARD</i>)));
+
+        waitForStart();
+        imu.resetYaw();
+
+        straight(<i class="n">36</i>, <i class="n">0</i>, <i class="n">4</i>);       <i class="c">// 36 inches, nose at 0 degrees</i>
+        turnTo(<i class="n">90</i>, <i class="n">3</i>);            <i class="c">// left is plus</i>
+        straight(<i class="n">24</i>, <i class="n">90</i>, <i class="n">3</i>);      <i class="c">// 24 inches, nose at 90 degrees</i>
+    }
+
+    <i class="k">private</i> <i class="k">double</i> heading() {
+        <i class="k">return</i> imu.getRobotYawPitchRollAngles().getYaw(<i class="t">AngleUnit</i>.<i class="t">DEGREES</i>);
+    }
+
+    <i class="c">/** Turn power that brings the nose back. drive() is plus clockwise, yaw is plus left. */</i>
+    <i class="k">private</i> <i class="k">double</i> steer(<i class="k">double</i> wanted) {
+        <i class="k">double</i> error = <i class="t">AngleUnit</i>.normalizeDegrees(wanted - heading());
+        <i class="k">return</i> <i class="t">Range</i>.clip(-error * <i class="t">KP_TURN</i>, -<i class="t">MAX_TURN</i>, <i class="t">MAX_TURN</i>);
+    }
+
+    <i class="k">private</i> <i class="k">double</i> ticks() {
+        <i class="k">return</i> (left.getCurrentPosition() + right.getCurrentPosition()) / <i class="n">2.0</i>;
+    }
+
+    <i class="k">private</i> <i class="k">void</i> straight(<i class="k">double</i> inches, <i class="k">double</i> nose, <i class="k">double</i> timeout) {
+        <i class="k">double</i> start = ticks();
+        <i class="t">ElapsedTime</i> timer = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+        <i class="k">while</i> (opModeIsActive() &amp;&amp; timer.seconds() &lt; timeout) {
+            <i class="k">double</i> toGo = inches - (ticks() - start) / <i class="t">TICKS_PER_INCH</i>;
+            <i class="k">if</i> (<i class="t">Math</i>.abs(toGo) &lt; <i class="n">0.5</i>) <i class="k">break</i>;
+
+            <i class="k">double</i> power = <i class="t">Range</i>.clip(toGo * <i class="t">KP_DRIVE</i>, -<i class="t">MAX_DRIVE</i>, <i class="t">MAX_DRIVE</i>);
+            <i class="k">if</i> (<i class="t">Math</i>.abs(power) &lt; <i class="t">MIN_DRIVE</i>) power = <i class="t">Math</i>.signum(power) * <i class="t">MIN_DRIVE</i>;
+            base.drive(power, <i class="n">0</i>, steer(nose));
+
+            telemetry.addData(<i class="s">&quot;To go&quot;</i>, <i class="s">&quot;%.1f in&quot;</i>, toGo);
+            telemetry.addData(<i class="s">&quot;Heading&quot;</i>, <i class="s">&quot;%.1f, want %.0f&quot;</i>, heading(), nose);
+            telemetry.update();
+        }
+        base.stop();
+    }
+
+    <i class="k">private</i> <i class="k">void</i> turnTo(<i class="k">double</i> nose, <i class="k">double</i> timeout) {
+        <i class="t">ElapsedTime</i> timer = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+        <i class="t">ElapsedTime</i> steady = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+        <i class="k">while</i> (opModeIsActive() &amp;&amp; timer.seconds() &lt; timeout) {
+            <i class="k">double</i> error = <i class="t">AngleUnit</i>.normalizeDegrees(nose - heading());
+            <i class="k">if</i> (<i class="t">Math</i>.abs(error) &gt; <i class="n">1.5</i>) steady.reset();
+            <i class="k">if</i> (steady.seconds() &gt; <i class="n">0.15</i>) <i class="k">break</i>;
+
+            <i class="k">double</i> turn = steer(nose);
+            <i class="k">if</i> (<i class="t">Math</i>.abs(error) &gt; <i class="n">1.5</i> &amp;&amp; <i class="t">Math</i>.abs(turn) &lt; <i class="n">0.1</i>) turn = <i class="t">Math</i>.signum(turn) * <i class="n">0.1</i>;
+            base.drive(<i class="n">0</i>, <i class="n">0</i>, turn);
+        }
+        base.stop();
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/MecanumBase.java">MecanumBase.java</a></p></figure>
+<h2 id="h-why-the-average-of-two-encoders">Why the average of two encoders?</h2>
+<p>When the robot corrects itself, the left wheel goes a bit further and the right wheel a bit less, or the other way round. The average stays right.</p>
+<h2 id="h-test-it">Test it</h2>
+<ol><li>Robot on blocks. Run it, and turn the robot by hand to the left. The wheels must try to turn it back to the <b>right</b>.</li><li>If they turn it further to the left, the sign is wrong. The hub direction in the code does not match your robot. See <a href="imu-basics">the IMU</a>.</li><li>On the floor: tape line, 48 inches, five times. Give the robot a small push from the side in the middle.</li></ol>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">You see</th><th scope="col">Change</th></tr></thead><tbody><tr><td>It swings left and right like a snake</td><td><code>KP_TURN</code> lower</td></tr><tr><td>It stays crooked</td><td><code>KP_TURN</code> higher</td></tr><tr><td>Straight, but always too short</td><td>Your ticks per inch. See <a href="auto-encoder">encoders</a></td></tr><tr><td>Straight nose, but it slides sideways after a push</td><td>Only odometry sees that. See <a href="auto-point">drive to a point</a></td></tr></tbody></table></div>
+<h2 id="h-headings-are-always-from-the-start">Headings are always from the start</h2>
+<p><code>straight(24, 90, 3)</code> says &quot;nose at 90&quot;, not &quot;turn by 90&quot;. So a small mistake in the first turn is gone in the next line. It does not add up.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveByGyro_Linear.java" target="_blank" rel="noopener">SDK sample RobotAutoDriveByGyro_Linear.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="auto-encoder"><img src="../img/t/four-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive an exact distance with encoders</b><span class="s">Turn inches into ticks and drive straight with a speed that slows at the end</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="imu-turn"><img src="../img/t/hub-inside.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Turn to an exact angle</b><span class="s">Turn with the IMU, take the short way, and stop without overshooting</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="imu-basics"><img src="../img/t/hub-inside.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>The IMU: which way am I facing?</b><span class="s">Set up the gyro inside the Control Hub and read the heading</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-point"><img src="../img/t/odo-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive to a point, without a library</b><span class="s">Say &quot;go to x, y and look that way&quot;. One class with Pinpoint odometry does it</span><span class="m"><span class="lv advanced">Advanced</span><span>5 min</span></span></span></a></li><li><a class="card fx" href="fix-drive"><span class="b"><b>The robot drives crooked or the wrong way</b><span class="s">Wheel order, directions and a dragging wheel</span><span class="m"><span class="lv fix">Motors and servos</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Autonomous Programming"><a href="auto-plan"><span>Previous</span><b>Plan your autonomous on paper</b></a><a class="nx" href="auto-point"><span>Next</span><b>Drive to a point, without a library</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-the-idea">The idea</a></li><li class="n2"><a href="#h-why-the-average-of-two-encoders">Why the average of two encoders?</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-headings-are-always-from-the-start">Headings are always from the start</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

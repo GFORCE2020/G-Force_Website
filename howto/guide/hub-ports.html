@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Control Hub ports, explained · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Which plug goes where, the limits of each port, and the traps. The Control Hub is the brain of the robot.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/hub-ports">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Control Hub ports, explained"><meta property="og:description" content="Which plug goes where, the limits of each port, and the traps. The Control Hub is the brain of the robot."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/hub-ports"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/control-hub.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Control Hub ports, explained", "description": "Which plug goes where, the limits of each port, and the traps. The Control Hub is the brain of the robot.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/hub-ports", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/hub-ports", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/control-hub.jpg", "articleSection": "Control Hub and Electronics", "keywords": ["control hub", "ports", "connector", "servo port", "i2c", "usb"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.revrobotics.com/duo-control/control-system-overview/control-hub-basics", "https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/index.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Control Hub ports, explained", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/hub-ports"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/control-hub">Control Hub and Electronics</a><span aria-current="page">Control Hub ports, explained</span></nav>
+<div class="art"><article><header class="ph"><h1>Control Hub ports, explained</h1><p>Which plug goes where, the limits of each port, and the traps</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>2 min read</span><a class="btn" href="../#a/hub-ports">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-three-ports-people-mix-up">Three ports people mix up</a></li><li class="n2"><a href="#h-the-short-names">The short names</a></li><li class="n2"><a href="#h-camera-use-usb-3-0">Camera: use USB 3.0</a></li><li class="n2"><a href="#h-power-limits-in-real-life">Power limits in real life</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: The REV Control Hub"><img src="../img/control-hub.jpg" data-full="../img/control-hub.jpg" alt="The REV Control Hub" width="860" height="860" style="--w:860px;--h:460.0px"></button><figcaption>The REV Control Hub <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><p>The Control Hub is the brain of the robot. It runs your Java, powers the motors and reads the sensors.</p>
+<ul class="grid small tl"><li><a class="card" href="../#t/ports"><img src="../img/t/control-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Control Hub port explorer</b><span class="s">Pick a port to see its plug, its limits and the Java that reads it</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h2 id="h-three-ports-people-mix-up">Three ports people mix up</h2>
+<p><b>Encoder, digital, analog and I2C</b> all use the same small 4 pin plug. They fit in each other's sockets, but they do not work there. Read the label on the hub, not the shape.</p>
+<p><b>Servo</b> plugs have no click. The ground wire, black or brown, must face the ground mark.</p>
+<p><b>XT30</b> is the only kind of plug for the battery. Never put a charger in it.</p>
+<h2 id="h-the-short-names">The short names</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">In plain words</th></tr></thead><tbody><tr><td><b>JST-VH</b></td><td>The 2 pin plug for motor power. It clicks in</td></tr><tr><td><b>XT30</b></td><td>The strong 2 pin plug for the battery. The hub has two: one for the battery, one to pass power on to an Expansion Hub</td></tr><tr><td><b>I2C</b></td><td>A way for smart sensors to talk to the hub. Several can share one port if each has its own address</td></tr><tr><td><b>RS485</b></td><td>The 3 pin data port for the cable to an Expansion Hub</td></tr><tr><td><b>UART</b></td><td>A 3 pin port only for finding faults inside the hub. Leave it empty</td></tr></tbody></table></div>
+<h2 id="h-camera-use-usb-3-0">Camera: use USB 3.0</h2>
+<p>FTC's docs warn that a static shock on the USB 2.0 port can disturb the hub's Wi-Fi. Put the camera on the blue USB 3.0 port.</p>
+<h2 id="h-power-limits-in-real-life">Power limits in real life</h2>
+<ul><li>One motor port gives 10 A for a long time and 20 A at the very most.</li><li>All servos and the +5V ports share <b>5 A</b>. Each pair of servo ports shares 2 A.</li><li>Four strong servos that push at the same time can pass that. The voltage drops and the servos shake. A servo power module on the legal list fixes it.</li></ul>
+<h2 id="h-test-it">Test it</h2>
+<p>Plug in <b>one</b> device, configure it, run it, then add the next. If you add ten at once and one fails, you have ten suspects.</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>Encoder 1 plugged in next to motor 0.</li><li>A REV Touch Sensor configured on an even channel. It uses the odd one.</li><li>Two of the same I2C sensor on one bus.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.revrobotics.com/duo-control/control-system-overview/control-hub-basics" target="_blank" rel="noopener">REV Control Hub specifications</a></li><li><a href="https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/index.html" target="_blank" rel="noopener">FTC port guide</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="robot-config"><img src="../img/t/phone-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Robot configuration: give everything a name</b><span class="s">Tell the hub what is plugged in, so your Java can find it</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="expansion-hub"><img src="../img/t/two-hubs.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Add an Expansion Hub</b><span class="s">Four more motors and more sensors: two cables and one setting</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="power-wiring"><img src="../img/t/battery-plug.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Battery, power and wiring</b><span class="s">Wire the robot so it does not switch off in the middle of a match</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li><li><a class="card" href="robot-parts"><img src="../img/t/our-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>The parts of an FTC robot</b><span class="s">What every box, wire and motor on the robot is for, and how they connect</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Control Hub and Electronics"><span></span><a class="nx" href="expansion-hub"><span>Next</span><b>Add an Expansion Hub</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-three-ports-people-mix-up">Three ports people mix up</a></li><li class="n2"><a href="#h-the-short-names">The short names</a></li><li class="n2"><a href="#h-camera-use-usb-3-0">Camera: use USB 3.0</a></li><li class="n2"><a href="#h-power-limits-in-real-life">Power limits in real life</a></li><li class="n2"><a href="#h-test-it">Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

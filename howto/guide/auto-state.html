@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State machines: many things at once · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Drive, lift and intake at the same time, without sleep(). sleep(1000) stops your whole program for a second. Nothing else can happen.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-state">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="State machines: many things at once"><meta property="og:description" content="Drive, lift and intake at the same time, without sleep(). sleep(1000) stops your whole program for a second. Nothing else can happen."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-state"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/transfer-roller.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "State machines: many things at once", "description": "Drive, lift and intake at the same time, without sleep(). sleep(1000) stops your whole program for a second. Nothing else can happen.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-state", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-state", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/transfer-roller.jpg", "articleSection": "Autonomous Programming", "keywords": ["state machine", "autonomous", "fsm", "enum", "timer"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": []}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "State machines: many things at once", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-state"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/autonomous">Autonomous Programming</a><span aria-current="page">State machines: many things at once</span></nav>
+<div class="art"><article><header class="ph"><h1>State machines: many things at once</h1><p>Drive, lift and intake at the same time, without sleep()</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>1 min read</span><a class="btn" href="../#a/auto-state">Open in How To</a></div></header>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A row of wheels moves rings up a steep ramp"><img src="../img/transfer-roller.jpg" data-full="../img/transfer-roller.jpg" alt="A row of wheels moves rings up a steep ramp" width="860" height="484" style="--w:860px;--h:817.4px"></button><figcaption>A row of wheels moves rings up a steep ramp <small>Team 7244 OUT of the BOX Robotics, Ultimate Goal, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p><code>sleep(1000)</code> stops your whole program for a second. Nothing else can happen. A <b>state machine</b> lets the loop keep running and remembers which step you are on.</p>
+<ol class="flow"><li><b>DRIVE OUT</b></li><li><b>SCORE</b><span>lift is up</span></li><li><b>DRIVE BACK</b></li><li><b>DONE</b></li></ol>
+<figure class="code"><figcaption><span><b>StateAuto.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">Autonomous</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+
+<i class="a">@Autonomous</i>(name = <i class="s">&quot;State machine&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">StateAuto</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="k">private</i> <i class="k">enum</i> <i class="t">Step</i> { <i class="t">DRIVE_OUT</i>, <i class="t">SCORE</i>, <i class="t">DRIVE_BACK</i>, <i class="t">DONE</i> }
+
+    <i class="k">private</i> <i class="t">Step</i> step;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> inStep = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+
+    <i class="k">private</i> <i class="k">void</i> go(<i class="t">Step</i> next) {
+        step = next;
+        inStep.reset();
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">MecanumBase</i> base = <i class="k">new</i> <i class="t">MecanumBase</i>(hardwareMap);
+        <i class="t">DualLift</i> lift = <i class="k">new</i> <i class="t">DualLift</i>(hardwareMap);
+        waitForStart();
+        go(<i class="t">Step</i>.<i class="t">DRIVE_OUT</i>);
+
+        <i class="k">while</i> (opModeIsActive() &amp;&amp; step != <i class="t">Step</i>.<i class="t">DONE</i>) {
+            <i class="k">switch</i> (step) {
+                <i class="k">case</i> <i class="t">DRIVE_OUT</i>:
+                    lift.setTarget(<i class="n">800</i>);            <i class="c">// goes up WHILE we drive</i>
+                    base.drive(<i class="n">0.4</i>, <i class="n">0</i>, <i class="n">0</i>);
+                    <i class="k">if</i> (inStep.seconds() &gt; <i class="n">1.2</i>) go(<i class="t">Step</i>.<i class="t">SCORE</i>);
+                    <i class="k">break</i>;
+                <i class="k">case</i> <i class="t">SCORE</i>:
+                    base.stop();
+                    <i class="k">boolean</i> ready = <i class="t">Math</i>.abs(lift.position() - <i class="n">800</i>) &lt; <i class="n">20</i>;
+                    <i class="k">if</i> (ready || inStep.seconds() &gt; <i class="n">1.5</i>) go(<i class="t">Step</i>.<i class="t">DRIVE_BACK</i>);
+                    <i class="k">break</i>;
+                <i class="k">case</i> <i class="t">DRIVE_BACK</i>:
+                    lift.setTarget(<i class="n">0</i>);
+                    base.drive(-<i class="n">0.4</i>, <i class="n">0</i>, <i class="n">0</i>);
+                    <i class="k">if</i> (inStep.seconds() &gt; <i class="n">1.2</i>) go(<i class="t">Step</i>.<i class="t">DONE</i>);
+                    <i class="k">break</i>;
+                <i class="k">default</i>:
+                    <i class="k">break</i>;
+            }
+            lift.update();                          <i class="c">// runs in every step</i>
+
+            telemetry.addData(<i class="s">&quot;Step&quot;</i>, step);
+            telemetry.addData(<i class="s">&quot;Time in step&quot;</i>, <i class="s">&quot;%.1f&quot;</i>, inStep.seconds());
+            telemetry.update();
+        }
+        base.stop();
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/MecanumBase.java">MecanumBase.java</a>, <a href="../#code/DualLift.java">DualLift.java</a></p></figure>
+<p>This example drives by time to keep it short. Swap those lines for encoders or a path.</p>
+<h2 id="h-three-rules">Three rules</h2>
+<ol><li>Every step has a <b>reason to end</b> and a <b>timeout</b>.</li><li>Nothing inside a step waits. No <code>sleep</code>, no inner <code>while</code>.</li><li>Things that must always run go <b>after</b> the switch.</li></ol>
+<aside class="tip"><p>Road Runner <a href="rr-actions">Actions</a> and Pedro's <a href="ivy">Ivy commands</a> are state machines that someone else wrote for you. Learn this first and they will make sense.</p></aside></div>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="java-decisions"><img src="../img/t/robot-8644.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Java basics: if, switch and loops</b><span class="s">Make the robot choose, and make it repeat</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="auto-reliable"><img src="../img/t/robot-7161.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Make autonomous work every time</b><span class="s">Ten runs in a row, not one lucky one. Where the errors come from and how to kill them</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="ivy"><img src="../img/t/arm-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Ivy: commands for mechanisms and paths</b><span class="s">Run things after each other or together, without a big switch</span><span class="m"><span class="lv advanced">Advanced</span><span>1 min</span></span></span></a></li><li><a class="card" href="rr-actions"><img src="../img/t/turret-slides.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Actions: drive and score at the same time</b><span class="s">Write your own action and mix it with a path</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-time"><img src="../img/t/timer.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>An autonomous that saves itself</b><span class="s">Watch the clock, skip a step that fails, and still park</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="teleop-macro"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>One button, many steps</b><span class="s">A small state machine in TeleOp: lift up, open, lift down, while you keep driving</span><span class="m"><span class="lv advanced">Advanced</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Autonomous Programming"><a href="imu-turn"><span>Previous</span><b>Turn to an exact angle</b></a><a class="nx" href="auto-reliable"><span>Next</span><b>Make autonomous work every time</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

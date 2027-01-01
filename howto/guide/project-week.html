@@ -1,0 +1,126 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project: a simple robot in one week · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Seven days from a box of parts to a robot that drives, collects and shoots.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/project-week">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Project: a simple robot in one week"><meta property="og:description" content="Seven days from a box of parts to a robot that drives, collects and shoots."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/project-week"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/four-wheel.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Project: a simple robot in one week", "description": "Seven days from a box of parts to a robot that drives, collects and shoots.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-week", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-week", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/four-wheel.jpg", "articleSection": "Build Projects", "keywords": ["project", "starterbot", "rookie", "first robot", "week", "plan", "simple robot"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://www.firstinspires.org/community-blog/biobuzz-kickoff-and-season-resources", "https://www.gobilda.com/ftc-starter-bot-resource-guide-2026-2027-season/", "https://www.studica.com/ftc-starter-bot-resource-guide-2026-2027", "https://ftc-resources.firstinspires.org/ftc/game/manual"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Project: a simple robot in one week", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-week"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/projects">Build Projects</a><span aria-current="page">Project: a simple robot in one week</span></nav>
+<div class="art"><article><header class="ph"><h1>Project: a simple robot in one week</h1><p>Seven days from a box of parts to a robot that drives, collects and shoots</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>4 min read</span><span>TU15, SDK 12.0</span><a class="btn" href="../#a/project-week">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-what-it-must-do">What it must do</a></li><li class="n2"><a href="#h-do-not-start-from-zero">Do not start from zero</a></li><li class="n2"><a href="#h-the-seven-days">The seven days</a></li><li class="n3"><a href="#h-day-1-choose">Day 1: choose</a></li><li class="n3"><a href="#h-day-2-the-base">Day 2: the base</a></li><li class="n3"><a href="#h-day-3-wires-and-driving">Day 3: wires and driving</a></li><li class="n3"><a href="#h-day-4-intake">Day 4: intake</a></li><li class="n3"><a href="#h-day-5-launcher">Day 5: launcher</a></li><li class="n3"><a href="#h-day-6-put-it-together">Day 6: put it together</a></li><li class="n3"><a href="#h-day-7-drive">Day 7: drive</a></li><li class="n2"><a href="#h-one-teleop-for-all-of-it">One TeleOp for all of it</a></li><li class="n2"><a href="#h-a-small-autonomous">A small autonomous</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A four wheel drive with cut aluminium sides"><img src="../img/four-wheel.jpg" data-full="../img/four-wheel.jpg" alt="A four wheel drive with cut aluminium sides" width="748" height="572" style="--w:748px;--h:601.5px"></button><figcaption>A four wheel drive with cut aluminium sides <small>Team 7209 Tech Hogs, Relic Recovery, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>A simple robot that works on day 7 beats a clever one that is ready the night before the event. This is an example plan. Move the days around as you need.</p>
+<aside class="tip"><p>The plan means seven <b>full</b> days, with all parts already in the room. With two hours after school, the same steps take several weeks.</p></aside>
+<h2 id="h-what-it-must-do">What it must do</h2>
+<p>Three things, and nothing else:</p>
+<ol><li>Drive well.</li><li>Pick up POLLEN from the floor.</li><li>Launch it into the CELL that looks up.</li></ol>
+<p>No lift, no turret, no camera. You can add them later, one at a time.</p>
+<h2 id="h-do-not-start-from-zero">Do not start from zero</h2>
+<p>FIRST worked with AndyMark, goBILDA, REV and Studica on <b>StarterBots</b> for BIOBUZZ. They come with building steps, and the goBILDA and Studica pages also have CAD files and example code. FIRST calls them a starting point, not an ending point.</p>
+<p>You may use one: R301 allows mechanisms from the official StarterBots. Your team still has to build it (R101).</p>
+<h2 id="h-the-seven-days">The seven days</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Day</th><th scope="col">Build</th><th scope="col">Done when</th></tr></thead><tbody><tr><td>1</td><td>Read the rules, choose, sort the parts</td><td>Everybody can say what the robot does</td></tr><tr><td>2</td><td>The base: frame, motors, wheels</td><td>It rolls straight when you push it</td></tr><tr><td>3</td><td>Wiring, configuration, driving code</td><td>A driver drives a square</td></tr><tr><td>4</td><td>Intake</td><td>18 of 20 balls go in</td></tr><tr><td>5</td><td>Launcher</td><td>8 of 10 go in from one place</td></tr><tr><td>6</td><td>Put it together, inspection, repairs</td><td>The checklist has no open line</td></tr><tr><td>7</td><td>Drive, drive, drive</td><td>10 practice matches, no breakdown</td></tr></tbody></table></div>
+<h3 id="h-day-1-choose">Day 1: choose</h3>
+<ul><li><a href="biobuzz-game">The game and the points</a>, then <a href="strategy-plan">make a plan</a></li><li><a href="drivetrain-types">Which drivetrain?</a> Take the one that your kit is made for</li><li>Lay out all parts. Is something missing? Find out today, not on day 5</li></ul>
+<h3 id="h-day-2-the-base">Day 2: the base</h3>
+<ul><li><a href="bearings-shafts">Bearings and shafts</a> and <a href="screws-rivets">screws that stay tight</a></li><li>Heavy things low and in the middle: <a href="weight-balance">weight and balance</a></li><li>Leave space for the hub, the battery and the switch <b>now</b></li></ul>
+<aside class="warn"><p>Cutting and drilling only with an adult or mentor next to you, with safety glasses. See <a href="workshop-safety">workshop safety</a>.</p></aside>
+<h3 id="h-day-3-wires-and-driving">Day 3: wires and driving</h3>
+<ul><li><a href="wiring-plan">Wiring plan</a>, then <a href="power-wiring">power wiring</a></li><li><a href="robot-config">Robot configuration</a>. Use the names from the table below</li><li><a href="opmode-first">First OpMode</a>, then <a href="mecanum-teleop">mecanum TeleOp</a></li><li>Wheels in the air for the first test. Each wheel must turn the right way</li></ul>
+<h3 id="h-day-4-intake">Day 4: intake</h3>
+<p>Follow the <a href="project-intake">intake project</a>. Skip the ball counter if time is short, and let the driver count.</p>
+<h3 id="h-day-5-launcher">Day 5: launcher</h3>
+<p>Follow the <a href="project-shooter">shooter project</a>. Use <b>one</b> fixed angle and <b>one</b> shooting place. A robot that hits from one place is better than one that misses from five.</p>
+<h3 id="h-day-6-put-it-together">Day 6: put it together</h3>
+<ul><li>One TeleOp for everything, below</li><li><a href="inspection">Self inspection</a>: 18 inch cube at the start (R102), and 18 x 24 x 29 inches when open (R105)</li><li>Pull on every wire. Tighten every screw</li></ul>
+<h3 id="h-day-7-drive">Day 7: drive</h3>
+<p><a href="driver-practice">Practice like a match</a>: 2 minutes, 10 times, with the real drivers. Write down what stops you. Fix the thing that happens most.</p>
+<h2 id="h-one-teleop-for-all-of-it">One TeleOp for all of it</h2>
+<p>It uses three classes from other guides: <a href="../#code/MecanumBase.java"><code>MecanumBase.java</code></a>, <a href="../#code/Intake.java"><code>Intake.java</code></a> and <a href="../#code/Launcher.java"><code>Launcher.java</code></a>. Put all of them in your project.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Name in the configuration</th><th scope="col">What</th></tr></thead><tbody><tr><td><code>front left</code>, <code>front right</code>, <code>back left</code>, <code>back right</code></td><td>Drive motors</td></tr><tr><td><code>intake</code></td><td>Intake motor</td></tr><tr><td><code>launcher</code></td><td>Launcher motor, with encoder cable</td></tr><tr><td><code>feeder</code></td><td>Servo that pushes a ball into the wheel</td></tr></tbody></table></div>
+<figure class="code"><figcaption><span><b>WeekTeleOp.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+
+<i class="c">/** Drive, collect and shoot. Needs MecanumBase, Intake and Launcher from the How To. */</i>
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Week robot&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">WeekTeleOp</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">SHOT_INCHES</i> = <i class="n">45</i>;     <i class="c">// your one shooting place, see the table in Launcher</i>
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">MecanumBase</i> base = <i class="k">new</i> <i class="t">MecanumBase</i>(hardwareMap);
+        <i class="t">Intake</i> intake = <i class="k">new</i> <i class="t">Intake</i>(hardwareMap);
+        <i class="t">Launcher</i> launcher = <i class="k">new</i> <i class="t">Launcher</i>(hardwareMap);
+
+        telemetry.addLine(<i class="s">&quot;Left stick drives, right stick turns&quot;</i>);
+        telemetry.addLine(<i class="s">&quot;Right trigger in, left trigger out&quot;</i>);
+        telemetry.addLine(<i class="s">&quot;A shoots one, B stops the launcher&quot;</i>);
+        telemetry.update();
+        waitForStart();
+
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="k">double</i> slow = gamepad1.left_bumper ? <i class="n">0.4</i> : <i class="n">1.0</i>;
+            base.drive(-gamepad1.left_stick_y * slow,
+                    gamepad1.left_stick_x * slow,
+                    gamepad1.right_stick_x * slow);
+
+            intake.setPower(gamepad1.right_trigger - gamepad1.left_trigger);
+            intake.update();
+
+            <i class="k">if</i> (gamepad1.aWasPressed() &amp;&amp; !launcher.isBusy()) launcher.shoot(<i class="t">SHOT_INCHES</i>, <i class="n">1</i>);
+            <i class="k">if</i> (gamepad1.bWasPressed()) launcher.stop();
+            launcher.update();
+
+            telemetry.addData(<i class="s">&quot;Launcher&quot;</i>, launcher.isBusy() ? <i class="s">&quot;busy&quot;</i> : <i class="s">&quot;free&quot;</i>);
+            telemetry.addData(<i class="s">&quot;Wheel speed&quot;</i>, <i class="s">&quot;%.0f&quot;</i>, launcher.speed());
+            telemetry.update();
+        }
+        launcher.stop();
+        base.stop();
+    }
+}</code></pre></figure>
+<p>No mecanum wheels? Then replace the line with <code>base.drive</code> by your own tank driving code.</p>
+<h2 id="h-a-small-autonomous">A small autonomous</h2>
+<p>Leave this for after day 7. Start with <a href="auto-first">your first autonomous</a>.</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>Changing the design on day 5.</li><li>One person builds and four people watch. Make small groups: base, intake, launcher, code.</li><li>Code only starts when the robot is finished. Test on a <a href="motor-direction">board with one motor</a> from day 1.</li><li>No time to drive.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://www.firstinspires.org/community-blog/biobuzz-kickoff-and-season-resources" target="_blank" rel="noopener">FIRST, BIOBUZZ kickoff and season resources</a></li><li><a href="https://www.gobilda.com/ftc-starter-bot-resource-guide-2026-2027-season/" target="_blank" rel="noopener">goBILDA StarterBot Resource Guide 2026-2027</a></li><li><a href="https://www.studica.com/ftc-starter-bot-resource-guide-2026-2027" target="_blank" rel="noopener">Studica Starter Bot Resource Guide 2026-2027</a></li><li><a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener">BIOBUZZ Competition Manual TU15, R102, R105 and R301</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="robot-parts"><img src="../img/t/our-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>The parts of an FTC robot</b><span class="s">What every box, wire and motor on the robot is for, and how they connect</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="drivetrain-types"><img src="../img/t/tank-drive.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Choose a drivetrain</b><span class="s">Tank, mecanum, X-drive and more: what each is good at</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="project-intake"><img src="../img/t/intake-9971.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Project: build an intake</b><span class="s">From two sticks and a roller to an intake that stops at four balls</span><span class="m"><span class="lv intermediate">Intermediate</span><span>4 min</span></span></span></a></li><li><a class="card" href="project-shooter"><img src="../img/t/our-launcher.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Project: build a shooter</b><span class="s">Work out the first speed, build a stiff wheel, and find real numbers with a test program</span><span class="m"><span class="lv advanced">Advanced</span><span>5 min</span></span></span></a></li><li><a class="card" href="inspection"><img src="../img/t/inspection.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Pass robot inspection first time</b><span class="s">Check the same things the inspectors check, at home, with no surprises</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="driver-practice"><img src="../img/t/robot-6022.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Train your drivers</b><span class="s">A plan for practice that makes a bigger difference than a new mechanism</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Build Projects"><span></span><a class="nx" href="project-intake"><span>Next</span><b>Project: build an intake</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-what-it-must-do">What it must do</a></li><li class="n2"><a href="#h-do-not-start-from-zero">Do not start from zero</a></li><li class="n2"><a href="#h-the-seven-days">The seven days</a></li><li class="n3"><a href="#h-day-1-choose">Day 1: choose</a></li><li class="n3"><a href="#h-day-2-the-base">Day 2: the base</a></li><li class="n3"><a href="#h-day-3-wires-and-driving">Day 3: wires and driving</a></li><li class="n3"><a href="#h-day-4-intake">Day 4: intake</a></li><li class="n3"><a href="#h-day-5-launcher">Day 5: launcher</a></li><li class="n3"><a href="#h-day-6-put-it-together">Day 6: put it together</a></li><li class="n3"><a href="#h-day-7-drive">Day 7: drive</a></li><li class="n2"><a href="#h-one-teleop-for-all-of-it">One TeleOp for all of it</a></li><li class="n2"><a href="#h-a-small-autonomous">A small autonomous</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

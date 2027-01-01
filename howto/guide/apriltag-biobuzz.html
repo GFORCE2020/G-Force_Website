@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BIOBUZZ tags: aim at the HIVE · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Four clusters that move, and how to know which CELL is up. Every HIVE CELL has four tags underneath, 3.25 inches wide.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/apriltag-biobuzz">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="BIOBUZZ tags: aim at the HIVE"><meta property="og:description" content="Four clusters that move, and how to know which CELL is up. Every HIVE CELL has four tags underneath, 3.25 inches wide."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/apriltag-biobuzz"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/cell-detected.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "BIOBUZZ tags: aim at the HIVE", "description": "Four clusters that move, and how to know which CELL is up. Every HIVE CELL has four tags underneath, 3.25 inches wide.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/apriltag-biobuzz", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/apriltag-biobuzz", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/cell-detected.jpg", "articleSection": "AprilTags", "keywords": ["apriltag", "biobuzz", "hive", "cell", "cluster", "aiming", "30", "45"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-docs.firstinspires.org/en/latest/tech_tips/tech-tips/tech-tip-apriltag-clusters/tech-tip-apriltag-clusters.html", "https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "BIOBUZZ tags: aim at the HIVE", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/apriltag-biobuzz"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/apriltags">AprilTags</a><span aria-current="page">BIOBUZZ tags: aim at the HIVE</span></nav>
+<div class="art"><article><header class="ph"><h1>BIOBUZZ tags: aim at the HIVE</h1><p>Four clusters that move, and how to know which CELL is up</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><span>BIOBUZZ 2026-27, SDK 12.0, TU15</span><a class="btn" href="../#a/apriltag-biobuzz">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-two-clever-things">Two clever things</a></li><li class="n2"><a href="#h-which-cell-can-i-score-in">Which CELL can I score in?</a></li><li class="n2"><a href="#h-test-it">Test it</a></li></ol></details>
+<div class="body"><p>Every HIVE CELL has four tags underneath, 3.25 inches wide. The SDK joins those four into one <b>cluster</b>.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">IDs</th><th scope="col">Name in the SDK</th><th scope="col">Where</th></tr></thead><tbody><tr><td>30 to 33</td><td><code>RED SCORING</code></td><td>Red CELL, side away from the audience</td></tr><tr><td>34 to 37</td><td><code>RED AUDIENCE</code></td><td>Red CELL, audience side</td></tr><tr><td>38 to 41</td><td><code>BLUE AUDIENCE</code></td><td>Blue CELL, audience side</td></tr><tr><td>42 to 45</td><td><code>BLUE SCORING</code></td><td>Blue CELL, side away from the audience</td></tr></tbody></table></div>
+<h2 id="h-two-clever-things">Two clever things</h2>
+<ol><li>You need to see only <b>one</b> of the four tags. More tags make it steadier.</li><li>The position you get is the middle of the CELL <b>opening</b>, not the tag. So you aim where the ball must go in.</li></ol>
+<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A real BIOBUZZ CELL found by the SDK. The marker sits in the middle of the opening, not on the tags."><img src="../img/cell-detected.jpg" data-full="../img/cell-detected.jpg" alt="A real BIOBUZZ CELL found by the SDK. The marker sits in the middle of the opening, not on the tags." width="796" height="508" style="--w:796px;--h:720.8px" loading="lazy"></button><figcaption>A real BIOBUZZ CELL found by the SDK. The marker sits in the middle of the opening, not on the tags. <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure>
+<h2 id="h-which-cell-can-i-score-in">Which CELL can I score in?</h2>
+<p>The HIVE swings, so one CELL is up and the other is down. FTC's tech tip gives two checks:</p>
+<ol><li>The name starts with your colour: <code>R</code> or <code>B</code>.</li><li>The <b>roll</b> is between -90 and 90. Then the cluster is the right way up, and that CELL is the one that points up.</li></ol>
+<figure class="code"><figcaption><span><b>HiveFinder.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> org.firstinspires.ftc.vision.apriltag.<i class="t">AprilTagClusterDetection</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.apriltag.<i class="t">AprilTagDetection</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.apriltag.<i class="t">AprilTagProcessor</i>;
+
+<i class="c">/** Finds our own HIVE CELL that points up. Returns null if we cannot see one. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">HiveFinder</i> {
+    <i class="k">public</i> <i class="k">static</i> <i class="t">AprilTagClusterDetection</i> find(<i class="t">AprilTagProcessor</i> tags, <i class="t">Alliance</i> us) {
+        <i class="t">String</i> letter = us == <i class="t">Alliance</i>.<i class="t">RED</i> ? <i class="s">&quot;R&quot;</i> : <i class="s">&quot;B&quot;</i>;
+        <i class="t">AprilTagClusterDetection</i> best = <i class="k">null</i>;
+
+        <i class="k">for</i> (<i class="t">AprilTagDetection</i> d : tags.getDetections()) {
+            <i class="k">if</i> (!(d <i class="k">instanceof</i> <i class="t">AprilTagClusterDetection</i>) || d.ftcPose == <i class="k">null</i>) <i class="k">continue</i>;
+            <i class="t">AprilTagClusterDetection</i> c = (<i class="t">AprilTagClusterDetection</i>) d;
+            <i class="k">if</i> (!c.metadata.name.startsWith(letter)) <i class="k">continue</i>;      <i class="c">// not our colour</i>
+            <i class="k">if</i> (<i class="t">Math</i>.abs(c.ftcPose.roll) &gt;= <i class="n">90</i>) <i class="k">continue</i>;           <i class="c">// this CELL points down</i>
+            <i class="k">if</i> (best == <i class="k">null</i> || c.percentClusterFound &gt; best.percentClusterFound) best = c;
+        }
+        <i class="k">return</i> best;
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Alliance.java">Alliance.java</a></p></figure>
+<p>The roll check assumes that the camera looks the same way as your launcher shoots.</p>
+<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Two clusters at once. RED SCORING has a roll of 159, so it points down. RED AUDIENCE has a roll near -20, so that is the one to aim at."><img src="../img/cell-telemetry.jpg" data-full="../img/cell-telemetry.jpg" alt="Two clusters at once. RED SCORING has a roll of 159, so it points down. RED AUDIENCE has a roll near -20, so that is the one to aim at." width="800" height="512" style="--w:800px;--h:718.8px" loading="lazy"></button><figcaption>Two clusters at once. RED SCORING has a roll of 159, so it points down. RED AUDIENCE has a roll near -20, so that is the one to aim at. <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure>
+<aside class="warn"><p><b>Do not use these tags to find your place on the field.</b> They move when the HIVE tips. The SDK release notes say they are not suitable for field localization. Use <a href="odometry">odometry</a> for that.</p></aside>
+<h2 id="h-test-it">Test it</h2>
+<ol><li>Print a cluster from FTC's playing field resources, or use a real HIVE.</li><li>Turn it upside down. <code>find</code> must return null.</li><li>Show the other colour. It must return null too.</li></ol></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-docs.firstinspires.org/en/latest/tech_tips/tech-tips/tech-tip-apriltag-clusters/tech-tip-apriltag-clusters.html" target="_blank" rel="noopener">AprilTag Clusters tech tip</a></li><li><a href="https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html" target="_blank" rel="noopener">BIOBUZZ Competition Manual, section 9.9</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="apriltag-drive"><img src="../img/t/cell-telemetry.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Turn and drive to a tag</b><span class="s">Hold a button and the robot faces the target at the right distance</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="apriltag-basics"><img src="../img/t/tag-live.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>AprilTags: range, bearing and yaw</b><span class="s">What a tag is, how to read one, and the change that broke old code</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="launcher"><img src="../img/t/our-launcher.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Launchers: the same shot each time</b><span class="s">Flywheels, velocity control, waiting for speed and a distance table</span><span class="m"><span class="lv advanced">Advanced</span><span>4 min</span></span></span></a></li><li><a class="card" href="biobuzz-game"><img src="../img/t/app-sim-drive.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>BIOBUZZ: the game and the points</b><span class="s">POLLEN, NECTAR, HIVES and FLOWERS, and what each one is worth</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in AprilTags"><a href="apriltag-basics"><span>Previous</span><b>AprilTags: range, bearing and yaw</b></a><a class="nx" href="apriltag-drive"><span>Next</span><b>Turn and drive to a tag</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-two-clever-things">Two clever things</a></li><li class="n2"><a href="#h-which-cell-can-i-score-in">Which CELL can I score in?</a></li><li class="n2"><a href="#h-test-it">Test it</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

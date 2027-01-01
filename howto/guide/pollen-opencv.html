@@ -1,0 +1,243 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Way A: find POLLEN with OpenCV · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Test on your laptop first, then run the same steps on the robot. Take 20 frames with your own camera and find the range with the colour tool.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-opencv">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Way A: find POLLEN with OpenCV"><meta property="og:description" content="Test on your laptop first, then run the same steps on the robot. Take 20 frames with your own camera and find the range with the colour tool."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-opencv"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/ball-detected.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Way A: find POLLEN with OpenCV", "description": "Test on your laptop first, then run the same steps on the robot. Take 20 frames with your own camera and find the range with the colour tool.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-opencv", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-opencv", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/ball-detected.jpg", "articleSection": "POLLEN and NECTAR Detection", "keywords": ["opencv", "pollen", "hsv", "mask", "contour", "circle", "erosion", "dilation", "detection"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.opencv.org/4.x/df/d9d/tutorial_py_colorspaces.html", "https://ftc-docs.firstinspires.org/en/latest/color_processing/color-locator-round-blobs/color-locator-round-blobs.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Way A: find POLLEN with OpenCV", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-opencv"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pollen">POLLEN and NECTAR Detection</a><span aria-current="page">Way A: find POLLEN with OpenCV</span></nav>
+<div class="art"><article><header class="ph"><h1>Way A: find POLLEN with OpenCV</h1><p>Test on your laptop first, then run the same steps on the robot</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>5 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/pollen-opencv">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-1-find-the-numbers">1. Find the numbers</a></li><li class="n2"><a href="#h-2-test-on-the-laptop">2. Test on the laptop</a></li><li class="n2"><a href="#h-3-the-same-steps-on-the-robot">3. The same steps on the robot</a></li><li class="n2"><a href="#h-4-try-it-alone">4. Try it alone</a></li><li class="n2"><a href="#h-yellow-things-that-are-not-balls">Yellow things that are not balls</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: The SDK finds a real ball"><img src="../img/ball-detected.jpg" data-full="../img/ball-detected.jpg" alt="The SDK finds a real ball" width="900" height="405" style="--w:900px;--h:1022.2px"></button><figcaption>The SDK finds a real ball <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><ol class="flow"><li><b>Blur</b><span>less noise</span></li><li><b>HSV</b><span>easier colour</span></li><li><b>Mask</b><span>keep the range</span></li><li><b>Clean</b><span>open, then close</span></li><li><b>Shapes</b><span>size and roundness</span></li><li><b>List of balls</b></li></ol>
+<aside class="tip"><p>In a hurry? The SDK's <a href="visionportal-blobs">blob finder</a> does almost all of this with no OpenCV code. Write your own when you want to add steps or time stamps.</p></aside>
+<h2 id="h-1-find-the-numbers">1. Find the numbers</h2>
+<p>Take 20 frames with your own camera and find the range with the <a href="hsv-tool">colour tool</a>. We give no &quot;official&quot; yellow, because there is none. Your camera and your light decide.</p>
+<h2 id="h-2-test-on-the-laptop">2. Test on the laptop</h2>
+<p>It is much faster to try things here. Put your frames in a folder named <code>frames</code>. Name the ones with no ball <code>empty...png</code>.</p>
+<figure class="code"><figcaption><span><b>find_pollen.py</b><small>Runs on a laptop, not on the robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">import</i> glob
+<i class="k">import</i> os
+<i class="k">import</i> sys
+
+<i class="k">import</i> cv2
+<i class="k">import</i> numpy <i class="k">as</i> np
+
+<i class="t">LOW</i> = (<i class="n">18</i>, <i class="n">90</i>, <i class="n">70</i>)       <i class="c"># example numbers: use your own</i>
+<i class="t">HIGH</i> = (<i class="n">34</i>, <i class="n">255</i>, <i class="n">255</i>)
+<i class="t">MIN_AREA</i> = <i class="n">120</i>           <i class="c"># pixels</i>
+<i class="t">MIN_ROUND</i> = <i class="n">0.60</i>         <i class="c"># 1.0 is a perfect circle</i>
+
+
+<i class="k">def</i> find(bgr):
+    <i class="s">&quot;&quot;</i><i class="s">&quot;Returns a list of (x, y, radius) and the mask.&quot;</i><i class="s">&quot;&quot;</i>
+    blur = cv2.<i class="t">GaussianBlur</i>(bgr, (<i class="n">5</i>, <i class="n">5</i>), <i class="n">0</i>)
+    hsv = cv2.cvtColor(blur, cv2.<i class="t">COLOR_BGR2HSV</i>)
+    mask = cv2.inRange(hsv, <i class="t">LOW</i>, <i class="t">HIGH</i>)
+    k = np.ones((<i class="n">3</i>, <i class="n">3</i>), np.uint8)
+    mask = cv2.morphologyEx(mask, cv2.<i class="t">MORPH_OPEN</i>, k)                  <i class="c"># remove dots</i>
+    mask = cv2.morphologyEx(mask, cv2.<i class="t">MORPH_CLOSE</i>, k, iterations=<i class="n">2</i>)   <i class="c"># fill holes</i>
+    contours, _ = cv2.findContours(mask, cv2.<i class="t">RETR_EXTERNAL</i>, cv2.<i class="t">CHAIN_APPROX_SIMPLE</i>)
+    balls = []
+    <i class="k">for</i> c <i class="k">in</i> contours:
+        area = cv2.contourArea(c)
+        edge = cv2.arcLength(c, <i class="k">True</i>)
+        <i class="k">if</i> area &lt; <i class="t">MIN_AREA</i> <i class="k">or</i> edge == <i class="n">0</i>:
+            <i class="k">continue</i>
+        <i class="k">if</i> <i class="n">4</i> * np.pi * area / (edge * edge) &lt; <i class="t">MIN_ROUND</i>:
+            <i class="k">continue</i>
+        (x, y), r = cv2.minEnclosingCircle(c)
+        balls.append((x, y, r))
+    <i class="k">return</i> sorted(balls, key=<i class="k">lambda</i> b: -b[<i class="n">2</i>]), mask
+
+
+<i class="k">if</i> __name__ == <i class="s">&quot;__main__&quot;</i>:
+    folder = sys.argv[<i class="n">1</i>] <i class="k">if</i> len(sys.argv) &gt; <i class="n">1</i> <i class="k">else</i> <i class="s">&quot;frames&quot;</i>
+    os.makedirs(<i class="s">&quot;out&quot;</i>, exist_ok=<i class="k">True</i>)
+    <i class="k">for</i> name <i class="k">in</i> sorted(glob.glob(os.path.join(folder, <i class="s">&quot;*.png&quot;</i>)) + glob.glob(os.path.join(folder, <i class="s">&quot;*.jpg&quot;</i>))):
+        img = cv2.imread(name)
+        balls, mask = find(img)
+        <i class="k">for</i> x, y, r <i class="k">in</i> balls:
+            cv2.circle(img, (int(x), int(y)), int(r), (<i class="n">0</i>, <i class="n">255</i>, <i class="n">0</i>), <i class="n">2</i>)
+        base = os.path.basename(name)
+        note = <i class="s">&quot;  &lt;-- should be 0&quot;</i> <i class="k">if</i> base.startswith(<i class="s">&quot;empty&quot;</i>) <i class="k">and</i> balls <i class="k">else</i> <i class="s">&quot;&quot;</i>
+        print(f<i class="s">&quot;{base}: {len(balls)}{note}&quot;</i>)
+        cv2.imwrite(os.path.join(<i class="s">&quot;out&quot;</i>, base), np.hstack([img, cv2.cvtColor(mask, cv2.<i class="t">COLOR_GRAY2BGR</i>)]))</code></pre></figure>
+<p>Look at the pictures in <code>out</code>. Change the numbers until every ball is found and every empty picture says 0.</p>
+<h2 id="h-3-the-same-steps-on-the-robot">3. The same steps on the robot</h2>
+<figure class="code"><figcaption><span><b>BallProcessor.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> android.graphics.<i class="t">Canvas</i>;
+<i class="k">import</i> android.graphics.<i class="t">Color</i>;
+<i class="k">import</i> android.graphics.<i class="t">Paint</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.internal.camera.calibration.<i class="t">CameraCalibration</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.<i class="t">VisionProcessor</i>;
+<i class="k">import</i> org.opencv.core.<i class="t">Core</i>;
+<i class="k">import</i> org.opencv.core.<i class="t">Mat</i>;
+<i class="k">import</i> org.opencv.core.<i class="t">MatOfPoint</i>;
+<i class="k">import</i> org.opencv.core.<i class="t">MatOfPoint2f</i>;
+<i class="k">import</i> org.opencv.core.<i class="t">Point</i>;
+<i class="k">import</i> org.opencv.core.<i class="t">Scalar</i>;
+<i class="k">import</i> org.opencv.core.<i class="t">Size</i>;
+<i class="k">import</i> org.opencv.imgproc.<i class="t">Imgproc</i>;
+
+<i class="k">import</i> java.util.<i class="t">ArrayList</i>;
+<i class="k">import</i> java.util.<i class="t">Collections</i>;
+<i class="k">import</i> java.util.<i class="t">List</i>;
+
+<i class="c">/** Finds round things of one colour. Results: x, y and radius in pixels, biggest first. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">BallProcessor</i> <i class="k">implements</i> <i class="t">VisionProcessor</i> {
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Scalar</i> low, high;
+    <i class="k">private</i> <i class="k">final</i> <i class="k">double</i> minArea, minRound;
+
+    <i class="c">// Made once. Making a new Mat for every frame would fill the memory.</i>
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Mat</i> blur = <i class="k">new</i> <i class="t">Mat</i>(), hsv = <i class="k">new</i> <i class="t">Mat</i>(), mask = <i class="k">new</i> <i class="t">Mat</i>(), tree = <i class="k">new</i> <i class="t">Mat</i>();
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Mat</i> kernel = <i class="t">Imgproc</i>.getStructuringElement(<i class="t">Imgproc</i>.<i class="t">MORPH_RECT</i>, <i class="k">new</i> <i class="t">Size</i>(<i class="n">3</i>, <i class="n">3</i>));
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Paint</i> paint = <i class="k">new</i> <i class="t">Paint</i>();
+
+    <i class="c">// Another thread reads these. The list is never changed after we store it.</i>
+    <i class="k">private</i> <i class="k">volatile</i> <i class="t">List</i>&lt;<i class="k">double</i>[]&gt; balls = <i class="t">Collections</i>.emptyList();
+    <i class="k">private</i> <i class="k">volatile</i> <i class="k">long</i> lastFrame;
+
+    <i class="k">public</i> <i class="t">BallProcessor</i>(<i class="t">Scalar</i> low, <i class="t">Scalar</i> high, <i class="k">double</i> minArea, <i class="k">double</i> minRound) {
+        <i class="k">this</i>.low = low;
+        <i class="k">this</i>.high = high;
+        <i class="k">this</i>.minArea = minArea;
+        <i class="k">this</i>.minRound = minRound;
+        paint.setColor(<i class="t">Color</i>.rgb(<i class="n">212</i>, <i class="n">255</i>, <i class="n">26</i>));
+        paint.setStyle(<i class="t">Paint</i>.<i class="t">Style</i>.<i class="t">STROKE</i>);
+        paint.setStrokeWidth(<i class="n">5</i>);
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> init(<i class="k">int</i> width, <i class="k">int</i> height, <i class="t">CameraCalibration</i> calibration) {
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="t">Object</i> processFrame(<i class="t">Mat</i> frame, <i class="k">long</i> captureTimeNanos) {
+        <i class="t">Imgproc</i>.<i class="t">GaussianBlur</i>(frame, blur, <i class="k">new</i> <i class="t">Size</i>(<i class="n">5</i>, <i class="n">5</i>), <i class="n">0</i>);
+        <i class="t">Imgproc</i>.cvtColor(blur, hsv, <i class="t">Imgproc</i>.<i class="t">COLOR_RGB2HSV</i>);      <i class="c">// RGB here, BGR on the laptop</i>
+        <i class="t">Core</i>.inRange(hsv, low, high, mask);
+        <i class="t">Imgproc</i>.morphologyEx(mask, mask, <i class="t">Imgproc</i>.<i class="t">MORPH_OPEN</i>, kernel);
+        <i class="t">Imgproc</i>.morphologyEx(mask, mask, <i class="t">Imgproc</i>.<i class="t">MORPH_CLOSE</i>, kernel, <i class="k">new</i> <i class="t">Point</i>(-<i class="n">1</i>, -<i class="n">1</i>), <i class="n">2</i>);
+
+        <i class="t">List</i>&lt;<i class="t">MatOfPoint</i>&gt; contours = <i class="k">new</i> <i class="t">ArrayList</i>&lt;&gt;();
+        <i class="t">Imgproc</i>.findContours(mask, contours, tree, <i class="t">Imgproc</i>.<i class="t">RETR_EXTERNAL</i>, <i class="t">Imgproc</i>.<i class="t">CHAIN_APPROX_SIMPLE</i>);
+
+        <i class="t">List</i>&lt;<i class="k">double</i>[]&gt; found = <i class="k">new</i> <i class="t">ArrayList</i>&lt;&gt;();
+        <i class="k">for</i> (<i class="t">MatOfPoint</i> c : contours) {
+            <i class="k">double</i> area = <i class="t">Imgproc</i>.contourArea(c);
+            <i class="k">if</i> (area &gt;= minArea) {
+                <i class="t">MatOfPoint2f</i> points = <i class="k">new</i> <i class="t">MatOfPoint2f</i>(c.toArray());
+                <i class="k">double</i> edge = <i class="t">Imgproc</i>.arcLength(points, <i class="k">true</i>);
+                <i class="k">double</i> round = edge &gt; <i class="n">0</i> ? <i class="n">4</i> * <i class="t">Math</i>.<i class="t">PI</i> * area / (edge * edge) : <i class="n">0</i>;
+                <i class="k">if</i> (round &gt;= minRound) {
+                    <i class="t">Point</i> center = <i class="k">new</i> <i class="t">Point</i>();
+                    <i class="k">float</i>[] radius = <i class="k">new</i> <i class="k">float</i>[<i class="n">1</i>];
+                    <i class="t">Imgproc</i>.minEnclosingCircle(points, center, radius);
+                    found.add(<i class="k">new</i> <i class="k">double</i>[]{center.x, center.y, radius[<i class="n">0</i>], round});
+                }
+                points.release();
+            }
+            c.release();
+        }
+        <i class="t">Collections</i>.sort(found, (a, b) -&gt; <i class="t">Double</i>.compare(b[<i class="n">2</i>], a[<i class="n">2</i>]));
+        balls = found;
+        lastFrame = <i class="t">System</i>.nanoTime();
+        <i class="k">return</i> found;
+    }
+
+    <i class="a">@Override</i>
+    <i class="a">@SuppressWarnings</i>(<i class="s">&quot;unchecked&quot;</i>)
+    <i class="k">public</i> <i class="k">void</i> onDrawFrame(<i class="t">Canvas</i> canvas, <i class="k">int</i> w, <i class="k">int</i> h, <i class="k">float</i> scale, <i class="k">float</i> density, <i class="t">Object</i> result) {
+        <i class="k">for</i> (<i class="k">double</i>[] b : (<i class="t">List</i>&lt;<i class="k">double</i>[]&gt;) result) {
+            canvas.drawCircle((<i class="k">float</i>) b[<i class="n">0</i>] * scale, (<i class="k">float</i>) b[<i class="n">1</i>] * scale, (<i class="k">float</i>) b[<i class="n">2</i>] * scale, paint);
+        }
+    }
+
+    <i class="c">/** x, y, radius, roundness. Do not change this list. */</i>
+    <i class="k">public</i> <i class="t">List</i>&lt;<i class="k">double</i>[]&gt; getBalls() {
+        <i class="k">return</i> balls;
+    }
+
+    <i class="c">/** How long ago the last frame was finished. */</i>
+    <i class="k">public</i> <i class="k">double</i> ageMs() {
+        <i class="k">return</i> lastFrame == <i class="n">0</i> ? <i class="t">Double</i>.<i class="t">MAX_VALUE</i> : (<i class="t">System</i>.nanoTime() - lastFrame) / 1e6;
+    }
+}</code></pre></figure>
+<h2 id="h-4-try-it-alone">4. Try it alone</h2>
+<figure class="code"><figcaption><span><b>BallProcessorTest.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.hardware.camera.<i class="t">WebcamName</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.<i class="t">VisionPortal</i>;
+<i class="k">import</i> org.opencv.core.<i class="t">Scalar</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Ball processor test&quot;</i>, group = <i class="s">&quot;Vision&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">BallProcessorTest</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">BallProcessor</i> finder = <i class="k">new</i> <i class="t">BallProcessor</i>(
+                <i class="k">new</i> <i class="t">Scalar</i>(<i class="n">18</i>, <i class="n">90</i>, <i class="n">70</i>), <i class="k">new</i> <i class="t">Scalar</i>(<i class="n">34</i>, <i class="n">255</i>, <i class="n">255</i>),   <i class="c">// example: use your own</i>
+                <i class="n">120</i>, <i class="n">0.60</i>);
+        <i class="t">VisionPortal</i> portal = <i class="k">new</i> <i class="t">VisionPortal</i>.<i class="t">Builder</i>()
+                .setCamera(hardwareMap.get(<i class="t">WebcamName</i>.<i class="k">class</i>, <i class="s">&quot;Webcam 1&quot;</i>))
+                .setCameraResolution(<i class="k">new</i> android.util.<i class="t">Size</i>(<i class="n">320</i>, <i class="n">240</i>))
+                .addProcessor(finder)
+                .build();
+
+        <i class="k">while</i> (opModeInInit() || opModeIsActive()) {
+            telemetry.addData(<i class="s">&quot;FPS&quot;</i>, <i class="s">&quot;%.0f&quot;</i>, portal.getFps());
+            telemetry.addData(<i class="s">&quot;Age of data&quot;</i>, <i class="s">&quot;%.0f ms&quot;</i>, finder.ageMs());
+            telemetry.addData(<i class="s">&quot;Balls&quot;</i>, finder.getBalls().size());
+            <i class="k">for</i> (<i class="k">double</i>[] b : finder.getBalls()) {
+                telemetry.addLine(<i class="t">String</i>.format(<i class="s">&quot;x %.0f  y %.0f  r %.0f  round %.2f&quot;</i>, b[<i class="n">0</i>], b[<i class="n">1</i>], b[<i class="n">2</i>], b[<i class="n">3</i>]));
+            }
+            telemetry.update();
+            sleep(<i class="n">50</i>);
+        }
+        portal.close();
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/BallProcessor.java">BallProcessor.java</a></p></figure>
+<h2 id="h-yellow-things-that-are-not-balls">Yellow things that are not balls</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Problem</th><th scope="col">Help</th></tr></thead><tbody><tr><td>Tape, signs, shirts</td><td>Roundness, and cut off the picture above the floor</td></tr><tr><td>A lamp shining on wood</td><td>Raise the lowest saturation</td></tr><tr><td>A ball cut by the edge of the picture</td><td>Accept less roundness near the edges</td></tr><tr><td>Two touching balls</td><td>Width is about twice the height. Aim at the nearer half</td></tr><tr><td>Wrong size for its distance</td><td>See the check in <a href="pollen-coordinates">coordinates</a></td></tr></tbody></table></div></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.opencv.org/4.x/df/d9d/tutorial_py_colorspaces.html" target="_blank" rel="noopener">OpenCV, changing colour spaces</a></li><li><a href="https://ftc-docs.firstinspires.org/en/latest/color_processing/color-locator-round-blobs/color-locator-round-blobs.html" target="_blank" rel="noopener">FTC round blobs guide</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="vision-color"><img src="../img/t/real-ball.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Colour spaces: RGB, BGR, HSV and YCrCb</b><span class="s">Four ways to write the same colour, and which one finds a ball</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="vision-methods"><img src="../img/t/ball-steps.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Masks, contours, templates and neural networks</b><span class="s">The main ways to find something in a picture, in plain words</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="visionportal-custom"><img src="../img/t/ball-steps.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Write your own vision processor</b><span class="s">Run OpenCV on each frame and draw on the preview</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li><li><a class="card" href="visionportal-blobs"><img src="../img/t/ball-detected.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Find coloured balls with the SDK</b><span class="s">The ready-made blob finder, with size and roundness filters</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="pollen-coordinates"><img src="../img/t/path-points.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>From a pixel to inches in front of the robot</b><span class="s">The maths, step by step, with Java and a way to check it with a tape measure</span><span class="m"><span class="lv advanced">Advanced</span><span>4 min</span></span></span></a></li><li><a class="card fx" href="fix-false"><span class="b"><b>It finds things that are not balls</b><span class="s">Filters for colour, and better photos for a model</span><span class="m"><span class="lv fix">Vision detection</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in POLLEN and NECTAR Detection"><a href="pollen-calibrate"><span>Previous</span><b>Calibrate the camera</b></a><a class="nx" href="pollen-dataset"><span>Next</span><b>Way B, step 1: take photos for a model</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-1-find-the-numbers">1. Find the numbers</a></li><li class="n2"><a href="#h-2-test-on-the-laptop">2. Test on the laptop</a></li><li class="n2"><a href="#h-3-the-same-steps-on-the-robot">3. The same steps on the robot</a></li><li class="n2"><a href="#h-4-try-it-alone">4. Try it alone</a></li><li class="n2"><a href="#h-yellow-things-that-are-not-balls">Yellow things that are not balls</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

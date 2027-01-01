@@ -1,0 +1,394 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drive to the ball and pick it up · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="One button, a safe state machine, and a sensor that says we really have it. It never waits.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-robot">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Drive to the ball and pick it up"><meta property="og:description" content="One button, a safe state machine, and a sensor that says we really have it. It never waits."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-robot"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/our-wheel.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Drive to the ball and pick it up", "description": "One button, a safe state machine, and a sensor that says we really have it. It never waits.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-robot", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-robot", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/our-wheel.jpg", "articleSection": "POLLEN and NECTAR Detection", "keywords": ["pollen", "intake", "align", "autonomous", "teleop assist", "beam break", "state machine"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Drive to the ball and pick it up", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-robot"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pollen">POLLEN and NECTAR Detection</a><span aria-current="page">Drive to the ball and pick it up</span></nav>
+<div class="art"><article><header class="ph"><h1>Drive to the ball and pick it up</h1><p>One button, a safe state machine, and a sensor that says we really have it</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>8 min read</span><span>SDK 12.0, TU15</span><a class="btn" href="../#a/pollen-robot">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-1-one-interface-two-cameras">1. One interface, two cameras</a></li><li class="n3"><a href="#h-webcam-with-the-opencv-processor">Webcam, with the OpenCV processor</a></li><li class="n3"><a href="#h-limelight-with-a-neural-pipeline">Limelight, with a neural pipeline</a></li><li class="n2"><a href="#h-2-the-collector">2. The collector</a></li><li class="n2"><a href="#h-3-one-button-in-teleop">3. One button in TeleOp</a></li><li class="n2"><a href="#h-in-autonomous">In autonomous</a></li><li class="n2"><a href="#h-what-each-safety-does">What each safety does</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A mecanum wheel and the intake roller on our robot"><img src="../img/our-wheel.jpg" data-full="../img/our-wheel.jpg" alt="A mecanum wheel and the intake roller on our robot" width="720" height="585" style="--w:720px;--h:566.2px"></button><figcaption>A mecanum wheel and the intake roller on our robot <small>Photo: G-Force #19013</small></figcaption></figure></div>
+<div class="body"><ol class="flow"><li><b>SEARCH</b></li><li><b>ALIGN</b><span>turn to it</span></li><li><b>APPROACH</b><span>drive</span></li><li><b>GRAB</b><span>last inches, blind</span></li><li><b>DONE</b><span>beam break says yes</span></li></ol>
+<aside class="warn"><p><b>Seeing a ball is not having a ball.</b> Only a sensor inside the robot can say that it is in.</p></aside>
+<h2 id="h-1-one-interface-two-cameras">1. One interface, two cameras</h2>
+<figure class="code"><figcaption><span><b>BallFinder.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> java.util.<i class="t">List</i>;
+
+<i class="c">/** Any camera that can find balls. The rest of the robot does not care which one. */</i>
+<i class="k">public</i> <i class="k">interface</i> <i class="t">BallFinder</i> {
+    <i class="c">/** Balls from the newest picture, or null if there is no NEW picture since the last call. */</i>
+    <i class="t">List</i>&lt;<i class="t">Ball</i>&gt; newBalls();
+
+    <i class="c">/** False if the camera stopped or its data is old. */</i>
+    <i class="k">boolean</i> healthy();
+
+    <i class="k">void</i> close();
+}</code></pre><p class="need">Also needs: <a href="../#code/Ball.java">Ball.java</a></p></figure>
+<h3 id="h-webcam-with-the-opencv-processor">Webcam, with the OpenCV processor</h3>
+<figure class="code"><figcaption><span><b>WebcamBallFinder.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> android.util.<i class="t">Size</i>;
+
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.hardware.camera.<i class="t">WebcamName</i>;
+<i class="k">import</i> org.firstinspires.ftc.vision.<i class="t">VisionPortal</i>;
+<i class="k">import</i> org.opencv.core.<i class="t">Scalar</i>;
+
+<i class="k">import</i> java.util.<i class="t">ArrayList</i>;
+<i class="k">import</i> java.util.<i class="t">List</i>;
+
+<i class="k">public</i> <i class="k">class</i> <i class="t">WebcamBallFinder</i> <i class="k">implements</i> <i class="t">BallFinder</i> {
+    <i class="c">// Example numbers for 320 x 240. Calibrate your own camera.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">FX</i> = <i class="n">307</i>, <i class="t">FY</i> = <i class="n">307</i>, <i class="t">CX</i> = <i class="n">160</i>, <i class="t">CY</i> = <i class="n">120</i>;
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">BallProcessor</i> processor = <i class="k">new</i> <i class="t">BallProcessor</i>(
+            <i class="k">new</i> <i class="t">Scalar</i>(<i class="n">18</i>, <i class="n">90</i>, <i class="n">70</i>), <i class="k">new</i> <i class="t">Scalar</i>(<i class="n">34</i>, <i class="n">255</i>, <i class="n">255</i>), <i class="n">120</i>, <i class="n">0.60</i>);   <i class="c">// example colour</i>
+    <i class="k">private</i> <i class="k">final</i> <i class="t">VisionPortal</i> portal;
+    <i class="k">private</i> <i class="t">List</i>&lt;<i class="k">double</i>[]&gt; last;
+
+    <i class="k">public</i> <i class="t">WebcamBallFinder</i>(<i class="t">HardwareMap</i> hw) {
+        portal = <i class="k">new</i> <i class="t">VisionPortal</i>.<i class="t">Builder</i>()
+                .setCamera(hw.get(<i class="t">WebcamName</i>.<i class="k">class</i>, <i class="s">&quot;Webcam 1&quot;</i>))
+                .setCameraResolution(<i class="k">new</i> <i class="t">Size</i>(<i class="n">320</i>, <i class="n">240</i>))
+                .addProcessor(processor)
+                .build();
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="t">List</i>&lt;<i class="t">Ball</i>&gt; newBalls() {
+        <i class="t">List</i>&lt;<i class="k">double</i>[]&gt; now = processor.getBalls();
+        <i class="k">if</i> (now == last) <i class="k">return</i> <i class="k">null</i>;               <i class="c">// same picture as before</i>
+        last = now;
+        <i class="t">List</i>&lt;<i class="t">Ball</i>&gt; out = <i class="k">new</i> <i class="t">ArrayList</i>&lt;&gt;();
+        <i class="k">for</i> (<i class="k">double</i>[] b : now) {
+            <i class="k">double</i> tx = <i class="t">Math</i>.toDegrees(<i class="t">Math</i>.atan((b[<i class="n">0</i>] - <i class="t">CX</i>) / <i class="t">FX</i>));
+            <i class="k">double</i> ty = <i class="t">Math</i>.toDegrees(<i class="t">Math</i>.atan((<i class="t">CY</i> - b[<i class="n">1</i>]) / <i class="t">FY</i>));
+            out.add(<i class="k">new</i> <i class="t">Ball</i>(<i class="t">Ball</i>.<i class="t">Kind</i>.<i class="t">POLLEN</i>, tx, ty, <i class="t">Math</i>.min(<i class="n">1</i>, b[<i class="n">3</i>])));
+        }
+        <i class="k">return</i> out;
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">boolean</i> healthy() {
+        <i class="k">return</i> processor.ageMs() &lt; <i class="n">250</i>;
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> close() {
+        portal.close();
+    }
+
+    <i class="k">public</i> <i class="t">VisionPortal</i> getPortal() {
+        <i class="k">return</i> portal;
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Ball.java">Ball.java</a>, <a href="../#code/BallFinder.java">BallFinder.java</a>, <a href="../#code/BallProcessor.java">BallProcessor.java</a></p></figure>
+<h3 id="h-limelight-with-a-neural-pipeline">Limelight, with a neural pipeline</h3>
+<figure class="code"><figcaption><span><b>LimelightBallFinder.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.hardware.limelightvision.<i class="t">LLResult</i>;
+<i class="k">import</i> com.qualcomm.hardware.limelightvision.<i class="t">LLResultTypes</i>;
+<i class="k">import</i> com.qualcomm.hardware.limelightvision.<i class="t">Limelight3A</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+
+<i class="k">import</i> java.util.<i class="t">ArrayList</i>;
+<i class="k">import</i> java.util.<i class="t">List</i>;
+
+<i class="k">public</i> <i class="k">class</i> <i class="t">LimelightBallFinder</i> <i class="k">implements</i> <i class="t">BallFinder</i> {
+    <i class="k">private</i> <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">MIN_SCORE</i> = <i class="n">0.5</i>;     <i class="c">// example: choose it with your test photos</i>
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Limelight3A</i> limelight;
+    <i class="k">private</i> <i class="k">double</i> lastTime = -<i class="n">1</i>;
+
+    <i class="k">public</i> <i class="t">LimelightBallFinder</i>(<i class="t">HardwareMap</i> hw, <i class="k">int</i> neuralPipeline) {
+        limelight = hw.get(<i class="t">Limelight3A</i>.<i class="k">class</i>, <i class="s">&quot;limelight&quot;</i>);
+        limelight.pipelineSwitch(neuralPipeline);
+        limelight.start();
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="t">List</i>&lt;<i class="t">Ball</i>&gt; newBalls() {
+        <i class="t">LLResult</i> r = limelight.getLatestResult();
+        <i class="k">if</i> (r == <i class="k">null</i> || r.getTimestamp() == lastTime) <i class="k">return</i> <i class="k">null</i>;
+        lastTime = r.getTimestamp();
+        <i class="t">List</i>&lt;<i class="t">Ball</i>&gt; out = <i class="k">new</i> <i class="t">ArrayList</i>&lt;&gt;();
+        <i class="k">if</i> (!r.isValid()) <i class="k">return</i> out;                <i class="c">// new picture, but nothing in it</i>
+        <i class="k">for</i> (<i class="t">LLResultTypes</i>.<i class="t">DetectorResult</i> d : r.getDetectorResults()) {
+            <i class="t">Ball</i>.<i class="t">Kind</i> kind = kindOf(d.getClassName());
+            <i class="k">if</i> (kind != <i class="k">null</i> &amp;&amp; d.getConfidence() &gt;= <i class="t">MIN_SCORE</i>) {
+                out.add(<i class="k">new</i> <i class="t">Ball</i>(kind, d.getTargetXDegrees(), d.getTargetYDegrees(), d.getConfidence()));
+            }
+        }
+        <i class="k">return</i> out;
+    }
+
+    <i class="c">/** The names must be the same as in your labels.txt. */</i>
+    <i class="k">private</i> <i class="k">static</i> <i class="t">Ball</i>.<i class="t">Kind</i> kindOf(<i class="t">String</i> name) {
+        <i class="k">switch</i> (name) {
+            <i class="k">case</i> <i class="s">&quot;pollen&quot;</i>: <i class="k">return</i> <i class="t">Ball</i>.<i class="t">Kind</i>.<i class="t">POLLEN</i>;
+            <i class="k">case</i> <i class="s">&quot;nectar_red&quot;</i>: <i class="k">return</i> <i class="t">Ball</i>.<i class="t">Kind</i>.<i class="t">RED_NECTAR</i>;
+            <i class="k">case</i> <i class="s">&quot;nectar_blue&quot;</i>: <i class="k">return</i> <i class="t">Ball</i>.<i class="t">Kind</i>.<i class="t">BLUE_NECTAR</i>;
+            <i class="k">default</i>: <i class="k">return</i> <i class="k">null</i>;
+        }
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">boolean</i> healthy() {
+        <i class="t">LLResult</i> r = limelight.getLatestResult();
+        <i class="k">return</i> limelight.isConnected() &amp;&amp; r != <i class="k">null</i> &amp;&amp; r.getStaleness() &lt; <i class="n">250</i>;
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> close() {
+        limelight.stop();
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Ball.java">Ball.java</a>, <a href="../#code/BallFinder.java">BallFinder.java</a></p></figure>
+<h2 id="h-2-the-collector">2. The collector</h2>
+<p>It never waits. Each call does a little work and returns, so the driver keeps control.</p>
+<figure class="code"><figcaption><span><b>BallCollector.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DigitalChannel</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">Range</i>;
+
+<i class="k">import</i> java.util.<i class="t">ArrayList</i>;
+<i class="k">import</i> java.util.<i class="t">List</i>;
+
+<i class="c">/** Finds one POLLEN, drives to it and picks it up. Call update() in every loop. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">BallCollector</i> {
+    <i class="k">public</i> <i class="k">enum</i> <i class="t">State</i> { <i class="t">IDLE</i>, <i class="t">SEARCH</i>, <i class="t">ALIGN</i>, <i class="t">APPROACH</i>, <i class="t">GRAB</i>, <i class="t">DONE</i>, <i class="t">FAILED</i> }
+
+    <i class="c">// Starting numbers. Tune them on your robot.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TURN_GAIN</i> = <i class="n">0.015</i>, <i class="t">DRIVE_GAIN</i> = <i class="n">0.02</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">MAX_TURN</i> = <i class="n">0.35</i>, <i class="t">MAX_DRIVE</i> = <i class="n">0.45</i>, <i class="t">GRAB_DRIVE</i> = <i class="n">0.25</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">ALIGNED_DEG</i> = <i class="n">5</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">GRAB_AT_IN</i> = <i class="n">20</i>;             <i class="c">// must be MORE than your blind spot</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">MAX_RANGE_IN</i> = <i class="n">60</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">int</i> <i class="t">MAX_BALLS</i> = <i class="n">4</i>;                  <i class="c">// rule G407</i>
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">MecanumBase</i> base;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">BallFinder</i> finder;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">BallLocator</i> locator;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">BallTracker</i> tracker = <i class="k">new</i> <i class="t">BallTracker</i>();
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DcMotorEx</i> intake;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DigitalChannel</i> beam;
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> inState = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="t">State</i> state = <i class="t">State</i>.<i class="t">IDLE</i>;
+    <i class="k">private</i> <i class="k">boolean</i> wasBlocked;
+    <i class="k">private</i> <i class="k">double</i> lastX;                            <i class="c">// how far the ball was when we last saw it</i>
+    <i class="k">private</i> <i class="k">int</i> balls;
+
+    <i class="k">public</i> <i class="t">BallCollector</i>(<i class="t">HardwareMap</i> hw, <i class="t">MecanumBase</i> base, <i class="t">BallFinder</i> finder,
+                         <i class="t">BallLocator</i> locator, <i class="k">int</i> preloaded) {
+        <i class="k">this</i>.base = base;
+        <i class="k">this</i>.finder = finder;
+        <i class="k">this</i>.locator = locator;
+        balls = preloaded;
+        intake = hw.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="s">&quot;intake&quot;</i>);
+        beam = hw.get(<i class="t">DigitalChannel</i>.<i class="k">class</i>, <i class="s">&quot;beam&quot;</i>);
+        beam.setMode(<i class="t">DigitalChannel</i>.<i class="t">Mode</i>.<i class="t">INPUT</i>);
+    }
+
+    <i class="k">private</i> <i class="k">void</i> go(<i class="t">State</i> next) {
+        state = next;
+        inState.reset();
+    }
+
+    <i class="k">public</i> <i class="k">void</i> start() {
+        tracker.clear();
+        go(balls &gt;= <i class="t">MAX_BALLS</i> ? <i class="t">State</i>.<i class="t">FAILED</i> : <i class="t">State</i>.<i class="t">SEARCH</i>);
+    }
+
+    <i class="k">public</i> <i class="k">void</i> cancel() {
+        <i class="k">if</i> (isBusy()) base.stop();
+        intake.setPower(<i class="n">0</i>);
+        go(<i class="t">State</i>.<i class="t">IDLE</i>);
+    }
+
+    <i class="k">public</i> <i class="k">boolean</i> isBusy() {
+        <i class="k">return</i> state != <i class="t">State</i>.<i class="t">IDLE</i> &amp;&amp; state != <i class="t">State</i>.<i class="t">DONE</i> &amp;&amp; state != <i class="t">State</i>.<i class="t">FAILED</i>;
+    }
+
+    <i class="k">private</i> <i class="k">void</i> finish(<i class="t">State</i> end) {
+        base.stop();
+        intake.setPower(<i class="n">0</i>);
+        go(end);
+    }
+
+    <i class="k">public</i> <i class="k">void</i> update() {
+        <i class="c">// Count balls all the time, also when the driver drives.</i>
+        <i class="k">boolean</i> blocked = !beam.getState();          <i class="c">// flip this if your sensor is the other way</i>
+        <i class="k">boolean</i> caught = blocked &amp;&amp; !wasBlocked;
+        wasBlocked = blocked;
+        <i class="k">if</i> (caught) balls++;
+
+        <i class="c">// Use each picture only once.</i>
+        <i class="t">List</i>&lt;<i class="t">Ball</i>&gt; seen = finder.newBalls();
+        <i class="k">if</i> (seen != <i class="k">null</i>) {
+            <i class="t">List</i>&lt;<i class="t">Ball</i>&gt; near = <i class="k">new</i> <i class="t">ArrayList</i>&lt;&gt;();
+            <i class="k">for</i> (<i class="t">Ball</i> b : seen) {
+                <i class="k">if</i> (locator.locate(b) &amp;&amp; b.distance() &lt; <i class="t">MAX_RANGE_IN</i>) near.add(b);
+            }
+            tracker.update(near);
+        }
+        <i class="k">if</i> (!isBusy()) <i class="k">return</i>;
+
+        <i class="k">if</i> (caught) {
+            finish(<i class="t">State</i>.<i class="t">DONE</i>);
+            <i class="k">return</i>;
+        }
+        <i class="c">// GRAB is blind, so it does not need the camera. The others do.</i>
+        <i class="k">if</i> (state != <i class="t">State</i>.<i class="t">GRAB</i> &amp;&amp; !finder.healthy()) {
+            finish(<i class="t">State</i>.<i class="t">FAILED</i>);
+            <i class="k">return</i>;
+        }
+
+        <i class="t">BallTracker</i>.<i class="t">Track</i> t = tracker.target(<i class="t">Ball</i>.<i class="t">Kind</i>.<i class="t">POLLEN</i>);
+        <i class="k">if</i> (t != <i class="k">null</i>) lastX = t.x;
+        <i class="k">switch</i> (state) {
+            <i class="k">case</i> <i class="t">SEARCH</i>:
+                base.stop();
+                <i class="k">if</i> (t != <i class="k">null</i>) go(<i class="t">State</i>.<i class="t">ALIGN</i>);
+                <i class="k">else</i> <i class="k">if</i> (inState.seconds() &gt; <i class="n">1.0</i>) finish(<i class="t">State</i>.<i class="t">FAILED</i>);
+                <i class="k">break</i>;
+            <i class="k">case</i> <i class="t">ALIGN</i>:
+                <i class="k">if</i> (t == <i class="k">null</i>) go(<i class="t">State</i>.<i class="t">SEARCH</i>);
+                <i class="k">else</i> <i class="k">if</i> (inState.seconds() &gt; <i class="n">1.5</i>) finish(<i class="t">State</i>.<i class="t">FAILED</i>);
+                <i class="k">else</i> <i class="k">if</i> (<i class="t">Math</i>.abs(t.bearing()) &lt; <i class="t">ALIGNED_DEG</i>) go(<i class="t">State</i>.<i class="t">APPROACH</i>);
+                <i class="k">else</i> base.drive(<i class="n">0</i>, <i class="n">0</i>, turnTo(t));
+                <i class="k">break</i>;
+            <i class="k">case</i> <i class="t">APPROACH</i>:
+                <i class="c">// Lost it close to us? Then it is in the blind spot. Go and get it.</i>
+                <i class="k">if</i> (t == <i class="k">null</i>) go(lastX &lt; <i class="t">GRAB_AT_IN</i> + <i class="n">5</i> ? <i class="t">State</i>.<i class="t">GRAB</i> : <i class="t">State</i>.<i class="t">SEARCH</i>);
+                <i class="k">else</i> <i class="k">if</i> (inState.seconds() &gt; <i class="n">3.0</i>) finish(<i class="t">State</i>.<i class="t">FAILED</i>);
+                <i class="k">else</i> <i class="k">if</i> (t.x &lt; <i class="t">GRAB_AT_IN</i>) go(<i class="t">State</i>.<i class="t">GRAB</i>);
+                <i class="k">else</i> <i class="k">if</i> (<i class="t">Math</i>.abs(t.bearing()) &gt; <i class="n">3</i> * <i class="t">ALIGNED_DEG</i>) go(<i class="t">State</i>.<i class="t">ALIGN</i>);
+                <i class="k">else</i> base.drive(<i class="t">Range</i>.clip((t.x - <i class="t">GRAB_AT_IN</i>) * <i class="t">DRIVE_GAIN</i> + <i class="n">0.12</i>, <i class="n">0</i>, <i class="t">MAX_DRIVE</i>),
+                            <i class="n">0</i>, turnTo(t));
+                <i class="k">break</i>;
+            <i class="k">case</i> <i class="t">GRAB</i>:
+                <i class="c">// The ball is under the camera's view now. Drive slowly, straight on.</i>
+                intake.setPower(<i class="n">1</i>);
+                base.drive(<i class="t">GRAB_DRIVE</i>, <i class="n">0</i>, <i class="n">0</i>);
+                <i class="k">if</i> (inState.seconds() &gt; <i class="n">1.5</i>) finish(<i class="t">State</i>.<i class="t">FAILED</i>);
+                <i class="k">break</i>;
+            <i class="k">default</i>:
+                <i class="k">break</i>;
+        }
+    }
+
+    <i class="c">/** bearing is + to the left, drive() is + to the right, so there is a minus. */</i>
+    <i class="k">private</i> <i class="k">double</i> turnTo(<i class="t">BallTracker</i>.<i class="t">Track</i> t) {
+        <i class="k">return</i> <i class="t">Range</i>.clip(-t.bearing() * <i class="t">TURN_GAIN</i>, -<i class="t">MAX_TURN</i>, <i class="t">MAX_TURN</i>);
+    }
+
+    <i class="k">public</i> <i class="t">State</i> getState() {
+        <i class="k">return</i> state;
+    }
+
+    <i class="k">public</i> <i class="k">int</i> getBalls() {
+        <i class="k">return</i> balls;
+    }
+
+    <i class="c">/** Call this after you launch, or when the driver corrects the count. */</i>
+    <i class="k">public</i> <i class="k">void</i> setBalls(<i class="k">int</i> n) {
+        balls = <i class="t">Math</i>.max(<i class="n">0</i>, n);
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Ball.java">Ball.java</a>, <a href="../#code/BallFinder.java">BallFinder.java</a>, <a href="../#code/BallLocator.java">BallLocator.java</a>, <a href="../#code/BallTracker.java">BallTracker.java</a>, <a href="../#code/MecanumBase.java">MecanumBase.java</a></p></figure>
+<h2 id="h-3-one-button-in-teleop">3. One button in TeleOp</h2>
+<figure class="code"><figcaption><span><b>CollectTeleOp.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Collect assist&quot;</i>, group = <i class="s">&quot;Match&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">CollectTeleOp</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">MecanumBase</i> base = <i class="k">new</i> <i class="t">MecanumBase</i>(hardwareMap);
+        <i class="t">BallFinder</i> finder = <i class="k">new</i> <i class="t">WebcamBallFinder</i>(hardwareMap);
+        <i class="c">// BallFinder finder = new LimelightBallFinder(hardwareMap, 2);</i>
+        <i class="t">BallLocator</i> locator = <i class="k">new</i> <i class="t">BallLocator</i>(<i class="n">10</i>, <i class="n">20</i>, <i class="n">7</i>, <i class="n">0</i>, <i class="n">0</i>);   <i class="c">// example: measure your mount</i>
+        <i class="t">BallCollector</i> collector = <i class="k">new</i> <i class="t">BallCollector</i>(hardwareMap, base, finder, locator, <i class="n">0</i>);
+
+        waitForStart();
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="c">// Hold to collect. Let go, and the driver has control at once.</i>
+            <i class="k">if</i> (gamepad1.rightBumperWasPressed()) collector.start();
+            <i class="k">if</i> (!gamepad1.right_bumper &amp;&amp; collector.isBusy()) collector.cancel();
+            <i class="k">if</i> (gamepad1.backWasPressed()) collector.setBalls(<i class="n">0</i>);
+
+            <i class="t">BallCollector</i>.<i class="t">State</i> before = collector.getState();
+            collector.update();
+            <i class="k">if</i> (before != collector.getState()) {
+                <i class="k">if</i> (collector.getState() == <i class="t">BallCollector</i>.<i class="t">State</i>.<i class="t">DONE</i>) gamepad1.rumble(<i class="n">250</i>);
+                <i class="k">if</i> (collector.getState() == <i class="t">BallCollector</i>.<i class="t">State</i>.<i class="t">FAILED</i>) gamepad1.rumbleBlips(<i class="n">3</i>);
+            }
+
+            <i class="k">if</i> (!collector.isBusy()) {
+                base.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+            }
+
+            telemetry.addData(<i class="s">&quot;Collector&quot;</i>, collector.getState());
+            telemetry.addData(<i class="s">&quot;Balls&quot;</i>, <i class="s">&quot;%d of 4&quot;</i>, collector.getBalls());
+            telemetry.addData(<i class="s">&quot;Camera ok&quot;</i>, finder.healthy());
+            telemetry.update();
+        }
+        collector.cancel();
+        finder.close();
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/MecanumBase.java">MecanumBase.java</a>, <a href="../#code/BallCollector.java">BallCollector.java</a>, <a href="../#code/WebcamBallFinder.java">WebcamBallFinder.java</a>, <a href="../#code/BallLocator.java">BallLocator.java</a></p></figure>
+<h2 id="h-in-autonomous">In autonomous</h2>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>collector.start();
+<i class="k">while</i> (opModeIsActive() &amp;&amp; collector.isBusy()) {
+    collector.update();
+}
+<i class="k">if</i> (collector.getState() == <i class="t">BallCollector</i>.<i class="t">State</i>.<i class="t">DONE</i>) { <i class="c">/* next step */</i> }
+<i class="k">else</i> { <i class="c">/* plan B: drive on without the ball */</i> }</code></pre></figure>
+<p>Every state has a timeout, so this loop always ends.</p>
+<aside class="warn"><p>The robot sees balls, not walls or robots. Do not let it collect near your opponents' side, and keep the speed low until you trust it.</p></aside>
+<h2 id="h-what-each-safety-does">What each safety does</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Risk</th><th scope="col">Answer in the code</th></tr></thead><tbody><tr><td>Camera unplugged</td><td><code>healthy()</code> is false, so it fails and stops</td></tr><tr><td>Ball disappears</td><td>Tracker forgets it, back to SEARCH, then fail</td></tr><tr><td>Robot stuck</td><td>Timeout in each state</td></tr><tr><td>A fifth ball</td><td><code>MAX_BALLS</code> blocks the start. Rule G407 also covers balls you push or trap, so watch your frame</td></tr><tr><td>Other alliance's NECTAR</td><td>It only targets POLLEN. It can still <b>bump</b> into others</td></tr><tr><td>Driver changes their mind</td><td>Let go of the button</td></tr></tbody></table></div></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-docs.firstinspires.org/en/latest/manuals/game_manuals/game_manuals.html" target="_blank" rel="noopener">BIOBUZZ Competition Manual, G407 and G408</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pollen-tracking"><img src="../img/t/transfer-belt.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Keep following the same ball</b><span class="s">Stop the target from jumping between balls, and live through a lost frame</span><span class="m"><span class="lv advanced">Advanced</span><span>3 min</span></span></span></a></li><li><a class="card" href="pollen-coordinates"><img src="../img/t/path-points.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>From a pixel to inches in front of the robot</b><span class="s">The maths, step by step, with Java and a way to check it with a tape measure</span><span class="m"><span class="lv advanced">Advanced</span><span>4 min</span></span></span></a></li><li><a class="card" href="mecanum-teleop"><img src="../img/t/mecanum-own.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Mecanum TeleOp, complete</b><span class="s">A full drive program with smooth sticks, a slow button and clean code</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="intake"><img src="../img/t/intake-wheels.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Intakes: touch it, own it</b><span class="s">Pull balls in fast, know how many you have, and clear a jam</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="sensors-digital"><img src="../img/t/touch-plug.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Touch sensors and beam breaks</b><span class="s">The simplest sensors: is something there, yes or no</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li><li><a class="card" href="pollen-testing"><img src="../img/t/cell-detected.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Test the detector like an engineer</b><span class="s">A table of tests, numbers that mean something, and a place to write results</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in POLLEN and NECTAR Detection"><a href="pollen-tracking"><span>Previous</span><b>Keep following the same ball</b></a><a class="nx" href="pollen-performance"><span>Next</span><b>Make vision fast</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-1-one-interface-two-cameras">1. One interface, two cameras</a></li><li class="n3"><a href="#h-webcam-with-the-opencv-processor">Webcam, with the OpenCV processor</a></li><li class="n3"><a href="#h-limelight-with-a-neural-pipeline">Limelight, with a neural pipeline</a></li><li class="n2"><a href="#h-2-the-collector">2. The collector</a></li><li class="n2"><a href="#h-3-one-button-in-teleop">3. One button in TeleOp</a></li><li class="n2"><a href="#h-in-autonomous">In autonomous</a></li><li class="n2"><a href="#h-what-each-safety-does">What each safety does</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Telemetry: make the robot talk · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Show numbers on the Driver Hub, so you stop guessing. Telemetry sends text from the robot to the Driver Hub. It is the best debugging tool you have.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/telemetry">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Telemetry: make the robot talk"><meta property="og:description" content="Show numbers on the Driver Hub, so you stop guessing. Telemetry sends text from the robot to the Driver Hub. It is the best debugging tool you have."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/telemetry"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/cell-telemetry.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Telemetry: make the robot talk", "description": "Show numbers on the Driver Hub, so you stop guessing. Telemetry sends text from the robot to the Driver Hub. It is the best debugging tool you have.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/telemetry", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/telemetry", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/cell-telemetry.jpg", "articleSection": "Java Programming", "keywords": ["telemetry", "debug", "driver hub", "testing"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": []}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Telemetry: make the robot talk", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/telemetry"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/java">Java Programming</a><span aria-current="page">Telemetry: make the robot talk</span></nav>
+<div class="art"><article><header class="ph"><h1>Telemetry: make the robot talk</h1><p>Show numbers on the Driver Hub, so you stop guessing</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>1 min read</span><a class="btn" href="../#a/telemetry">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-what-to-show">What to show</a></li><li class="n2"><a href="#h-find-a-bug-in-four-steps">Find a bug in four steps</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Two tag clusters in telemetry"><img src="../img/cell-telemetry.jpg" data-full="../img/cell-telemetry.jpg" alt="Two tag clusters in telemetry" width="800" height="512" style="--w:800px;--h:718.8px"></button><figcaption>Two tag clusters in telemetry <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><p>Telemetry sends text from the robot to the Driver Hub. It is the best debugging tool you have.</p>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>telemetry.addData(<i class="s">&quot;Lift&quot;</i>, lift.getCurrentPosition());   <i class="c">// name and value</i>
+telemetry.addData(<i class="s">&quot;Power&quot;</i>, <i class="s">&quot;%.2f&quot;</i>, <i class="n">0.4567</i>);             <i class="c">// shows 0.46</i>
+telemetry.addLine(<i class="s">&quot;Waiting for START&quot;</i>);                 <i class="c">// plain text</i>
+telemetry.update();                                     <i class="c">// send it now</i></code></pre></figure>
+<p>Nothing shows until <code>telemetry.update()</code>. In the <code>OpMode</code> style, <code>loop()</code> does that for you.</p>
+<h2 id="h-what-to-show">What to show</h2>
+<ul><li>What the <b>driver asked</b> for: stick values</li><li>What the <b>code decided</b>: power, state, target</li><li>What <b>really happened</b>: encoder, sensor</li></ul>
+<p>When those three are side by side, you see where it breaks.</p>
+<aside class="tip"><p>For autonomous, always show the name of the current step. When it stops, the screen tells you where.</p></aside>
+<h2 id="h-find-a-bug-in-four-steps">Find a bug in four steps</h2>
+<ol><li>Say what you expected and what you saw.</li><li>Print the number just before the wrong part.</li><li>Is the number right? The problem is after it. Is it wrong? The problem is before it.</li><li>Change <b>one</b> thing and try again.</li></ol>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li><code>update()</code> called many times in one loop. The screen flickers and lines go missing. Call it once, at the end.</li><li>Forgetting it inside a second <code>while</code> loop.</li></ul></div>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="opmode-first"><img src="../img/t/card-opmode-first.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Write your first OpMode</b><span class="s">A complete program, line by line, that moves one motor with a stick</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card fx" href="fix-teleop"><span class="b"><b>The OpMode stops or crashes</b><span class="s">Find the line in the log, then the usual suspects</span><span class="m"><span class="lv fix">Code and configuration</span><span>1 min</span></span></span></a></li><li><a class="card" href="encoders"><img src="../img/t/odo-pod.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Encoders: counting how far it moved</b><span class="s">What ticks are, where the cable goes, and how to check it</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Java Programming"><a href="hardwaremap"><span>Previous</span><b>HardwareMap: connect code to parts</b></a><a class="nx" href="git-team"><span>Next</span><b>Save your code with Git</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-what-to-show">What to show</a></li><li class="n2"><a href="#h-find-a-bug-in-four-steps">Find a bug in four steps</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

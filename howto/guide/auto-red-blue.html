@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One autonomous for red and blue · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="The BIOBUZZ field is turned by 180 degrees, not mirrored. That makes your job easier. You tune a path for red for two weeks.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-red-blue">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="One autonomous for red and blue"><meta property="og:description" content="The BIOBUZZ field is turned by 180 degrees, not mirrored. That makes your job easier. You tune a path for red for two weeks."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-red-blue"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/app-sim-code.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "One autonomous for red and blue", "description": "The BIOBUZZ field is turned by 180 degrees, not mirrored. That makes your job easier. You tune a path for red for two weeks.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-red-blue", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-red-blue", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/app-sim-code.jpg", "articleSection": "Autonomous Programming", "keywords": ["red", "blue", "alliance", "rotate", "mirror", "coordinates", "biobuzz"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-resources.firstinspires.org/ftc/game/manual", "https://pedropathing.com/docs/pathing/reference/posefactory", "https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coordinate_system/field-coordinate-system.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "One autonomous for red and blue", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/auto-red-blue"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/autonomous">Autonomous Programming</a><span aria-current="page">One autonomous for red and blue</span></nav>
+<div class="art"><article><header class="ph"><h1>One autonomous for red and blue</h1><p>The BIOBUZZ field is turned by 180 degrees, not mirrored. That makes your job easier</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>3 min read</span><span>BIOBUZZ 2026-27, TU15</span><a class="btn" href="../#a/auto-red-blue">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-what-that-means-for-you">What that means for you</a></li><li class="n2"><a href="#h-turn-a-point">Turn a point</a></li><li class="n2"><a href="#h-what-is-still-different">What is still different</a></li><li class="n2"><a href="#h-test-it">Test it</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Run your own code in our Simulator"><img src="../img/app-sim-code.jpg" data-full="../img/app-sim-code.jpg" alt="Run your own code in our Simulator" width="960" height="600" style="--w:960px;--h:736.0px"></button><figcaption>Run your own code in our Simulator <small>Photo: G-Force #19013</small></figcaption></figure></div>
+<div class="body"><p>You tune a path for red for two weeks. Nobody wants to do that again for blue. How you change it depends on the field.</p>
+<figure class="fig" style="margin:22px 0"><div role="img" aria-label="BIOBUZZ field from above: the red things on the left are in the opposite place of the blue things on the right, turned by 180 degrees"><div class="figwide"><svg viewBox="0 0 340 350" aria-hidden="true"><defs><marker id="bt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="50" y="50" width="240" height="240" rx="0" fill="#23231f" stroke="#f4f4ee" stroke-width="3"/><path d="M90 50V290M50 90H290" fill="none" stroke="#6d6d65" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 50V290M50 130H290" fill="none" stroke="#6d6d65" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M170 50V290M50 170H290" fill="none" stroke="#6d6d65" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 50V290M50 210H290" fill="none" stroke="#6d6d65" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 50V290M50 250H290" fill="none" stroke="#6d6d65" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="50" y="90" width="20" height="40" rx="0" fill="#3a1414" stroke="#ff6b61" stroke-width="2"/><rect x="270" y="210" width="20" height="40" rx="0" fill="#12264a" stroke="#6ba6ff" stroke-width="2"/>
+<path d="M52 288H88" fill="none" stroke="#ff6b61" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M252 52H288" fill="none" stroke="#6ba6ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="130" cy="54" r="6" fill="#000" stroke="#f4f4ee" stroke-width="3"/><circle cx="286" cy="130" r="6" fill="#000" stroke="#f4f4ee" stroke-width="3"/><circle cx="54" cy="210" r="6" fill="#000" stroke="#f4f4ee" stroke-width="3"/><circle cx="210" cy="286" r="6" fill="#000" stroke="#f4f4ee" stroke-width="3"/>
+<rect x="131" y="132" width="36" height="74" rx="6" fill="#0b0b0b" stroke="#ff6b61" stroke-width="2"/><rect x="173" y="134" width="36" height="74" rx="6" fill="#0b0b0b" stroke="#6ba6ff" stroke-width="2"/>
+<rect x="92" y="252" width="34" height="34" rx="6" fill="#0b0b0b" stroke="#ff6b61" stroke-width="2"/><path d="M109 268V228" fill="none" stroke="#ff6b61" stroke-width="2.5" marker-end="url(#bt)"/><rect x="214" y="54" width="34" height="34" rx="6" fill="#0b0b0b" stroke="#6ba6ff" stroke-width="2"/><path d="M231 72V112" fill="none" stroke="#6ba6ff" stroke-width="2.5" marker-end="url(#bt)"/>
+<text x="170" y="28" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="middle">blue GARDEN is at the top</text><text x="170" y="318" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="middle">red GARDEN is at the bottom</text>
+<text x="76" y="115" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="start">red zone</text><text x="264" y="235" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="end">blue zone</text><text x="170" y="342" fill="#d4ff1a" font-size="14" font-weight="700" text-anchor="middle">Turn the page: red and blue swap</text></svg></div><div class="figparts"><svg viewBox="0 8 340 342" aria-hidden="true"><defs><marker id="bt-0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="50" y="50" width="240" height="240" rx="0" fill="#23231f" stroke="#f4f4ee" stroke-width="3"/><path d="M90 50V290M50 90H290" fill="none" stroke="#6d6d65" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 50V290M50 130H290" fill="none" stroke="#6d6d65" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M170 50V290M50 170H290" fill="none" stroke="#6d6d65" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 50V290M50 210H290" fill="none" stroke="#6d6d65" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 50V290M50 250H290" fill="none" stroke="#6d6d65" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="50" y="90" width="20" height="40" rx="0" fill="#3a1414" stroke="#ff6b61" stroke-width="2"/><rect x="270" y="210" width="20" height="40" rx="0" fill="#12264a" stroke="#6ba6ff" stroke-width="2"/>
+<path d="M52 288H88" fill="none" stroke="#ff6b61" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M252 52H288" fill="none" stroke="#6ba6ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="130" cy="54" r="6" fill="#000" stroke="#f4f4ee" stroke-width="3"/><circle cx="286" cy="130" r="6" fill="#000" stroke="#f4f4ee" stroke-width="3"/><circle cx="54" cy="210" r="6" fill="#000" stroke="#f4f4ee" stroke-width="3"/><circle cx="210" cy="286" r="6" fill="#000" stroke="#f4f4ee" stroke-width="3"/>
+<rect x="131" y="132" width="36" height="74" rx="6" fill="#0b0b0b" stroke="#ff6b61" stroke-width="2"/><rect x="173" y="134" width="36" height="74" rx="6" fill="#0b0b0b" stroke="#6ba6ff" stroke-width="2"/>
+<rect x="92" y="252" width="34" height="34" rx="6" fill="#0b0b0b" stroke="#ff6b61" stroke-width="2"/><path d="M109 268V228" fill="none" stroke="#ff6b61" stroke-width="2.5" marker-end="url(#bt-0)"/><rect x="214" y="54" width="34" height="34" rx="6" fill="#0b0b0b" stroke="#6ba6ff" stroke-width="2"/><path d="M231 72V112" fill="none" stroke="#6ba6ff" stroke-width="2.5" marker-end="url(#bt-0)"/>
+<text x="170" y="28" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="middle">blue GARDEN is at the top</text><text x="170" y="318" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="middle">red GARDEN is at the bottom</text>
+<text x="76" y="115" fill="#ff6b61" font-size="14" font-weight="500" text-anchor="start">red zone</text><text x="264" y="235" fill="#6ba6ff" font-size="14" font-weight="500" text-anchor="end">blue zone</text><text x="170" y="342" fill="#d4ff1a" font-size="14" font-weight="700" text-anchor="middle">Turn the page: red and blue swap</text></svg></div></div><figcaption>Seen from above, after figure 9-2 of manual TU15. Zones are the LOADING ZONES, small circles are the FLOWERS, the long boxes in the middle are the HIVES. The two robots are only an example of a turned start.</figcaption></figure>
+<p>Look at the drawing in the manual. The red LOADING ZONE and the blue one are in <b>opposite</b> places, and so are the GARDENS, the FLOWERS and the HIVES. If you turn the drawing upside down, red is exactly where blue was.</p>
+<p>So the BIOBUZZ field is <b>turned by 180 degrees</b>. It is not a mirror picture.</p>
+<h2 id="h-what-that-means-for-you">What that means for you</h2>
+<p>A robot that stands in the red start place and one that stands in the <b>turned</b> blue start place see the same field. The LOADING ZONE is on the same hand for both.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Your auto measures from</th><th scope="col">What to change for blue</th></tr></thead><tbody><tr><td>The start of the robot: time, encoders, IMU, or <a href="auto-point">drive to a point</a> with 0, 0 at the start</td><td><b>Nothing.</b> The same numbers work</td></tr><tr><td>A corner or the middle of the field: Pedro, Road Runner</td><td>Turn each point by 180 degrees</td></tr></tbody></table></div>
+<aside class="warn"><p>In a season with a mirrored field, &quot;left&quot; becomes &quot;right&quot; for blue. In BIOBUZZ it does <b>not</b>. If you copy old code that flips left and right, your blue robot drives to the wrong side.</p></aside>
+<h2 id="h-turn-a-point">Turn a point</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Zero is</th><th scope="col">Turned x</th><th scope="col">Turned y</th><th scope="col">Turned heading</th></tr></thead><tbody><tr><td>In a corner, 0 to 144 inches (Pedro)</td><td>144 - x</td><td>144 - y</td><td>heading + 180</td></tr><tr><td>In the middle (Road Runner)</td><td>-x</td><td>-y</td><td>heading + 180</td></tr></tbody></table></div>
+<p>Example with zero in the corner: red (30, 50) looking at 90 degrees is blue (114, 94) looking at 270 degrees. That is the same as -90.</p>
+<figure class="code"><figcaption><span><b>FieldSpot.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">AngleUnit</i>;
+
+<i class="c">/** A place on the field: zero in a corner, inches from 0 to 144, degrees. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">FieldSpot</i> {
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">FIELD</i> = <i class="n">144</i>;
+
+    <i class="k">public</i> <i class="k">final</i> <i class="k">double</i> x, y, heading;
+
+    <i class="k">public</i> <i class="t">FieldSpot</i>(<i class="k">double</i> x, <i class="k">double</i> y, <i class="k">double</i> heading) {
+        <i class="k">this</i>.x = x;
+        <i class="k">this</i>.y = y;
+        <i class="k">this</i>.heading = heading;
+    }
+
+    <i class="c">/** The same place for the other alliance on a field that is turned by 180 degrees. */</i>
+    <i class="k">public</i> <i class="t">FieldSpot</i> turned() {
+        <i class="k">return</i> <i class="k">new</i> <i class="t">FieldSpot</i>(<i class="t">FIELD</i> - x, <i class="t">FIELD</i> - y, <i class="t">AngleUnit</i>.normalizeDegrees(heading + <i class="n">180</i>));
+    }
+
+    <i class="c">/** Write every spot for red. This gives the right one for your alliance. */</i>
+    <i class="k">public</i> <i class="t">FieldSpot</i> on(<i class="t">Alliance</i> us) {
+        <i class="k">return</i> us == <i class="t">Alliance</i>.<i class="t">RED</i> ? <i class="k">this</i> : turned();
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Alliance.java">Alliance.java</a></p></figure>
+<p><b>Pedro Pathing</b> can do it for you: <code>p.mirrorAroundPoint(72, 72)</code> turns every pose by 180 degrees around the middle. <code>p.mirrorX(72)</code> is for a mirrored field, so it is the wrong one this season.</p>
+<h2 id="h-what-is-still-different">What is still different</h2>
+<ul><li>The colour of your NECTAR. G408: never control the other alliance's.</li><li>The <a href="apriltag-biobuzz">AprilTag names</a>: <code>RED</code> and <code>BLUE</code>.</li><li>The room at the event: light, people, windows. A camera sees a different background.</li></ul>
+<p>So your program still needs to know the alliance. Choose it <a href="auto-reliable">during INIT</a>, and show it big in telemetry.</p>
+<h2 id="h-test-it">Test it</h2>
+<ol><li>Say it aloud: red start place, turn the paper, blue start place.</li><li>Put the robot there. Check with a tape measure to the two nearest walls.</li><li>Run the blue program slowly, at 30 percent.</li><li>Run red and blue five times each. Both must end at the same place <b>for their side</b>.</li></ol>
+<p>No blue half at home? Turn the robot, not the field. If your auto starts from its own zero, it cannot know the difference.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener">BIOBUZZ Competition Manual TU15, figures 9-2 and 10-2</a></li><li><a href="https://pedropathing.com/docs/pathing/reference/posefactory" target="_blank" rel="noopener">Pedro Pathing docs, Pose Factory</a></li><li><a href="https://ftc-docs.firstinspires.org/en/latest/game_specific_resources/field_coordinate_system/field-coordinate-system.html" target="_blank" rel="noopener">FTC field coordinate system</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="auto-reliable"><img src="../img/t/robot-7161.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Make autonomous work every time</b><span class="s">Ten runs in a row, not one lucky one. Where the errors come from and how to kill them</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="auto-plan"><img src="../img/t/field-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Plan your autonomous on paper</b><span class="s">What scores in 30 seconds, what the rules say about the start, and a time budget</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li><li><a class="card" href="auto-point"><img src="../img/t/odo-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive to a point, without a library</b><span class="s">Say &quot;go to x, y and look that way&quot;. One class with Pinpoint odometry does it</span><span class="m"><span class="lv advanced">Advanced</span><span>5 min</span></span></span></a></li><li><a class="card" href="pedro-auto"><img src="../img/t/path-pedro.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Build a Pedro autonomous</b><span class="s">Poses, lines, curves and headings, then a full program</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="rr-auto"><img src="../img/t/path-meep.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Your first Road Runner autonomous</b><span class="s">Poses, angles, splines and headings, in one program you can run</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Autonomous Programming"><a href="auto-point"><span>Previous</span><b>Drive to a point, without a library</b></a><a class="nx" href="auto-time"><span>Next</span><b>An autonomous that saves itself</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-what-that-means-for-you">What that means for you</a></li><li class="n2"><a href="#h-turn-a-point">Turn a point</a></li><li class="n2"><a href="#h-what-is-still-different">What is still different</a></li><li class="n2"><a href="#h-test-it">Test it</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

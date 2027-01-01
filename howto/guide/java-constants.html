@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Put every number in one place · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Names in place of mystery numbers, so one change fixes TeleOp and all your autos. lift.setTarget(812); What is 812? Next month nobody knows.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/java-constants">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Put every number in one place"><meta property="og:description" content="Names in place of mystery numbers, so one change fixes TeleOp and all your autos. lift.setTarget(812); What is 812? Next month nobody knows."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/java-constants"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Put every number in one place", "description": "Names in place of mystery numbers, so one change fixes TeleOp and all your autos. lift.setTarget(812); What is 812? Next month nobody knows.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-constants", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-constants", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Java Programming", "keywords": ["constants", "static final", "magic numbers", "tuning", "config names", "units"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://google.github.io/styleguide/javaguide.html", "https://www.oracle.com/java/technologies/javase/codeconventions-namingconventions.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Put every number in one place", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/java-constants"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/java">Java Programming</a><span aria-current="page">Put every number in one place</span></nav>
+<div class="art"><article><header class="ph"><h1>Put every number in one place</h1><p>Names in place of mystery numbers, so one change fixes TeleOp and all your autos</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>2 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/java-constants">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-what-the-words-mean">What the words mean</a></li><li class="n2"><a href="#h-four-rules">Four rules</a></li><li class="n2"><a href="#h-one-big-file-or-many-small-ones">One big file or many small ones?</a></li><li class="n2"><a href="#h-try-it">Try it</a></li></ol></details>
+<div class="body"><p><code>lift.setTarget(812);</code> What is 812? Next month nobody knows. And it stands in five programs, so somebody changes only four.</p>
+<p>A <b>constant</b> is a number with a name. It never changes while the program runs.</p>
+<figure class="code"><figcaption><span><b>Tune.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="c">/** Every number that we measure or tune. All of these are examples: use your own. */</i>
+<i class="k">public</i> <i class="k">final</i> <i class="k">class</i> <i class="t">Tune</i> {
+    <i class="k">private</i> <i class="t">Tune</i>() { }                 <i class="c">// nobody needs to make a &quot;new Tune()&quot;</i>
+
+    <i class="k">public</i> <i class="k">static</i> <i class="k">final</i> <i class="k">class</i> <i class="t">Lift</i> {
+        <i class="k">public</i> <i class="k">static</i> <i class="k">final</i> <i class="k">int</i> <i class="t">DOWN_TICKS</i> = <i class="n">0</i>;
+        <i class="k">public</i> <i class="k">static</i> <i class="k">final</i> <i class="k">int</i> <i class="t">LOW_TICKS</i> = <i class="n">350</i>;
+        <i class="k">public</i> <i class="k">static</i> <i class="k">final</i> <i class="k">int</i> <i class="t">HIGH_TICKS</i> = <i class="n">812</i>;     <i class="c">// measured 12 Dec, new belt</i>
+        <i class="k">public</i> <i class="k">static</i> <i class="k">final</i> <i class="k">int</i> <i class="t">CLOSE_ENOUGH_TICKS</i> = <i class="n">20</i>;
+    }
+
+    <i class="k">public</i> <i class="k">static</i> <i class="k">final</i> <i class="k">class</i> <i class="t">Drive</i> {
+        <i class="k">public</i> <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">SLOW_POWER</i> = <i class="n">0.35</i>;
+        <i class="k">public</i> <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TICKS_PER_INCH</i> = <i class="n">41.8</i>;
+    }
+
+    <i class="c">/** The names in the robot configuration. Written once, so a typing mistake shows at once. */</i>
+    <i class="k">public</i> <i class="k">static</i> <i class="k">final</i> <i class="k">class</i> <i class="t">Names</i> {
+        <i class="k">public</i> <i class="k">static</i> <i class="k">final</i> <i class="t">String</i> <i class="t">INTAKE</i> = <i class="s">&quot;intake&quot;</i>;
+        <i class="k">public</i> <i class="k">static</i> <i class="k">final</i> <i class="t">String</i> <i class="t">LIFT_LEFT</i> = <i class="s">&quot;lift left&quot;</i>;
+        <i class="k">public</i> <i class="k">static</i> <i class="k">final</i> <i class="t">String</i> <i class="t">LIFT_RIGHT</i> = <i class="s">&quot;lift right&quot;</i>;
+    }
+}</code></pre></figure>
+<p>Now every program says the same thing, in words:</p>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>lift.setTarget(<i class="t">Tune</i>.<i class="t">Lift</i>.<i class="t">HIGH_TICKS</i>);
+intake = hardwareMap.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="t">Tune</i>.<i class="t">Names</i>.<i class="t">INTAKE</i>);</code></pre></figure>
+<h2 id="h-what-the-words-mean">What the words mean</h2>
+<ul><li><b>static</b>: it belongs to the class. You do not need an object.</li><li><b>final</b>: the program cannot change it.</li><li><b>CAPITALS_WITH_LINES</b>: the Java habit for constants. Everybody sees at once that it is one.</li></ul>
+<h2 id="h-four-rules">Four rules</h2>
+<ol><li><b>Put the unit in the name.</b> <code>HIGH_TICKS</code>, <code>REACH_INCHES</code>, <code>WAIT_SECONDS</code>. Mixed units are a classic bug.</li><li><b>Say where it came from.</b> &quot;Measured 12 Dec, new belt&quot; tells you when to measure again.</li><li><b>Work it out if you can.</b> <code>537.7 / (Math.PI * 4.094)</code> is better than 41.8, because you see the wheel and the motor in it.</li><li><b>Leave 0, 1 and 2 alone</b> when they are obvious. <code>x / 2</code> needs no name.</li></ol>
+<h2 id="h-one-big-file-or-many-small-ones">One big file or many small ones?</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Way</th><th scope="col">Good for</th></tr></thead><tbody><tr><td>All in <code>Tune.java</code></td><td>Small teams. One place to look on event day</td></tr><tr><td>Each number in the class that uses it</td><td>Bigger code. <code>Claw</code> knows its own open position</td></tr></tbody></table></div>
+<p>Both are fine. The mistake is to have the same number in <b>two</b> places.</p>
+<aside class="tip"><p>Pedro Pathing has its own <code>Constants.java</code> with settings that must keep their names. Leave that file alone and give yours another name, like <code>Tune</code>.</p></aside>
+<h2 id="h-try-it">Try it</h2>
+<p>Search your project for a number, for example with <b>Ctrl and Shift and F</b> in Android Studio. If the same number stands in two files, give it a name.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://google.github.io/styleguide/javaguide.html" target="_blank" rel="noopener">Google Java Style Guide, names</a></li><li><a href="https://www.oracle.com/java/technologies/javase/codeconventions-namingconventions.html" target="_blank" rel="noopener">Oracle, naming conventions</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="java-methods"><img src="../img/t/card-java-methods.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Java basics: methods, classes and objects</b><span class="s">Write code once, use it everywhere, and keep it tidy</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="java-robot-class"><img src="../img/t/our-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>One Robot class, short programs</b><span class="s">Put all parts in one class, so TeleOp and every auto start with one line</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="robot-config"><img src="../img/t/phone-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Robot configuration: give everything a name</b><span class="s">Tell the hub what is plugged in, so your Java can find it</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="pid-tuning"><img src="../img/t/dash.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Tune a PID, step by step</b><span class="s">A safe order, live numbers, and a table from &quot;what I see&quot; to &quot;what I change&quot;</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Java Programming"><a href="java-timers"><span>Previous</span><b>Wait without stopping the robot</b></a><a class="nx" href="java-robot-class"><span>Next</span><b>One Robot class, short programs</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-what-the-words-mean">What the words mean</a></li><li class="n2"><a href="#h-four-rules">Four rules</a></li><li class="n2"><a href="#h-one-big-file-or-many-small-ones">One big file or many small ones?</a></li><li class="n2"><a href="#h-try-it">Try it</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

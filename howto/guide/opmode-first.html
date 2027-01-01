@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Write your first OpMode · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="A complete program, line by line, that moves one motor with a stick. An OpMode is one robot program. It shows up in the list on the Driver Hub.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/opmode-first">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Write your first OpMode"><meta property="og:description" content="A complete program, line by line, that moves one motor with a stick. An OpMode is one robot program. It shows up in the list on the Driver Hub."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/opmode-first"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/as-newclass.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Write your first OpMode", "description": "A complete program, line by line, that moves one motor with a stick. An OpMode is one robot program. It shows up in the list on the Driver Hub.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/opmode-first", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/opmode-first", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/as-newclass.jpg", "articleSection": "Java Programming", "keywords": ["opmode", "linearopmode", "teleop", "waitforstart", "first program"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/BasicOpMode_Linear.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Write your first OpMode", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/opmode-first"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/java">Java Programming</a><span aria-current="page">Write your first OpMode</span></nav>
+<div class="art"><article><header class="ph"><h1>Write your first OpMode</h1><p>A complete program, line by line, that moves one motor with a stick</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>2 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/opmode-first">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-you-need">You need</a></li><li class="n2"><a href="#h-the-program">The program</a></li><li class="n2"><a href="#h-line-by-line">Line by line</a></li><li class="n2"><a href="#h-run-it">Run it</a></li><li class="n2"><a href="#h-two-styles">Two styles</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Make a new Java class"><img src="../img/as-newclass.jpg" data-full="../img/as-newclass.jpg" alt="Make a new Java class" width="860" height="545" style="--w:860px;--h:725.9px"></button><figcaption>Make a new Java class <small>Photo: <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>An <b>OpMode</b> is one robot program. It shows up in the list on the Driver Hub. You will have several: one or more for autonomous and one for TeleOp.</p>
+<h2 id="h-you-need">You need</h2>
+<ul><li>A <a href="java-setup">working project</a></li><li>One motor named <code>lift</code> in the <a href="robot-config">configuration</a></li></ul>
+<h2 id="h-the-program">The program</h2>
+<p>Make a new Java class in the teamcode folder, named <code>FirstOpMode</code>.</p>
+<figure class="code"><figcaption><span><b>FirstOpMode.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotor</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;My first OpMode&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">FirstOpMode</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="c">// 1. This runs when you press INIT.</i>
+        <i class="t">DcMotor</i> lift = hardwareMap.get(<i class="t">DcMotor</i>.<i class="k">class</i>, <i class="s">&quot;lift&quot;</i>);
+        telemetry.addLine(<i class="s">&quot;Ready. Press START.&quot;</i>);
+        telemetry.update();
+
+        <i class="c">// 2. The program waits here until you press START.</i>
+        waitForStart();
+
+        <i class="c">// 3. This repeats until you press STOP.</i>
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="k">double</i> power = -gamepad1.left_stick_y;
+            lift.setPower(power);
+
+            telemetry.addData(<i class="s">&quot;Power&quot;</i>, <i class="s">&quot;%.2f&quot;</i>, power);
+            telemetry.update();
+        }
+    }
+}</code></pre></figure>
+<h2 id="h-line-by-line">Line by line</h2>
+<ul><li><code>@TeleOp(...)</code> puts it in the TeleOp list with that name. Use <code>@Autonomous</code> for the other list.</li><li><code>extends LinearOpMode</code> means &quot;my program is a kind of LinearOpMode&quot;. It gives you <code>hardwareMap</code>, <code>gamepad1</code> and <code>telemetry</code>.</li><li><code>hardwareMap.get(...)</code> finds the motor by its name.</li><li><code>waitForStart()</code> pauses. Nothing may move before START.</li><li><code>opModeIsActive()</code> is true until STOP, so the loop ends by itself.</li><li>The minus sign is there because pushing a stick <b>up</b> gives a <b>negative</b> number.</li></ul>
+<h2 id="h-run-it">Run it</h2>
+<ol><li>Put the robot on blocks, so the wheels or lift cannot hit anything.</li><li>Press Run in Android Studio.</li><li>On the Driver Hub, choose &quot;My first OpMode&quot;, press INIT, then START.</li><li>Push the left stick a little. The motor turns and the number changes.</li></ol>
+<p><b>It went the wrong way?</b> See <a href="motor-direction">reverse a motor</a>.</p>
+<h2 id="h-two-styles">Two styles</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">LinearOpMode</th><th scope="col">OpMode</th></tr></thead><tbody><tr><td>One method, top to bottom</td><td><code>init()</code>, <code>start()</code>, <code>loop()</code>, <code>stop()</code></td></tr><tr><td>You write the while loop</td><td>The app calls <code>loop()</code> again and again</td></tr><tr><td>Easy to read for autonomous</td><td>Cannot get stuck. Pedro's examples use it</td></tr></tbody></table></div>
+<p>Both are fine. In <code>OpMode</code>, never use <code>sleep()</code> or a long <code>while</code> loop.</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li><code>@Disabled</code> is still there, so the program is hidden.</li><li>You forgot <code>waitForStart()</code>. The robot moves on INIT, which is a penalty in a match and dangerous in the pit.</li><li>The name in quotes does not match the configuration.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/BasicOpMode_Linear.java" target="_blank" rel="noopener">SDK sample BasicOpMode_Linear.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="java-setup"><img src="../img/t/as-layout.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Install Android Studio and the FTC SDK</b><span class="s">From an empty laptop to a project that builds</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="hardwaremap"><img src="../img/t/motor-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>HardwareMap: connect code to parts</b><span class="s">Get motors, servos and sensors into your code, with a class made for you</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="motor-direction"><img src="../img/t/mecanum-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Run a motor and reverse its direction</b><span class="s">Power, direction, brake or coast, and the safe way to test a new motor</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="telemetry"><img src="../img/t/cell-telemetry.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Telemetry: make the robot talk</b><span class="s">Show numbers on the Driver Hub, so you stop guessing</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Java Programming"><a href="java-arrays"><span>Previous</span><b>Java basics: lists, arrays and interfaces</b></a><a class="nx" href="hardwaremap"><span>Next</span><b>HardwareMap: connect code to parts</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-you-need">You need</a></li><li class="n2"><a href="#h-the-program">The program</a></li><li class="n2"><a href="#h-line-by-line">Line by line</a></li><li class="n2"><a href="#h-run-it">Run it</a></li><li class="n2"><a href="#h-two-styles">Two styles</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

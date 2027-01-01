@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedro in TeleOp, with a button that drives for you · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Manual and field centric driving, plus an automatic move you can cancel. The follower knows where the robot is.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-teleop">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Pedro in TeleOp, with a button that drives for you"><meta property="og:description" content="Manual and field centric driving, plus an automatic move you can cancel. The follower knows where the robot is."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-teleop"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/robot-9889.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pedro in TeleOp, with a button that drives for you", "description": "Manual and field centric driving, plus an automatic move you can cancel. The follower knows where the robot is.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-teleop", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-teleop", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/robot-9889.jpg", "articleSection": "Pedro Pathing", "keywords": ["pedro pathing", "teleop", "field centric", "manual", "automatic drive"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://pedropathing.com/docs/pathing/guide/teleop-usage"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Pedro in TeleOp, with a button that drives for you", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pedro-teleop"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pedro">Pedro Pathing</a><span aria-current="page">Pedro in TeleOp, with a button that drives for you</span></nav>
+<div class="art"><article><header class="ph"><h1>Pedro in TeleOp, with a button that drives for you</h1><p>Manual and field centric driving, plus an automatic move you can cancel</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><span>Pedro Pathing 3</span><a class="btn" href="../#a/pedro-teleop">Open in How To</a></div></header>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A robot with clear panels, so you can see inside"><img src="../img/robot-9889.jpg" data-full="../img/robot-9889.jpg" alt="A robot with clear panels, so you can see inside" width="860" height="459" style="--w:860px;--h:861.9px"></button><figcaption>A robot with clear panels, so you can see inside <small>Team 9889 Cruise Control, Rover Ruckus, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>The follower knows where the robot is. So in TeleOp you can press a button and the robot drives to the right place alone.</p>
+<figure class="code"><figcaption><span><b>PedroTeleOp.java</b><small>Compiles with Pedro Pathing 3.0.2. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode.pedro;
+
+<i class="k">import</i> <i class="k">static</i> com.pedropathing.api.<i class="t">Paths</i>.line;
+
+<i class="k">import</i> com.pedropathing.api.<i class="t">PoseFactory</i>;
+<i class="k">import</i> com.pedropathing.follower.<i class="t">Follower</i>;
+<i class="k">import</i> com.pedropathing.follower.<i class="t">ManualDrive</i>;
+<i class="k">import</i> com.pedropathing.math.<i class="t">Pose</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">OpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Pedro TeleOp&quot;</i>, group = <i class="s">&quot;Match&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">PedroTeleOp</i> <i class="k">extends</i> <i class="t">OpMode</i> {
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Pose</i> start = <i class="t">PoseFactory</i>.degrees().of(<i class="n">72</i>, <i class="n">72</i>, <i class="n">90</i>);   <i class="c">// example</i>
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Pose</i> score = <i class="t">PoseFactory</i>.degrees().of(<i class="n">48</i>, <i class="n">96</i>, <i class="n">135</i>);  <i class="c">// example</i>
+
+    <i class="k">private</i> <i class="t">Follower</i> follower;
+    <i class="k">private</i> <i class="k">boolean</i> automatic;
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> init() {
+        follower = <i class="t">Constants</i>.create(hardwareMap);
+        follower.setPose(start);
+        follower.update();
+    }
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> loop() {
+        <i class="k">double</i> forward = -gamepad1.left_stick_y;
+        <i class="k">double</i> right = gamepad1.left_stick_x;
+        <i class="k">double</i> turn = gamepad1.right_stick_x;
+        <i class="k">boolean</i> driverMoves = <i class="t">Math</i>.abs(forward) + <i class="t">Math</i>.abs(right) + <i class="t">Math</i>.abs(turn) &gt; <i class="n">0.15</i>;
+
+        <i class="k">if</i> (gamepad1.aWasPressed()) {
+            <i class="t">Pose</i> now = follower.pose();
+            follower.follow(line(now, score).linear(now, score));
+            automatic = <i class="k">true</i>;
+        }
+        <i class="c">// Touching a stick always gives control back to the driver.</i>
+        <i class="k">if</i> (automatic &amp;&amp; driverMoves) automatic = <i class="k">false</i>;
+
+        <i class="k">if</i> (!automatic) {
+            follower.manual(<i class="t">ManualDrive</i>.fieldCentric(
+                    forward, right, turn, follower.pose().heading()));
+        }
+        follower.update();
+
+        telemetry.addData(<i class="s">&quot;Automatic&quot;</i>, automatic);
+        telemetry.addData(<i class="s">&quot;Position&quot;</i>, <i class="s">&quot;%.1f, %.1f&quot;</i>, follower.pose().x(), follower.pose().y());
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Constants.java">Constants.java</a></p></figure>
+<h2 id="h-keep-the-position-from-autonomous">Keep the position from autonomous</h2>
+<p>TeleOp starts fresh, so it does not know where autonomous ended. Save it in a <code>static</code> variable.</p>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">public</i> <i class="k">class</i> <i class="t">Memory</i> { <i class="k">public</i> <i class="k">static</i> <i class="t">Pose</i> last; }
+
+<i class="c">// autonomous, at the end of loop()</i>
+<i class="t">Memory</i>.last = follower.pose();
+
+<i class="c">// TeleOp, in init()</i>
+follower.setPose(<i class="t">Memory</i>.last != <i class="k">null</i> ? <i class="t">Memory</i>.last : start);</code></pre></figure>
+<p>A static value stays as long as the robot app runs. It is gone after a power cycle.</p>
+<h2 id="h-test-it-safely">Test it safely</h2>
+<ol><li>Start in an empty space. Choose a goal 24 inches away.</li><li>Press A, then touch a stick at once. The robot must give control back.</li><li>Only then try longer moves. The robot does <b>not</b> see other robots or walls.</li></ol></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://pedropathing.com/docs/pathing/guide/teleop-usage" target="_blank" rel="noopener">Pedro TeleOp guide</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pedro-auto"><img src="../img/t/path-pedro.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Build a Pedro autonomous</b><span class="s">Poses, lines, curves and headings, then a full program</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="field-centric"><img src="../img/t/xdrive.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Field centric driving</b><span class="s">Push the stick away from you and the robot goes away from you, however it is turned</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="mecanum-teleop"><img src="../img/t/mecanum-own.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Mecanum TeleOp, complete</b><span class="s">A full drive program with smooth sticks, a slow button and clean code</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Pedro Pathing"><a href="pedro-auto"><span>Previous</span><b>Build a Pedro autonomous</b></a><a class="nx" href="ivy"><span>Next</span><b>Ivy: commands for mechanisms and paths</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

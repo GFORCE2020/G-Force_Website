@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedro Pathing robot drives wrong · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Wrong place, wrong direction, drifting or shaking: check in this order.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-pedro">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Pedro Pathing robot drives wrong"><meta property="og:description" content="Wrong place, wrong direction, drifting or shaking: check in this order."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-pedro"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Pedro Pathing robot drives wrong", "description": "Wrong place, wrong direction, drifting or shaking: check in this order.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-pedro", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-pedro", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Troubleshooting", "keywords": ["pedro pathing", "pedro", "follower", "path wrong", "drift", "localizer", "tuning"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": []}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Pedro Pathing robot drives wrong", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/fix-pedro"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#fixes">Troubleshooting</a><span aria-current="page">Pedro Pathing robot drives wrong</span></nav>
+<div class="art"><article><header class="ph"><h1>Pedro Pathing robot drives wrong</h1><p>Wrong place, wrong direction, drifting or shaking: check in this order</p>
+<div class="meta"><span class="lv fix">Autonomous</span><span>1 min read</span><span>Pedro Pathing 3</span><a class="btn" href="../#a/fix-pedro">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-what-you-see">What you see</a></li><li class="n2"><a href="#h-likely-causes">Likely causes</a></li><li class="n2"><a href="#h-check-in-this-order">Check, in this order</a></li><li class="n2"><a href="#h-fix">Fix</a></li><li class="n2"><a href="#h-stop-it-happening-again">Stop it happening again</a></li></ol></details>
+<div class="body"><h2 id="h-what-you-see">What you see</h2>
+<p>The robot follows a Pedro path, but ends in the wrong place, goes the wrong way, slowly drifts, or shakes.</p>
+<h2 id="h-likely-causes">Likely causes</h2>
+<ul><li>The starting pose in code is not where the robot really stands</li><li>The localizer reports wrong positions (directions, offsets or units)</li><li><code>follower.update()</code> is not called every loop, or something in the loop waits</li><li>Tuning values are missing or old</li><li>Coordinates were copied from Road Runner without converting</li></ul>
+<h2 id="h-check-in-this-order">Check, in this order</h2>
+<ol><li><b>Localizer alone.</b> Push the robot by hand with telemetry showing x, y and heading. Forward must increase x, left must increase y, turning left must increase heading. Fix this first. Nothing else works without it.</li><li><b>Start pose.</b> Is <code>setPose</code> exactly where you put the robot on the field?</li><li><b>The loop.</b> <code>follower.update()</code> must run every loop, with no <code>sleep</code> in the loop.</li><li><b>Tuning.</b> Run AutoTune or the tuning OpModes again after any drivetrain change. See <a href="pedro-autotune">Pedro AutoTune</a>.</li><li><b>Coordinates.</b> Pedro uses 0 to 144 from the corner. Road Runner uses 0 in the middle. Convert, do not copy (see <a href="pedro-auto">Pedro autonomous</a>).</li></ol>
+<h2 id="h-fix">Fix</h2>
+<p>Fix the first check that fails, then test again from check 1.</p>
+<h2 id="h-stop-it-happening-again">Stop it happening again</h2>
+<p>Run a short localizer check before each event, and keep your Constants file in Git.</p></div>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pedro-start"><img src="../img/t/odo-pod.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Pedro Pathing 3: install and first setup</b><span class="s">What it needs, how to add it, and the Constants file</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="pedro-auto"><img src="../img/t/path-pedro.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Build a Pedro autonomous</b><span class="s">Poses, lines, curves and headings, then a full program</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="pedro-autotune"><img src="../img/t/odo-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>AutoTune: tune Pedro in the right order</b><span class="s">Drivetrain, localizer, Foresight, tests. The robot writes the numbers</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card fx" href="fix-auto"><span class="b"><b>Autonomous ends in a different place each time</b><span class="s">Start position, battery, slip and waiting</span><span class="m"><span class="lv fix">Code and configuration</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Troubleshooting"><a href="fix-apriltag"><span>Previous</span><b>An AprilTag is not found or jumps</b></a><a class="nx" href="fix-roadrunner"><span>Next</span><b>Road Runner 1.0 robot drives wrong</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-what-you-see">What you see</a></li><li class="n2"><a href="#h-likely-causes">Likely causes</a></li><li class="n2"><a href="#h-check-in-this-order">Check, in this order</a></li><li class="n2"><a href="#h-fix">Fix</a></li><li class="n2"><a href="#h-stop-it-happening-again">Stop it happening again</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

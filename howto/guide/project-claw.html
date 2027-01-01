@@ -1,0 +1,133 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project: build a claw · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Hold a NECTAR safely, close by itself, and let go above the FLOWER.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/project-claw">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Project: build a claw"><meta property="og:description" content="Hold a NECTAR safely, close by itself, and let go above the FLOWER."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/project-claw"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/printed-claw.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Project: build a claw", "description": "Hold a NECTAR safely, close by itself, and let go above the FLOWER.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-claw", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-claw", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/printed-claw.jpg", "articleSection": "Build Projects", "keywords": ["project", "claw", "gripper", "nectar", "flower", "servo"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-resources.firstinspires.org/ftc/game/manual", "https://www.gobilda.com/laser-distance-sensor-1m-range-3-3-5v-digital-or-analog-output/"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Project: build a claw", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/project-claw"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/projects">Build Projects</a><span aria-current="page">Project: build a claw</span></nav>
+<div class="art"><article><header class="ph"><h1>Project: build a claw</h1><p>Hold a NECTAR safely, close by itself, and let go above the FLOWER</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>4 min read</span><span>TU15, SDK 12.0</span><a class="btn" href="../#a/project-claw">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-1-the-job">1. The job</a></li><li class="n2"><a href="#h-2-try-it-with-cardboard">2. Try it with cardboard</a></li><li class="n2"><a href="#h-3-parts">3. Parts</a></li><li class="n2"><a href="#h-4-cad">4. CAD</a></li><li class="n2"><a href="#h-5-wires">5. Wires</a></li><li class="n2"><a href="#h-6-code">6. Code</a></li><li class="n2"><a href="#h-7-test-it">7. Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A printed claw with gear teeth"><img src="../img/printed-claw.jpg" data-full="../img/printed-claw.jpg" alt="A printed claw with gear teeth" width="860" height="488" style="--w:860px;--h:810.7px"></button><figcaption>A printed claw with gear teeth <small>Photo: <a href="../img/CREDITS.txt">FIRST Tech Challenge docs</a></small></figcaption></figure></div>
+<div class="body"><p>A claw is the best first project: one servo, a few printed parts, and you see at once if it works. The basics are in <a href="claw">Claws and grippers</a>. It is an example design, not our robot.</p>
+<h2 id="h-1-the-job">1. The job</h2>
+<p>Hold <b>one</b> NECTAR and drop it into the top of a FLOWER.</p>
+<ul><li>NECTAR is about 3.6 in. The FLOWER opening is about 4 in. Only 0.2 in are left on each side.</li><li>So the fingers do <b>not</b> fit in with the ball. Open the claw <b>above</b> the ring, and let the ball fall.</li><li>Only your own colour (G408), and only in the last 60 seconds (G410).</li></ul>
+<h2 id="h-2-try-it-with-cardboard">2. Try it with cardboard</h2>
+<p>Cut two fingers from thick cardboard and fix them to a board with screws as joints. Hold a ball. Turn it, shake it. Change the shape until it stays.</p>
+<p>A good finger goes a bit <b>past the middle</b> of the ball, on both sides. Then the ball cannot roll out to the front.</p>
+<h2 id="h-3-parts">3. Parts</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">Compare when you choose</th></tr></thead><tbody><tr><td>Servo</td><td>Strength at 5 V, metal gears. See <a href="servo-choose">choose a servo</a></td></tr><tr><td>2 fingers</td><td>Printed or cut. See <a href="strong-prints">strong prints</a></td></tr><tr><td>2 gears or a link</td><td>One servo moves both fingers the same</td></tr><tr><td>Soft skin</td><td>Rubber or silicone tape</td></tr><tr><td>Rubber band or spring</td><td>A little give, so the servo does not stall</td></tr><tr><td>Sensor</td><td>A small distance sensor in digital mode, or a beam break</td></tr></tbody></table></div>
+<p><b>How strong?</b> <code>torque = force at the tip x finger length</code>. Example: 1 kg at 8 cm is 8 kg·cm. Take a servo with more than twice that.</p>
+<h2 id="h-4-cad">4. CAD</h2>
+<ol><li>Draw the ball first: a circle of 3.6 in (91 mm). Balls vary, so draw one that is 3 mm bigger too.</li><li>Draw a finger around it that goes past the middle.</li><li>Turn it around its joint to <b>open</b>. Does the ball get through easily?</li><li>Holes: <a href="cad-fit">make parts that fit</a>. Use the maker's hole pattern for the servo horn.</li><li>Fingers printed flat, so that the layers do not split.</li></ol>
+<h2 id="h-5-wires">5. Wires</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">Port</th><th scope="col">What</th></tr></thead><tbody><tr><td><code>claw</code></td><td>Servo</td><td>Claw servo</td></tr><tr><td><code>claw sensor</code></td><td>Digital</td><td>Sees the ball between the fingers</td></tr></tbody></table></div>
+<h2 id="h-6-code">6. Code</h2>
+<p>Find OPEN and CLOSED with <a href="../#code/ServoFinder.java"><code>ServoFinder.java</code></a>. Then this class closes by itself when a ball is there. After you open it, it waits until the ball has gone before it may close again.</p>
+<figure class="code"><figcaption><span><b>GrabAssist.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DigitalChannel</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">HardwareMap</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">Servo</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+
+<i class="c">/** A claw that closes when it sees a ball. Call update() in every loop. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">GrabAssist</i> {
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">OPEN</i> = <i class="n">0.30</i>, <i class="t">CLOSED</i> = <i class="n">0.62</i>;   <i class="c">// find yours with ServoFinder</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">boolean</i> <i class="t">SEES_BALL</i> = <i class="k">true</i>;            <i class="c">// what getState() gives with a ball there</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">MUST_SEE</i> = <i class="n">0.05</i>;              <i class="c">// seconds, so that a flash does not count</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">MOVE_TIME</i> = <i class="n">0.30</i>;             <i class="c">// seconds the servo needs, measure it</i>
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">Servo</i> servo;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">DigitalChannel</i> sensor;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> seen = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> sinceMove = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="k">boolean</i> closed, armed = <i class="k">true</i>;
+
+    <i class="k">public</i> <i class="t">GrabAssist</i>(<i class="t">HardwareMap</i> hw) {
+        servo = hw.get(<i class="t">Servo</i>.<i class="k">class</i>, <i class="s">&quot;claw&quot;</i>);
+        sensor = hw.get(<i class="t">DigitalChannel</i>.<i class="k">class</i>, <i class="s">&quot;claw sensor&quot;</i>);
+        sensor.setMode(<i class="t">DigitalChannel</i>.<i class="t">Mode</i>.<i class="t">INPUT</i>);
+    }
+
+    <i class="k">public</i> <i class="k">void</i> open() {
+        servo.setPosition(<i class="t">OPEN</i>);
+        closed = <i class="k">false</i>;
+        armed = <i class="k">false</i>;                                <i class="c">// first let the ball go away</i>
+        sinceMove.reset();
+    }
+
+    <i class="k">public</i> <i class="k">void</i> close() {
+        servo.setPosition(<i class="t">CLOSED</i>);
+        closed = <i class="k">true</i>;
+        sinceMove.reset();
+    }
+
+    <i class="k">public</i> <i class="k">void</i> update() {
+        <i class="k">boolean</i> ball = sensor.getState() == <i class="t">SEES_BALL</i>;
+        <i class="k">if</i> (!ball) {
+            seen.reset();
+            <i class="k">if</i> (!closed &amp;&amp; sinceMove.seconds() &gt; <i class="t">MOVE_TIME</i>) armed = <i class="k">true</i>;
+        } <i class="k">else</i> <i class="k">if</i> (!closed &amp;&amp; armed &amp;&amp; seen.seconds() &gt; <i class="t">MUST_SEE</i>) {
+            close();
+        }
+    }
+
+    <i class="c">/** True when the claw had enough time to close. Now you may lift. */</i>
+    <i class="k">public</i> <i class="k">boolean</i> isHolding() {
+        <i class="k">return</i> closed &amp;&amp; sinceMove.seconds() &gt; <i class="t">MOVE_TIME</i>;
+    }
+}</code></pre></figure>
+<p>In your TeleOp, the driver can always decide:</p>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="t">GrabAssist</i> claw = <i class="k">new</i> <i class="t">GrabAssist</i>(hardwareMap);
+waitForStart();
+claw.open();
+<i class="k">while</i> (opModeIsActive()) {
+    <i class="k">if</i> (gamepad2.aWasPressed()) claw.open();
+    <i class="k">if</i> (gamepad2.bWasPressed()) claw.close();
+    claw.update();
+}</code></pre></figure>
+<h2 id="h-7-test-it">7. Test it</h2>
+<aside class="warn"><p>Keep fingers out of the claw when the power is on. A servo jumps to its first position at once.</p></aside>
+<ul class="check"><li><label><input type="checkbox" data-check="project-claw:0"><span>Holds a ball for one minute while you shake it</span></label></li><li><label><input type="checkbox" data-check="project-claw:1"><span>20 times: ball in, closes by itself</span></label></li><li><label><input type="checkbox" data-check="project-claw:2"><span>20 times: drop it into a ring of 4 in at a height of 21.5 in</span></label></li><li><label><input type="checkbox" data-check="project-claw:3"><span>Hold for five minutes, then touch the servo. Hot means it closes too far</span></label></li><li><label><input type="checkbox" data-check="project-claw:4"><span>Smallest and biggest ball</span></label></li><li><label><input type="checkbox" data-check="project-claw:5"><span>Sensor unplugged: the buttons still work</span></label></li></ul>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>Two servos that fight each other. One servo and gears are simpler.</li><li>Lifting before the claw is closed. Wait for <code>isHolding()</code>.</li><li>Fingers that grip below the middle. The ball jumps out upward.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-resources.firstinspires.org/ftc/game/manual" target="_blank" rel="noopener">BIOBUZZ Competition Manual TU15, G408, G410, sections 9.7 and 9.8</a></li><li><a href="https://www.gobilda.com/laser-distance-sensor-1m-range-3-3-5v-digital-or-analog-output/" target="_blank" rel="noopener">goBILDA Laser Distance Sensor</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="claw"><img src="../img/t/printed-claw.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Claws and grippers</b><span class="s">Hold one thing well without burning a servo</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="servo-choose"><img src="../img/t/printed-claw.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Pick a servo: speed against strength</b><span class="s">Read a servo page, check the rule, and match the servo to the job</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li><li><a class="card" href="servo-linkage"><img src="../img/t/servo-link.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Servo savers, linkages and two servos together</b><span class="s">Protect the gears, push with a link, and make two servos agree</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="servo-range"><img src="../img/t/card-servo-range.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Set the range and direction of a servo</b><span class="s">Get the full angle, turn it around, and make limits that code cannot pass</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="project-arm"><img src="../img/t/arm-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Project: build an arm</b><span class="s">Sums, a big gear, hard stops, and code that knows the angle from the first second</span><span class="m"><span class="lv advanced">Advanced</span><span>5 min</span></span></span></a></li><li><a class="card" href="project-lift"><img src="../img/t/slides-flat.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Project: build a lift</b><span class="s">A slide lift that reaches the FLOWER, finds its zero and stays in the size limit</span><span class="m"><span class="lv intermediate">Intermediate</span><span>5 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Build Projects"><a href="project-lift"><span>Previous</span><b>Project: build a lift</b></a><a class="nx" href="project-arm"><span>Next</span><b>Project: build an arm</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-1-the-job">1. The job</a></li><li class="n2"><a href="#h-2-try-it-with-cardboard">2. Try it with cardboard</a></li><li class="n2"><a href="#h-3-parts">3. Parts</a></li><li class="n2"><a href="#h-4-cad">4. CAD</a></li><li class="n2"><a href="#h-5-wires">5. Wires</a></li><li class="n2"><a href="#h-6-code">6. Code</a></li><li class="n2"><a href="#h-7-test-it">7. Test it</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PID in plain words · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="What P, I and D do, with a simulator and a class you can use. You want a lift at 1000 ticks. It is at 400. The error is 600.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pid-basics">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="PID in plain words"><meta property="og:description" content="What P, I and D do, with a simulator and a class you can use. You want a lift at 1000 ticks. It is at 400. The error is 600."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pid-basics"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/slides-up.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PID in plain words", "description": "What P, I and D do, with a simulator and a class you can use. You want a lift at 1000 ticks. It is at 400. The error is 600.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pid-basics", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pid-basics", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/slides-up.jpg", "articleSection": "PID and Tuning", "keywords": ["pid", "control", "error", "proportional", "integral", "derivative", "loop"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.revrobotics.com/rev-crossover-products/sensors/tbe"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "PID in plain words", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pid-basics"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pid">PID and Tuning</a><span aria-current="page">PID in plain words</span></nav>
+<div class="art"><article><header class="ph"><h1>PID in plain words</h1><p>What P, I and D do, with a simulator and a class you can use</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>4 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/pid-basics">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-three-parts">Three parts</a></li><li class="n2"><a href="#h-play-with-it">Play with it</a></li><li class="n2"><a href="#h-do-you-even-need-your-own">Do you even need your own?</a></li><li class="n2"><a href="#h-the-class">The class</a></li><li class="n2"><a href="#h-use-it">Use it</a></li><li class="n3"><a href="#h-do-i-need-reset-for-a-new-target">Do I need reset() for a new target?</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Slides reach far above the robot"><img src="../img/slides-up.jpg" data-full="../img/slides-up.jpg" alt="Slides reach far above the robot" width="860" height="671" style="--w:860px;--h:589.6px"></button><figcaption>Slides reach far above the robot <small>Team 12599 Overcharged, Relic Recovery, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>You want a lift at 1000 ticks. It is at 400. The <b>error</b> is 600. A PID controller looks at the error, many times each second, and chooses the motor power.</p>
+<figure class="fig"><svg viewBox="0 0 640 190" role="img" aria-label="Feedback loop"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d4ff1a"/></marker></defs><rect x="20" y="60" width="100" height="50" rx="10" fill="#23231f" stroke="#6d6d65"/><text x="70" y="91" fill="#f4f4ee" font-size="17" font-weight="700" text-anchor="middle">Target</text><rect x="160" y="60" width="90" height="50" rx="10" fill="#23231f" stroke="#6d6d65"/><text x="205" y="91" fill="#f4f4ee" font-size="17" font-weight="700" text-anchor="middle">Error</text><rect x="290" y="60" width="110" height="50" rx="10" fill="#23231f" stroke="#6d6d65"/><text x="345" y="91" fill="#f4f4ee" font-size="17" font-weight="700" text-anchor="middle">PID</text><rect x="440" y="60" width="110" height="50" rx="10" fill="#23231f" stroke="#6d6d65"/><text x="495" y="91" fill="#f4f4ee" font-size="17" font-weight="700" text-anchor="middle">Motor</text><line x1="120" y1="85" x2="156" y2="85" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="250" y1="85" x2="286" y2="85" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="400" y1="85" x2="436" y2="85" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><line x1="550" y1="85" x2="612" y2="85" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><path d="M580 85V150H205V116" fill="none" stroke="#d4ff1a" stroke-width="3" marker-end="url(#ar)"/><text x="390" y="172" fill="#8d8d85" font-size="15" font-weight="500" text-anchor="middle">encoder says where it is now</text></svg><figcaption>Error means target minus where you are now. The loop runs many times each second.</figcaption></figure>
+<h2 id="h-three-parts">Three parts</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Part</th><th scope="col">Looks at</th><th scope="col">Like a driver who...</th><th scope="col">Too much of it</th></tr></thead><tbody><tr><td><b>P</b></td><td>How far away am I?</td><td>presses the pedal more when far away</td><td>swings past and back</td></tr><tr><td><b>I</b></td><td>How long have I been a little off?</td><td>presses harder when the car does not move</td><td>overshoots, feels strange</td></tr><tr><td><b>D</b></td><td>How fast am I getting there?</td><td>brakes before the stop sign</td><td>shakes and is noisy</td></tr></tbody></table></div>
+<p><code>power = kP x error + kI x sum of errors + kD x speed of the error</code></p>
+<p>This is the version from the books. The class below writes the last part as <b>minus kD x speed of the mechanism</b>. While the target stays the same, that is the same thing: when the lift moves up, the error gets smaller just as fast. But when you choose a new target, the error jumps, and the book version gives the motor a sudden kick. This one does not.</p>
+<h2 id="h-play-with-it">Play with it</h2>
+<ul class="grid small tl"><li><a class="card" href="../#t/pid-sim"><img src="../img/t/dash.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>PID simulator</b><span class="s">Tune a lift with gravity and watch it overshoot, shake or settle</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<p>Try this: only P. Raise it until it swings. Now add D. The swing gets smaller.</p>
+<h2 id="h-do-you-even-need-your-own">Do you even need your own?</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Job</th><th scope="col">Use</th></tr></thead><tbody><tr><td>Go to a position, simple lift</td><td><code>RUN_TO_POSITION</code>, it is built in</td></tr><tr><td>Keep a speed</td><td><code>setVelocity</code>, it is built in</td></tr><tr><td>Arm with changing weight, turning with the IMU, two joined motors</td><td>Your own PID</td></tr><tr><td>Driving a path</td><td>Road Runner or Pedro, they have their own</td></tr></tbody></table></div>
+<h2 id="h-the-class">The class</h2>
+<figure class="code"><figcaption><span><b>Pid.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">Range</i>;
+
+<i class="c">/** A small PID controller. Make one for each mechanism. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">Pid</i> {
+    <i class="k">private</i> <i class="k">final</i> <i class="k">double</i> kP, kI, kD, maxPower;
+    <i class="k">private</i> <i class="k">final</i> <i class="t">ElapsedTime</i> timer = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+    <i class="k">private</i> <i class="k">double</i> sum, lastPosition;
+    <i class="k">private</i> <i class="k">boolean</i> first = <i class="k">true</i>;
+
+    <i class="k">public</i> <i class="t">Pid</i>(<i class="k">double</i> kP, <i class="k">double</i> kI, <i class="k">double</i> kD, <i class="k">double</i> maxPower) {
+        <i class="k">this</i>.kP = kP;
+        <i class="k">this</i>.kI = kI;
+        <i class="k">this</i>.kD = kD;
+        <i class="k">this</i>.maxPower = maxPower;
+    }
+
+    <i class="c">/** Call this before you start, and again after a time when update() did not run. */</i>
+    <i class="k">public</i> <i class="k">void</i> reset() {
+        sum = <i class="n">0</i>;
+        first = <i class="k">true</i>;
+    }
+
+    <i class="k">public</i> <i class="k">double</i> update(<i class="k">double</i> target, <i class="k">double</i> position) {
+        <i class="k">double</i> error = target - position;
+        <i class="k">double</i> dt = timer.seconds();
+        timer.reset();
+        <i class="k">double</i> speed = <i class="n">0</i>;
+        <i class="k">if</i> (!first &amp;&amp; dt &gt; <i class="n">0</i>) {
+            speed = (position - lastPosition) / dt;      <i class="c">// D on position: no kick when the target changes</i>
+        }
+        <i class="k">double</i> power = kP * error + kI * sum - kD * speed;
+        <i class="c">// Only add to I when the motor is not already at its limit.</i>
+        <i class="k">if</i> (!first &amp;&amp; <i class="t">Math</i>.abs(power) &lt; maxPower) sum += error * dt;
+        first = <i class="k">false</i>;
+        lastPosition = position;
+        <i class="k">return</i> <i class="t">Range</i>.clip(power, -maxPower, maxPower);
+    }
+}</code></pre></figure>
+<h2 id="h-use-it">Use it</h2>
+<figure class="code"><figcaption><span><b>PidLift.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;PID lift&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">PidLift</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">DcMotorEx</i> lift = hardwareMap.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="s">&quot;lift&quot;</i>);
+        lift.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">STOP_AND_RESET_ENCODER</i>);   <i class="c">// lift must be at the bottom</i>
+        lift.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">RUN_WITHOUT_ENCODER</i>);      <i class="c">// we do the control ourselves</i>
+        <i class="t">Pid</i> pid = <i class="k">new</i> <i class="t">Pid</i>(<i class="n">0.004</i>, <i class="n">0</i>, <i class="n">0.0002</i>, <i class="n">0.7</i>);               <i class="c">// starting numbers</i>
+        <i class="k">int</i> target = <i class="n">0</i>;
+
+        waitForStart();
+        pid.reset();
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="k">if</i> (gamepad1.yWasPressed()) target = <i class="n">800</i>;           <i class="c">// measure your own</i>
+            <i class="k">if</i> (gamepad1.aWasPressed()) target = <i class="n">0</i>;
+
+            <i class="k">int</i> now = lift.getCurrentPosition();
+            lift.setPower(pid.update(target, now));
+
+            telemetry.addData(<i class="s">&quot;Target&quot;</i>, target);
+            telemetry.addData(<i class="s">&quot;Now&quot;</i>, now);
+            telemetry.addData(<i class="s">&quot;Error&quot;</i>, target - now);
+            telemetry.update();
+        }
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Pid.java">Pid.java</a></p></figure>
+<p><code>RUN_WITHOUT_ENCODER</code> does not turn off the encoder. It only turns off the <b>built-in</b> control, so that two controllers do not fight.</p>
+<h3 id="h-do-i-need-reset-for-a-new-target">Do I need <code>reset()</code> for a new target?</h3>
+<p>Not with this class. D looks at the position, so a new target gives no kick. And if you use I, its sum may be the part that holds the weight of the lift. Setting it to 0 would let the lift drop a little. Call <code>reset()</code> before the first loop, and after a pause such as manual driving.</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li><b>Runs away at full speed.</b> The motor and the encoder disagree about which way is plus. Reverse the motor.</li><li><b><code>sleep()</code> in the loop.</b> PID needs to run often and evenly.</li><li><b>Huge I.</b> Start with I = 0. Most FTC mechanisms never need it.</li><li><b>A new <code>Pid</code> in each loop.</b> It forgets everything. Make it once.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.revrobotics.com/rev-crossover-products/sensors/tbe" target="_blank" rel="noopener">REV, introduction to PID</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pid-tuning"><img src="../img/t/dash.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Tune a PID, step by step</b><span class="s">A safe order, live numbers, and a table from &quot;what I see&quot; to &quot;what I change&quot;</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="pid-feedforward"><img src="../img/t/pivot-arm.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Feedforward: give it what it needs before it is wrong</b><span class="s">Hold a lift, hold an arm and spin a wheel, with P only fixing the rest</span><span class="m"><span class="lv advanced">Advanced</span><span>2 min</span></span></span></a></li><li><a class="card" href="motor-modes"><img src="../img/t/motor-mounted.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Run modes and motor velocity</b><span class="s">Which of the four modes to use, and how to hold an exact speed</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="imu-turn"><img src="../img/t/hub-inside.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Turn to an exact angle</b><span class="s">Turn with the IMU, take the short way, and stop without overshooting</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in PID and Tuning"><span></span><a class="nx" href="pid-tuning"><span>Next</span><b>Tune a PID, step by step</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-three-parts">Three parts</a></li><li class="n2"><a href="#h-play-with-it">Play with it</a></li><li class="n2"><a href="#h-do-you-even-need-your-own">Do you even need your own?</a></li><li class="n2"><a href="#h-the-class">The class</a></li><li class="n2"><a href="#h-use-it">Use it</a></li><li class="n3"><a href="#h-do-i-need-reset-for-a-new-target">Do I need reset() for a new target?</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

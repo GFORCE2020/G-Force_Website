@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gear ratios, RPM and torque · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Pick the right motor so your lift does not stall and your wheels are not slow. RPM is how fast something turns. Torque is how hard it turns.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/gear-ratio">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Gear ratios, RPM and torque"><meta property="og:description" content="Pick the right motor so your lift does not stall and your wheels are not slow. RPM is how fast something turns. Torque is how hard it turns."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/gear-ratio"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/gear-mesh.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Gear ratios, RPM and torque", "description": "Pick the right motor so your lift does not stall and your wheels are not slow. RPM is how fast something turns. Torque is how hard it turns.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/gear-ratio", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/gear-ratio", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/gear-mesh.jpg", "articleSection": "Motors and Servos", "keywords": ["gear ratio", "rpm", "torque", "motor choice", "sprocket", "pulley"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.revrobotics.com/ion-build/motion/gears/advanced-gears"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Gear ratios, RPM and torque", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/gear-ratio"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/motors">Motors and Servos</a><span aria-current="page">Gear ratios, RPM and torque</span></nav>
+<div class="art"><article><header class="ph"><h1>Gear ratios, RPM and torque</h1><p>Pick the right motor so your lift does not stall and your wheels are not slow</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><a class="btn" href="../#a/gear-ratio">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-the-rule">The rule</a></li><li class="n2"><a href="#h-what-to-choose">What to choose</a></li><li class="n2"><a href="#h-check-a-lift">Check a lift</a></li><li class="n2"><a href="#h-real-life-loses-some">Real life loses some</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Two gears that touch the right way"><img src="../img/gear-mesh.jpg" data-full="../img/gear-mesh.jpg" alt="Two gears that touch the right way" width="860" height="484" style="--w:860px;--h:817.4px"></button><figcaption>Two gears that touch the right way <small>Photo: <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p><b>RPM</b> is how fast something turns. <b>Torque</b> is how hard it turns. With gears you trade one for the other. You never get both.</p>
+<ul class="grid small tl"><li><a class="card" href="../#t/gear-calc"><img src="../img/t/gear-mesh.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Gear ratio calculator</b><span class="s">Two stages of gears, belts or chain: speed and torque at the end</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h2 id="h-the-rule">The rule</h2>
+<p>Ratio = <b>driven teeth / driving teeth</b>. The driving gear is the one on the motor.</p>
+<ul><li>20 teeth driving 60 teeth: ratio 3. Speed is divided by 3, torque is times 3.</li><li>60 driving 20: ratio 0.33. Three times faster, three times weaker.</li><li>Two stages? Multiply them. 3 x 2 = 6.</li></ul>
+<p>Sprockets and belts work the same way. Use the same size chain or belt on both, or count the teeth.</p>
+<h2 id="h-what-to-choose">What to choose</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Job</th><th scope="col">You want</th><th scope="col">Why</th></tr></thead><tbody><tr><td>Drivetrain</td><td>middle</td><td>Fast enough, but still strong enough to push</td></tr><tr><td>Lift with weight</td><td>strong</td><td>It must not fall or stall</td></tr><tr><td>Arm</td><td>very strong</td><td>The weight is far from the joint</td></tr><tr><td>Flywheel launcher</td><td>fast</td><td>Little force, a lot of speed</td></tr><tr><td>Intake</td><td>fast, light load</td><td>Touch it, own it</td></tr></tbody></table></div>
+<p>A good guide: the surface of the intake should move faster than the robot drives, or you push the ball away.</p>
+<p>How to choose, step by step, with real numbers: <a href="motor-choose">which motor for which job</a>. What the numbers mean: <a href="motor-curve">the motor curve</a>.</p>
+<h2 id="h-check-a-lift">Check a lift</h2>
+<ol><li>Torque needed = weight x spool radius. 2 kg on a 2 cm spool is 4 kg·cm.</li><li>Compare with the motor's <b>stall torque</b>. Plan to use less than about a quarter of it.</li><li>If it is too much, use a smaller spool or a bigger ratio.</li></ol>
+<h2 id="h-real-life-loses-some">Real life loses some</h2>
+<p>The calculators show perfect numbers. Gears, bearings and weight take a share. A real robot often reaches around 80 to 85% of the perfect speed. Measure yours.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.revrobotics.com/ion-build/motion/gears/advanced-gears" target="_blank" rel="noopener">REV, advanced gears</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="motor-modes"><img src="../img/t/motor-mounted.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Run modes and motor velocity</b><span class="s">Which of the four modes to use, and how to hold an exact speed</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="drivetrain-types"><img src="../img/t/tank-drive.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Choose a drivetrain</b><span class="s">Tank, mecanum, X-drive and more: what each is good at</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="lift-basics"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Lifts: linear slides that stay straight</b><span class="s">Choose the slides, string them, hold the height and find zero</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Motors and Servos"><a href="motor-modes"><span>Previous</span><b>Run modes and motor velocity</b></a><a class="nx" href="servo-basics"><span>Next</span><b>Servos: move to an angle and stay there</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-the-rule">The rule</a></li><li class="n2"><a href="#h-what-to-choose">What to choose</a></li><li class="n2"><a href="#h-check-a-lift">Check a lift</a></li><li class="n2"><a href="#h-real-life-loses-some">Real life loses some</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

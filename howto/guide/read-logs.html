@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Read the robot's log · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Logcat and the saved log tell you which line broke. The Driver Hub shows one line of an error. The log has the whole story.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/read-logs">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Read the robot's log"><meta property="og:description" content="Logcat and the saved log tell you which line broke. The Driver Hub shows one line of an error. The log has the whole story."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/read-logs"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/as-logcat.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Read the robot's log", "description": "Logcat and the saved log tell you which line broke. The Driver Hub shows one line of an error. The log has the whole story.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/read-logs", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/read-logs", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/as-logcat.jpg", "articleSection": "Java Programming", "keywords": ["log", "logcat", "debug", "error", "stack trace"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://ftc-docs.firstinspires.org/en/latest/control_system_troubleshooting/using_log_files/using-log-files.html", "https://developer.android.com/studio/debug/logcat"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Read the robot's log", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/read-logs"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/java">Java Programming</a><span aria-current="page">Read the robot's log</span></nav>
+<div class="art"><article><header class="ph"><h1>Read the robot's log</h1><p>Logcat and the saved log tell you which line broke</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>1 min read</span><a class="btn" href="../#a/read-logs">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-live-with-android-studio">Live, with Android Studio</a></li><li class="n2"><a href="#h-later-from-the-saved-file">Later, from the saved file</a></li><li class="n2"><a href="#h-read-an-error">Read an error</a></li><li class="n2"><a href="#h-write-your-own-lines">Write your own lines</a></li></ol></details>
+<div class="body"><p>The Driver Hub shows one line of an error. The <b>log</b> has the whole story.</p>
+<figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Logcat in Android Studio. Red lines are errors."><img src="../img/as-logcat.jpg" data-full="../img/as-logcat.jpg" alt="Logcat in Android Studio. Red lines are errors." width="860" height="241" style="--w:860px;--h:1641.5px" loading="lazy"></button><figcaption>Logcat in Android Studio. Red lines are errors. <small>Photo: <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure>
+<h2 id="h-live-with-android-studio">Live, with Android Studio</h2>
+<ol><li>Connect the laptop to the robot with USB, or over its Wi-Fi.</li><li>Open <b>Logcat</b> at the bottom.</li><li>Type your class name in the filter box.</li><li>Run the OpMode until it breaks.</li></ol>
+<h2 id="h-later-from-the-saved-file">Later, from the saved file</h2>
+<ol><li>Join the robot's Wi-Fi and open the Robot Controller Console.</li><li>Go to <b>Manage</b>, then download the log.</li><li>Open it in any text editor. Search for your class name, or for <code>Exception</code>.</li></ol>
+<h2 id="h-read-an-error">Read an error</h2>
+<figure class="code"><figcaption><span><b>Pseudocode</b><small>Shows the idea. It is not real code.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>java.lang.<i class="t">NullPointerException</i>: <i class="t">Attempt</i> to invoke ... setPower on a <i class="k">null</i> object
+    at org.firstinspires.ftc.teamcode.<i class="t">Lift</i>.up(<i class="t">Lift</i>.java:<i class="n">42</i>)
+    at org.firstinspires.ftc.teamcode.<i class="t">MainTeleOp</i>.runOpMode(<i class="t">MainTeleOp</i>.java:<i class="n">88</i>)</code></pre></figure>
+<ul><li><b>First line:</b> what happened. Something was empty (null) when you called <code>setPower</code>.</li><li><b>Next lines:</b> where. The first one with <b>your</b> file name is the important one: <code>Lift.java</code>, line 42.</li><li>Below it: who called it.</li></ul>
+<h2 id="h-write-your-own-lines">Write your own lines</h2>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>com.qualcomm.robotcore.util.<i class="t">RobotLog</i>.ii(<i class="s">&quot;GForce&quot;</i>, <i class="s">&quot;lift at %d&quot;</i>, lift.getCurrentPosition());</code></pre></figure>
+<p>Filter for <code>GForce</code> and you see only yours. Good for things that are too fast for telemetry. Do not write one in every loop for a whole match.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://ftc-docs.firstinspires.org/en/latest/control_system_troubleshooting/using_log_files/using-log-files.html" target="_blank" rel="noopener">FTC Docs, using log files</a></li><li><a href="https://developer.android.com/studio/debug/logcat" target="_blank" rel="noopener">Android, Logcat</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card fx" href="fix-teleop"><span class="b"><b>The OpMode stops or crashes</b><span class="s">Find the line in the log, then the usual suspects</span><span class="m"><span class="lv fix">Code and configuration</span><span>1 min</span></span></span></a></li><li><a class="card" href="telemetry"><img src="../img/t/cell-telemetry.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Telemetry: make the robot talk</b><span class="s">Show numbers on the Driver Hub, so you stop guessing</span><span class="m"><span class="lv beginner">Beginner</span><span>1 min</span></span></span></a></li><li><a class="card" href="git-team"><img src="../img/t/as-build.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Save your code with Git</b><span class="s">Never lose working code again, and work on it together</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="java-setup"><img src="../img/t/as-layout.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Install Android Studio and the FTC SDK</b><span class="s">From an empty laptop to a project that builds</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Java Programming"><a href="git-team"><span>Previous</span><b>Save your code with Git</b></a><a class="nx" href="project-structure"><span>Next</span><b>How an FTC Android Studio project is organised</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-live-with-android-studio">Live, with Android Studio</a></li><li class="n2"><a href="#h-later-from-the-saved-file">Later, from the saved file</a></li><li class="n2"><a href="#h-read-an-error">Read an error</a></li><li class="n2"><a href="#h-write-your-own-lines">Write your own lines</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

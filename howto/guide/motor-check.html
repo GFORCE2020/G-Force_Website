@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test a used motor · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Ten minutes to sort a box of old motors into good, practice and bin. Every team has a box of old motors. Test them once and write the answer on them.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-check">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Test a used motor"><meta property="og:description" content="Ten minutes to sort a box of old motors into good, practice and bin. Every team has a box of old motors. Test them once and write the answer on them."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-check"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Test a used motor", "description": "Ten minutes to sort a box of old motors into good, practice and bin. Every team has a box of old motors. Test them once and write the answer on them.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-check", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-check", "image": "https://g-force-website.omotecgforce.workers.dev/assets/app/howto-512.png", "articleSection": "Motors and Servos", "keywords": ["motor test", "used motor", "old motor", "rpm", "no load", "encoder check"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://www.gobilda.com/5203-series-yellow-jacket-planetary-gear-motor-13-7-1-ratio-24mm-length-8mm-rex-shaft-435-rpm-3-3-5v-encoder/", "https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/DcMotorEx.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Test a used motor", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-check"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/motors">Motors and Servos</a><span aria-current="page">Test a used motor</span></nav>
+<div class="art"><article><header class="ph"><h1>Test a used motor</h1><p>Ten minutes to sort a box of old motors into good, practice and bin</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>3 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/motor-check">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-what-you-need">What you need</a></li><li class="n2"><a href="#h-1-by-hand-no-power">1. By hand, no power</a></li><li class="n2"><a href="#h-2-with-power-no-load">2. With power, no load</a></li><li class="n2"><a href="#h-3-read-the-result">3. Read the result</a></li><li class="n2"><a href="#h-4-write-it-on-the-motor">4. Write it on the motor</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="body"><p>Every team has a box of old motors. Test them once and write the answer on them. Then nobody puts a bad one on the robot the night before an event.</p>
+<h2 id="h-what-you-need">What you need</h2>
+<ul><li>A hub, a charged battery and the motor cables</li><li>A clamp or a mount, so that the motor cannot roll away</li><li>Tape and a marker</li><li>One motor of the same type that you know is good</li></ul>
+<h2 id="h-1-by-hand-no-power">1. By hand, no power</h2>
+<ul class="check"><li><label><input type="checkbox" data-check="motor-check:0"><span>The shaft turns with an even feeling. No click, no hard spot</span></label></li><li><label><input type="checkbox" data-check="motor-check:1"><span>It does not move from side to side</span></label></li><li><label><input type="checkbox" data-check="motor-check:2"><span>No burnt smell</span></label></li><li><label><input type="checkbox" data-check="motor-check:3"><span>The cable and the plugs look whole</span></label></li></ul>
+<h2 id="h-2-with-power-no-load">2. With power, no load</h2>
+<aside class="warn"><p>Nothing on the shaft: no wheel, no gear. Clamp the motor. Keep hair, sleeves and fingers away.</p></aside>
+<figure class="code"><figcaption><span><b>MotorCheck.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">VoltageSensor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">ElapsedTime</i>;
+
+<i class="k">import</i> org.firstinspires.ftc.robotcore.external.navigation.<i class="t">CurrentUnit</i>;
+
+<i class="c">/** Runs a clamped motor with NO load both ways and shows speed and current. */</i>
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Motor check&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">MotorCheck</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="k">static</i> <i class="k">final</i> <i class="t">String</i> <i class="t">NAME</i> = <i class="s">&quot;test motor&quot;</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">TICKS_PER_TURN</i> = <i class="n">384.5</i>;   <i class="c">// from the page of YOUR motor</i>
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">DcMotorEx</i> m = hardwareMap.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="t">NAME</i>);
+        <i class="t">VoltageSensor</i> battery = hardwareMap.voltageSensor.iterator().next();
+        m.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">RUN_WITHOUT_ENCODER</i>);
+
+        telemetry.setAutoClear(<i class="k">false</i>);            <i class="c">// keep both results on the screen</i>
+        telemetry.addLine(<i class="s">&quot;Clamp the motor. Nothing on the shaft. Hands away.&quot;</i>);
+        telemetry.update();
+        waitForStart();
+
+        <i class="k">for</i> (<i class="k">int</i> way : <i class="k">new</i> <i class="k">int</i>[]{<i class="n">1</i>, -<i class="n">1</i>}) {
+            m.setPower(way);
+            sleepWhileActive(<i class="n">1.5</i>);                <i class="c">// let the speed settle</i>
+
+            <i class="k">double</i> rpm = <i class="n">0</i>, amps = <i class="n">0</i>, volts = <i class="n">0</i>;
+            <i class="k">int</i> n = <i class="n">0</i>;
+            <i class="t">ElapsedTime</i> t = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+            <i class="k">while</i> (opModeIsActive() &amp;&amp; t.seconds() &lt; <i class="n">1.0</i>) {
+                rpm += m.getVelocity() / <i class="t">TICKS_PER_TURN</i> * <i class="n">60</i>;
+                amps += m.getCurrent(<i class="t">CurrentUnit</i>.<i class="t">AMPS</i>);
+                volts += battery.getVoltage();
+                n++;
+            }
+            m.setPower(<i class="n">0</i>);
+            <i class="k">if</i> (n &gt; <i class="n">0</i>) {
+                telemetry.addData(way &gt; <i class="n">0</i> ? <i class="s">&quot;Forward&quot;</i> : <i class="s">&quot;Backward&quot;</i>,
+                        <i class="s">&quot;%.0f RPM, %.2f A, at %.1f V&quot;</i>, rpm / n, amps / n, volts / n);
+                telemetry.update();
+            }
+            sleepWhileActive(<i class="n">1.0</i>);
+        }
+        <i class="k">while</i> (opModeIsActive()) idle();          <i class="c">// keep the numbers on the screen</i>
+    }
+
+    <i class="k">private</i> <i class="k">void</i> sleepWhileActive(<i class="k">double</i> seconds) {
+        <i class="t">ElapsedTime</i> t = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+        <i class="k">while</i> (opModeIsActive() &amp;&amp; t.seconds() &lt; seconds) idle();
+    }
+}</code></pre></figure>
+<h2 id="h-3-read-the-result">3. Read the result</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">You see</th><th scope="col">It means</th></tr></thead><tbody><tr><td>Speed close to the page, same both ways</td><td>Good</td></tr><tr><td>Speed is 0, but the shaft turns</td><td>Encoder or its cable. Still useful as a motor</td></tr><tr><td>Clearly slower than the good motor</td><td>Worn or damaged. Practice only</td></tr><tr><td>More current than the good motor</td><td>Friction in the gearbox</td></tr><tr><td>It starts only after a push</td><td>Bin</td></tr></tbody></table></div>
+<p>The page gives the speed at 12 V. A full battery is higher, so the motor is a bit faster. That is why the good motor matters: test both with the same battery.</p>
+<h2 id="h-4-write-it-on-the-motor">4. Write it on the motor</h2>
+<p>A small label: date, RPM, amps and good, practice or bin. A label is allowed if the maker's own markings stay readable (R504).</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>Testing with a wheel on. The number then says nothing.</li><li>The wrong ticks for one turn. Every result is wrong in the same way.</li><li>Testing one motor with a full battery and the next with an empty one.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://www.gobilda.com/5203-series-yellow-jacket-planetary-gear-motor-13-7-1-ratio-24mm-length-8mm-rex-shaft-435-rpm-3-3-5v-encoder/" target="_blank" rel="noopener">goBILDA 5203 motor, 435 RPM</a></li><li><a href="https://javadoc.io/doc/org.firstinspires.ftc/RobotCore/latest/com/qualcomm/robotcore/hardware/DcMotorEx.html" target="_blank" rel="noopener">DcMotorEx in the SDK docs</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="motor-care"><img src="../img/t/our-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Keep motors and gearboxes alive</b><span class="s">Why motors get hot, what breaks gearboxes, and a five minute check</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="motor-encoder"><img src="../img/t/slides-flat.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Move a motor to an exact position</b><span class="s">Use the encoder and RUN_TO_POSITION, in the right order, with a safe way out</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="multimeter"><img src="../img/t/card-multimeter.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Use a multimeter in ten minutes</b><span class="s">Volts, the beep test and ohms: three settings that find most faults</span><span class="m"><span class="lv beginner">Beginner</span><span>3 min</span></span></span></a></li><li><a class="card fx" href="fix-motor"><span class="b"><b>A motor does not move</b><span class="s">Sort it out in two minutes: code, cable or motor</span><span class="m"><span class="lv fix">Motors and servos</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Motors and Servos"><a href="motor-care"><span>Previous</span><b>Keep motors and gearboxes alive</b></a><a class="nx" href="servo-choose"><span>Next</span><b>Pick a servo: speed against strength</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-what-you-need">What you need</a></li><li class="n2"><a href="#h-1-by-hand-no-power">1. By hand, no power</a></li><li class="n2"><a href="#h-2-with-power-no-load">2. With power, no load</a></li><li class="n2"><a href="#h-3-read-the-result">3. Read the result</a></li><li class="n2"><a href="#h-4-write-it-on-the-motor">4. Write it on the motor</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

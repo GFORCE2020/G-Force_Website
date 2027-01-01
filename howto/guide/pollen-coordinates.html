@@ -1,0 +1,146 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From a pixel to inches in front of the robot · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="The maths, step by step, with Java and a way to check it with a tape measure.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-coordinates">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="From a pixel to inches in front of the robot"><meta property="og:description" content="The maths, step by step, with Java and a way to check it with a tape measure."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-coordinates"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/path-points.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "From a pixel to inches in front of the robot", "description": "The maths, step by step, with Java and a way to check it with a tape measure.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-coordinates", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-coordinates", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/path-points.jpg", "articleSection": "POLLEN and NECTAR Detection", "keywords": ["coordinates", "distance", "angle", "transform", "ground plane", "pollen", "tx", "ty"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.limelightvision.io/docs/docs-limelight/tutorials/tutorial-estimating-distance", "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "From a pixel to inches in front of the robot", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/pollen-coordinates"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/pollen">POLLEN and NECTAR Detection</a><span aria-current="page">From a pixel to inches in front of the robot</span></nav>
+<div class="art"><article><header class="ph"><h1>From a pixel to inches in front of the robot</h1><p>The maths, step by step, with Java and a way to check it with a tape measure</p>
+<div class="meta"><span class="lv advanced">Advanced</span><span>4 min read</span><span>SDK 12.0</span><a class="btn" href="../#a/pollen-coordinates">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-1-pixel-to-angle">1. Pixel to angle</a></li><li class="n2"><a href="#h-2-angle-to-a-place-on-the-floor">2. Angle to a place on the floor</a></li><li class="n2"><a href="#h-3-camera-to-robot">3. Camera to robot</a></li><li class="n2"><a href="#h-the-code">The code</a></li><li class="n2"><a href="#h-check-it">Check it</a></li><li class="n2"><a href="#h-a-second-opinion-size">A second opinion: size</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Start, middle and end of a path"><img src="../img/path-points.jpg" data-full="../img/path-points.jpg" alt="Start, middle and end of a path" width="860" height="620" style="--w:860px;--h:638.1px"></button><figcaption>Start, middle and end of a path <small>Field from <a href="../img/CREDITS.txt">Pedro Visualizer</a>, path drawn by us</small></figcaption></figure></div>
+<div class="body"><ol class="flow"><li><b>Pixel</b></li><li><b>Angle</b><span>with fx and cx</span></li><li><b>Point on the floor</b><span>with height and tilt</span></li><li><b>Robot</b><span>add where the camera sits</span></li></ol>
+<h2 id="h-1-pixel-to-angle">1. Pixel to angle</h2>
+<p><code>tx = atan((x - cx) / fx)</code> and <code>ty = atan((cy - y) / fy)</code></p>
+<p>Right is + and up is +. A Limelight gives you these two directly.</p>
+<ul class="grid small tl"><li><a class="card" href="../#t/pixel"><img src="../img/t/path-points.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Pixel to angle calculator</b><span class="s">Turn a pixel position into the angle your robot must turn</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h2 id="h-2-angle-to-a-place-on-the-floor">2. Angle to a place on the floor</h2>
+<p>The ball lies on flat tiles, so we know how high its middle is: half its diameter. The camera looks down at it. Where that line meets this height is the ball.</p>
+<figure class="fig"><svg viewBox="0 0 560 250" role="img" aria-label="Camera height and angle"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d4ff1a"/></marker></defs><line x1="20" y1="210" x2="540" y2="210" stroke="#6d6d65" stroke-width="3"/><rect x="36" y="96" width="70" height="104" rx="8" fill="#23231f" stroke="#6d6d65"/><rect x="92" y="62" width="34" height="22" rx="4" fill="#d4ff1a" transform="rotate(20 109 73)"/><line x1="126" y1="78" x2="520" y2="78" stroke="#6d6d65" stroke-width="3" stroke-dasharray="6 6"/><line x1="126" y1="78" x2="452" y2="190" stroke="#d4ff1a" stroke-width="3"/><circle cx="462" cy="194" r="16" fill="#ecc81f"/><line x1="150" y1="208" x2="150" y2="84" stroke="#f4f4ee" stroke-width="2" marker-end="url(#ar)"/><text x="160" y="160" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">h = lens height</text><text x="250" y="104" fill="#f4f4ee" font-size="15" font-weight="500" text-anchor="start">camera tilt + angle to the ball</text><text x="290" y="236" fill="#8d8d85" font-size="15" font-weight="500" text-anchor="middle">distance = (h - ball radius) / tan(angle down)</text></svg><figcaption>The lower the camera, the flatter the line, and the worse the distance gets. Mount it as high as you can.</figcaption></figure>
+<p>In the middle of the picture it is short: <code>distance = (camera height - ball radius) / tan(tilt - ty)</code></p>
+<p>Off to the side you need the full version. It is in the code below.</p>
+<h2 id="h-3-camera-to-robot">3. Camera to robot</h2>
+<p>Add the camera's own place on the robot. If the camera is 7 inches in front of the centre, the ball is 7 inches farther from the centre.</p>
+<p>We use <b>x forward, y left</b>, from the centre of the robot, in inches. Same as Road Runner and Pedro.</p>
+<ul class="grid small tl"><li><a class="card" href="../#t/robot-coords"><img src="../img/t/our-limelight.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Camera to robot coordinates</b><span class="s">Where is the ball, measured from the middle of the robot</span><span class="m"><span class="lv">Open the tool</span></span></span></a></li></ul>
+<h2 id="h-the-code">The code</h2>
+<figure class="code"><figcaption><span><b>Ball.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="c">/** One ball that we saw. Angles come from the camera, x and y from BallLocator. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">Ball</i> {
+    <i class="k">public</i> <i class="k">enum</i> <i class="t">Kind</i> { <i class="t">POLLEN</i>, <i class="t">RED_NECTAR</i>, <i class="t">BLUE_NECTAR</i> }
+
+    <i class="k">public</i> <i class="k">final</i> <i class="t">Kind</i> kind;
+    <i class="k">public</i> <i class="k">final</i> <i class="k">double</i> tx, ty;       <i class="c">// degrees. Right is +, up is +</i>
+    <i class="k">public</i> <i class="k">final</i> <i class="k">double</i> score;        <i class="c">// 0 to 1</i>
+    <i class="k">public</i> <i class="k">double</i> x, y;               <i class="c">// inches from the robot centre. Forward is +, left is +</i>
+
+    <i class="k">public</i> <i class="t">Ball</i>(<i class="t">Kind</i> kind, <i class="k">double</i> tx, <i class="k">double</i> ty, <i class="k">double</i> score) {
+        <i class="k">this</i>.kind = kind;
+        <i class="k">this</i>.tx = tx;
+        <i class="k">this</i>.ty = ty;
+        <i class="k">this</i>.score = score;
+    }
+
+    <i class="k">public</i> <i class="k">double</i> distance() {
+        <i class="k">return</i> <i class="t">Math</i>.hypot(x, y);
+    }
+
+    <i class="c">/** Degrees to turn to face it. Left is +. */</i>
+    <i class="k">public</i> <i class="k">double</i> bearing() {
+        <i class="k">return</i> <i class="t">Math</i>.toDegrees(<i class="t">Math</i>.atan2(y, x));
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption><span><b>BallLocator.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="c">/**
+ * Turns camera angles into a place on the floor.
+ * Assumes: flat tiles, the ball is on the floor, the camera is not rolled, little lens distortion.
+ */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">BallLocator</i> {
+    <i class="k">private</i> <i class="k">final</i> <i class="k">double</i> height, pitch, forward, left, yaw;
+
+    <i class="c">/**
+     * @param heightIn  floor to lens, inches
+     * @param pitchDeg  how far the camera looks down
+     * @param forwardIn lens in front of the robot centre
+     * @param leftIn    lens left of the robot centre
+     * @param yawDeg    camera turned to the left
+     */</i>
+    <i class="k">public</i> <i class="t">BallLocator</i>(<i class="k">double</i> heightIn, <i class="k">double</i> pitchDeg, <i class="k">double</i> forwardIn, <i class="k">double</i> leftIn, <i class="k">double</i> yawDeg) {
+        height = heightIn;
+        pitch = <i class="t">Math</i>.toRadians(pitchDeg);
+        forward = forwardIn;
+        left = leftIn;
+        yaw = <i class="t">Math</i>.toRadians(yawDeg);
+    }
+
+    <i class="c">/** Fills in x and y. Returns false if this ray never meets the floor. */</i>
+    <i class="k">public</i> <i class="k">boolean</i> locate(<i class="t">Ball</i> b) {
+        <i class="c">// Half of 2.8 in for POLLEN and half of 3.6 in for NECTAR</i>
+        <i class="k">double</i> radius = b.kind == <i class="t">Ball</i>.<i class="t">Kind</i>.<i class="t">POLLEN</i> ? <i class="n">1.4</i> : <i class="n">1.8</i>;
+
+        <i class="c">// A ray that goes 1 forward, &quot;right&quot; sideways and &quot;down&quot; down, seen by the camera</i>
+        <i class="k">double</i> right = <i class="t">Math</i>.tan(<i class="t">Math</i>.toRadians(b.tx));
+        <i class="k">double</i> down = -<i class="t">Math</i>.tan(<i class="t">Math</i>.toRadians(b.ty));
+
+        <i class="c">// Turn the ray by the camera's tilt</i>
+        <i class="k">double</i> ahead = <i class="t">Math</i>.cos(pitch) - down * <i class="t">Math</i>.sin(pitch);
+        <i class="k">double</i> drop = <i class="t">Math</i>.sin(pitch) + down * <i class="t">Math</i>.cos(pitch);
+        <i class="k">if</i> (drop &lt; 1e-<i class="n">3</i>) <i class="k">return</i> <i class="k">false</i>;              <i class="c">// at or above the horizon</i>
+
+        <i class="k">double</i> t = (height - radius) / drop;        <i class="c">// stretch it until it reaches the ball's height</i>
+        <i class="k">if</i> (t &lt;= <i class="n">0</i>) <i class="k">return</i> <i class="k">false</i>;
+        <i class="k">double</i> camX = t * ahead, camY = -t * right;
+
+        <i class="c">// Turn by the camera's yaw, then add where it sits on the robot</i>
+        b.x = forward + camX * <i class="t">Math</i>.cos(yaw) - camY * <i class="t">Math</i>.sin(yaw);
+        b.y = left + camX * <i class="t">Math</i>.sin(yaw) + camY * <i class="t">Math</i>.cos(yaw);
+        <i class="k">return</i> <i class="k">true</i>;
+    }
+}</code></pre><p class="need">Also needs: <a href="../#code/Ball.java">Ball.java</a></p></figure>
+<h2 id="h-check-it">Check it</h2>
+<p>Put a ball at these places, measured from the robot <b>centre</b> with a tape:</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Forward</th><th scope="col">Left</th><th scope="col">Your x</th><th scope="col">Your y</th></tr></thead><tbody><tr><td>24</td><td>0</td><td></td><td></td></tr><tr><td>36</td><td>0</td><td></td><td></td></tr><tr><td>48</td><td>0</td><td></td><td></td></tr><tr><td>36</td><td>12</td><td></td><td></td></tr><tr><td>36</td><td>-12</td><td></td><td></td></tr></tbody></table></div>
+<ul><li>All too far or all too near: the <b>tilt</b> is off.</li><li>Good near, bad far: the tilt is a little off, or the camera is too low.</li><li>Good in the middle, bad at the sides: fx or lens distortion.</li><li>Left and right swapped: a sign.</li></ul>
+<h2 id="h-a-second-opinion-size">A second opinion: size</h2>
+<p><code>distance along the view = fx x real diameter / pixel diameter</code></p>
+<p>This one does not need the floor. It is less exact, because one pixel of error in a small ball is a lot, and a half hidden ball looks far away. Use it as a <b>check</b>: if size and floor disagree by a lot, it is probably not a ball.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.limelightvision.io/docs/docs-limelight/tutorials/tutorial-estimating-distance" target="_blank" rel="noopener">Limelight, estimating distance</a></li><li><a href="https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html" target="_blank" rel="noopener">OpenCV camera model</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="pollen-calibrate"><img src="../img/t/usb-webcams.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Calibrate the camera</b><span class="s">Get the lens numbers and the mounting numbers, so that angles are true</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="pollen-tracking"><img src="../img/t/transfer-belt.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Keep following the same ball</b><span class="s">Stop the target from jumping between balls, and live through a lost frame</span><span class="m"><span class="lv advanced">Advanced</span><span>3 min</span></span></span></a></li><li><a class="card" href="pollen-robot"><img src="../img/t/our-wheel.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Drive to the ball and pick it up</b><span class="s">One button, a safe state machine, and a sensor that says we really have it</span><span class="m"><span class="lv advanced">Advanced</span><span>8 min</span></span></span></a></li><li><a class="card fx" href="fix-distance"><span class="b"><b>The distance or position is wrong</b><span class="s">Units, tilt and lens numbers</span><span class="m"><span class="lv fix">Vision detection</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in POLLEN and NECTAR Detection"><a href="pollen-export"><span>Previous</span><b>Way B, step 4: which model file runs where</b></a><a class="nx" href="pollen-tracking"><span>Next</span><b>Keep following the same ball</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-1-pixel-to-angle">1. Pixel to angle</a></li><li class="n2"><a href="#h-2-angle-to-a-place-on-the-floor">2. Angle to a place on the floor</a></li><li class="n2"><a href="#h-3-camera-to-robot">3. Camera to robot</a></li><li class="n2"><a href="#h-the-code">The code</a></li><li class="n2"><a href="#h-check-it">Check it</a></li><li class="n2"><a href="#h-a-second-opinion-size">A second opinion: size</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

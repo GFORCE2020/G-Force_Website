@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Move a motor to an exact position · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Use the encoder and RUN_TO_POSITION, in the right order, with a safe way out. With an encoder a motor can go to a number and stay there.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-encoder">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Move a motor to an exact position"><meta property="og:description" content="Use the encoder and RUN_TO_POSITION, in the right order, with a safe way out. With an encoder a motor can go to a number and stay there."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-encoder"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/slides-flat.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Move a motor to an exact position", "description": "Use the encoder and RUN_TO_POSITION, in the right order, with a safe way out. With an encoder a motor can go to a number and stay there.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-encoder", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-encoder", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/slides-flat.jpg", "articleSection": "Motors and Servos", "keywords": ["encoder", "run_to_position", "motor", "position", "target", "busy"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveByEncoder_Linear.java"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Move a motor to an exact position", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/motor-encoder"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/motors">Motors and Servos</a><span aria-current="page">Move a motor to an exact position</span></nav>
+<div class="art"><article><header class="ph"><h1>Move a motor to an exact position</h1><p>Use the encoder and RUN_TO_POSITION, in the right order, with a safe way out</p>
+<div class="meta"><span class="lv beginner">Beginner</span><span>2 min read</span><a class="btn" href="../#a/motor-encoder">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-the-four-steps-in-this-order">The four steps, in this order</a></li><li class="n2"><a href="#h-find-your-own-numbers">Find your own numbers</a></li><li class="n2"><a href="#h-in-autonomous-wait-with-a-timeout">In autonomous, wait with a timeout</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: Slides reach out in front"><img src="../img/slides-flat.jpg" data-full="../img/slides-flat.jpg" alt="Slides reach out in front" width="860" height="645" style="--w:860px;--h:613.3px"></button><figcaption>Slides reach out in front <small>Team 12791 Iterative Intentions, Power Play, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>With an <a href="encoders">encoder</a> a motor can go to a number and stay there. The hub does the hard part.</p>
+<h2 id="h-the-four-steps-in-this-order">The four steps, in this order</h2>
+<ol class="flow"><li><b>Reset</b><span>count is 0</span></li><li><b>Target</b><span>say where</span></li><li><b>Mode</b><span>RUN_TO_POSITION</span></li><li><b>Power</b><span>say how fast</span></li></ol>
+<aside class="warn"><p>Set the target <b>before</b> the mode. The other way round stops your program with *TargetPositionNotSetException*.</p></aside>
+<figure class="code"><figcaption><span><b>LiftToPosition.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">LinearOpMode</i>;
+<i class="k">import</i> com.qualcomm.robotcore.eventloop.opmode.<i class="t">TeleOp</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotor</i>;
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">DcMotorEx</i>;
+
+<i class="a">@TeleOp</i>(name = <i class="s">&quot;Lift to position&quot;</i>, group = <i class="s">&quot;Test&quot;</i>)
+<i class="k">public</i> <i class="k">class</i> <i class="t">LiftToPosition</i> <i class="k">extends</i> <i class="t">LinearOpMode</i> {
+    <i class="k">static</i> <i class="k">final</i> <i class="k">int</i> <i class="t">DOWN</i> = <i class="n">0</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">int</i> <i class="t">UP</i> = <i class="n">800</i>;      <i class="c">// measure this on your robot</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">POWER</i> = <i class="n">0.4</i>;
+
+    <i class="a">@Override</i>
+    <i class="k">public</i> <i class="k">void</i> runOpMode() {
+        <i class="t">DcMotorEx</i> lift = hardwareMap.get(<i class="t">DcMotorEx</i>.<i class="k">class</i>, <i class="s">&quot;lift&quot;</i>);
+        lift.setZeroPowerBehavior(<i class="t">DcMotor</i>.<i class="t">ZeroPowerBehavior</i>.<i class="t">BRAKE</i>);
+
+        <i class="c">// The lift must be at the bottom when you press INIT.</i>
+        lift.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">STOP_AND_RESET_ENCODER</i>);
+        lift.setTargetPosition(<i class="t">DOWN</i>);
+        lift.setTargetPositionTolerance(<i class="n">10</i>);
+        lift.setMode(<i class="t">DcMotor</i>.<i class="t">RunMode</i>.<i class="t">RUN_TO_POSITION</i>);
+
+        waitForStart();
+        lift.setPower(<i class="t">POWER</i>);       <i class="c">// always positive in this mode</i>
+
+        <i class="k">while</i> (opModeIsActive()) {
+            <i class="k">if</i> (gamepad1.yWasPressed()) lift.setTargetPosition(<i class="t">UP</i>);
+            <i class="k">if</i> (gamepad1.aWasPressed()) lift.setTargetPosition(<i class="t">DOWN</i>);
+
+            telemetry.addData(<i class="s">&quot;Target&quot;</i>, lift.getTargetPosition());
+            telemetry.addData(<i class="s">&quot;Now&quot;</i>, lift.getCurrentPosition());
+            telemetry.addData(<i class="s">&quot;Busy&quot;</i>, lift.isBusy());
+            telemetry.update();
+        }
+    }
+}</code></pre></figure>
+<p>Notice there is no waiting in TeleOp. The hub keeps moving the lift while your loop keeps reading the gamepad.</p>
+<h2 id="h-find-your-own-numbers">Find your own numbers</h2>
+<ol><li>Run it with <code>POWER = 0</code> and lift the arm by hand.</li><li>Read &quot;Now&quot; at each height you want.</li><li>Write those numbers in the code. Start with low power.</li></ol>
+<h2 id="h-in-autonomous-wait-with-a-timeout">In autonomous, wait with a timeout</h2>
+<figure class="code"><figcaption><span><b>Java</b><small>A piece of a program. Put it inside your OpMode.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="t">ElapsedTime</i> timer = <i class="k">new</i> <i class="t">ElapsedTime</i>();
+<i class="k">while</i> (opModeIsActive() &amp;&amp; lift.isBusy() &amp;&amp; timer.seconds() &lt; <i class="n">2.0</i>) {
+    telemetry.addData(<i class="s">&quot;Lift&quot;</i>, lift.getCurrentPosition());
+    telemetry.update();
+}</code></pre></figure>
+<p>Without the timeout, a jammed lift ends your whole autonomous.</p>
+<h2 id="h-common-mistakes">Common mistakes</h2>
+<ul><li>The encoder counts <b>down</b> when you give positive power. RUN_TO_POSITION then runs away. Fix the wiring or the direction first, with <a href="motor-direction">Motor test</a>.</li><li>The lift was not at the bottom at INIT, so every height is wrong. A touch sensor at the bottom solves it. See <a href="lift-basics">Lifts</a>.</li></ul></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/master/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/RobotAutoDriveByEncoder_Linear.java" target="_blank" rel="noopener">SDK sample RobotAutoDriveByEncoder_Linear.java</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="encoders"><img src="../img/t/odo-pod.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Encoders: counting how far it moved</b><span class="s">What ticks are, where the cable goes, and how to check it</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li><li><a class="card" href="motor-modes"><img src="../img/t/motor-mounted.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Run modes and motor velocity</b><span class="s">Which of the four modes to use, and how to hold an exact speed</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="lift-basics"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Lifts: linear slides that stay straight</b><span class="s">Choose the slides, string them, hold the height and find zero</span><span class="m"><span class="lv intermediate">Intermediate</span><span>3 min</span></span></span></a></li><li><a class="card" href="pid-basics"><img src="../img/t/slides-up.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>PID in plain words</b><span class="s">What P, I and D do, with a simulator and a class you can use</span><span class="m"><span class="lv intermediate">Intermediate</span><span>4 min</span></span></span></a></li><li><a class="card fx" href="fix-encoder"><span class="b"><b>An encoder stays at 0 or counts the wrong way</b><span class="s">Cable, reset or direction</span><span class="m"><span class="lv fix">Motors and servos</span><span>1 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Motors and Servos"><a href="motor-direction"><span>Previous</span><b>Run a motor and reverse its direction</b></a><a class="nx" href="motor-modes"><span>Next</span><b>Run modes and motor velocity</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-the-four-steps-in-this-order">The four steps, in this order</a></li><li class="n2"><a href="#h-find-your-own-numbers">Find your own numbers</a></li><li class="n2"><a href="#h-in-autonomous-wait-with-a-timeout">In autonomous, wait with a timeout</a></li><li class="n2"><a href="#h-common-mistakes">Common mistakes</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

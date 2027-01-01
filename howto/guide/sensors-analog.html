@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Analog sensors and potentiometers · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Read a voltage and turn it into an angle that survives a restart. An analog sensor gives a voltage.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-analog">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Analog sensors and potentiometers"><meta property="og:description" content="Read a voltage and turn it into an angle that survives a restart. An analog sensor gives a voltage."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-analog"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/servo-link.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Analog sensors and potentiometers", "description": "Read a voltage and turn it into an angle that survives a restart. An analog sensor gives a voltage.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-analog", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-analog", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/servo-link.jpg", "articleSection": "Robot Hardware", "keywords": ["potentiometer", "analog", "sensor", "angle"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://docs.revrobotics.com/duo-control/sensors/analog"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Analog sensors and potentiometers", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/sensors-analog"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/hardware">Robot Hardware</a><span aria-current="page">Analog sensors and potentiometers</span></nav>
+<div class="art"><article><header class="ph"><h1>Analog sensors and potentiometers</h1><p>Read a voltage and turn it into an angle that survives a restart</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>1 min read</span><a class="btn" href="../#a/sensors-analog">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-connect-it">Connect it</a></li><li class="n2"><a href="#h-turn-voltage-into-degrees">Turn voltage into degrees</a></li><li class="n2"><a href="#h-test-it">Test it</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A servo moves a link"><img src="../img/servo-link.jpg" data-full="../img/servo-link.jpg" alt="A servo moves a link" width="860" height="645" style="--w:860px;--h:613.3px"></button><figcaption>A servo moves a link <small>Team 4137 Islandbots, from <a href="../img/CREDITS.txt">Game Manual 0</a></small></figcaption></figure></div>
+<div class="body"><p>An analog sensor gives a <b>voltage</b>. A potentiometer is a knob that changes voltage as it turns. Put one on an arm joint and you always know the angle, even right after power on. A motor encoder cannot do that, because it starts at 0 every time.</p>
+<p>Some servos also give their real position on a fourth wire. That wire goes to an analog port too.</p>
+<h2 id="h-connect-it">Connect it</h2>
+<p>There are 2 analog connectors with 2 channels each, so 4 channels: 0, 1, 2 and 3. Add an <b>Analog Input</b> in the configuration on the right channel. The input reads 0 to 5 V, but the power pin gives 3.3 V, so most sensors give you 0 to 3.3 V.</p>
+<h2 id="h-turn-voltage-into-degrees">Turn voltage into degrees</h2>
+<p>Measure two positions and draw a straight line between them.</p>
+<figure class="code"><figcaption><span><b>ArmAngle.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> org.firstinspires.ftc.teamcode;
+
+<i class="k">import</i> com.qualcomm.robotcore.hardware.<i class="t">AnalogInput</i>;
+<i class="k">import</i> com.qualcomm.robotcore.util.<i class="t">Range</i>;
+
+<i class="c">/** Reads an arm angle from a potentiometer. Measure the four numbers on your own arm. */</i>
+<i class="k">public</i> <i class="k">class</i> <i class="t">ArmAngle</i> {
+    <i class="c">// Example numbers. Replace them.</i>
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">VOLTS_LOW</i> = <i class="n">0.50</i>, <i class="t">DEGREES_LOW</i> = <i class="n">0</i>;
+    <i class="k">static</i> <i class="k">final</i> <i class="k">double</i> <i class="t">VOLTS_HIGH</i> = <i class="n">2.10</i>, <i class="t">DEGREES_HIGH</i> = <i class="n">90</i>;
+
+    <i class="k">private</i> <i class="k">final</i> <i class="t">AnalogInput</i> pot;
+
+    <i class="k">public</i> <i class="t">ArmAngle</i>(<i class="t">AnalogInput</i> pot) {
+        <i class="k">this</i>.pot = pot;
+    }
+
+    <i class="k">public</i> <i class="k">double</i> degrees() {
+        <i class="k">return</i> <i class="t">Range</i>.scale(pot.getVoltage(), <i class="t">VOLTS_LOW</i>, <i class="t">VOLTS_HIGH</i>, <i class="t">DEGREES_LOW</i>, <i class="t">DEGREES_HIGH</i>);
+    }
+}</code></pre></figure>
+<aside class="tip"><p>A REV Potentiometer is not a perfect straight line over its full range. If you need better accuracy, measure more points, or use the formula on REV's page.</p></aside>
+<h2 id="h-test-it">Test it</h2>
+<p>Move the arm by hand to 0, 45 and 90 degrees. Check with a phone angle app. If the middle is wrong by more than a few degrees, add a third point.</p></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://docs.revrobotics.com/duo-control/sensors/analog" target="_blank" rel="noopener">REV analog sensors</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="arm-basics"><img src="../img/t/arm-robot.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Arms: the weight is never the same</b><span class="s">Why an arm drops, how to hold it, and how to move it smoothly</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="hub-ports"><img src="../img/t/control-hub.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Control Hub ports, explained</b><span class="s">Which plug goes where, the limits of each port, and the traps</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in Robot Hardware"><a href="sensors-color-distance"><span>Previous</span><b>Colour and distance sensors</b></a><a class="nx" href="imu-basics"><span>Next</span><b>The IMU: which way am I facing?</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-connect-it">Connect it</a></li><li class="n2"><a href="#h-turn-voltage-into-degrees">Turn voltage into degrees</a></li><li class="n2"><a href="#h-test-it">Test it</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>

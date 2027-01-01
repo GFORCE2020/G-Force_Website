@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- Made from howto/content by tools/howto_pages.py. Change the guide and run it again; do not edit this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="copyright" content="© 2026–2027 Team G-FORCE #19013. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Set up MeepMeep for Road Runner 1.0 · FTC How To · G-FORCE #19013</title>
+<meta name="description" content="Watch your path on the laptop before the robot drives it. MeepMeep draws a robot on a field and plays your path. It runs on your laptop only.">
+<link rel="canonical" href="https://g-force-website.omotecgforce.workers.dev/howto/guide/meepmeep">
+<meta property="og:site_name" content="G-FORCE #19013"><meta property="og:type" content="article"><meta property="og:title" content="Set up MeepMeep for Road Runner 1.0"><meta property="og:description" content="Watch your path on the laptop before the robot drives it. MeepMeep draws a robot on a field and plays your path. It runs on your laptop only."><meta property="og:url" content="https://g-force-website.omotecgforce.workers.dev/howto/guide/meepmeep"><meta property="og:image" content="https://g-force-website.omotecgforce.workers.dev/howto/img/path-meep.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512"><link rel="apple-touch-icon" href="/assets/app/howto-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/howto.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Set up MeepMeep for Road Runner 1.0", "description": "Watch your path on the laptop before the robot drives it. MeepMeep draws a robot on a field and plays your path. It runs on your laptop only.", "inLanguage": "en", "url": "https://g-force-website.omotecgforce.workers.dev/howto/guide/meepmeep", "mainEntityOfPage": "https://g-force-website.omotecgforce.workers.dev/howto/guide/meepmeep", "image": "https://g-force-website.omotecgforce.workers.dev/howto/img/path-meep.jpg", "articleSection": "MeepMeep", "keywords": ["meepmeep", "road runner", "preview", "visualizer", "simulator"], "author": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/"}, "publisher": {"@type": "Organization", "name": "Team G-FORCE #19013", "url": "https://g-force-website.omotecgforce.workers.dev/", "logo": {"@type": "ImageObject", "url": "https://g-force-website.omotecgforce.workers.dev/favicon.png"}}, "citation": ["https://github.com/acmerobotics/MeepMeep", "https://github.com/rh-robotics/MeepMeep"]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "How to", "item": "https://g-force-website.omotecgforce.workers.dev/howto/"}, {"@type": "ListItem", "position": 2, "name": "All guides", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/"}, {"@type": "ListItem", "position": 3, "name": "Set up MeepMeep for Road Runner 1.0", "item": "https://g-force-website.omotecgforce.workers.dev/howto/guide/meepmeep"}]}]</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<nav aria-label="Main">
+  <a class="logo" href="../../"><img src="../assets/gforce-logo.png" alt="" width="32" height="32"><span><b>G-FORCE</b> <small>← Back to site</small></span></a>
+  <div class="links"><a href="../">How to</a><a href="../#rookie">Learn to code</a><a href="../#learn">Courses</a><a href="../#season">This season</a><a href="../#tools">Tools</a><a href="../#fixes">Fix a problem</a><a href="../#code">Code</a><a href="../#glossary">Glossary</a></div>
+  <a class="find" href="../">Search</a>
+</nav>
+<main id="main" tabindex="-1">
+<nav class="crumbs" aria-label="You are here"><a href="../">How to</a><a href="../#c/meepmeep">MeepMeep</a><span aria-current="page">Set up MeepMeep for Road Runner 1.0</span></nav>
+<div class="art"><article><header class="ph"><h1>Set up MeepMeep for Road Runner 1.0</h1><p>Watch your path on the laptop before the robot drives it</p>
+<div class="meta"><span class="lv intermediate">Intermediate</span><span>2 min read</span><span>MeepMeep 0.1.7 with Road Runner 1.0</span><a class="btn" href="../#a/meepmeep">Open in How To</a></div></header>
+<details class="tocm"><summary>On this page</summary><ol><li class="n2"><a href="#h-pick-the-right-one">Pick the right one</a></li><li class="n2"><a href="#h-install-for-1-0">Install, for 1.0</a></li><li class="n2"><a href="#h-the-program">The program</a></li><li class="n2"><a href="#h-run-it">Run it</a></li><li class="n2"><a href="#h-if-it-fails">If it fails</a></li></ol></details>
+<div class="lead-pic"><figure class="fig photo"><button type="button" class="zoom" aria-label="Make the photo bigger: A path on the DECODE field"><img src="../img/path-meep.jpg" data-full="../img/path-meep.jpg" alt="A path on the DECODE field" width="860" height="620" style="--w:860px;--h:638.1px"></button><figcaption>A path on the DECODE field <small>Field from <a href="../img/CREDITS.txt">Pedro Visualizer</a>, path drawn by us</small></figcaption></figure></div>
+<div class="body"><p>MeepMeep draws a robot on a field and plays your path. It runs on your <b>laptop only</b>. It never goes on the robot.</p>
+<h2 id="h-pick-the-right-one">Pick the right one</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Your code</th><th scope="col">Use</th><th scope="col">Library</th></tr></thead><tbody><tr><td>Road Runner <b>1.0</b></td><td>acmerobotics/MeepMeep</td><td><code>com.acmerobotics.roadrunner:MeepMeep:0.1.7</code></td></tr><tr><td>Old <b>0.5.x</b></td><td>rh-robotics/MeepMeep</td><td><code>com.github.rh-robotics:MeepMeep:v1.1.0</code></td></tr></tbody></table></div>
+<p>The first MeepMeep, by NoahBres, is no longer updated. The rh-robotics page replaces it. Most install trouble comes from mixing these.</p>
+<h2 id="h-install-for-1-0">Install, for 1.0</h2>
+<ol><li>In Android Studio, right click <b>FtcRobotController</b>, then <b>New, Module</b>.</li><li>Choose <b>Java or Kotlin Library</b>. Name it <code>MeepMeepTesting</code> and name the class the same.</li><li>Open <code>build.gradle</code> of the <b>new</b> module. If it says <code>VERSION_1_7</code>, change it to <code>VERSION_1_8</code>. At the bottom add:</li></ol>
+<figure class="code"><figcaption><span><b>Gradle</b></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>repositories {
+    maven { url = <i class="s">'https://maven.brott.dev/'</i> }
+}
+
+dependencies {
+    implementation <i class="s">'com.acmerobotics.roadrunner:MeepMeep:0.1.7'</i>
+}</code></pre></figure>
+<ol start="4"><li>Sync Gradle.</li></ol>
+<h2 id="h-the-program">The program</h2>
+<figure class="code"><figcaption><span><b>MeepMeepTesting.java</b><small>Compiles with FTC SDK 12.0. Not run on a robot.</small></span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code><i class="k">package</i> com.example.meepmeeptesting;
+
+<i class="k">import</i> com.acmerobotics.roadrunner.<i class="t">Pose2d</i>;
+<i class="k">import</i> com.acmerobotics.roadrunner.<i class="t">Vector2d</i>;
+<i class="k">import</i> com.noahbres.meepmeep.<i class="t">MeepMeep</i>;
+<i class="k">import</i> com.noahbres.meepmeep.roadrunner.<i class="t">DefaultBotBuilder</i>;
+<i class="k">import</i> com.noahbres.meepmeep.roadrunner.entity.<i class="t">RoadRunnerBotEntity</i>;
+
+<i class="k">public</i> <i class="k">class</i> <i class="t">MeepMeepTesting</i> {
+    <i class="k">public</i> <i class="k">static</i> <i class="k">void</i> main(<i class="t">String</i>[] args) {
+        <i class="t">MeepMeep</i> meepMeep = <i class="k">new</i> <i class="t">MeepMeep</i>(<i class="n">800</i>);
+
+        <i class="t">RoadRunnerBotEntity</i> bot = <i class="k">new</i> <i class="t">DefaultBotBuilder</i>(meepMeep)
+                <i class="c">// max speed, max acceleration, max turn speed, max turn acceleration, track width</i>
+                .setConstraints(<i class="n">50</i>, <i class="n">50</i>, <i class="t">Math</i>.<i class="t">PI</i>, <i class="t">Math</i>.<i class="t">PI</i>, <i class="n">15</i>)
+                .setDimensions(<i class="n">18</i>, <i class="n">18</i>)
+                .build();
+
+        bot.runAction(bot.getDrive().actionBuilder(<i class="k">new</i> <i class="t">Pose2d</i>(<i class="n">0</i>, <i class="n">0</i>, <i class="n">0</i>))
+                .splineTo(<i class="k">new</i> <i class="t">Vector2d</i>(<i class="n">24</i>, <i class="n">24</i>), <i class="t">Math</i>.toRadians(<i class="n">90</i>))
+                .waitSeconds(<i class="n">0.5</i>)
+                .strafeTo(<i class="k">new</i> <i class="t">Vector2d</i>(<i class="n">0</i>, <i class="n">24</i>))
+                .turn(<i class="t">Math</i>.toRadians(-<i class="n">90</i>))
+                .build());
+
+        meepMeep.setBackground(<i class="t">MeepMeep</i>.<i class="t">Background</i>.<i class="t">FIELD_DECODE_OFFICIAL</i>)
+                .setDarkMode(<i class="k">true</i>)
+                .setBackgroundAlpha(<i class="n">0.95f</i>)
+                .addEntity(bot)
+                .start();
+    }
+}</code></pre></figure>
+<h2 id="h-run-it">Run it</h2>
+<ol><li>Open the run menu at the top, then <b>Edit Configurations</b>.</li><li>Press <b>+</b> and choose <b>Application</b>. Not Android App.</li><li>Choose your JRE, the <code>MeepMeepTesting.main</code> classpath and the <code>MeepMeepTesting</code> class.</li><li>Press Run. A window opens and the robot moves.</li></ol>
+<aside class="tip"><p>To send code to the robot again, change the run menu back to <b>TeamCode</b>.</p></aside>
+<h2 id="h-if-it-fails">If it fails</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Problem</th><th scope="col">Fix</th></tr></thead><tbody><tr><td><code>package com.noahbres... does not exist</code></td><td>The library line is in the wrong <code>build.gradle</code>. It goes in the MeepMeepTesting one</td></tr><tr><td><code>Pose2d cannot be converted</code></td><td>You mixed 0.5 and 1.0. Check the table above</td></tr><tr><td>Slow or black window</td><td>Add <code>System.setProperty(&quot;sun.java2d.opengl&quot;, &quot;true&quot;);</code> as the first line of <code>main</code></td></tr></tbody></table></div></div>
+<section><h2>Official docs and sources</h2><ul><li><a href="https://github.com/acmerobotics/MeepMeep" target="_blank" rel="noopener">MeepMeep for Road Runner 1.0</a></li><li><a href="https://github.com/rh-robotics/MeepMeep" target="_blank" rel="noopener">MeepMeep by RH Robotics, for 0.5 style code</a></li></ul></section>
+<section><h2>Related guides</h2><ul class="grid small"><li><a class="card" href="rr-auto"><img src="../img/t/path-meep.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Your first Road Runner autonomous</b><span class="s">Poses, angles, splines and headings, in one program you can run</span><span class="m"><span class="lv intermediate">Intermediate</span><span>2 min</span></span></span></a></li><li><a class="card" href="meepmeep-use"><img src="../img/t/path-points.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Use MeepMeep well</b><span class="s">Move a path to the robot, use your own field picture, and show two robots</span><span class="m"><span class="lv intermediate">Intermediate</span><span>1 min</span></span></span></a></li><li><a class="card" href="rr-old"><img src="../img/t/robot-8393.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>The old Road Runner 0.5.x</b><span class="s">How to spot old code, and how it maps to 1.0</span><span class="m"><span class="lv advanced">Advanced</span><span>1 min</span></span></span></a></li><li><a class="card" href="gforce-simulator"><img src="../img/t/app-sim-drive.jpg" alt="" loading="lazy" width="480" height="300"><span class="b"><b>Use the G-Force Simulator</b><span class="s">Drive a robot, test paths and play a match in the browser of a laptop</span><span class="m"><span class="lv beginner">Beginner</span><span>2 min</span></span></span></a></li></ul></section>
+<nav class="pn" aria-label="More in MeepMeep"><span></span><a class="nx" href="meepmeep-use"><span>Next</span><b>Use MeepMeep well</b></a></nav>
+<p class="tags"><a href="../">Search all guides</a><a href="./">List of all guides</a></p></article>
+<aside class="toc" aria-label="On this page"><b>On this page</b><ol><li class="n2"><a href="#h-pick-the-right-one">Pick the right one</a></li><li class="n2"><a href="#h-install-for-1-0">Install, for 1.0</a></li><li class="n2"><a href="#h-the-program">The program</a></li><li class="n2"><a href="#h-run-it">Run it</a></li><li class="n2"><a href="#h-if-it-fails">If it fails</a></li></ol></aside></div>
+</main>
+<footer>
+  <p><b>Built and maintained by FTC Team G-Force #19013.</b></p>
+  <p><b>Our other tools:</b> <a href="../../rules/">Rule Finder</a> · <a href="../../scorer.html">Scorer</a> · <a href="../../scouter/">Scouting app</a> · <a href="../../simulator/">Simulator</a> (laptop) · <a href="../../blog/">Blog</a></p>
+  <p>Season facts come from the BIOBUZZ Competition Manual, version TU16. Always check the <a href="https://ftc-docs.firstinspires.org/" rel="noopener">official FTC docs</a> and the newest manual before an event. Java examples compile with FTC SDK 12.0. They have not been run on a robot unless a guide says so.</p>
+  <p>© 2026–2027 Team G-FORCE #19013. All rights reserved. Pictures and code from other people keep their own licences, listed in Sources.</p>
+  <p>Bookmarks, recent guides and progress stay in this browser only. FIRST and FIRST Tech Challenge are trademarks of FIRST. This is a team site, not an official FIRST site.</p>
+  <p><a href="../guide/">List of all guides</a> · <a href="../#sources">Sources, credits and licences</a> · <a href="../img/CREDITS.txt">Picture credits</a></p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../js/guide.js" defer></script>
+</body>
+</html>
