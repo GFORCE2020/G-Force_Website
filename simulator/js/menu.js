@@ -327,19 +327,19 @@ setSound(settings.sound, settings.volume);
 window.addEventListener('sim-settings', () => setSound(settings.sound, settings.volume));
 
 /* ---------- title: once per browser tab, and not when a link opens one screen ---------- */
-const TIPS = ['A HIVE TIP is 20 points in AUTO and in TELEOP.', 'FLOWERS only count in the last minute.', 'The top NECTAR owns the FLOWER.', 'Park in the LOADING ZONE at the end of AUTO and again at the end: 5 points each.', 'A robot can hold 4 balls at a time.', 'Every key can be changed in Settings.', 'The bottom NECTAR in a FLOWER is worth 5 extra points.'];
+const TIPS = ['A HIVE TIP is 20 points in AUTO and in TELEOP.', 'Put NECTAR into a FLOWER only in the last 60 seconds. Each one before that is a MAJOR FOUL.', 'The top NECTAR owns the FLOWER.', 'Park in the LOADING ZONE at the end of AUTO and again at the end: 5 points each.', 'A robot can hold 4 balls at a time.', 'Every key can be changed in Settings.', 'The bottom NECTAR in a FLOWER is worth 5 extra points.'];
 function title() {
   const box = document.getElementById('title'), word = document.getElementById('ttlWord'), fillBar = box.querySelector('.ttl-bar'), pct = document.getElementById('ttlPct'), tip = document.getElementById('ttlTip'), go = document.getElementById('ttlGo'), name = seasonById(current).name;
   word.setAttribute('aria-label', name); word.innerHTML = [...name].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join(''); word.style.setProperty('--n', name.length);
   box.hidden = false; document.body.classList.add('in-title');
   const wait = 900; // the bar always takes a moment, so the screen can be read
-  let p = 0, k = Math.floor(Math.random() * TIPS.length), done = false, held = false; const t0 = performance.now(), next = () => { tip.textContent = TIPS[k++ % TIPS.length]; }; next(); const turn = setInterval(next, 3400);
+  let p = 0, last = performance.now(), k = Math.floor(Math.random() * TIPS.length), done = false, held = false; const t0 = performance.now(), next = () => { tip.textContent = TIPS[k++ % TIPS.length]; }; next(); const turn = setInterval(next, 3400);
   function end() { if (!done) return; done = false; clearInterval(turn); removeEventListener('keydown', key, true); sfx.boom(); sessionStorage.setItem('gforce-sim:intro', '1'); box.classList.add('hide'); document.body.classList.remove('in-title'); arena.then(a => a && a.setShot('menu')); rows()[0].focus({ preventScroll: true }); setTimeout(() => { box.hidden = true; }, calm() ? 0 : 700); }
   const key = e => { if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab' || e.key === 'Shift') return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); end(); } };
   addEventListener('keydown', key, true); go.onclick = end; arena.then(a => a && a.setShot('title'));
   (function step() {
     if (box.classList.contains('hide')) return;
-    const age = performance.now() - t0, want = age > 9000 ? 1 : Math.min(part, 0.25 + age / wait * 0.75); p += (want - p) * 0.09; if (want === 1 && p > 0.985) p = 1; // no 3D after 9 s: go on without it
+    const now = performance.now(), age = now - t0, want = age > 9000 ? 1 : Math.min(part, 0.25 + age / wait * 0.75); p += (want - p) * (1 - Math.exp((last - now) / 177)); last = now; /* by time, so a slow computer is not slower here */ if (want === 1 && p > 0.985) p = 1; // no 3D after 9 s: go on without it
     fillBar.style.setProperty('--p', p); fillBar.setAttribute('aria-valuenow', Math.round(p * 100)); pct.textContent = Math.round(p * 100) + '%';
     if (p === 1 && !done) { done = true; box.classList.add('ready'); go.hidden = false; go.focus({ preventScroll: true }); }
     const any = navigator.getGamepads ? [...navigator.getGamepads()].some(g => g && g.buttons.some(b => b.pressed)) : false; if (held && !any) end(); held = any && done;
