@@ -103,14 +103,14 @@
     }).filter(x => x[0] >= 2.4 && x[2]).sort((a, b) => b[0] - a[0]);
     return S.length ? S.filter(x => x[0] >= S[0][0] * 0.55).slice(0, 4).map(x => x[1]) : [];
   }
+  const pdf = n => esc(window.GF_RULES.source) + "#page=" + n; // FIRST's own PDF, opened at that page (some phones open page 1)
   const VERD = { ok: "No foul", dep: "It depends", foul: "Foul" };
   function nowCard(n, open) {
-    if (n.fact) return '<details class="nw nw-fact"' + (open ? " open" : "") + '><summary><b>' + esc(n.q) + '</b><i>Quick answer</i></summary><p class="nwa">' + esc(n.a) + '</p><div class="nwr">' + (n.r && n.r.length ? "<span>Rules</span>" + n.r.map(id => '<a class="rid" href="#rule-' + id + '">' + id + "</a>").join("") : "") + '<a class="rpg" href="' + esc(window.GF_RULES.source) + '" target="_blank" rel="noopener">Manual page ' + n.p + ' ↗</a></div></details>';
-    const src = window.GF_RULES.source;
+    if (n.fact) return '<details class="nw nw-fact"' + (open ? " open" : "") + '><summary><b>' + esc(n.q) + '</b><i>Quick answer</i></summary><p class="nwa">' + esc(n.a) + '</p><div class="nwr">' + (n.r && n.r.length ? "<span>Rules</span>" + n.r.map(id => '<a class="rid" href="#rule-' + id + '">' + id + "</a>").join("") : "") + '<a class="rpg" href="' + pdf(n.p) + '" target="_blank" rel="noopener">Manual page ' + n.p + ' ↗</a></div></details>';
     return '<details class="nw nw-' + n.v + '"' + (open ? " open" : "") + '><summary><b>' + esc(n.q) + '</b><i>' + esc(n.b || VERD[n.v]) + '</i></summary>' +
       '<p class="nwa">' + esc(n.a) + '</p><h4>What now?</h4><ol>' + n.now.map(t => "<li>" + esc(t) + "</li>").join("") + '</ol>' +
       '<h4>The penalty</h4><p>' + esc(n.cost) + '</p><div class="nwr"><span>Rules</span>' + n.r.map(id => '<a class="rid" href="#rule-' + id + '">' + id + '</a>').join("") +
-      (n.p || []).map(p => '<a class="rpg" href="' + esc(src) + '" target="_blank" rel="noopener">' + esc(p[0]) + ' · manual page ' + p[1] + ' ↗</a>').join("") + '</div></details>';
+      (n.p || []).map(p => '<a class="rpg" href="' + pdf(p[1]) + '" target="_blank" rel="noopener">' + esc(p[0]) + ' · manual page ' + p[1] + ' ↗</a>').join("") + '</div></details>';
   }
 
   function mark(text, qs) {
@@ -130,7 +130,7 @@
     const D = window.GF_RULES, sec = D.sections[r.sec];
     return '<article class="rcard" id="r-' + r.id + '"' + (open ? ' data-open="1"' : '') + '>' +
       '<div class="rtop"><a class="rid" href="#rule-' + r.id + '" title="Link to this rule">' + r.id + '</a>' +
-      '<span class="rsec">' + esc(sec[0]) + '</span><span class="rpg">Manual ' + esc(D.version) + ' · page ' + r.page + '</span></div>' +
+      '<span class="rsec">' + esc(sec[0]) + '</span><a class="rpg" href="' + pdf(r.page) + '" target="_blank" rel="noopener" title="Open this page of the official manual">Manual ' + esc(D.version) + ' · page ' + r.page + ' ↗</a></div>' +
       '<h3 class="rt">' + mark(r.title, qs) + '</h3>' +
       (r.stmt ? '<div class="rstm"><small>What the rule says, in FIRST’s words</small>' + mark(r.stmt, qs) + '</div>' : '') +
       (r.easy ? '<div class="reasy"><small>In simple words</small><p>' + mark(r.easy, qs) + '</p></div>' : '') + outs(r) +
@@ -250,7 +250,7 @@
     ".rex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 20px;font-size:13px;color:#a3a39a}.rex button,.rkw button{cursor:pointer;background:#141413;color:#f4f4ee;border:1px solid #2a2a27;border-radius:99px;padding:5px 11px;font:500 12.5px 'Space Grotesk',sans-serif}.rex button:hover,.rkw button:hover{border-color:#d4ff1a}" +
     ".rcard{background:#141413;border:1px solid #252523;border-radius:20px;padding:18px 20px;margin-bottom:10px}.rcard[data-open]{border-color:#d4ff1a}.rcard h3{margin:8px 0 6px;font:700 19px 'Space Grotesk',sans-serif}.rcard p{margin:0;line-height:1.6;color:#e6e6df}.rcard h3.rt{margin:12px 0 10px;font-size:22px;line-height:1.25}.rcard small{display:block;font:700 13px 'Space Grotesk',sans-serif;color:#d4ff1a;margin-bottom:3px}.rstm{margin:0 0 14px;color:#d2d2ca;line-height:1.5;max-width:760px}.reasy{max-width:760px}.reasy p{font-size:18px;line-height:1.5;color:#fff}" +
     ".rcost{margin:16px 0 0;max-width:760px}.rcost div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid #2a2a27}.rcost span{flex:1 1 240px;line-height:1.4}.rcost b{font:700 13px 'Space Grotesk',sans-serif;border-radius:99px;padding:4px 11px;color:#000;background:#ffc247}.rcost .oN{background:#d4ff1a}.rcost .oW,.rcost .oX{background:#d2d2ca}.rcost .oM,.rcost .oR,.rcost .oQ,.rcost .oD{background:#ff7a70}.rcost i{flex-basis:100%;font-style:normal;font-size:13.5px;color:#a3a39a}.rmore{margin-top:12px}.rmore summary{cursor:pointer;color:#a3a39a;font-size:14px;font-weight:700;padding:8px 0}.rmore summary:hover{color:#d4ff1a}.rmore p{max-width:760px}.rfix{margin:0 0 12px;color:#a3a39a}.rfix b{color:#f4f4ee}.nw-fact summary i{background:#f4f4ee}" +
-    ".rtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.rid{background:#d4ff1a;color:#000;border-radius:8px;padding:3px 9px;text-decoration:none;font-size:13px}.rsec{border:1px solid #3a3a36;border-radius:99px;padding:3px 9px;color:#a3a39a}.rpg{color:#a3a39a}" +
+    ".rtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.rid{background:#d4ff1a;color:#000;border-radius:8px;padding:3px 9px;text-decoration:none;font-size:13px}.rsec{border:1px solid #3a3a36;border-radius:99px;padding:3px 9px;color:#a3a39a}.rpg{color:#a3a39a}.rtop a.rpg{padding:10px 0;margin:-10px 0;text-decoration:underline;text-underline-offset:3px}.rtop a.rpg:hover,.rtop a.rpg:focus-visible{color:#d4ff1a}" +
     ".rkw{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.rkw button{font-size:11.5px;padding:3px 9px;color:#a3a39a}" +
     ".rcard mark{background:rgba(212,255,26,.22);color:inherit;border-radius:3px;padding:0 2px}" +
     ".nw{background:#141413;border:1px solid #2f2f2b;border-radius:20px;margin:0 0 10px;padding:0 20px}.nw[open]{padding-bottom:18px}.nw summary{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:15px 0;cursor:pointer;list-style:none}.nw summary::-webkit-details-marker{display:none}.nw summary b{font:700 19px/1.3 'Space Grotesk',sans-serif}.nw summary i{flex:none;font:700 13px 'Space Grotesk',sans-serif;border-radius:99px;padding:5px 12px;color:#000;background:#ffc247}.nw-ok summary i{background:#d4ff1a}.nw-foul summary i{background:#ff7a70}.nw p{margin:0;line-height:1.55;color:#e6e6df;max-width:760px}.nw .nwa{font-size:18px;color:#f4f4ee}.nw h4{margin:16px 0 5px;font:700 15px 'Space Grotesk',sans-serif;color:#d4ff1a}.nw ol{margin:0;padding-left:22px;max-width:760px}.nw li{margin:0 0 6px;line-height:1.5}.nw li::marker{color:#d4ff1a;font-weight:700}.nwr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;font-size:13px;font-weight:700}.nwr span,.nwr .rpg{color:#a3a39a}.nwm{margin:16px 0 8px;color:#a3a39a;font-size:14px}" +
