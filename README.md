@@ -195,7 +195,7 @@ What's in it:
   - **FTC Sim:** a live 3D match, every way to play, a try-out of the career workshop, the keyboard and controller buttons, and a Play button.
   - **Scouter:** what the public scouter can do, with pictures, the steps, how to share entries with your team, and a button to open it.
   - **How To:** our learning hub, with courses, guides, tools and fixes.
-  - **Tools guide:** a 34-page [PDF](https://g-force-website.omotecgforce.workers.dev/G-FORCE-Tools-Guide.pdf) on using all the tools, with pictures, a points page and an event-day checklist.
+  - **Tools guide:** a 35-page [PDF](https://g-force-website.omotecgforce.workers.dev/G-FORCE-Tools-Guide.pdf) on using all the tools, with pictures, a points page and an event-day checklist.
   - **Blog:** FTC news and updates. Rule changes between manual versions (what changed, why it matters, what to do), a manual version history, team news, search and category filters. The **Rules** page opens from here too.
 - **About FIRST:** what FIRST, FTC and the CANOPY season are, and how this year's game scores.
 - **Community:**
@@ -225,6 +225,9 @@ The scorer has its own folder, `scorer/`: the page (`index.html`), its code (`sc
   - It shows no foul, a warning, a minor foul (5 points) or a major foul (20 points), depending on how it happened.
   - One tap adds the points to the other alliance or gives the card. You can undo it.
   - It is a guide. The Head Referee decides.
+- **Yellow and red cards:** give one in the Fouls tab and it shows in the score box and on the big screen, with the team number.
+  - A team with a card carries a yellow into its later matches, and a second yellow becomes a red (manual TU16, section 10.6.1). Practice, Qualification and Playoffs each keep their own cards.
+  - Type team numbers so a card can carry over. To take one off, tap **Remove** in the Fouls tab.
 - **Analytics:** once you have saved matches, open the Total tab and tap **Analytics** for averages, score graphs and a comparison of the alliances. You can filter by team or driver.
 - **Driver names:** when you save a match, the scorer asks who drove. You can leave it empty. If you link devices, the names go to them too, so use first names or nicknames.
 - **Timer:** buttons for **Full match**, **Auto** (0:30), **Drivers pick up** (0:08), **TeleOp** (2:00) and **Break** (1–15 minutes).
@@ -708,7 +711,7 @@ scorer/             the BIOBUZZ scorer
   img/                       the scorer's pictures
 gf-link.js          linking the laptop and phones through the relay servers
 scouter/            the public scouter (index.html, app.js, sync.js, and its pictures in img/)
-G-FORCE-Tools-Guide.pdf   the 34-page guide to all the tools
+G-FORCE-Tools-Guide.pdf   the 35-page guide to all the tools
 simulator/          FTC Sim, our simulator
   index.html                 main menu
   seasons/*.html             one page per season
