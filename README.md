@@ -177,7 +177,7 @@ Then open `http://localhost:8000`.
 
 ## The website
 
-No frameworks and no build step. `index.html` is the whole website in one file: its styles, scripts and blog articles are all inside it (only the rules page loads extra files, from `blog/`). Its pictures are in `assets/img/` and load only when you scroll to them. Cloudflare serves it as-is.
+No frameworks and no build step. `index.html` holds all the main pages, with most of their styles and scripts inside it. A few parts are separate files: the blog articles are in `blog/news.js`, and the home page story, countdown and event list are in `assets/home/`. The rule finder has its own page in `rules/`. Its pictures are in `assets/img/` and load only when you scroll to them. Cloudflare serves it as-is.
 
 What's in it:
 
