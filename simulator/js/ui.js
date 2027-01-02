@@ -68,6 +68,8 @@ export function openSettings({ keyboard, gamepads, onChange, section = 'general'
         <label class="chk"><input type="checkbox" name="effects"> End-of-match confetti, crowd cheers and camera movement <small>(not on Low)</small></label>
         <label class="chk"><input type="checkbox" name="shadows"> Shadows</label>
         <label class="chk"><input type="checkbox" name="performance"> Performance mode <small>(lower resolution, no shadows, 30 fps cap)</small></label>
+        <label>Drive mode <select name="driveMode"><option value="robot">Robot centric (forward is where the robot faces)</option><option value="field">Field centric (forward is always away from you, the driver)</option></select></label>
+        <p class="small">Tank drive cannot slide sideways, so it always drives robot centric.</p>
         <label>Drive sensitivity <input type="range" name="sensitivity" min="0.4" max="1.6" step="0.05"><output></output></label>
         <label>Robot top speed <input type="range" name="speed" min="0.4" max="1.5" step="0.05"><output></output></label>
         <p class="small">Drivetrain, robot size, weight and mechanisms are in <b>Robot setup</b> (Robot button on a season page, or Robot in the main menu).</p>

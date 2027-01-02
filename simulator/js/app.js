@@ -4,7 +4,7 @@ import { createRenderer, FieldKit, COLORS } from './scene.js';
 import { Robot } from './robot.js';
 import { fractionInside, boxPoly } from './physics.js';
 import { CameraRig, CAMERA_MODES } from './camera.js';
-import { Keyboard, keyName } from './keyboard.js';
+import { Keyboard, keyName, fieldToRobot } from './keyboard.js';
 import { GamepadManager } from './gamepad.js';
 import { TouchControls, isTouchDevice } from './touch.js';
 import { PathEditor, newPath, samplePath } from './path-planner.js';
@@ -12,7 +12,7 @@ import { PathFollower } from './path-simulator.js';
 import { parsePedro, visualizerFile, chainRunSteps, toSim, headingToSim } from './pedro-import.js';
 import { PieceSet, Match, fmtTime, takeHeld, dropPiece } from './scoring.js';
 import { takeScreenshot, loadLogo } from './screenshot.js';
-import { Recorder, recordingSupport } from './recording.js';
+import { Recorder, recordingSupport, warmRecorder } from './recording.js';
 import { sfx, setSound, clip, loadMatchSounds, stopClips } from './sound.js';
 import { loadSettings, saveSettings, loadPaths, savePaths, addBoardEntry, markProgress, loadBoard, loadProgress } from './storage.js';
 import { $, el, esc, toast, modal, openSettings, openPadTest, toggleFullscreen } from './ui.js';
@@ -434,6 +434,7 @@ export function boot(season) {
   }
 
   /* ---------- "Save a video of every run": starts and stops by itself ---------- */
+  let warmDone = false; // a run that starts sooner than this is filmed from the moment the encoder is ready
   let autoVideo = store.get('autoVideo', false) === true, vidRun = '', vidIdle = 0;
   // what is running now ('' for nothing); also the name of the file
   function runName() {
@@ -447,7 +448,7 @@ export function boot(season) {
   function watchVideo(dt) {
     const r = state.recorder, on = !!r?.active; if (on) r.pause(state.paused);
     const now = runName();
-    if (now && now !== vidRun) { // a new run: a video that is still open belongs to the last one
+    if (now && now !== vidRun && (!autoVideo || warmDone)) { // a new run: a video that is still open belongs to the last one
       if (on && r.auto) saveVideo();
       vidRun = now; vidIdle = 0;
       if (autoVideo && !(on && !r.auto)) try {
@@ -457,7 +458,9 @@ export function boot(season) {
     } else if (now) vidIdle = 0;
     else if (vidRun && (vidIdle += dt) > 1.5) { vidRun = ''; if (on && r.auto) saveVideo(); } // a moment more, to see how it ended
   }
-  function setAutoVideo(on) { autoVideo = on; store.set('autoVideo', on); panel.querySelectorAll('[data-vid]').forEach(x => { x.checked = on; }); }
+  const warmVideo = () => warmRecorder({ source: renderer.domElement, shrunk: gfx.shrunk, maxWidth: 1280, bits: 4_000_000 }).then(() => { warmDone = true; });
+  if (autoVideo) warmVideo();
+  function setAutoVideo(on) { autoVideo = on; if (on) warmVideo(); store.set('autoVideo', on); panel.querySelectorAll('[data-vid]').forEach(x => { x.checked = on; }); }
   // the choice in every panel that starts a run, and a Record button where a run has no end
   function addVideoRow() {
     if (panel.querySelector('.vid-row') || state.mode === 'build' || !panel.firstElementChild) return;
@@ -476,7 +479,13 @@ export function boot(season) {
     if (state.recorder && state.recorder.active) return saveVideo();
     const sup = recordingSupport();
     if (!sup.ok) { modal('Video recording not available', el(`<p>${esc(sup.why)}</p>`)); return; }
+    if (recBtn.disabled) return;
     try {
+      const all = () => [recBtn, ...panel.querySelectorAll('[data-rec]')];
+      for (const b of all()) { b.disabled = true; b.textContent = 'Getting ready…'; }
+      await warmRecorder({ source: renderer.domElement, shrunk: gfx.shrunk }); // the first time about 3 s, then at once
+      for (const b of all()) b.disabled = false;
+      if (state.recorder?.active) return showRec(); // a run with its own video started meanwhile
       state.recorder = new Recorder({ source: renderer.domElement, shrunk: gfx.shrunk, seasonTitle: season.title, fileBase });
       state.recorder.start(); showRec();
       toast('Recording… press Stop and save video when you are done.', 'ok');
@@ -1514,6 +1523,7 @@ export function boot(season) {
     const pad = gamepads.lastState;
     lines.push(pad ? `🎮 ${pad.kind}${pad.menu ? ' · menu' : pad.armed ? '' : ' · release the sticks to arm'}` : state.padLost ? '🎮 disconnected — robot stopped' : '');
     if (state.practice && state.mode === 'match') lines.push('Practice match');
+    if (settings.driveMode === 'field' && state.mode !== 'path' && state.mode !== 'build') lines.push(fieldCentric() ? 'Field centric' : 'Robot centric (tank drive)');
     if (settings.autoIntake && robot.has('intake') && state.mode !== 'path' && state.mode !== 'build') lines.push('Auto intake on');
     else if (intakeRun && robot.has('intake')) lines.push('Intake on');
     touch.setOn('autoIntake', !!settings.autoIntake); touch.setOn('intake', intakeRun && !settings.autoIntake);
@@ -1566,6 +1576,8 @@ export function boot(season) {
     return v * Math.max(0.3, Math.min(1, settings.turnSpeed ?? 1));
   }
 
+  // a tank robot cannot slide sideways, so it always drives robot centric
+  const fieldCentric = () => settings.driveMode === 'field' && robot.drivetrain === 'mecanum';
   function mergeInput() {
     const blocked = menuOpen();
     const k = blocked ? { fwd: 0, strafe: 0, turn: 0, boost: false, brake: false } : keyboard.axes(settings.sensitivity);
@@ -1583,9 +1595,10 @@ export function boot(season) {
       if (auto.arm != null) { const d = auto.arm - robot.armAngle; mech.arm = Math.abs(d) < 0.03 ? 0 : Math.sign(d) * Math.min(1, Math.sqrt(4 * Math.abs(d))); if (!mech.arm) state.mechAuto = null; }
     } else if (mech.lift || mech.arm) state.mechAuto = null;
     robot.mech = robot.estop || robot.frozen ? { lift: 0, arm: 0 } : mech;
+    let fwd = sum(k.fwd, g ? g.fwd : 0, t.fwd * settings.sensitivity), strafe = sum(k.strafe, g ? g.strafe : 0, t.strafe * settings.sensitivity);
+    if (fieldCentric()) ({ fwd, strafe } = fieldToRobot(fwd, strafe, robot.h, state.alliance === (L.left || 'red') ? 'left' : 'right', robot.config.strafe || 0.85));
     return {
-      fwd: sum(k.fwd, g ? g.fwd : 0, t.fwd * settings.sensitivity),
-      strafe: sum(k.strafe, g ? g.strafe : 0, t.strafe * settings.sensitivity),
+      fwd, strafe,
       turn: shapeTurn(sum(k.turn, g ? g.turn : 0, t.turn * settings.sensitivity)),
       boost: k.boost || !!(g && g.boost),
       brake: k.brake || !!(g && g.brake) || t.brake,

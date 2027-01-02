@@ -69,6 +69,14 @@ export class Keyboard {
   captureNext(cb) { this.capture = cb; }
 }
 
+// Field centric driving: turns "away from the driver / to the driver's right" into the robot's own forward and strafe.
+// h = robot heading, side = 'left' or 'right' (the wall this driver stands behind), strafeEff = how much speed the robot
+// keeps sideways (made up for, so it drives exactly where the stick points).
+export function fieldToRobot(fwd, strafe, h, side, strafeEff = 1) {
+  const s = side === 'left' ? 1 : -1, x = s * fwd, z = s * strafe; // the driver looks along x
+  return { fwd: -Math.sin(h) * x - Math.cos(h) * z, strafe: (Math.cos(h) * x - Math.sin(h) * z) / strafeEff };
+}
+
 export function keyName(code) {
   if (!code) return '—';
   return code.replace(/^Key/, '').replace(/^Digit/, '').replace('Arrow', '↑ ').replace('↑ Up', '↑').replace('↑ Down', '↓')

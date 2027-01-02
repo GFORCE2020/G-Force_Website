@@ -12,6 +12,29 @@ export function recordingSupport() {
   return { ok: true, mime };
 }
 
+// The first video of a visit needs about 3 seconds until the encoder runs, and the picture stands still in the video for
+// that long. So a short empty recording of the same size runs first and is thrown away.
+let warmed = null;
+export function warmRecorder(opts) {
+  return warmed ||= new Promise(done => {
+    const sup = recordingSupport(); if (!sup.ok) return done();
+    const c = document.createElement('canvas'); [c.width, c.height] = videoSize(opts);
+    const g = c.getContext('2d'); let n = 0, got = 0, timer = 0, end = 0;
+    try {
+      const stream = c.captureStream(30), rec = new MediaRecorder(stream, { mimeType: sup.mime, videoBitsPerSecond: opts.bits || 8_000_000 });
+      const stop = () => { clearInterval(timer); clearTimeout(end); if (rec.state !== 'inactive') rec.stop(); stream.getTracks().forEach(t => t.stop()); done(); };
+      const paint = () => { g.fillStyle = `hsl(${n * 40} 60% 40%)`; g.fillRect((n++ * 37) % c.width, 0, 200, c.height); };
+      rec.ondataavailable = e => { if (e.data.size > 500 && ++got > 1) stop(); };
+      rec.onerror = stop; paint(); rec.start(200); timer = setInterval(paint, 33); end = setTimeout(stop, 7000);
+    } catch { clearInterval(timer); done(); }
+  });
+}
+// a video is never small because the picture is drawn small just now (quality.js), and never wider than maxWidth
+const videoSize = ({ source, shrunk = 1, maxWidth = 1920 }) => {
+  const w = source.width / shrunk, h = source.height / shrunk, k = Math.min(1, maxWidth / w);
+  return [Math.round(w * k / 2) * 2, Math.round(h * k / 2) * 2];
+};
+
 export class Recorder {
   constructor({ source, shrunk = 1, seasonTitle, fileBase, maxWidth = 1920, bits = 8_000_000 }) {
     this.source = source; this.shrunk = shrunk; this.maxWidth = maxWidth; this.bits = bits; this.seasonTitle = seasonTitle; this.fileBase = fileBase;
@@ -21,11 +44,8 @@ export class Recorder {
   start() {
     const sup = recordingSupport();
     if (!sup.ok) throw new Error(sup.why);
-    const w = this.source.width / this.shrunk, h = this.source.height / this.shrunk; // a video is never small because the picture is drawn small just now (quality.js)
-    // keep the recording a sensible size for smooth encoding
-    const k = Math.min(1, this.maxWidth / w);
     this.canvas = document.createElement('canvas');
-    this.canvas.width = Math.round(w * k / 2) * 2; this.canvas.height = Math.round(h * k / 2) * 2;
+    [this.canvas.width, this.canvas.height] = videoSize(this);
     this.ctx = this.canvas.getContext('2d');
     this.stream = this.canvas.captureStream(30);
     this.chunks = [];

@@ -98,6 +98,7 @@ export const DEFAULT_SETTINGS = {
   graphics: 'auto',        // auto | low | medium | high | ultra (quality.js picks the level for auto)
   shadows: true,
   performance: false,      // lower resolution, no shadows, 30 fps cap
+  driveMode: 'robot',      // robot = forward is where the robot faces | field = forward is away from the driver
   sensitivity: 1,          // keyboard/touch turn + drive sensitivity
   autoIntake: false,       // pick up game pieces without pressing Intake
   effects: true,           // end-of-match confetti, crowd cheers and camera movement (not on Low)
