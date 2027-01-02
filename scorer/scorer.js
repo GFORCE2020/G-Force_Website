@@ -27,14 +27,14 @@
       var p = JSON.parse(raw);
       if (p && p.m && p.m.red && p.m.blue && p.m.flowers && p.m.flowers.length === 4 && p.thr) {
         app.m = p.m; app.thr = p.thr; app.hist = Array.isArray(p.hist) ? p.hist : [];
-        app.ui = Object.assign(app.ui, p.ui || {});
+        app.ui = Object.assign(app.ui, p.ui || {}); app.cards = p.cards;
         if (p.edit && p.edit.id && p.edit.m && p.edit.m.red && p.edit.m.blue && p.edit.m.flowers && p.edit.thr) app.edit = p.edit;
       }
     }
   } catch (e) {}
   function save() {
     syncPush();
-    var ok = true, o = { m: app.m, ui: app.ui, thr: app.thr, hist: app.hist }; if (app.edit) o.edit = app.edit;
+    var ok = true, o = { m: app.m, ui: app.ui, thr: app.thr, hist: app.hist, cards: app.cards }; if (app.edit) o.edit = app.edit;
     try { var str = JSON.stringify(o); localStorage.setItem(KEY, str); tmp.size = str.length; } catch (e) { ok = false; }
     if (ok === !!tmp.bad) { tmp.bad = !ok; saveBad(); }
     return ok;
@@ -581,14 +581,18 @@
       setSide: function (c) { if (locked() && c !== sync.role) { toast('You are scoring ' + sync.role.toUpperCase() + ' on this match'); return; } app.ui.side = c; render(); },
       names: function (c) { return [teamName(c, 0), teamName(c, 1)]; },
       add: function (k) { var f = app.m[app.ui.side].fouls; if (f[k] < 40) { pushUndo(); f[k] += 1; render(); } return f[k]; },
-      card: function (i, v) { var r = app.m[app.ui.side].robots[i]; pushUndo(); r.card = r.card ? 2 : v; render(); return r.card; },
+      card: function (i, v) { var c = app.ui.side, r = app.m[c].robots[i]; pushUndo(); if (r.card === 1 && v === 1) { r.card = 2; r.second = true; } else if (r.card !== 2) cardSet(c, i, v); render(); return r.card; },
       undo: doUndo
     });
   }
+  function cardHint(c, i) {
+    var m = app.m, t = m.teams[c][i], r = m[c].robots[i], n = cardFrom(m, t);
+    return !t ? (r.card ? '<small>No team number, so this card stays in this match only.</small>' : '') : !n ? '' : r.card === 1 ? '<small class="cyw">Already carries a yellow from match ' + n + ', so this one is a red card. Tap Yellow again.</small>' : '<small class="cyw">Carries a yellow from match ' + n + (r.card ? '.' : '. One more yellow is a red card.') + '</small>';
+  }
   function viewFouls() {
-    var m = app.m, c = app.ui.side, o = other(c), f = m[c].fouls;
+    var m = app.m, c = app.ui.side, o = other(c), f = m[c].fouls, CY = app.edit ? [] : cardCarry(m.type);
     var cards = [0, 1].map(function (i) {
-      return '<div class="row" style="display:grid;gap:8px;align-items:stretch"><div class="t"><b>' + teamName(c, i) + '</b></div>' +
+      return '<div class="row" style="display:grid;gap:8px;align-items:stretch"><div class="t"><b>' + teamName(c, i) + '</b>' + cardHint(c, i) + '</div>' +
         seg('m.' + c + '.robots.' + i + '.card', [{ v: 0, t: 'None', cls: 'none' }, { v: 1, t: 'Yellow', cls: 'yellow' }, { v: 2, t: 'Red', cls: 'rcard' }], 'small') + '</div>';
     }).join('');
     return head() +
@@ -600,6 +604,10 @@
       '<p class="note">Penalties committed by ' + cap(c) + ' are awarded to ' + cap(o) + '.</p>' +
       '<h3 class="gt">Cards \u00b7 ' + cap(c) + ' alliance</h3><div class="group">' + cards + '</div>' +
       '<p class="note">A second Yellow becomes a Red. A Red card disqualifies the team for the match: 0 match points and 0 ranking points in Qualifications, and 0 points for the whole alliance in Playoffs.</p>' +
+      (CY.length ? '<h3 class="gt">Carried yellow cards \u00b7 ' + tName(m.type) + '</h3><div class="group">' + CY.map(function (t) {
+        return '<div class="row"><div class="t"><b>Team ' + esc(t) + '</b><small>From match ' + cardFrom(m, t) + '</small></div><button class="btn" data-act="cardoff" data-t="' + esc(t) + '" aria-label="Remove the carried yellow card of team ' + esc(t) + '"' + fk('cardoff', t) + '>Remove</button></div>';
+      }).join('') + (CY.length > 1 ? '<div class="row"><button class="btn" style="width:100%" data-act="cardoff" data-t=""' + fk('cardoff', 'all') + '>Clear all carried cards</button></div>' : '') + '</div>' : '') +
+      '<p class="note">A team with a Yellow or Red card carries a Yellow into its later matches. Practice, Qualification and Playoffs each have their own cards. In Playoffs a card is for the whole alliance. Saved matches more than 3 days old do not count here, because they are usually from another event.</p>' +
       '<details data-details="rules"' + (app.ui.rules ? ' open' : '') + '><summary>Quick add by rule <span>tap to add 1</span></summary><div class="dbody" style="gap:0">' +
       RULES.map(function (r) {
         return '<div class="rule"><div><b>' + r[0] + '</b>' + r[1] + '</div><button class="' + (r[2] === 'major' ? 'maj' : '') + '" data-act="rule" data-k="' + r[2] + '" data-r="' + esc(r[0]) + '"' + fk('rule', r[0]) + '>+ ' + r[2] + '</button></div>';
@@ -836,6 +844,7 @@
     if (e.elements > 56) warns.push('You counted ' + e.elements + ' elements but only 56 exist (40 POLLEN and 16 NECTAR). Check the Field tab.');
     m.flowers.forEach(function (f, i) { if (f.count > 0 && !f.owner) warns.push('Flower ' + (i + 1) + ' has elements but no owner, so nobody scores them yet.'); });
     ['red', 'blue'].forEach(function (c) { if (e[c].dq) warns.push(cap(c) + ' has a disqualified team. ' + (q ? 'That team gets 0 match points and 0 RP; the partner is not affected.' : m.type === 'practice' ? 'The score of a practice match stays as it is.' : 'In Playoffs the whole alliance scores 0 and loses.')); });
+    ['red', 'blue'].forEach(function (c) { m[c].robots.forEach(function (r, i) { if (r.card === 1 && cardFrom(m, m.teams[c][i])) warns.push('Team ' + m.teams[c][i] + ' already carries a yellow card, so this yellow is a red card. Change it on the Fouls tab.'); }); });
     var table = '<div class="tbl">' +
       trow('', 'RED', 'BLUE', 'th') +
       trow('Autonomous', '', '', 'h') +
@@ -901,8 +910,11 @@
     var u = tmp.undo.pop(), m = JSON.parse(u.m), o = locked() ? other(sync.role) : '';
     if (o) { m[o] = app.m[o]; m.teams[o] = app.m.teams[o]; m.garden[o] = app.m.garden[o]; } // a linked phone only takes back its own side
     app.m = m; app.thr = JSON.parse(u.thr); nectarClear();
+    if (u.cut) app.hist.forEach(function (h) { if (u.cut.indexOf(h.id) >= 0) cardGone(h); });
+    if (u.off) cardOff(u.off.ty, u.off.L, false);
     if (u.cut) app.hist = app.hist.filter(function (h) { return u.cut.indexOf(h.id) < 0; });
-    if (u.put) { var at = -1; app.hist.forEach(function (h, i) { if (u.put.h.id && h.id === u.put.h.id) at = i; }); if (at >= 0) app.hist[at] = u.put.h; else app.hist.splice(Math.min(u.put.i, app.hist.length), 0, u.put.h); }
+    if (u.put) { var at = -1; app.hist.forEach(function (h, i) { if (u.put.h.id && h.id === u.put.h.id) at = i; }); if (at >= 0) app.hist[at] = u.put.h; else app.hist.splice(Math.min(u.put.i, app.hist.length), 0, u.put.h); cardNote(u.put.h, cardStamp()); }
+    if (u.cut || u.put) cardTell();
     toast('Undone'); render();
   }
   function meter(label, v, goal, hint) {
@@ -1020,13 +1032,89 @@
   /* ---------- render ---------- */
   var TABS = [['auto', 'Auto', 'zap'], ['tele', 'TeleOp', 'clock'], ['fouls', 'Fouls', 'alert'], ['field', 'Field', 'flower'], ['total', 'Total', 'trophy'], ['about', 'About Us', 'users']];
   var VIEWS = { auto: viewAuto, tele: viewTele, fouls: viewFouls, field: viewField, about: viewAbout, total: viewTotal };
-  /* cards that were given: the team number (or Robot 1 / 2) and the word, in the score boxes and on the big screen */
-  function cardList(m, c) { return m[c].robots.map(function (r, i) { return r.card ? { t: m.teams[c][i] || 'Robot ' + (i + 1), w: r.card === 2 ? 'Red' : 'Yellow' } : null; }).filter(Boolean); }
-  function cardHTML(m, c) { return cardList(m, c).map(function (k) { return '<i class="gc' + (k.w === 'Red' ? ' r' : '') + '">' + esc(k.t) + '<b>' + k.w + '<u> card</u></b></i>'; }).join(''); }
+  /* ---------- cards from match to match (manual TU16, 10.6.1 and 10.6.3) ----------
+     A team with a YELLOW or RED CARD carries a YELLOW CARD into its later matches, and a further YELLOW is a RED. Practice, Qualification and Playoffs
+     each have their own cards. In Playoffs a card is for the whole alliance. A carried card alone never changes points.
+     app.cards.m: saved match id -> { ty, no, at, v, y: teams that got a card }, app.cards.r: 'type|team' -> { v, on } taken off by hand.
+     `v` is the time of the last change. The newest one wins, so linked devices end up with the same list */
+  var CARD_DAYS = 3 * 864e5, KEEP_DAYS = 30 * 864e5;
+  app.cards = cleanCards(app.cards) || { m: {}, r: {} };
+  function cardStamp() { return tmp.cst = Math.max(Date.now(), (tmp.cst || 0) + 1); }
+  function cardTeams(m) {
+    var y = [];
+    ['red', 'blue'].forEach(function (c) {
+      var any = m[c].robots.some(function (r) { return r.card; });
+      m[c].robots.forEach(function (r, i) { var t = m.teams[c][i]; if (t && (r.card || (any && m.type === 'playoff')) && y.indexOf(t) < 0) y.push(t); });
+    });
+    return y;
+  }
+  function cardNote(h, v) { // a saved match is new or changed
+    if (!h || !h.id || !h.m || !h.at) return;
+    var L = app.cards.m, o = L[h.id], y = cardTeams(h.m);
+    if (!o && !y.length) return;
+    if (o && (o.v >= v || (o.ty === h.type && o.y.join() === y.join()))) return;
+    L[h.id] = { ty: h.type, no: h.no, at: h.at, v: v, y: y };
+  }
+  function cardTwins(h) { // the same match saved on another linked device
+    return Object.keys(app.cards.m).filter(function (k) { var o = app.cards.m[k]; return k !== h.id && o.ty === h.type && o.no === h.no && Math.abs(o.at - h.at) < 36e5 && !app.hist.some(function (x) { return x.id === k; }); });
+  }
+  function cardGone(h) { // a saved match is deleted, or its saving is undone
+    if (!h || !h.id) return;
+    [h.id].concat(h.at ? cardTwins(h) : []).forEach(function (k) { var o = app.cards.m[k]; if (o) { o.y = []; o.v = cardStamp(); } });
+  }
+  function cardSeed() { app.hist.forEach(function (h) { if (h.at > Date.now() - KEEP_DAYS) cardNote(h, h.ed || h.at); }); }
+  function cardEditAt() { var E = app.edit, h = E && app.hist.filter(function (x) { return x.id === E.id; })[0]; return h && h.at || 0; }
+  /* the match number a team carries its yellow from, or 0. For a saved match that is being edited only the matches before it count */
+  function cardFrom(m, t) {
+    if (!t) return 0;
+    var at = app.edit && m === app.m ? cardEditAt() : 0, ref = at || Date.now(), r = app.cards.r[m.type + '|' + t], best = null;
+    Object.keys(app.cards.m).forEach(function (k) {
+      var o = app.cards.m[k];
+      if (o.ty !== m.type || (at && o.at >= at) || o.at < ref - CARD_DAYS || o.y.indexOf(t) < 0 || (r && r.on && o.v <= r.v)) return;
+      if (!best || o.at > best.at) best = o;
+    });
+    return best ? best.no : 0;
+  }
+  function cardCarry(type) { // every team that carries a yellow now
+    var T = [], m = { type: type }; Object.keys(app.cards.m).forEach(function (k) { app.cards.m[k].y.forEach(function (t) { if (T.indexOf(t) < 0 && cardFrom(m, t)) T.push(t); }); });
+    return T.sort(function (a, b) { return a - b; });
+  }
+  function cardOff(type, L, on) { L.forEach(function (t) { app.cards.r[type + '|' + t] = { v: cardStamp(), on: on ? 1 : 0 }; }); cardTell(); }
+  function cardHas(c, i) { // does one more yellow make it a red?
+    var m = app.m, p = 1 - i; return !!cardFrom(m, m.teams[c][i]) || (m.type === 'playoff' && (!!cardFrom(m, m.teams[c][p]) || m[c].robots[p].card === 1));
+  }
+  function cardSet(c, i, v) {
+    var r = app.m[c].robots[i], two = v === 1 && cardHas(c, i);
+    delete r.second; r.card = two ? 2 : v; if (two) { r.second = true; toast('Second yellow, so a red card'); }
+  }
+  function cleanCards(J) {
+    if (!J || typeof J !== 'object') return null;
+    var o = { m: {}, r: {} }, low = Date.now() - KEEP_DAYS, hi = Date.now() + 864e5, n = 0;
+    Object.keys(J.m || {}).forEach(function (k) { var x = J.m[k]; if (n > 600 || !/^[\w-]{1,40}$/.test(k) || !x || !/^(qual|playoff|practice)$/.test(x.ty) || !(x.at > low && x.at < hi) || !(x.v > 0 && x.v < hi) || !Array.isArray(x.y)) return; n++; o.m[k] = { ty: x.ty, no: Math.min(9999, Math.max(1, Math.round(+x.no) || 1)), at: +x.at, v: +x.v, y: x.y.slice(0, 4).map(function (t) { return String(t).replace(/[^0-9A-Za-z]/g, '').slice(0, 5); }).filter(Boolean) }; });
+    Object.keys(J.r || {}).slice(0, 600).forEach(function (k) { var x = J.r[k]; if (/^(qual|playoff|practice)\|[0-9A-Za-z]{1,5}$/.test(k) && x && x.v > low && x.v < hi) o.r[k] = { v: +x.v, on: x.on ? 1 : 0 }; });
+    return o;
+  }
+  function cardTell() {
+    if (!sync.on || !ses) return;
+    clearTimeout(tmp.cdt); tmp.cdt = setTimeout(function () { if (sync.on && ses && sync.ready && Object.keys(app.cards.m).length + Object.keys(app.cards.r).length) ses.send('cards', JSON.stringify(app.cards)); }, 150);
+  }
+  function cardHear(v) {
+    var J = null; try { J = cleanCards(JSON.parse(v)); } catch (e) {} if (!J) return;
+    var got = false, more = false;
+    ['m', 'r'].forEach(function (a) {
+      var A = app.cards[a], B = J[a];
+      Object.keys(B).forEach(function (k) { if (!A[k] || B[k].v > A[k].v) { A[k] = B[k]; got = true; } });
+      Object.keys(A).forEach(function (k) { if (!B[k] || A[k].v > B[k].v) more = true; });
+    });
+    if (got) { save(); softRender(); } if (more) cardTell();
+  }
+  /* cards to show: given in this match, or a yellow carried from an earlier one. Team number (or Robot 1 / 2) and the word, in the score boxes and on the big screen */
+  function cardList(m, c) { return m[c].robots.map(function (r, i) { var t = m.teams[c][i]; return r.card ? { t: t || 'Robot ' + (i + 1), w: r.card === 2 ? 'Red' : 'Yellow', k: r.card === 2 ? (r.second ? ' r two' : ' r') : '' } : cardFrom(m, t) ? { t: t, w: 'Carried', k: ' cy' } : null; }).filter(Boolean); }
+  function cardHTML(m, c) { return cardList(m, c).map(function (k) { return '<i class="gc' + k.k + '"><s>' + esc(k.t) + '</s><b>' + k.w + '<u>' + (k.w === 'Carried' ? ' yellow' : k.k === ' r two' ? ' card \u00b7 2nd yellow' : ' card') + '</u></b></i>'; }).join(''); }
   function renderHeader() {
     var e = evNow(app.m, app.thr), q = app.m.type === 'qual', c = clk();
     $('#board').innerHTML = ['red', 'blue'].map(function (s) {
-      return '<button class="side ' + s + '" data-act="side" data-v="' + s + '" aria-pressed="' + (app.ui.side === s) + '" aria-label="Score ' + cap(s) + ' alliance, ' + e[s].total + ' points' + cardList(app.m, s).map(function (k) { return ', ' + esc(k.t) + ' has a ' + k.w.toLowerCase() + ' card'; }).join('') + '"' + fk('hside', s) + '>' +
+      return '<button class="side ' + s + '" data-act="side" data-v="' + s + '" aria-pressed="' + (app.ui.side === s) + '" aria-label="Score ' + cap(s) + ' alliance, ' + e[s].total + ' points' + cardList(app.m, s).map(function (k) { return ', ' + esc(k.t) + (k.w === 'Carried' ? ' carries a yellow card' : ' has a ' + k.w.toLowerCase() + ' card'); }).join('') + '"' + fk('hside', s) + '>' +
         '<span class="lbl">' + cap(s).toUpperCase() + '</span><span class="pts">' + e[s].total + '</span><span class="rp">' + (q ? 'RP ' + e[s].rp : tName(app.m.type)) + '</span>' + (cardList(app.m, s).length ? '<span class="gcs">' + cardHTML(app.m, s) + '</span>' : '') + '</button>';
     }).join('').replace('</button><button class="side blue"', '</button><button class="hclock' + (clock.run ? ' live' : '') + '" id="hClock" data-act="clock" aria-label="Start or pause match clock"' + fk('hclock') + '><span class="ph">' + c.code + '</span><span class="tm">' + shown(c) + '</span></button><button class="side blue"');
     var R = e.red.total, B = e.blue.total, T = R + B, ld = $('#lead');
@@ -1067,7 +1155,7 @@
   function saveMatch() {
     var m = app.m, hEnt = entryOf(m, app.thr, newId(), Date.now());
     pushUndo({ cut: [hEnt.id] });
-    app.hist.unshift(hEnt);
+    app.hist.unshift(hEnt); cardNote(hEnt, cardStamp()); cardTell();
     app.m = mkMatch(m.matchNo + 1); app.m.type = m.type; app.ui.robot = 0;
     clockReset(); tmp.copyText = '';
     savedShare(hEnt); if (tmp.tv) tvShowSaved(hEnt);
@@ -1094,6 +1182,7 @@
     var i = -1; app.hist.forEach(function (h, k) { if (h.id === E.id) i = k; });
     var old = i >= 0 ? app.hist[i] : null, h = entryOf(app.m, app.thr, E.id, old && old.at || Date.now()); h.ed = Date.now();
     if (old) app.hist[i] = h; else app.hist.unshift(h);
+    cardTwins(h).forEach(function (k) { app.cards.m[k].y = []; app.cards.m[k].v = cardStamp(); }); cardNote(h, cardStamp()); cardTell();
     editEnd(); pushUndo(old ? { put: { i: i, h: old } } : { cut: [h.id] }); renderHeader();
     if (sync.on && ses) ses.send('edit', h);
     toast(tmp.bad ? 'This device could not save the change' : 'Match ' + h.no + ' updated');
@@ -1108,7 +1197,7 @@
   /* data from a file or another device is rebuilt field by field, so nothing unexpected gets in */
   function cleanSide(a) {
     if (!a || !Array.isArray(a.robots)) return null; var f = a.fouls || {};
-    return { robots: [0, 1].map(function (i) { var r = a.robots[i] || {}; return { leave: !!r.leave, autoPark: !!r.autoPark, telePark: !!r.telePark, card: whole(r.card, 2) }; }), autoTips: whole(a.autoTips, 99), teleTips: whole(a.teleTips, 99), cell: whole(a.cell, 99), fouls: { minor: whole(f.minor, 99), major: whole(f.major, 99) } };
+    return { robots: [0, 1].map(function (i) { var r = a.robots[i] || {}; var q = { leave: !!r.leave, autoPark: !!r.autoPark, telePark: !!r.telePark, card: whole(r.card, 2) }; if (r.second && q.card === 2) q.second = true; return q; }), autoTips: whole(a.autoTips, 99), teleTips: whole(a.teleTips, 99), cell: whole(a.cell, 99), fouls: { minor: whole(f.minor, 99), major: whole(f.major, 99) } };
   }
   function cleanFlowers(l) {
     if (!Array.isArray(l) || l.length !== 4) return null; var c = function (v) { return v === 'red' || v === 'blue' ? v : ''; };
@@ -1201,8 +1290,8 @@
       if (L.some(function (x) { return sameMatch(h, x); })) return; if (!h.id) h.id = newId() + n;
       var i = 0; while (i < L.length && !(h.at && L[i].at && L[i].at < h.at)) i++; L.splice(i, 0, h); n++;
     });
-    app.hist = L;
-    if (!save()) { app.hist = before; save(); render(); restoreBox({ err: 'There is not enough storage on this device for these matches. Nothing was added.' }); return; }
+    var cb = JSON.stringify(app.cards); app.hist = L; cardSeed();
+    if (!save()) { app.cards = JSON.parse(cb); app.hist = before; save(); render(); restoreBox({ err: 'There is not enough storage on this device for these matches. Nothing was added.' }); return; }
     var b = drvBook(), low = b.names.map(function (x) { return x.toLowerCase(); }); o.drivers.names.forEach(function (x) { if (low.indexOf(x.toLowerCase()) < 0 && b.names.length < 60) { b.names.push(x); low.push(x.toLowerCase()); } });
     Object.keys(o.drivers.team).forEach(function (t) { if (!b.team[t]) b.team[t] = o.drivers.team[t]; }); try { localStorage.setItem(DRVK, JSON.stringify(b)); } catch (e) {}
     render(); toast(n + ' match' + (n === 1 ? '' : 'es') + ' added');
@@ -1234,7 +1323,7 @@
       case 'tog': set(p, !get(p)); render(); break;
       case 'togboth': var rbs = app.m[b.dataset.c].robots, kk = b.dataset.k, nv = !(rbs[0][kk] && rbs[1][kk]); rbs[0][kk] = nv; rbs[1][kk] = nv; render(); break;
       case 'step': var v = get(p) + (+b.dataset.d); v = Math.min(+b.dataset.max, Math.max(+b.dataset.min, v)); set(p, v); render(); break;
-      case 'set': var val = b.dataset.v, fm = /^m\.flowers\.(\d)\.(owner|bottom)$/.exec(p), had = fm && get(p); if (b.dataset.num != null) val = +val; set(p, val); render(); if (fm && val && val !== had && earlyNow()) nectarWarn(+fm[1]); break;
+      case 'set': var val = b.dataset.v, fm = /^m\.flowers\.(\d)\.(owner|bottom)$/.exec(p), had = fm && get(p), cm = /^m\.(red|blue)\.robots\.(\d)\.card$/.exec(p); if (b.dataset.num != null) val = +val; if (cm) cardSet(cm[1], +cm[2], +val); else set(p, val); render(); if (fm && val && val !== had && earlyNow()) nectarWarn(+fm[1]); break;
       case 'nfoul':
         if (!tmp.nw || !tmp.nw.length || (ev.detail && performance.now() - tmp.nwAt < 400)) break; // not a tap that was meant for what was under the message
         var nc = b.dataset.c; tmp.nw.shift();
@@ -1265,7 +1354,7 @@
       case 'xlsx': downloadXlsx(); break;
       case 'undo': doUndo(); break;
       case 'share': var st2 = summaryText(evaluate(app.m, app.thr)); try { navigator.share({ title: 'BIOBUZZ match ' + app.m.matchNo, text: st2 }).catch(function () {}); } catch (e) { copyText(st2, 'Summary copied'); } break;
-      case 'del': pushUndo({ put: { i: +b.dataset.i, h: app.hist[+b.dataset.i] } }); app.hist.splice(+b.dataset.i, 1); render(); toast('Deleted. Undo brings it back'); break;
+      case 'del': pushUndo({ put: { i: +b.dataset.i, h: app.hist[+b.dataset.i] } }); cardGone(app.hist[+b.dataset.i]); app.hist.splice(+b.dataset.i, 1); cardTell(); render(); toast('Deleted. Undo brings it back'); break;
       case 'reset':
         if (tmp.confirmReset) { tmp.confirmReset = false; var no = app.m.matchNo, ty = app.m.type; app.m = mkMatch(no); app.m.type = ty; clockReset(); toast('Match cleared'); }
         else { tmp.confirmReset = true; clearTimeout(tmp.rh); tmp.rh = setTimeout(function () { tmp.confirmReset = false; if (app.ui.tab === 'total') render(); }, 3500); }
@@ -1275,6 +1364,7 @@
       case 'resclose': tmp.resHide = true; tmp.tvSaved = null; tvPaint(); break;
       case 'hview': savedView(app.hist[+b.dataset.i]); break;
       case 'tvhost': sndInit(); linkStart('tv', newCode(), true); break;
+      case 'cardoff': var ct = b.dataset.t, cL = ct ? [ct] : cardCarry(app.m.type); pushUndo({ off: { ty: app.m.type, L: cL } }); cardOff(app.m.type, cL, true); render(); toast((ct ? 'Carried card removed' : 'Carried cards cleared') + '. Undo brings ' + (ct ? 'it' : 'them') + ' back'); break;
       case 'cmode': if (clock.run || clock.cd) { toast('Pause and reset the timer first'); break; } var MO = ['full', 'auto', 'pick', 'tele', 'autopick', 'picktele', 'brk'], nk = b.dataset.v ? cmodeToggle(b.dataset.v) : MO[(MO.indexOf(cmode()) + 1) % MO.length]; if (nk === null) { toast('Drivers pick up sits between Auto and TeleOp, so it stays on'); break; } app.ui.cmode = nk; clockReset(); render(); break;
       case 'brk': if (clock.run || clock.cd) { toast('Reset the timer first'); break; } app.ui.brk = Math.max(1, Math.min(15, (app.ui.brk || 3) + (+b.dataset.d))); clockReset(); render(); break;
       case 'tview': app.ui.tview = b.dataset.v; render(true); break;
@@ -1367,13 +1457,13 @@
   function savedAdd(h) {
     h = h && h.id && h.m && h.thr ? cleanEntry(h) : null; if (!h || !h.id) return false;
     var i = -1; app.hist.forEach(function (x, k) { if (x.id === h.id) i = k; });
-    if (i >= 0) { if ((h.ed || 0) <= (app.hist[i].ed || 0)) return false; app.hist[i] = h; save(); return true; } // a later edit of the same match takes its place
+    if (i >= 0) { if ((h.ed || 0) <= (app.hist[i].ed || 0)) return false; app.hist[i] = h; cardSeed(); save(); return true; } // a later edit of the same match takes its place
     /* the same match saved on two devices is kept once; a match with the same number from another day stays */
     var twin = function (x) { return x.no === h.no && x.type === h.type && x.m && (!x.at || !h.at || Math.abs(x.at - h.at) < 36e5); };
     app.hist.forEach(function (x, k) { if (i < 0 && twin(x)) i = k; });
     if (i >= 0) { app.hist = app.hist.filter(function (x) { return !twin(x); }); }
     i = 0; if (h.ed) while (i < app.hist.length && !(app.hist[i].at && app.hist[i].at < h.at)) i++;
-    app.hist.splice(i, 0, h); save();
+    app.hist.splice(i, 0, h); cardSeed(); save();
     return true;
   }
   function editRecv(h) { if (savedAdd(h)) { softRender(); toast('A saved match was changed on another device'); } }
@@ -1432,6 +1522,7 @@
   }
   function onData(key, v, age) {
     if (key.indexOf('s/') === 0) applyKey(key.slice(2), v, age);
+    else if (key === 'cards') cardHear(v);
     else if (key === 'aud') sndHear(v, age);
     else if (key === 'clk') clkApply(v, age);
     else if (key === 'saved') savedRecv(v, age);
@@ -1463,7 +1554,7 @@
         onData: onData,
         onDevices: function (d) { sync.dev = d; sync.n = Object.keys(d).length; paintLink(); },
         onStatus: function (u) { if (u) sync.slow = false; paintLink(); },
-        onReady: function () { if (!sync.on) return; sync.ready = true; if (host) clkSend(); syncPush(); sndTell(); }
+        onReady: function () { if (!sync.on) return; sync.ready = true; if (host) clkSend(); syncPush(); sndTell(); cardTell(); }
       });
     }
     if (role === 'tv') tvEnter(); else if (tmp.tv) tvExit();
@@ -1517,6 +1608,7 @@
     if (c && /^[A-Z0-9]{4,8}$/.test(c.code || '') && /^(red|blue|tv)$/.test(c.role)) linkStart(c.role, c.code, false);
     if (c && c.host) sync.host = true;
   }
+  cardSeed();
   render(true);
   linkResume();
 })();
