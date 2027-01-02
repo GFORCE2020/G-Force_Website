@@ -378,7 +378,7 @@
     var rs = $('#tvRes'), sv = tmp.tvSaved, showRes = !!sv || (c.code === 'END' && md !== 'brk' && md !== 'pick' && !tmp.resHide);
     rs.hidden = !showRes;
     if (showRes) {
-      var rm = sv ? sv.m : lm, rt = sv ? sv.thr : liveThr(), rk = (sv ? sv.id : 'now') + JSON.stringify(evaluate(rm, rt).red) + JSON.stringify(evaluate(rm, rt).blue);
+      var rm = sv ? sv.m : lm, rt = sv ? sv.thr : liveThr(), rk = (sv ? sv.id : 'now') + JSON.stringify(evaluate(rm, rt).red) + JSON.stringify(evaluate(rm, rt).blue) + cardHTML(rm, 'red', true) + cardHTML(rm, 'blue', true);
       var we = evaluate(rm, rt).winner;
       rs.className = 'tvres det ' + (we === 'red' || we === 'blue' ? we : '');
       if (rs.getAttribute('data-k') !== rk) { rs.setAttribute('data-k', rk); rs.innerHTML = tvResHTML(rm, rt, sv ? 'Saved match' : (md === 'full' ? 'Match' : MODES[md].t) + ' result'); }
@@ -1110,7 +1110,7 @@
   }
   /* cards to show: given in this match, or a yellow carried from an earlier one. Team number (or Robot 1 / 2) and the word, in the score boxes and on the big screen */
   function cardList(m, c) { return m[c].robots.map(function (r, i) { var t = m.teams[c][i]; return r.card ? { t: t || 'Robot ' + (i + 1), w: r.card === 2 ? 'Red' : 'Yellow', k: r.card === 2 ? (r.second ? ' r two' : ' r') : '' } : cardFrom(m, t) ? { t: t, w: 'Carried', k: ' cy' } : null; }).filter(Boolean); }
-  function cardHTML(m, c) { return cardList(m, c).map(function (k) { return '<i class="gc' + k.k + '"><s>' + esc(k.t) + '</s><b>' + k.w + '<u>' + (k.w === 'Carried' ? ' yellow' : k.k === ' r two' ? ' card \u00b7 2nd yellow' : ' card') + '</u></b></i>'; }).join(''); }
+  function cardHTML(m, c, res) { return cardList(m, c).filter(function (k) { return !res || k.w !== 'Carried'; }).map(function (k) { return '<i class="gc' + k.k + '"><s>' + esc(k.t) + '</s><b>' + k.w + '<u>' + (k.w === 'Carried' ? ' yellow' : k.k === ' r two' ? ' card \u00b7 2nd yellow' : ' card') + '</u></b></i>'; }).join(''); }
   function renderHeader() {
     var e = evNow(app.m, app.thr), q = app.m.type === 'qual', c = clk();
     $('#board').innerHTML = ['red', 'blue'].map(function (s) {
@@ -1380,7 +1380,7 @@
     set(t.dataset.input, v);
     var parts = t.dataset.input.split('.'), key = parts[2] + '.' + parts[3];
     document.querySelectorAll('[data-team="' + key + '"]').forEach(function (n) { n.textContent = v ? 'Team ' + v : 'Robot ' + (+parts[3] + 1); });
-    save();
+    renderHeader(); save(); // a team that carries a yellow card shows it at once; the text box is not redrawn, so the cursor stays
   });
   document.addEventListener('toggle', function (ev) {
     var d = ev.target; if (!d.dataset || !d.dataset.details) return;
@@ -1407,10 +1407,10 @@
   function tvResHTML(m, thr, kicker) {
     var d = detSections(m, thr), e = d.e;
     var col = function (list) { return '<div class="br det">' + list.map(function (s) { return '<i>' + s.t + '</i>' + s.rows.map(function (r) { return '<b' + (r[3] ? ' class="s"' : '') + '>' + r[1] + '</b><span' + (r[3] ? ' class="s"' : '') + '>' + r[0] + '</span><b' + (r[3] ? ' class="s"' : '') + '>' + r[2] + '</b>'; }).join(''); }).join('') + '</div>'; };
-    var tr = mTeams(m, 'red'), tb = mTeams(m, 'blue');
+    var tr = mTeams(m, 'red'), tb = mTeams(m, 'blue'), cr = function (c) { return '<i class="gcs">' + cardHTML(m, c, true) + '</i>'; }; // cards of this match (manual TU16, Figure 10-8)
     return '<div class="tvrc"><span class="k">' + kicker + ' · ' + mLabel(m) + '</span>' +
       '<b class="w">' + resWord(e) + '</b>' +
-      '<div class="rsc"><span class="r">' + e.red.total + (tr ? '<em>' + esc(tr) + '</em>' : '') + '</span><span class="b">' + e.blue.total + (tb ? '<em>' + esc(tb) + '</em>' : '') + '</span></div>' +
+      '<div class="rsc"><span class="r">' + e.red.total + (tr ? '<em>' + esc(tr) + '</em>' : '') + cr('red') + '</span><span class="b">' + e.blue.total + (tb ? '<em>' + esc(tb) + '</em>' : '') + cr('blue') + '</span></div>' +
       '<div class="dets">' + col(d.S.slice(0, 1).concat(d.S.slice(2))) + col(d.S.slice(1, 2)) + '</div>' +
       '<small>Click anywhere to close.</small></div>';
   }
@@ -1435,13 +1435,13 @@
       });
     }
     tmp.hv = h;
-    var d = detSections(h.m, h.thr), e = d.e, m = h.m;
+    var d = detSections(h.m, h.thr), e = d.e, m = h.m, cR = cardHTML(m, 'red', true), cB = cardHTML(m, 'blue', true), cs = function (x) { return x ? '<span class="gcs">' + x + '</span>' : '\u2014'; };
     var ban = e.winner === 'red' || e.winner === 'blue' ? '<div class="banner ' + e.winner + '">' : '<div class="banner" style="--c:var(--' + (e.winner === 'tie' ? 'accent' : 'warn') + ')">';
     el.querySelector('.hvc').innerHTML = '<h3>Match ' + m.matchNo + ' · ' + tName(m.type) + '</h3>' +
       (h.at ? '<p>Saved ' + new Date(h.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</p>' : '') +
       ban + '<small>Result</small><b>' + resWord(e) + ' ' + e.red.total + '–' + e.blue.total + '</b></div>' +
       '<div class="tbl" style="margin-top:12px">' + trow('', 'RED', 'BLUE', 'th') +
-      trow('Teams', esc(mTeams(m, 'red')) || '—', esc(mTeams(m, 'blue')) || '—', 'tm') +
+      trow('Teams', esc(mTeams(m, 'red')) || '—', esc(mTeams(m, 'blue')) || '—', 'tm') + (cR || cB ? trow('Cards', cs(cR), cs(cB), 'tm') : '') +
       d.S.map(function (s) { return trow(s.t, '', '', 'h') + s.rows.map(function (r) { return trow(r[0], r[1], r[2], r[3]); }).join(''); }).join('') +
       trow('Match total', e.red.total, e.blue.total, 's big') + '</div>' +
       '<div class="ra" style="margin-top:14px"><button class="pri" data-hv="tv">' + (sync.on && !tmp.tv ? 'Show on the big screen' : 'Show full screen') + '</button>' + (app.edit || !app.hist.some(function (x) { return x.id && x.id === h.id; }) ? '' : '<button data-hv="edit">Edit</button>') + '<button data-hv="close">Close</button></div>';
