@@ -405,6 +405,13 @@ Pick a season:
 
 Every key can be remapped in **Settings**. "Previous mechanism" has no key until you set one.
 
+#### Drive mode
+Pick one in **Settings → Gameplay → Drive mode**. It works with the keyboard and a controller, and your choice is saved.
+
+- **Robot centric** (the default): forward is where the robot faces.
+- **Field centric:** forward is always away from your alliance's driver wall, whichever way the robot faces. Turning stays the same.
+- Tank robots can't slide sideways, so they always drive robot centric.
+
 #### Controller
 
 Xbox, DualShock, DualSense and generic USB or Bluetooth pads work through the browser's Gamepad API.
@@ -575,7 +582,7 @@ Your progress and the local leaderboard are saved in this browser's `localStorag
 One BIOBUZZ task a day, the same for everyone: same robot, alliance, start position and clock. The task is worked out from the date in India, so it needs no server and works offline. It has its own leaderboard for that day, with the same checks as the global one, and a run only goes there if you press Send.
 
 #### 🛠️ Settings
-Graphics quality, shadows, performance mode, sensitivity, top speed, default camera, sound, fullscreen, and keyboard and controller mapping. Sounds are made with WebAudio; they aren't the official FTC sounds. Drivetrain and robot size live in Robot setup.
+Graphics quality, shadows, performance mode, sensitivity, drive mode, top speed, default camera, sound, fullscreen, and keyboard and controller mapping. Sounds are made with WebAudio; they aren't the official FTC sounds. Drivetrain and robot size live in Robot setup.
 
 Everything on a season page is a tab or dialog of the same page: the field, builder, robot setup, controller test, path drawing, free drive, matches, challenges and scenarios. Switching between them keeps your work, and switching to another field saves the current one first.
 
