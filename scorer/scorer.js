@@ -325,9 +325,9 @@
     '<div class="tvtop"><div class="tvbrand"><img src="' + IMG.gforce + '" alt=""><span>G-FORCE 19013 \u00b7 BIOBUZZ</span><em id="tvMeta"></em></div>' +
     '<div class="tv-tools"><button data-act="sync" id="tvSync"></button><button data-act="snd" id="tvSnd"></button><button data-act="clockreset">Reset</button><button data-act="tvoff">Exit</button></div></div>' +
     '<div class="tvmain">' +
-    '<div class="tvs red"><span class="al">RED ALLIANCE</span><span class="tn" id="tvRt"></span><b id="tvR">0</b><div class="bd" id="tvRb"></div><span class="rpx" id="tvRr"></span><span class="tvph" id="tvRph"></span></div>' +
+    '<div class="tvs red"><span class="al">RED ALLIANCE</span><span class="tn" id="tvRt"></span><div class="gcs" id="tvRc" aria-live="polite"></div><b id="tvR">0</b><div class="bd" id="tvRb"></div><span class="rpx" id="tvRr"></span><span class="tvph" id="tvRph"></span></div>' +
     '<div class="tvc"><div class="tv-ph"></div><div class="tv-tm"></div><div class="tv-ic" aria-hidden="true"></div><div class="tv-hint"></div><div class="tvmodes" id="tvModes" hidden></div></div>' +
-    '<div class="tvs blue"><span class="al">BLUE ALLIANCE</span><span class="tn" id="tvBt"></span><b id="tvB">0</b><div class="bd" id="tvBb"></div><span class="rpx" id="tvBr"></span><span class="tvph" id="tvBph"></span></div></div>' +
+    '<div class="tvs blue"><span class="al">BLUE ALLIANCE</span><span class="tn" id="tvBt"></span><div class="gcs" id="tvBc" aria-live="polite"></div><b id="tvB">0</b><div class="bd" id="tvBb"></div><span class="rpx" id="tvBr"></span><span class="tvph" id="tvBph"></span></div></div>' +
     '<div class="tvfoot"><div class="tvbar"><i class="tv-bar"></i><s style="left:19%"></s><s style="left:24.05%"></s></div><button class="tvlink" id="tvLink" data-act="tvhost">Link 2 scorer phones</button><div class="tvjoin" id="tvJoin" data-act="noop" hidden></div></div>' +
     '<div class="tvban" id="tvBan" aria-live="polite"></div><div class="tvres" id="tvRes" data-act="resclose" hidden></div></div>');
   function tvBanner(msg) { var b = $('#tvBan'); if (!b) return; b.textContent = msg; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
@@ -347,6 +347,7 @@
       var r = ev[s], X = s === 'red' ? 'R' : 'B';
       $('#tv' + X).textContent = r.total;
       $('#tv' + X + 't').textContent = lm.teams[s].filter(Boolean).join(' \u00b7 ') || '\u2014';
+      var cd = $('#tv' + X + 'c'), ch = cardHTML(lm, s); if (tmp['tvc' + X] !== ch) { tmp['tvc' + X] = ch; cd.innerHTML = ch; }
       $('#tv' + X + 'b').innerHTML = '<span>Auto</span><b>' + r.auto + '</b><span>TeleOp</span><b>' + r.tele + '</b><span>Penalty</span><b>' + r.fouls + '</b>';
       $('#tv' + X + 'r').textContent = lm.type === 'qual' ? 'RP ' + r.rp : (r.dq ? 'DISQUALIFIED' : '');
       var pv = tmp.tvPrev ? tmp.tvPrev[s] : undefined;
@@ -1019,11 +1020,14 @@
   /* ---------- render ---------- */
   var TABS = [['auto', 'Auto', 'zap'], ['tele', 'TeleOp', 'clock'], ['fouls', 'Fouls', 'alert'], ['field', 'Field', 'flower'], ['total', 'Total', 'trophy'], ['about', 'About Us', 'users']];
   var VIEWS = { auto: viewAuto, tele: viewTele, fouls: viewFouls, field: viewField, about: viewAbout, total: viewTotal };
+  /* cards that were given: the team number (or Robot 1 / 2) and the word, in the score boxes and on the big screen */
+  function cardList(m, c) { return m[c].robots.map(function (r, i) { return r.card ? { t: m.teams[c][i] || 'Robot ' + (i + 1), w: r.card === 2 ? 'Red' : 'Yellow' } : null; }).filter(Boolean); }
+  function cardHTML(m, c) { return cardList(m, c).map(function (k) { return '<i class="gc' + (k.w === 'Red' ? ' r' : '') + '">' + esc(k.t) + '<b>' + k.w + '<u> card</u></b></i>'; }).join(''); }
   function renderHeader() {
     var e = evNow(app.m, app.thr), q = app.m.type === 'qual', c = clk();
     $('#board').innerHTML = ['red', 'blue'].map(function (s) {
-      return '<button class="side ' + s + '" data-act="side" data-v="' + s + '" aria-pressed="' + (app.ui.side === s) + '" aria-label="Score ' + cap(s) + ' alliance, ' + e[s].total + ' points"' + fk('hside', s) + '>' +
-        '<span class="lbl">' + cap(s).toUpperCase() + '</span><span class="pts">' + e[s].total + '</span><span class="rp">' + (q ? 'RP ' + e[s].rp : tName(app.m.type)) + '</span></button>';
+      return '<button class="side ' + s + '" data-act="side" data-v="' + s + '" aria-pressed="' + (app.ui.side === s) + '" aria-label="Score ' + cap(s) + ' alliance, ' + e[s].total + ' points' + cardList(app.m, s).map(function (k) { return ', ' + esc(k.t) + ' has a ' + k.w.toLowerCase() + ' card'; }).join('') + '"' + fk('hside', s) + '>' +
+        '<span class="lbl">' + cap(s).toUpperCase() + '</span><span class="pts">' + e[s].total + '</span><span class="rp">' + (q ? 'RP ' + e[s].rp : tName(app.m.type)) + '</span>' + (cardList(app.m, s).length ? '<span class="gcs">' + cardHTML(app.m, s) + '</span>' : '') + '</button>';
     }).join('').replace('</button><button class="side blue"', '</button><button class="hclock' + (clock.run ? ' live' : '') + '" id="hClock" data-act="clock" aria-label="Start or pause match clock"' + fk('hclock') + '><span class="ph">' + c.code + '</span><span class="tm">' + shown(c) + '</span></button><button class="side blue"');
     var R = e.red.total, B = e.blue.total, T = R + B, ld = $('#lead');
     if (ld) { ld.querySelector('i').style.width = (T ? R / T * 100 : 50).toFixed(1) + '%'; ld.querySelector('b').textContent = R === B ? (T ? 'Level \u00b7 ' + R + ' each' : 'No points yet') : (R > B ? 'Red' : 'Blue') + ' leads by ' + Math.abs(R - B); }
