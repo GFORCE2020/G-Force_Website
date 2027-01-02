@@ -14,6 +14,7 @@
       label: "Official source"   only when every fact comes from FIRST or the partner that runs the thing
       sourceDate: the date(s) printed on the sources        checked: the day we read them
    Put the date in the name of each source. Only official pages: no forum guesses and no leaks.
+   Questions from the official FTC forum: label "FTC forum", own words, no names, link the thread, say who answered (FIRST staff or other teams).
    After every change run tools/blog_pages.py (next to the website folder): it makes the page of each article for Google.
    Text is plain text (HTML is escaped when shown). */
 window.GF_BLOG = {
@@ -156,6 +157,59 @@ window.GF_BLOG = {
     }
   ],
   POSTS: [
+    {
+      id: "a023",
+      slug: "ftc-forum-questions-answered-biobuzz",
+      featured: false,
+      label: "FTC forum",
+      sourceDate: "6 August to 15 October 2026",
+      checked: "2027-01-02",
+      title: "Ten questions from the FTC forum, answered",
+      published: "2027-01-02",
+      modified: "",
+      category: "Programming",
+      tags: ["FTC forum", "SDK 12.0", "Android Studio", "AprilTag", "Control Hub", "Limelight", "Wiring", "R601", "R602", "R611"],
+      summary: "Android Studio, Control Hub disconnects, AprilTag clusters, connectors and more: short answers to what teams asked on FIRST’s official forum this season.",
+      sources: [["FTC forum, 6 August 2026: Android Studio Quail", "https://ftc-community.firstinspires.org/t/does-the-current-ftc-sdk-work-with-android-studio-quail/1337"], ["FTC forum, 28 September 2026: Gradle sync fails", "https://ftc-community.firstinspires.org/t/gradle-project-sync-fails-in-android-studio/1353"], ["FTC forum, 21 September 2026: REV Hardware Client 2", "https://ftc-community.firstinspires.org/t/rev-hardware-client-2/1352"], ["FTC forum, 28 September 2026: Telemetry display format", "https://ftc-community.firstinspires.org/t/is-the-telemetry-display-format-always-set-back-to-classic-when-a-new-opmode-starts/1350"], ["FTC forum, 19 September 2026: Sloth Load", "https://ftc-community.firstinspires.org/t/sloth-load-not-working/1344"], ["FTC forum, 19 September 2026: AprilTag clusters", "https://ftc-community.firstinspires.org/t/april-tag-pose-solvers-with-clusters/1349"], ["FTC forum, 19 September 2026: Two cameras on a Control Hub", "https://ftc-community.firstinspires.org/t/two-cameras-on-a-control-hub-how-are-you-powering-them-and-has-it-caused-disconnects/1347"], ["FTC forum, 2 September 2026: StarterBot controls", "https://ftc-community.firstinspires.org/t/starterbot-autonomous-does-nothing-in-both-java-and-blocks-teleop-controls-behaving-incorrectly/1341"], ["FTC forum, 30 August 2026: Power distribution blocks", "https://ftc-community.firstinspires.org/t/power-distribution-blocks/1343"], ["FTC forum, 15 October 2026: Optical isolators", "https://ftc-community.firstinspires.org/t/optical-isolators/1355"], ["Competition Manual TU16 (R601, R602, R611)", "https://ftc-resources.firstinspires.org/ftc/game/manual"]],
+      related: ["a014", "a022"],
+      body: [
+        ["p", "FIRST runs an official forum for FTC teams. We read this season’s threads and picked ten questions that other teams are likely to have too. The answers are in our own words, with a link to each thread."],
+        ["h", "Does the FTC SDK work with Android Studio Quail?"],
+        ["p", "Yes. FIRST staff said in August 2026 that they had checked it. SDK 12.0 came out after that answer, in September, so read its release notes too."],
+        ["link", ["Read the thread: Android Studio Quail", "https://ftc-community.firstinspires.org/t/does-the-current-ftc-sdk-work-with-android-studio-quail/1337"]],
+        ["h", "Why does Gradle sync fail with “Highest language level could not be found”?"],
+        ["p", "FIRST staff pointed to the Java version: a version that the SDK does not support will not work, and you cannot force a newer one. The team had installed Java 25. The thread stops there, so we do not know if changing it fixed the error."],
+        ["link", ["Read the thread: Gradle sync fails", "https://ftc-community.firstinspires.org/t/gradle-project-sync-fails-in-android-studio/1353"]],
+        ["h", "REV Hardware Client 2 will not install on Windows. What can we do?"],
+        ["p", "FIRST staff had the same problem with version 1.4.2. What worked was the “Download ZIP” button instead of the installer. Unzip the folder and open “REV Hardware Client 2.exe” inside its bin folder. REV was working on the installer in September, so try the newest version first."],
+        ["link", ["Read the thread: REV Hardware Client 2", "https://ftc-community.firstinspires.org/t/rev-hardware-client-2/1352"]],
+        ["h", "Do we have to set the telemetry display format in every OpMode?"],
+        ["p", "Yes, set it in every OpMode that needs one, such as HTML. One team found that the format can stay on from the OpMode before, but FIRST staff say not to rely on that."],
+        ["link", ["Read the thread: Telemetry display format", "https://ftc-community.firstinspires.org/t/is-the-telemetry-display-format-always-set-back-to-classic-when-a-new-opmode-starts/1350"]],
+        ["h", "Can we use Sloth to load code faster?"],
+        ["p", "You can while you practise, but FIRST staff strongly advise against it at competitions. FIRST does not support Sloth, so the technical staff at an event cannot help if it goes wrong. Ask for help on Sloth’s own GitHub page."],
+        ["link", ["Read the thread: Sloth Load", "https://ftc-community.firstinspires.org/t/sloth-load-not-working/1344"]],
+        ["h", "Is an AprilTag cluster read as one big tag?"],
+        ["p", "No. The SDK uses the corners of every tag it can see in the cluster, so the position is more accurate than from one tag. FIRST staff said clusters should not change how the pose solvers work."],
+        ["link", ["FIRST’s guide to AprilTag clusters", "https://ftc-docs.firstinspires.org/apriltag-clusters"]],
+        ["link", ["Read the thread: AprilTag clusters", "https://ftc-community.firstinspires.org/t/april-tag-pose-solvers-with-clusters/1349"]],
+        ["h", "Our Control Hub disconnects when we use two cameras. What should we check?"],
+        ["ul", ["From FIRST staff: change the USB cable. A poorly shielded cable can make the hub restart. Do not use the orange USB-A to USB-C cable that came with the Control Hub for this. Buy one from a known brand.", "From other teams: check for a loose XT30 battery plug or a broken solder joint, and for a motor that is stalling.", "From other teams: lower the camera resolution and frame rate, because big video streams can overload the hub.", "From other teams: a Limelight draws power all the time. A USB hub powered by a battery pack takes that load off the robot battery. R611 allows a battery pack that meets R602, or the 5 V auxiliary port."]],
+        ["link", ["FIRST’s robot wiring guide", "https://ftc-docs.firstinspires.org/en/latest/robot_building/wiring_guide/wiring-guide.html"]],
+        ["link", ["Read the thread: Two cameras on a Control Hub", "https://ftc-community.firstinspires.org/t/two-cameras-on-a-control-hub-how-are-you-powering-them-and-has-it-caused-disconnects/1347"]],
+        ["h", "Our StarterBot moves forward when we push the stick sideways. Why?"],
+        ["p", "FIRST staff think the two values in arcadeDrive were swapped. It should read: arcadeDrive(-gamepad1.left_stick_y, gamepad1.right_stick_x). Get TeleOp working first, then autonomous. This was about the 2025 goBILDA StarterBot."],
+        ["link", ["Read the thread: StarterBot controls", "https://ftc-community.firstinspires.org/t/starterbot-autonomous-does-nothing-in-both-java-and-blocks-teleop-controls-behaving-incorrectly/1341"]],
+        ["h", "Can we use Anderson Powerpole connectors and a power distribution block?"],
+        ["p", "FIRST staff said the manual does not limit the type of power distribution, as long as you follow every other rule, such as safety, wire size and wire colour. R601 part B lets you change the battery’s connector to Anderson Powerpole, XT30 or one with a similar power rating. Take the fuse out of the battery before you change it."],
+        ["link", ["Read the thread: Power distribution blocks", "https://ftc-community.firstinspires.org/t/power-distribution-blocks/1343"]],
+        ["h", "Can an optical isolator let the Control Hub switch LEDs that run on another battery?"],
+        ["p", "Probably not. FIRST staff read R602 part B as not allowing it: a USB battery pack may not power a device that gets control signals from the robot. They also said the forum is not the official Q&A, so ask there before you build it."],
+        ["link", ["Official FTC Q&A", "https://ftc-qa.firstinspires.org/"]],
+        ["link", ["Read the thread: Optical isolators", "https://ftc-community.firstinspires.org/t/optical-isolators/1355"]],
+        ["note", "A forum answer is help, not a rule. Only the Competition Manual, Team Updates and the official Q&A decide what is legal. We checked R601, R602 and R611 in manual TU16. We have not tested these fixes on our own robot."]
+      ]
+    },
     {
       id: "a022", slug: "biobuzz-manual-tu16-no-changes", featured: true,
       title: "BIOBUZZ manual TU16: no rule changes",
